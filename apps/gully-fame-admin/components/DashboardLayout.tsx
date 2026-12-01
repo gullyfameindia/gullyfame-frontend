@@ -32,24 +32,17 @@ export default function DashboardLayout({
     }
   }, []);
 
-  
-  
   return (
     <MobileMenuContext.Provider value={{ mobileMenuOpen, setMobileMenuOpen }}>
       <div className="flex h-screen bg-app-bg">
-        {isMounted ? (
-          <Sidebar userRole={userRole} />
-        ) : (
-          <div className="hidden md:block w-56 bg-app-sidebar"></div>
-        )}
-        <div className="flex flex-1 flex-col overflow-hidden min-w-0">
-          <Header />
-          <main className="flex-1 overflow-y-auto p-3 sm:p-4 md:p-6 bg-app-bg" suppressHydrationWarning>
-            {children}
+        {isMounted ? <Sidebar userRole={userRole} /> : <div className="hidden w-64 flex-shrink-0 border-r border-app-border bg-app-sidebar md:block" />}
+        <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+          <main className="flex-1 overflow-y-auto" suppressHydrationWarning>
+            <Header />
+            <div className="mx-auto w-full max-w-[1400px] animate-fade-in px-4 py-6 sm:px-6 lg:px-8">{children}</div>
           </main>
         </div>
       </div>
     </MobileMenuContext.Provider>
   );
 }
-

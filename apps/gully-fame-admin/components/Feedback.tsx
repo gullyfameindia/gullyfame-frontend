@@ -97,14 +97,14 @@ export default function FeedbackHost() {
           <div
             key={t.id}
             role={t.kind === 'error' ? 'alert' : 'status'}
-            className={`pointer-events-auto flex items-start gap-3 rounded-lg border p-4 shadow-lg ${
-              t.kind === 'success' ? 'border-green-200 bg-green-50 text-green-900' : 'border-red-200 bg-red-50 text-red-900'
+            className={`pointer-events-auto flex animate-fade-in items-start gap-3 rounded-xl border bg-app-raised p-4 text-gray-800 shadow-pop ${
+              t.kind === 'success' ? 'border-green-200' : 'border-red-200'
             }`}
           >
             {t.kind === 'success' ? (
-              <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-green-600" />
+              <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-green-400" />
             ) : (
-              <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-600" />
+              <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-400" />
             )}
             <p className="flex-1 text-sm">{t.message}</p>
             <button
@@ -129,7 +129,7 @@ export default function FeedbackHost() {
             aria-modal="true"
             aria-labelledby="confirm-title"
             aria-describedby="confirm-message"
-            className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl"
+            className="w-full max-w-md animate-fade-in rounded-2xl border border-app-border bg-app-surface p-6 shadow-pop"
             onClick={(e) => e.stopPropagation()}
           >
             <h2 id="confirm-title" className="text-lg font-semibold text-gray-900">
@@ -142,7 +142,7 @@ export default function FeedbackHost() {
               <button
                 type="button"
                 onClick={() => close(false)}
-                className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                className="btn btn-secondary"
               >
                 {request.cancelLabel || 'Cancel'}
               </button>
@@ -150,9 +150,7 @@ export default function FeedbackHost() {
                 ref={confirmButton}
                 type="button"
                 onClick={() => close(true)}
-                className={`rounded-lg px-4 py-2 text-sm font-medium text-white ${
-                  request.danger ? 'bg-red-600 hover:bg-red-700' : 'bg-primary-600 hover:bg-primary-700'
-                }`}
+                className={`btn ${request.danger ? 'btn-danger' : 'btn-primary'}`}
               >
                 {request.confirmLabel || 'Confirm'}
               </button>

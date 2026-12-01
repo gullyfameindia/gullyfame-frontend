@@ -1,55 +1,63 @@
 'use client';
 
-import { Menu } from 'lucide-react';
+import Link from 'next/link';
+import { ChevronRight, Menu, Plus } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { useMobileMenu } from './DashboardLayout';
-
-const getPageTitle = (pathname: string): string => {
-  const routeMap: { [key: string]: string } = {
-    '/': 'Dashboard',
-    '/app-content': 'App Content',
-    '/competitions': 'Competitions',
-    '/competitions/create': 'Create Competition',
-    '/users': 'Users',
-    '/tips': 'Tips & Earnings',
-    '/reports': 'Reports',
-    '/sponsors': 'Sponsors',
-  };
-
-  
-  if (routeMap[pathname]) {
-    return routeMap[pathname];
-  }
-
-  
-  for (const [route, title] of Object.entries(routeMap)) {
-    if (pathname.startsWith(route) && route !== '/') {
-      return title;
-    }
-  }
-
-  
-  return 'Dashboard';
-};
+import { breadcrumbFor } from '@/lib/nav';
 
 export default function Header() {
   const { setMobileMenuOpen } = useMobileMenu();
   const pathname = usePathname();
-  const pageTitle = getPageTitle(pathname);
+  const { section, page } = breadcrumbFor(pathname);
+  const title = page || section?.name || 'Dashboard';
 
   return (
-    <header className="sticky top-0 z-10 flex h-14 items-center justify-center border-b border-app-border bg-app-surface px-3 sm:px-4 md:px-5 shadow-sm relative">
-      {}
+    <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-app-border bg-app-bg/80 px-4 backdrop-blur-md sm:px-6">
       <button
         aria-label="Open menu"
         onClick={() => setMobileMenuOpen(true)}
-        className="md:hidden absolute left-3 sm:left-4 p-2 rounded-md text-gray-600 hover:bg-gray-100 transition-colors"
+        className="-ml-1 rounded-md p-2 text-gray-600 hover:bg-app-hover hover:text-gray-900 md:hidden"
       >
         <Menu className="h-5 w-5" />
       </button>
-      
-      {}
-      <h1 className="text-base sm:text-lg font-semibold text-gray-900 text-center">{pageTitle}</h1>
+
+      <nav aria-label="Breadcrumb" className="flex min-w-0 flex-1 items-center gap-1.5 text-sm">
+        <Link href="/" className="hidden text-gray-500 hover:text-gray-800 sm:inline">
+          Console
+        </Link>
+        {section && section.href !== '/' && (
+          <>
+            <ChevronRight className="hidden h-3.5 w-3.5 text-gray-400 sm:block" />
+            {page ? (
+              <Link href={section.href} className="truncate text-gray-500 hover:text-gray-800">
+                {section.name}
+              </Link>
+            ) : (
+              <span className="truncate font-medium text-gray-900">{section.name}</span>
+            )}
+          </>
+        )}
+        {(!section || section.href === '/') && (
+          <>
+            <ChevronRight className="hidden h-3.5 w-3.5 text-gray-400 sm:block" />
+            <span className="truncate font-medium text-gray-900">{title}</span>
+          </>
+        )}
+        {page && (
+          <>
+            <ChevronRight className="h-3.5 w-3.5 flex-shrink-0 text-gray-400" />
+            <span className="truncate font-medium text-gray-900">{page}</span>
+          </>
+        )}
+      </nav>
+
+      {pathname !== '/competitions/create' && (
+        <Link href="/competitions/create" className="btn btn-primary btn-sm hidden sm:inline-flex">
+          <Plus className="h-4 w-4" />
+          New competition
+        </Link>
+      )}
     </header>
   );
 }

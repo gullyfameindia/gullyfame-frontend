@@ -3,6 +3,10 @@ import './globals.css'
 import { headers } from 'next/headers'
 import AuthGuard from '@/components/AuthGuard'
 import FeedbackHost from '@/components/Feedback'
+import { Inter } from 'next/font/google'
+
+// Self-hosted at build time (served from this origin, so the CSP font-src 'self' allows it).
+const inter = Inter({ subsets: ['latin'], display: 'swap', variable: '--font-sans' })
 
 export const metadata: Metadata = {
   title: 'Gully Fame Admin',
@@ -26,8 +30,8 @@ export default async function RootLayout({
   await headers()
 
   return (
-    <html lang="en">
-      <body>
+    <html lang="en" className={inter.variable}>
+      <body className="bg-app-bg font-sans text-gray-800 antialiased">
         <AuthGuard>{children}</AuthGuard>
         <FeedbackHost />
       </body>

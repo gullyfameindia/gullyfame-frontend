@@ -1,10 +1,19 @@
-// Theme mirrors the mobile app: near-black surfaces (#1A1A1A / #252525 / #2A2A2A) with the #EC9A15 orange accent.
-// Existing light-theme utility classes are remapped here so every page picks up the app theme.
+// Gully Fame admin theme: a calm, cool-neutral dark UI with the brand's #EC9A15 orange as the
+// only accent. Pages were first written with light-theme utilities (bg-white, text-gray-900,
+// bg-red-50...), so those scales are remapped here: gray is inverted (900 = brightest text,
+// 50 = a raised surface) and the status colours become translucent tints that read on dark.
 const tint = (rgb) => ({
-  50: `rgba(${rgb}, 0.10)`,
-  100: `rgba(${rgb}, 0.16)`,
-  200: `rgba(${rgb}, 0.32)`,
-  300: `rgba(${rgb}, 0.45)`,
+  50: `rgba(${rgb}, 0.08)`,
+  100: `rgba(${rgb}, 0.14)`,
+  200: `rgba(${rgb}, 0.28)`,
+  300: `rgba(${rgb}, 0.42)`,
+  400: `rgb(${rgb})`,
+  500: `rgb(${rgb})`,
+  // Solid fills for buttons written as bg-red-600 / hover:bg-red-700 (text is in globals.css).
+  600: `rgba(${rgb}, 0.85)`,
+  700: `rgb(${rgb})`,
+  800: `rgb(${rgb})`,
+  900: `rgb(${rgb})`,
 });
 
 module.exports = {
@@ -15,46 +24,65 @@ module.exports = {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ['var(--font-sans)', 'ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+        mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
+      },
       colors: {
         app: {
-          bg: '#1A1A1A',
-          surface: '#252525',
-          raised: '#2A2A2A',
-          border: '#3A3A3A',
+          bg: '#0B0D12',
+          sidebar: '#0D1016',
+          surface: '#12151C',
+          raised: '#191D26',
+          hover: '#1F2430',
+          border: '#232935',
+          strong: '#2E3544',
           brown: '#3C2610',
-          sidebar: '#141414',
         },
         primary: {
-          50: '#2A1D0C',
-          100: '#3C2610',
-          200: '#5A3A14',
+          50: 'rgba(236, 154, 21, 0.08)',
+          100: 'rgba(236, 154, 21, 0.14)',
+          200: 'rgba(236, 154, 21, 0.28)',
           300: '#7A4E18',
-          400: '#F9C270',
+          400: '#F6B547',
           500: '#EC9A15',
           600: '#EC9A15',
-          700: '#D88A13',
+          700: '#D98A0F',
           800: '#B8720F',
           900: '#985A0C',
         },
-        // inverted so text-gray-900 is light and bg-gray-50 is a dark surface
         gray: {
-          50: '#2A2A2A',
-          100: '#303030',
-          200: '#3A3A3A',
-          300: '#4A4A4A',
-          400: '#8A8F98',
-          500: '#9CA3AF',
-          600: '#C4C8CE',
-          700: '#D8DBDF',
-          800: '#ECEDEE',
-          900: '#FFFFFF',
+          50: '#191D26',
+          100: '#1F2430',
+          200: '#2A3140',
+          300: '#384152',
+          400: '#6B7385',
+          500: '#8B93A3',
+          600: '#A6ADBB',
+          700: '#C3C8D2',
+          800: '#E1E4EA',
+          900: '#F4F5F8',
         },
-        red: tint('255, 59, 48'),
-        green: tint('34, 197, 94'),
-        blue: tint('59, 130, 246'),
-        yellow: tint('255, 215, 0'),
-        purple: tint('168, 85, 247'),
-        orange: tint('255, 140, 0'),
+        red: tint('248, 113, 113'),
+        green: tint('52, 211, 153'),
+        blue: tint('96, 165, 250'),
+        yellow: tint('250, 204, 21'),
+        purple: tint('192, 132, 252'),
+        orange: tint('251, 146, 60'),
+      },
+      boxShadow: {
+        card: '0 1px 0 0 rgba(255,255,255,0.03) inset, 0 1px 2px 0 rgba(0,0,0,0.4)',
+        pop: '0 12px 40px -8px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.05)',
+        glow: '0 0 0 3px rgba(236, 154, 21, 0.25)',
+      },
+      borderRadius: {
+        xl: '0.875rem',
+      },
+      keyframes: {
+        'fade-in': { from: { opacity: 0, transform: 'translateY(4px)' }, to: { opacity: 1, transform: 'none' } },
+      },
+      animation: {
+        'fade-in': 'fade-in 180ms ease-out',
       },
     },
   },

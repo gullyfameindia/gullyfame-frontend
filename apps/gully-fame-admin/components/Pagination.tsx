@@ -15,13 +15,12 @@ export default function Pagination({ page, totalPages, total, pageSize, onPageCh
 
   const from = (page - 1) * pageSize + 1;
   const to = Math.min(page * pageSize, total);
-  const buttonClass =
-    'px-3 py-1.5 text-sm font-medium rounded-md border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed';
+  const buttonClass = 'btn btn-secondary btn-sm';
 
   return (
-    <nav aria-label="Pagination" className="flex items-center justify-between px-4 py-3 border-t border-gray-200 bg-white">
-      <p className="text-sm text-gray-600">
-        Showing {from}-{to} of {total}
+    <nav aria-label="Pagination" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-app-border bg-app-surface px-4 py-3">
+      <p className="text-xs text-gray-500 tabular-nums">
+        Showing <span className="font-medium text-gray-800">{from}–{to}</span> of {total}
       </p>
       <div className="flex items-center gap-2">
         <button
@@ -32,7 +31,7 @@ export default function Pagination({ page, totalPages, total, pageSize, onPageCh
         >
           Previous
         </button>
-        <span className="text-sm text-gray-700" aria-current="page">
+        <span className="px-1 text-xs text-gray-500 tabular-nums" aria-current="page">
           Page {page} of {totalPages}
         </span>
         <button
