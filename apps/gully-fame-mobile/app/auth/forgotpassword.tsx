@@ -1,5 +1,6 @@
 import { useState } from "react";
 import KeyboardAvoidingScreen from "@/components/KeyboardAvoidingScreen";
+import AuthCenteredLayout from "@/components/AuthCenteredLayout";
 import {
   View,
   Text,
@@ -7,7 +8,6 @@ import {
   TouchableOpacity,
   TextInput,
   Dimensions,
-  ScrollView,
   Image,
   ActivityIndicator,
 } from "react-native";
@@ -17,7 +17,7 @@ import { safeBack } from "@/utils/safeBack";
 import Svg, { Path } from "react-native-svg";
 import { authService, AUTH_RULES } from "@api/services/authService";
 
-const { width, height } = Dimensions.get("window");
+const { width } = Dimensions.get("window");
 
 export default function ForgotPassword() {
   const [focus, setFocus] = useState<string | null>(null);
@@ -60,8 +60,8 @@ export default function ForgotPassword() {
 
   return (
     <KeyboardAvoidingScreen style={styles.container} statusBarColor="#3C2610">
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        {}
+      <AuthCenteredLayout
+        header={
         <View style={styles.header}>
           <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" hitSlop={10} onPress={() => safeBack()} style={styles.headerSide}>
             <Svg width={20} height={20} viewBox="0 0 16 16" fill="none">
@@ -72,12 +72,14 @@ export default function ForgotPassword() {
             </Svg>
           </TouchableOpacity>
           <Image
-            source={require("../../assets/images/logo.webp")}
+            source={require("../../assets/images/logo-trimmed.webp")}
             style={styles.logo}
             resizeMode="contain"
           />
           <View style={styles.headerSide} />
         </View>
+        }
+      >
 
         <View style={styles.card}>
         <Text style={styles.title}>
@@ -132,7 +134,7 @@ export default function ForgotPassword() {
           )}
         </TouchableOpacity>
         </View>
-      </ScrollView>
+      </AuthCenteredLayout>
     </KeyboardAvoidingScreen>
   );
 }
@@ -159,23 +161,13 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "#3C2610",
   },
-  content: {
-    flexGrow: 1,
-    justifyContent: "center",
-    paddingHorizontal: 16,
-    paddingTop: height * 0.025,
-    paddingBottom: 12,
-  },
   header: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    marginBottom: 16,
   },
-  logo: {
-    width: width * 0.33,
-    height: height * 0.065,
-  },
+  // Box matches the trimmed logo's aspect ratio (1319x775) so the visible logo fills it exactly.
+  logo: { width: width * 0.32, height: (width * 0.32 * 775) / 1319 },
   title: {
     color: "#FFFFFF",
     fontSize: 24,

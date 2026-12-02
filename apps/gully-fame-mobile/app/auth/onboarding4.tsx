@@ -56,8 +56,13 @@ export default function Onboarding4() {
               },
             ]}
           >
-            <ThemedText style={styles.title}>Har Gully Ka Star </ThemedText>
-            {/* <ThemedText style={styles.subtitle}>Powered by Ranveer Singh</ThemedText> */}
+            <ThemedText style={styles.title}>
+              Har Gully Ka Star, ab tu bhi.
+            </ThemedText>
+            <ThemedText style={styles.subtitle}>
+              Your talent deserves the spotlight. Join GullyFame, get discovered,
+              and rise from your street to the whole nation.
+            </ThemedText>
           </Animated.View>
 
           <Animated.View
@@ -130,10 +135,10 @@ const styles = StyleSheet.create({
   content: {
     flex: 1,
     justifyContent: "flex-end",
-    width: "85%",
-    maxWidth: width * 0.85,
+    width: "90%",
+    maxWidth: width * 0.90,
     paddingHorizontal: width * 0.07,
-    paddingBottom: height * 0.03,
+    paddingBottom: height * 0.04,
   },
   title: {
     fontSize: width * 0.11,
@@ -145,9 +150,8 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     fontSize: width * 0.04,
-    color: "#999999",
+    color: "white",
     lineHeight: height * 0.03,
-    fontWeight: "400",
     fontFamily: "Inter_400Regular",
   },
   footer: {

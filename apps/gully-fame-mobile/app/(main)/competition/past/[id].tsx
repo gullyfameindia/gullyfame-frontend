@@ -211,7 +211,7 @@ export default function PastCompetitionScreen() {
                     <View style={styles.titleCard}>
                         <View style={styles.compCardImageWrapper}>
                             <Image
-                                source={resolveMediaUrl(competitionData.image) ? { uri: resolveMediaUrl(competitionData.image)! } : require("@assets/images/trending1.png")}
+                                source={resolveMediaUrl(competitionData.image) ? { uri: resolveMediaUrl(competitionData.image)! } : require("@assets/images/media-placeholder.png")}
                                 style={styles.titleCardImage}
                                 resizeMode="cover"
                             />
@@ -336,7 +336,7 @@ export default function PastCompetitionScreen() {
                                     onPress={() => router.push(`/(main)/competition/past/${comp._id}` as any)}
                                 >
                                     <SafeImage
-                                        defaultImage={require("@assets/images/trending1.png")}
+                                        defaultImage={require("@assets/images/media-placeholder.png")}
                                         imageUrl={resolveMediaUrl(comp.image) || undefined}
                                         style={styles.compCardImageNew}
                                         resizeMode="cover"

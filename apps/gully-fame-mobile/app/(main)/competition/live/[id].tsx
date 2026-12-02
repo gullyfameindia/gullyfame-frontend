@@ -270,7 +270,7 @@ export default function LiveCompetitionScreen() {
 
       <ScrollView ref={scrollViewRef} style={styles.scrollView} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 100 }}>
         <TouchableOpacity style={styles.bannerContainer} activeOpacity={0.9}>
-          <Image source={resolveMediaUrl(competitionData.image) ? { uri: resolveMediaUrl(competitionData.image)! } : require("@assets/images/trending1.png")} style={styles.bannerImage} />
+          <Image source={resolveMediaUrl(competitionData.image) ? { uri: resolveMediaUrl(competitionData.image)! } : require("@assets/images/media-placeholder.png")} style={styles.bannerImage} />
           <LinearGradient colors={["transparent", "rgba(0,0,0,0.6)"]} style={styles.bannerGradient} />
           <View style={styles.liveBadge}>
             <Animated.View style={[styles.liveDot, { opacity: liveDotOpacity }]} />

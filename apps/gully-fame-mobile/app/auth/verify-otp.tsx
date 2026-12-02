@@ -1,9 +1,9 @@
 import { useState, useEffect } from "react";
 import { safeDecode } from "@/utils/routeParams";
 import KeyboardAvoidingScreen from "@/components/KeyboardAvoidingScreen";
+import AuthCenteredLayout from "@/components/AuthCenteredLayout";
 import {
   Dimensions,
-  ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -23,7 +23,7 @@ import { registerPushTokenWithBackend } from "@utils/pushToken";
 import { useUserRole } from "@/contexts/UserRoleContext";
 import { saveUserSession } from "@utils/userSession";
 
-const { width, height } = Dimensions.get("window");
+const { width } = Dimensions.get("window");
 
 export default function VerifyOtp() {
   const params = useLocalSearchParams();
@@ -136,7 +136,8 @@ export default function VerifyOtp() {
 
   return (
     <KeyboardAvoidingScreen style={styles.container} statusBarColor="#3C2610">
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+      <AuthCenteredLayout
+        header={
         <View style={styles.header}>
           <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" hitSlop={10} onPress={() => safeBack()} style={styles.headerSide}>
             <Svg width={20} height={20} viewBox="0 0 16 16" fill="none">
@@ -146,9 +147,11 @@ export default function VerifyOtp() {
               />
             </Svg>
           </TouchableOpacity>
-          <Image source={require("../../assets/images/logo.webp")} style={styles.logo} resizeMode="contain" />
+          <Image source={require("../../assets/images/logo-trimmed.webp")} style={styles.logo} resizeMode="contain" />
           <View style={styles.headerSide} />
         </View>
+        }
+      >
 
         <View style={styles.card}>
           <Text style={styles.title}>
@@ -219,7 +222,7 @@ export default function VerifyOtp() {
             )}
           </TouchableOpacity>
         </View>
-      </ScrollView>
+      </AuthCenteredLayout>
     </KeyboardAvoidingScreen>
   );
 }
@@ -227,10 +230,10 @@ export default function VerifyOtp() {
 // Same dark card look as Create Account (app/auth/createaccount.tsx).
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#3C2610" },
-  content: { flexGrow: 1, justifyContent: "center", paddingHorizontal: 16, paddingTop: height * 0.025, paddingBottom: 12 },
-  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 16 },
+  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   headerSide: { width: 44, height: 44, justifyContent: "center", alignItems: "center" },
-  logo: { width: width * 0.33, height: height * 0.065 },
+  // Box matches the trimmed logo's aspect ratio (1319x775) so the visible logo fills it exactly.
+  logo: { width: width * 0.32, height: (width * 0.32 * 775) / 1319 },
   card: {
     width: "100%",
     backgroundColor: "#1A1A1A",

@@ -3,7 +3,6 @@ import {
   ActivityIndicator,
   Alert,
   FlatList,
-  Image,
   Modal,
   Pressable,
   ScrollView,
@@ -59,10 +58,10 @@ import { toastError, toastSuccess } from "@components/ui/Toast";
 import { blockUser, getBlockedUserIds, reportContent } from "@/utils/moderation";
 import { convertDateToChatTimePassed } from "@/utils/convertDateToChatTimePassed";
 import { SkeletonList } from "@/components/Skeleton/Skeleton";
+import UserAvatar from "@/components/UserAvatar";
 import { DEFAULT_ROLE, getProfileRoute } from "@/components/profile/shared/profileTypes";
 import { colors, font, radius, space } from "@/theme/tokens";
 
-const DEFAULT_AVATAR = require("@assets/images/default-avatar.png");
 
 interface ChatItem {
   id: string;
@@ -97,13 +96,9 @@ const openChat = (c: { id: string; name: string; avatar: string | null; username
     },
   });
 
-function Avatar({ uri, size = 52 }: { uri: string | null; size?: number }) {
-  return (
-    <Image
-      source={uri ? { uri } : DEFAULT_AVATAR}
-      style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: colors.card }}
-    />
-  );
+/** Profile photo, or the user's initial when there is none (same as search and the profile page). */
+function Avatar({ uri, name, size = 52 }: { uri: string | null; name?: string; size?: number }) {
+  return <UserAvatar uri={uri} name={name} style={{ width: size, height: size, borderRadius: size / 2 }} />;
 }
 
 function SideAction({ icon: Icon, label, onPress, tone }: { icon: LucideIcon; label: string; onPress: () => void; tone: string }) {
@@ -360,7 +355,7 @@ export default function InboxScreen() {
             {isSelected ? <CircleCheck size={22} color={colors.accent} /> : null}
           </View>
         ) : null}
-        <Avatar uri={c.avatar} />
+        <Avatar uri={c.avatar} name={c.name} />
         <View style={styles.rowBody}>
           <View style={styles.rowTop}>
             <Text style={[styles.name, c.unread > 0 && styles.nameUnread]} numberOfLines={1}>
@@ -465,7 +460,7 @@ export default function InboxScreen() {
                 openChat({ id: String(m.chatter_user_id), name, avatar: chat?.avatar ?? null, username: chat?.username })
               }
             >
-              <Avatar uri={chat?.avatar ?? null} size={44} />
+              <Avatar uri={chat?.avatar ?? null} name={name} size={44} />
               <View style={styles.rowBody}>
                 <View style={styles.rowTop}>
                   <Text style={styles.name} numberOfLines={1}>{name}</Text>
@@ -614,7 +609,7 @@ export default function InboxScreen() {
           {menuChat ? (
             <Pressable style={styles.popup} onPress={() => undefined}>
               <View style={styles.popupHead}>
-                <Avatar uri={menuChat.avatar} size={40} />
+                <Avatar uri={menuChat.avatar} name={menuChat.name} size={40} />
                 <Text style={[styles.name, { flex: 1 }]} numberOfLines={1}>{menuChat.name}</Text>
               </View>
               {[
@@ -731,7 +726,7 @@ function NewMessageSheet({ visible, onClose }: { visible: boolean; onClose: () =
               const name = [u.first_name, u.last_name].filter(Boolean).join(" ").trim() || u.username;
               return (
                 <Pressable key={u._id} style={({ pressed }) => [styles.row, pressed && styles.rowPressed]} onPress={() => pick(u)}>
-                  <Avatar uri={resolveMediaUrl(u.profile_picture_url)} size={44} />
+                  <Avatar uri={resolveMediaUrl(u.profile_picture_url)} name={name} size={44} />
                   <View style={styles.rowBody}>
                     <Text style={styles.name} numberOfLines={1}>{name}</Text>
                     {u.username ? <Text style={styles.preview} numberOfLines={1}>@{u.username.replace(/^@+/, "")}</Text> : null}

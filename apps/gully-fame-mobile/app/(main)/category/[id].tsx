@@ -39,7 +39,7 @@ type CategoryComp = {
 };
 type CategoryReel = { id: string; competitionId: string; thumbnail: any; votes: number };
 
-const PLACEHOLDER_IMAGE = require("@assets/images/carousel1.png");
+const PLACEHOLDER_IMAGE = require("@assets/images/media-placeholder.png");
 
 const formatDay = (iso?: string | null) => {
   if (!iso) return "";

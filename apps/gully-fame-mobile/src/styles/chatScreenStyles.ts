@@ -33,7 +33,6 @@ export const chatScreenStyles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: colors.card,
   },
   headerInfo: {
     flex: 1,
@@ -262,7 +261,6 @@ export const chatScreenStyles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: colors.card,
   },
   forwardChatName: {
     flex: 1,

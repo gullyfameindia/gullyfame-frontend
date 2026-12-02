@@ -9,7 +9,6 @@ import {
   Dimensions,
   StatusBar,
   Platform,
-  Image,
   TextInput,
   KeyboardAvoidingView,
   Modal,
@@ -59,6 +58,8 @@ import { chatScreenStyles as styles } from "@/styles/chatScreenStyles";
 import Message from "@/components/ChatMessage/ChatMessage";
 import { Skeleton, SkeletonRoot } from "@/components/Skeleton/Skeleton";
 import { blockUser, reportContent } from "@/utils/moderation";
+import { openUserProfile } from "@/utils/openProfile";
+import UserAvatar from "@/components/UserAvatar";
 import { colors } from "@/theme/tokens";
 
 const getDimensions = () => Dimensions.get("window");
@@ -90,7 +91,7 @@ export default function ChatDetailScreen() {
   const [selectedMessage, setSelectedMessage] = useState<any>(null);
   const [showForwardScreen, setShowForwardScreen] = useState(false);
   const [forwardingMessages, setForwardingMessages] = useState<any[]>([]);
-  const [forwardTargets, setForwardTargets] = useState<{ id: string; name: string; avatar: any }[]>([]);
+  const [forwardTargets, setForwardTargets] = useState<{ id: string; name: string; avatar: string }[]>([]);
   const [selectedForwardChats, setSelectedForwardChats] = useState<string[]>([]);
   const [isMultiSelectMode, setIsMultiSelectMode] = useState(false);
   const [selectedMessages, setSelectedMessages] = useState<Set<string>>(new Set());
@@ -101,9 +102,10 @@ export default function ChatDetailScreen() {
 
   const [loading, setLoading] = useState(true);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [chatUserName, setChatUserName] = useState(name || "User");
+  const [chatUserName, setChatUserName] = useState<string>(typeof name === "string" && name ? name : "User");
   const [chatUserHandle, setChatUserHandle] = useState(String(username || ""));
-  const [chatUserAvatar, setChatUserAvatar] = useState(require("@assets/images/default-avatar.png"));
+  // Photo URL of the person I'm chatting with; empty shows their initial.
+  const [chatUserAvatar, setChatUserAvatar] = useState("");
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   // My own connection to the live-message socket (the backend reports no presence for other people).
@@ -147,7 +149,7 @@ export default function ChatDetailScreen() {
       const displayName = (name as string) || known?.name || fallbackChatName(chatUserId || "");
       setChatUserName(displayName);
       const avatarUrl = (avatar as string) || known?.avatar || "";
-      if (avatarUrl) setChatUserAvatar({ uri: avatarUrl });
+      if (avatarUrl) setChatUserAvatar(avatarUrl);
       if (name || avatar) rememberChatContact(chatUserId, { name: name as string, avatar: avatar as string });
     })();
   }, [chatUserId, name, avatar]);
@@ -155,6 +157,18 @@ export default function ChatDetailScreen() {
   useEffect(() => {
     if (username) setChatUserHandle(String(username));
   }, [username]);
+
+  // Tapping the other person's avatar (header or next to their messages) opens their profile.
+  const canOpenProfile = !!chatUserId && chatUserId !== "new";
+  const openChatUserProfile = useCallback(() => {
+    if (!chatUserId || chatUserId === "new") return;
+    openUserProfile({
+      id: chatUserId,
+      name: chatUserName,
+      username: chatUserHandle.replace(/^@+/, "") || undefined,
+      avatar: chatUserAvatar || undefined,
+    });
+  }, [chatUserId, chatUserName, chatUserHandle, chatUserAvatar]);
 
   // GET /chat/chatDetails returns newest first; the screen shows oldest -> newest.
   const loadMessages = useCallback(async () => {
@@ -400,9 +414,7 @@ export default function ChatDetailScreen() {
             .map((c) => ({
               id: c.chatter_user_id,
               name: c.name || contacts[c.chatter_user_id]?.name || fallbackChatName(c.chatter_user_id),
-              avatar: contacts[c.chatter_user_id]?.avatar
-                ? { uri: contacts[c.chatter_user_id].avatar }
-                : require("@assets/images/default-avatar.png"),
+              avatar: contacts[c.chatter_user_id]?.avatar || "",
             }))
         );
       } catch (error) {
@@ -491,8 +503,16 @@ export default function ChatDetailScreen() {
             >
               <ChevronLeft size={28} color={colors.text} />
             </TouchableOpacity>
-            <View style={styles.headerCenter}>
-              <Image source={chatUserAvatar} style={styles.headerAvatar} />
+            <TouchableOpacity
+              style={styles.headerCenter}
+              activeOpacity={0.7}
+              onPress={openChatUserProfile}
+              disabled={!canOpenProfile}
+              accessibilityRole="button"
+              accessibilityLabel={`Open ${chatUserName}'s profile`}
+              testID="chat-open-profile"
+            >
+              <UserAvatar uri={chatUserAvatar} name={chatUserName} style={styles.headerAvatar} />
               <View style={styles.headerInfo}>
                 <Text style={styles.headerName} numberOfLines={1}>
                   {chatUserName}
@@ -505,7 +525,7 @@ export default function ChatDetailScreen() {
                   </Text>
                 ) : null}
               </View>
-            </View>
+            </TouchableOpacity>
             <TouchableOpacity
               accessibilityRole="button"
               accessibilityLabel="More options"
@@ -565,6 +585,8 @@ export default function ChatDetailScreen() {
                   ) : null}
                   <Message
                     chatUserAvatar={chatUserAvatar}
+                    chatUserName={chatUserName}
+                    onAvatarPress={canOpenProfile ? openChatUserProfile : undefined}
                     isHighlighted={selectedMessage?._id === msg._id && !isMultiSelectMode}
                     isMultiSelectMode={isMultiSelectMode}
                     isSelected={isMultiSelectMode && selectedMessages.has(msg._id)}
@@ -721,7 +743,7 @@ export default function ChatDetailScreen() {
                   accessibilityRole="checkbox"
                   accessibilityState={{ checked: picked }}
                 >
-                  <Image source={item.avatar} style={styles.forwardChatAvatar} />
+                  <UserAvatar uri={item.avatar} name={item.name} style={styles.forwardChatAvatar} />
                   <Text style={styles.forwardChatName} numberOfLines={1}>
                     {item.name}
                   </Text>

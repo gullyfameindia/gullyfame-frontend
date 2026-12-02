@@ -69,7 +69,7 @@ export default function PastCompetitionsScreen() {
                 >
                   <View style={styles.compCardImageWrapper}>
                     <Image 
-                      source={resolveMediaUrl(comp.image) ? { uri: resolveMediaUrl(comp.image)! } : require("@assets/images/trending1.png")} 
+                      source={resolveMediaUrl(comp.image) ? { uri: resolveMediaUrl(comp.image)! } : require("@assets/images/media-placeholder.png")} 
                       style={styles.compCardImageNew} 
                       resizeMode="cover" 
                     />

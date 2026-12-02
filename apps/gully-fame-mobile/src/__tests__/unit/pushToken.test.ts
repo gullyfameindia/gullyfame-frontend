@@ -27,10 +27,8 @@ jest.mock("@react-native-async-storage/async-storage", () => ({
   },
 }));
 
-const mockAlert = jest.fn();
 jest.mock("react-native", () => ({
   Platform: { OS: "android" },
-  Alert: { alert: (...args: unknown[]) => mockAlert(...args) },
 }));
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -40,7 +38,7 @@ const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 beforeEach(() => {
   mockStorage.clear();
-  [mockGetPermissions, mockRequestPermissions, mockGetDeviceToken, mockRegisterDeviceToken, mockAlert].forEach((m) =>
+  [mockGetPermissions, mockRequestPermissions, mockGetDeviceToken, mockRegisterDeviceToken].forEach((m) =>
     m.mockReset()
   );
   mockGetDeviceToken.mockResolvedValue({ data: "fcm-token" });
@@ -84,34 +82,30 @@ describe("registerPushTokenWithBackend", () => {
 });
 
 describe("askForNotificationsOnce", () => {
-  it("explains first, only once, and asks only if the user taps Turn on", async () => {
+  it("says to explain first, only once, and never opens the system dialog itself", async () => {
     mockGetPermissions.mockResolvedValue({ granted: false, canAskAgain: true });
     mockRequestPermissions.mockResolvedValue({ granted: true });
 
-    await push.askForNotificationsOnce();
-    expect(mockAlert).toHaveBeenCalledTimes(1);
+    expect(await push.askForNotificationsOnce()).toBe(true);
     expect(mockRequestPermissions).not.toHaveBeenCalled();
 
-    const buttons = mockAlert.mock.calls[0][2] as { text: string; onPress?: () => void }[];
-    buttons.find((b) => b.text === "Turn on")!.onPress!();
+    // What the popup's "Turn on" button does.
+    await push.registerPushTokenWithBackend({ prompt: true });
     await flush();
     expect(mockRequestPermissions).toHaveBeenCalledTimes(1);
     expect(mockRegisterDeviceToken).toHaveBeenCalledWith("fcm-token", "android");
 
-    await push.askForNotificationsOnce();
-    expect(mockAlert).toHaveBeenCalledTimes(1);
+    expect(await push.askForNotificationsOnce()).toBe(false);
   });
 
   it("registers silently when notifications are already allowed", async () => {
     mockGetPermissions.mockResolvedValue({ granted: true, canAskAgain: true });
-    await push.askForNotificationsOnce();
-    expect(mockAlert).not.toHaveBeenCalled();
+    expect(await push.askForNotificationsOnce()).toBe(false);
     expect(mockRegisterDeviceToken).toHaveBeenCalledTimes(1);
   });
 
   it("stays quiet when Android will no longer show the dialog", async () => {
     mockGetPermissions.mockResolvedValue({ granted: false, canAskAgain: false });
-    await push.askForNotificationsOnce();
-    expect(mockAlert).not.toHaveBeenCalled();
+    expect(await push.askForNotificationsOnce()).toBe(false);
   });
 });

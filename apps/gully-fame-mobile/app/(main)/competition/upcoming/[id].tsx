@@ -173,7 +173,7 @@ export default function UpcomingCompetitionScreen() {
         <View style={styles.compCardContainer}>
           <View style={styles.titleCard}>
             <View style={styles.compCardImageWrapper}>
-              <Image source={resolveMediaUrl(competitionData.image) ? { uri: resolveMediaUrl(competitionData.image)! } : require("@assets/images/trending2.png")} style={styles.titleCardImage} resizeMode="cover" />
+              <Image source={resolveMediaUrl(competitionData.image) ? { uri: resolveMediaUrl(competitionData.image)! } : require("@assets/images/media-placeholder.png")} style={styles.titleCardImage} resizeMode="cover" />
               <LinearGradient colors={["transparent", "rgba(0,0,0,0.6)"]} style={styles.bannerGradient} />
               <View style={styles.upcomingBadge}><Text style={styles.upcomingBadgeText}>Upcoming</Text></View>
             </View>

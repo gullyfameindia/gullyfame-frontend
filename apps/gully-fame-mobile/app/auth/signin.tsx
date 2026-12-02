@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import KeyboardAvoidingScreen from "@/components/KeyboardAvoidingScreen";
-import { StyleSheet, Text, TouchableOpacity, View, Image, ScrollView, Dimensions, Platform, TextInput } from "react-native";
+import { StyleSheet, Text, TouchableOpacity, View, Image, Dimensions, Platform, TextInput } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { SOCIAL_LOGIN_ENABLED } from "@/config/features";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -13,8 +13,9 @@ import { registerPushTokenWithBackend } from "@utils/pushToken";
 import { ActivityIndicator } from "react-native";
 import { saveUserSession } from "@utils/userSession";
 import { useUserRole } from "@/contexts/UserRoleContext";
+import AuthCenteredLayout from "@/components/AuthCenteredLayout";
 
-const { width, height } = Dimensions.get("window");
+const { width } = Dimensions.get("window");
 
 export default function SignIn() {
   const params = useLocalSearchParams();
@@ -84,17 +85,14 @@ export default function SignIn() {
 
   return (
     <KeyboardAvoidingScreen style={styles.container} statusBarColor="#3C2610">
-      <ScrollView
-        style={styles.scrollView}
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
+      <AuthCenteredLayout
+        header={
+          <View style={styles.logoContainer}>
+            <Image source={require("../../assets/images/logo-trimmed.webp")} style={styles.logo} resizeMode="contain" />
+            <Text style={styles.tagline}>Show your talent. Find your fame.</Text>
+          </View>
+        }
       >
-        <View style={styles.logoContainer}>
-          <Image source={require("../../assets/images/logo.webp")} style={styles.logo} resizeMode="contain" />
-          <Text style={styles.tagline}>Show your talent. Find your fame.</Text>
-        </View>
-
         <View style={styles.formContainer}>
           <Text style={styles.title}>Welcome back!</Text>
           <Text style={styles.subtitle}>Sign in to continue your journey</Text>
@@ -220,7 +218,7 @@ export default function SignIn() {
             </TouchableOpacity>
           </View>
         </View>
-      </ScrollView>
+      </AuthCenteredLayout>
     </KeyboardAvoidingScreen>
   );
 }
@@ -240,10 +238,9 @@ const C = {
 // Same dark card look as Create Account (app/auth/createaccount.tsx).
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: C.brown },
-  scrollView: { flex: 1 },
-  scrollContent: { flexGrow: 1, justifyContent: "center", paddingHorizontal: 16, paddingTop: height * 0.025, paddingBottom: 12 },
-  logoContainer: { alignItems: "center", marginBottom: 16 },
-  logo: { width: width * 0.33, height: height * 0.065 },
+  logoContainer: { alignItems: "center" },
+  // Box matches the trimmed logo's aspect ratio (1319x775) so the visible logo fills it exactly and sits centered.
+  logo: { width: width * 0.32, height: (width * 0.32 * 775) / 1319, alignSelf: "center" },
   tagline: { marginTop: 8, color: "#F3D9B1", fontSize: 13, fontFamily: "Inter_500Medium", letterSpacing: 0.3 },
   formContainer: {
     width: "100%",

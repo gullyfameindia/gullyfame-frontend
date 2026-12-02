@@ -1,9 +1,9 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import KeyboardAvoidingScreen from "@/components/KeyboardAvoidingScreen";
+import AuthCenteredLayout from "@/components/AuthCenteredLayout";
 import {
   Dimensions,
   Image,
-  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -39,7 +39,7 @@ try {
 } catch { /* intentionally ignored */
 }
 
-const { width, height } = Dimensions.get("window");
+const { width } = Dimensions.get("window");
 
 export default function CreateAccount() {
   const [fullName, setFullName] = useState("");
@@ -322,11 +322,9 @@ export default function CreateAccount() {
 
   return (
     <KeyboardAvoidingScreen style={styles.container} statusBarColor="#3C2610">
-      <ScrollView
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
+      <AuthCenteredLayout
+        header={<Image source={require("../../assets/images/logo-trimmed.webp")} style={styles.logo} />}
       >
-        <Image source={require("../../assets/images/logo.webp")} style={styles.logo} />
 
         <View style={styles.card}>
           <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}
@@ -676,8 +674,9 @@ export default function CreateAccount() {
             <Text style={styles.footerText}>
               Already have an account? <Text style={styles.footerLink}>Login</Text>
             </Text>
-          </TouchableOpacity>        </View>
-      </ScrollView>
+          </TouchableOpacity>
+        </View>
+      </AuthCenteredLayout>
     </KeyboardAvoidingScreen>
   );
 }
@@ -687,19 +686,12 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "#3C2610",
   },
-  content: {
-    flexGrow: 1,
-    justifyContent: "center",
-    paddingHorizontal: 16,
-    paddingTop: height * 0.025,
-    paddingBottom: 12,
-    alignItems: "center",
-  },
+  // Box matches the trimmed logo's aspect ratio (1319x775) so the visible logo fills it exactly.
   logo: {
-    width: width * 0.33,
-    height: height * 0.065,
+    width: width * 0.32,
+    height: (width * 0.32 * 775) / 1319,
     resizeMode: "contain",
-    marginBottom: 16,
+    alignSelf: "center",
   },
   // Same dark card as the in-app (hamburger menu) pages.
   card: {

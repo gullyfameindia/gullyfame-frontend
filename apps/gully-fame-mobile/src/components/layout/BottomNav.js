@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useEffect } from "react";
 import { router, useFocusEffect } from "expo-router";
 import * as Haptics from "expo-haptics";
 import {
@@ -9,6 +9,7 @@ import {
   Dimensions,
   Platform,
   Image,
+  Keyboard,
 } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { UploadIcon } from "@/icons";
@@ -32,6 +33,24 @@ const tabA11yProps = (tab, isActive) => ({
   accessibilityState: { selected: !!isActive },
 });
 
+// iOS fires "will" events before the keyboard animates, so the nav is gone before anything moves;
+// Android only fires "did" events.
+const KB_SHOW = Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
+const KB_HIDE = Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide";
+
+function useKeyboardOpen() {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const show = Keyboard.addListener(KB_SHOW, () => setOpen(true));
+    const hide = Keyboard.addListener(KB_HIDE, () => setOpen(false));
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
+  return open;
+}
+
 export default function BottomNav({ activeTab, setActiveTab, tabs, onOpenDrawer }) {
   const insets = { bottom: Platform.OS === "ios" ? 20 : 0 };
   const [profileImage, setProfileImage] = useState(null);
@@ -39,6 +58,8 @@ export default function BottomNav({ activeTab, setActiveTab, tabs, onOpenDrawer 
   const [showUpgrade, setShowUpgrade] = useState(false);
   // Known ahead of time so MyFame can open the right profile screen without a lookup.
   const [userRole, setUserRole] = useState(null);
+
+  const keyboardOpen = useKeyboardOpen();
 
   const protectedRoutes = ["Upload", "MyFame"];
 
@@ -145,6 +166,14 @@ export default function BottomNav({ activeTab, setActiveTab, tabs, onOpenDrawer 
     </Text>
   );
 
+  // The nav stays anchored to the screen bottom, where the open keyboard covers it. Without this,
+  // Android's window resize (softwareKeyboardLayoutMode "resize") and screens wrapped in
+  // KeyboardAvoidingView would push it up to sit on top of the keyboard.
+  const upgradeModal = (
+    <UpgradeFanToParticipantModal isVisible={showUpgrade} onClose={() => setShowUpgrade(false)} />
+  );
+  if (keyboardOpen) return upgradeModal;
+
   return (
     <View
       style={[
@@ -217,10 +246,7 @@ export default function BottomNav({ activeTab, setActiveTab, tabs, onOpenDrawer 
           </TouchableOpacity>
         );
       })}
-      <UpgradeFanToParticipantModal
-        isVisible={showUpgrade}
-        onClose={() => setShowUpgrade(false)}
-      />
+      {upgradeModal}
     </View>
   );
 }

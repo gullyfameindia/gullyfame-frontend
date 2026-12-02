@@ -1,4 +1,4 @@
-import { Alert, Platform } from "react-native";
+import { Platform } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Notifications from "expo-notifications";
 import { registerDeviceToken } from "@api/services/userService";
@@ -49,32 +49,34 @@ export async function registerPushTokenWithBackend({ prompt = false }: { prompt?
   }
 }
 
+/** Copy for the in-app "explain first" popup shown before the system permission dialog. */
+export const NOTIFICATION_PROMPT = {
+  title: "Stay in the loop?",
+  message:
+    "Get notified when someone votes, comments, follows you or messages you, and when your competition results are out. You can change this anytime in Settings.",
+  confirmText: "Turn on notifications",
+  cancelText: "Not now",
+} as const;
+
 /**
  * Called once the user is signed in. If notifications are already allowed it
- * just registers the token. Otherwise, the first time only, it explains why
- * the app wants notifications and shows the system dialog if the user agrees.
+ * just registers the token. Otherwise it resolves true the first time only,
+ * meaning the caller should show the explanation popup (NOTIFICATION_PROMPT)
+ * and call registerPushTokenWithBackend({ prompt: true }) if the user agrees.
  */
-export async function askForNotificationsOnce(): Promise<void> {
-  if (Platform.OS !== "android" && Platform.OS !== "ios") return;
+export async function askForNotificationsOnce(): Promise<boolean> {
+  if (Platform.OS !== "android" && Platform.OS !== "ios") return false;
   try {
     const existing = await Notifications.getPermissionsAsync();
     if (existing.granted) {
       await registerPushTokenWithBackend();
-      return;
+      return false;
     }
-    if (!existing.canAskAgain) return;
-    if (await AsyncStorage.getItem(ASKED_KEY)) return;
+    if (!existing.canAskAgain) return false;
+    if (await AsyncStorage.getItem(ASKED_KEY)) return false;
     await AsyncStorage.setItem(ASKED_KEY, "1");
+    return true;
   } catch {
-    return;
+    return false;
   }
-
-  Alert.alert(
-    "Stay in the loop?",
-    "Turn on notifications to hear when someone votes, comments, follows you or sends a message, and when a competition you entered has results. You can change this any time in Settings.",
-    [
-      { text: "Not now", style: "cancel" },
-      { text: "Turn on", onPress: () => { registerPushTokenWithBackend({ prompt: true }); } },
-    ]
-  );
 }

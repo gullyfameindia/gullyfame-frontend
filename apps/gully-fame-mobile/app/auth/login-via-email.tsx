@@ -1,12 +1,12 @@
 import { useState } from "react";
 import KeyboardAvoidingScreen from "@/components/KeyboardAvoidingScreen";
+import AuthCenteredLayout from "@/components/AuthCenteredLayout";
 import {
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
   Image,
-  ScrollView,
   Dimensions,
   Platform,
   TextInput,
@@ -18,7 +18,7 @@ import { SOCIAL_LOGIN_ENABLED } from "@/config/features";
 import { GoogleIcon, InstagramIcon, AppleIcon } from "@/icons";
 import { AUTH_RULES } from "@api/services/authService";
 
-const { width, height } = Dimensions.get("window");
+const { width } = Dimensions.get("window");
 
 export default function LoginViaEmail() {
   const [focus, setFocus] = useState<string | null>(null);
@@ -63,21 +63,17 @@ export default function LoginViaEmail() {
 
   return (
     <KeyboardAvoidingScreen style={styles.container} statusBarColor="#3C2610">
-      <ScrollView
-        style={styles.scrollView}
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
+      <AuthCenteredLayout
+        header={
+          <View style={styles.logoContainer}>
+            <Image
+              source={require("../../assets/images/logo-trimmed.webp")}
+              style={styles.logo}
+              resizeMode="contain"
+            />
+          </View>
+        }
       >
-        {}
-        <View style={styles.logoContainer}>
-          <Image
-            source={require("../../assets/images/logo.webp")}
-            style={styles.logo}
-            resizeMode="contain"
-          />
-        </View>
-
-        {}
         <View style={styles.formContainer}>
           <Text
             style={[
@@ -192,8 +188,9 @@ export default function LoginViaEmail() {
             >
               <Text style={styles.createAccountLink}>Create One</Text>
             </TouchableOpacity>
-          </View>        </View>
-      </ScrollView>
+          </View>
+        </View>
+      </AuthCenteredLayout>
     </KeyboardAvoidingScreen>
   );
 }
@@ -201,10 +198,9 @@ export default function LoginViaEmail() {
 // Same dark card look as Create Account (app/auth/createaccount.tsx).
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#3C2610" },
-  scrollView: { flex: 1 },
-  scrollContent: { flexGrow: 1, justifyContent: "center", paddingHorizontal: 16, paddingTop: height * 0.025, paddingBottom: 12 },
-  logoContainer: { alignItems: "center", marginBottom: 16 },
-  logo: { width: width * 0.33, height: height * 0.065 },
+  logoContainer: { alignItems: "center" },
+  // Box matches the trimmed logo's aspect ratio (1319x775) so the visible logo fills it exactly.
+  logo: { width: width * 0.32, height: (width * 0.32 * 775) / 1319 },
   formContainer: {
     width: "100%",
     backgroundColor: "#1A1A1A",

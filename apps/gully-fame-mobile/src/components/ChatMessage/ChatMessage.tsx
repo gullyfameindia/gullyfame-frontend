@@ -1,5 +1,6 @@
 import React from "react";
-import { View, TouchableOpacity, Text, Image, Dimensions } from "react-native";
+import { View, TouchableOpacity, Text, Dimensions } from "react-native";
+import UserAvatar from "@/components/UserAvatar";
 import { Check, CheckCheck, CornerUpRight } from "lucide-react-native";
 import { chatMessageStyles as styles } from "./styles";
 import { type ChatMessage as ChatMessageAPIData } from "@/api/services/chatService";
@@ -20,7 +21,12 @@ interface ChatMessageProps {
   isHighlighted: boolean;
   reactions: string[];
   isSent: boolean;
-  chatUserAvatar: any;
+  /** The other person's photo URL; empty shows their initial. */
+  chatUserAvatar: string;
+  /** The other person's name, for the initial and the accessibility label. */
+  chatUserName: string;
+  /** Opens the other person's profile when their avatar is tapped. */
+  onAvatarPress?: () => void;
   onPress: (msgId: string) => void;
   onLongPress: (msg: ChatMessageAPIData, event: any) => void;
   isMultiSelectMode: boolean;
@@ -36,6 +42,8 @@ function ChatMessage({
   isMultiSelectMode,
   isSent,
   chatUserAvatar,
+  chatUserName,
+  onAvatarPress,
   onPress,
   onLongPress,
   showAvatar = true,
@@ -75,7 +83,16 @@ function ChatMessage({
 
         {!isSent &&
           (showAvatar ? (
-            <Image source={chatUserAvatar} style={styles.messageAvatar} />
+            <TouchableOpacity
+              activeOpacity={0.7}
+              onPress={onAvatarPress}
+              // While selecting messages, taps are for selecting, not navigating.
+              disabled={!onAvatarPress || isMultiSelectMode}
+              accessibilityRole="button"
+              accessibilityLabel={`Open ${chatUserName}'s profile`}
+            >
+              <UserAvatar uri={chatUserAvatar} name={chatUserName} style={styles.messageAvatar} />
+            </TouchableOpacity>
           ) : (
             <View style={styles.avatarSpacer} />
           ))}

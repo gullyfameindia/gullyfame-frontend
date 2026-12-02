@@ -14,6 +14,7 @@ import {
   Platform,
   Text,
   ScrollView,
+  Keyboard,
   } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
@@ -22,7 +23,8 @@ import {
 } from "react-native-safe-area-context";
 import BottomNav from "@components/layout/BottomNav";
 import DrawerMenu from "@components/layout/DrawerMenu";
-import { HomeIconSVG, ReelIconSVG, SearchIconSVG, UserIconSVG, BackIcon, FilterIcon, MicIcon, PlayIcon } from "@/icons";
+import UserAvatar from "@/components/UserAvatar";
+import { HomeIconSVG, ReelIconSVG, SearchIconSVG, UserIconSVG, BackIcon, FilterIcon, PlayIcon } from "@/icons";
 import { formatCount } from "@/utils/mediaUrl";
 import {
   scale,
@@ -71,6 +73,45 @@ const COLORS = {
 };
 const THEME_COLOR = COLORS.accent;
 
+type RecentItem =
+  | { type: "query"; text: string }
+  | { type: "user"; id: string; username: string; name?: string; avatar?: string; followers?: number };
+
+const HISTORY_KEY = "searchHistory";
+const HISTORY_LIMIT = 20;
+const RECENT_COLLAPSED = 8;
+
+const recentKey = (item: RecentItem) =>
+  item.type === "user" ? `user:${item.id}` : `query:${item.text.trim().toLowerCase()}`;
+
+// Older builds stored plain strings, one per keystroke ("A", "Adm", "Admi", "Admin").
+// Keep each legacy string only if no other entry extends it.
+const normalizeHistory = (raw: any): RecentItem[] => {
+  if (!Array.isArray(raw)) return [];
+  const items: RecentItem[] = raw
+    .map((entry: any): RecentItem | null => {
+      if (typeof entry === "string") return entry.trim() ? { type: "query", text: entry.trim() } : null;
+      if (entry?.type === "query" && typeof entry.text === "string" && entry.text.trim()) return entry;
+      if (entry?.type === "user" && entry.id && entry.username) return entry;
+      return null;
+    })
+    .filter(Boolean) as RecentItem[];
+  const queries = items.filter((i) => i.type === "query").map((i) => (i as any).text.toLowerCase());
+  const seen = new Set<string>();
+  return items
+    .filter((i) => {
+      if (i.type === "query") {
+        const t = i.text.toLowerCase();
+        if (queries.some((q) => q !== t && q.startsWith(t))) return false;
+      }
+      const k = recentKey(i);
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    })
+    .slice(0, HISTORY_LIMIT);
+};
+
 const EMPTY_RESULTS = {
   top_users: [],
   top_competitions: [],
@@ -89,7 +130,7 @@ const fetchTypedPage = (type: string, q: string, page: number): Promise<SearchPa
 
 const safeImageSource = (uri: any) => {
   if (!uri || uri.endsWith(".mp4")) {
-    return require("@assets/images/trending1.png");
+    return require("@assets/images/media-placeholder.png");
   }
   return { uri };
 };
@@ -112,7 +153,11 @@ export default function SearchScreen() {
   // Only the newest search may write results; an older slow response is dropped.
   const searchRequestRef = useRef(0);
   const loadingMoreRef = useRef(false);
-  const [searchHistory, setSearchHistory] = useState<string[]>([]);
+  const [searchHistory, setSearchHistory] = useState<RecentItem[]>([]);
+  const [showAllRecent, setShowAllRecent] = useState(false);
+  // Recent searches are shown only while the search field is focused.
+  const [isSearchFocused, setIsSearchFocused] = useState(false);
+  const searchInputRef = useRef<TextInput>(null);
   const [searchResults, setSearchResults] = useState<any>(EMPTY_RESULTS);
   const [searchError, setSearchError] = useState("");
   const [loadingMore, setLoadingMore] = useState(false);
@@ -154,9 +199,11 @@ export default function SearchScreen() {
   useEffect(() => {
     const loadSearchHistory = async () => {
       try {
-        const history = await AsyncStorage.getItem("searchHistory");
+        const history = await AsyncStorage.getItem(HISTORY_KEY);
         if (history) {
-          setSearchHistory(JSON.parse(history));
+          const cleaned = normalizeHistory(JSON.parse(history));
+          setSearchHistory(cleaned);
+          AsyncStorage.setItem(HISTORY_KEY, JSON.stringify(cleaned)).catch(() => undefined);
         }
       } catch { /* intentionally ignored */
       }
@@ -180,21 +227,70 @@ export default function SearchScreen() {
     };
   }, []);
 
-  // Save search query to history when user performs a search
-  const addToSearchHistory = useCallback(async (query: string) => {
-    if (!query.trim()) return;
-    
-    try {
-      setSearchHistory((prev) => {
-        // Remove if already exists, then add to front
-        const filtered = prev.filter((item) => item !== query);
-        const updated = [query, ...filtered].slice(0, 10); // Keep last 10
-        AsyncStorage.setItem("searchHistory", JSON.stringify(updated)).catch(() => undefined);
-        return updated;
-      });
-    } catch { /* intentionally ignored */
-    }
+  const persistHistory = useCallback((updated: RecentItem[]) => {
+    AsyncStorage.setItem(HISTORY_KEY, JSON.stringify(updated)).catch(() => undefined);
   }, []);
+
+  // Saved only on a committed search (keyboard submit, or opening a result), never per keystroke.
+  const addToSearchHistory = useCallback((item: RecentItem) => {
+    if (item.type === "query" && !item.text.trim()) return;
+    setSearchHistory((prev) => {
+      const key = recentKey(item);
+      const updated = [item, ...prev.filter((p) => recentKey(p) !== key)].slice(0, HISTORY_LIMIT);
+      persistHistory(updated);
+      return updated;
+    });
+  }, [persistHistory]);
+
+  const addQueryToHistory = useCallback(() => {
+    const q = searchQuery.trim();
+    if (q) addToSearchHistory({ type: "query", text: q });
+  }, [searchQuery, addToSearchHistory]);
+
+  const openUserFromSearch = useCallback((user: any) => {
+    addToSearchHistory({
+      type: "user",
+      id: user._id,
+      username: user.username,
+      name: [user.first_name, user.last_name].filter(Boolean).join(" ") || undefined,
+      avatar: user.profile_picture_url,
+      followers: typeof user.followers_count === "number" ? user.followers_count : undefined,
+    });
+    openUserProfile({
+      id: user._id,
+      firstName: user.first_name,
+      lastName: user.last_name,
+      username: user.username,
+      avatar: user.profile_picture_url,
+    });
+  }, [addToSearchHistory]);
+
+  const removeRecent = useCallback((item: RecentItem) => {
+    setSearchHistory((prev) => {
+      const updated = prev.filter((p) => recentKey(p) !== recentKey(item));
+      persistHistory(updated);
+      return updated;
+    });
+  }, [persistHistory]);
+
+  // Clears the query and keeps the field focused so the user can keep typing.
+  const clearSearchQuery = useCallback(() => {
+    setSearchQuery("");
+    searchInputRef.current?.focus();
+  }, []);
+
+  // Android's back button closes the keyboard without blurring the field; blur it so the recent list
+  // (which depends on focus) hides when the keyboard goes away.
+  useEffect(() => {
+    const sub = Keyboard.addListener("keyboardDidHide", () => searchInputRef.current?.blur());
+    return () => sub.remove();
+  }, []);
+
+  const clearRecent = useCallback(() => {
+    setSearchHistory([]);
+    setShowAllRecent(false);
+    persistHistory([]);
+  }, [persistHistory]);
 
   const [, setScreenDimensions] = useState(
     getScreenDimensions(),
@@ -242,9 +338,6 @@ export default function SearchScreen() {
       return;
     }
 
-    // Add to search history when search starts
-    addToSearchHistory(searchQuery);
-
     // Set loading state immediately
     setIsLoading(true);
 
@@ -271,7 +364,7 @@ export default function SearchScreen() {
         if (requestId === searchRequestRef.current) setIsLoading(false);
       }
     }, 400);
-  }, [searchQuery, activeSearchType, addToSearchHistory]);
+  }, [searchQuery, activeSearchType]);
 
   // The 12 talent categories, linked to the backend id when a name matches (same rule as the home carousel).
   const suggestedCategories = useMemo(
@@ -295,6 +388,9 @@ export default function SearchScreen() {
   ];
 
   return (
+    // BottomNav sits outside KeyboardAvoidingScreen so the keyboard never pushes it up; it stays
+    // anchored to the bottom of the screen (see BottomNav for the keyboard handling).
+    <View style={styles.container}>
     <KeyboardAvoidingScreen>
     <SafeAreaView style={styles.container} edges={[]}>
       {}
@@ -320,19 +416,31 @@ export default function SearchScreen() {
               <SearchIconSVG color="#999" />
             </View>
             <TextInput
+              ref={searchInputRef}
               style={styles.searchInput}
-              placeholder="Search creators, videos, sounds..."
+              placeholder="Search here..."
               testID="search-input"
               placeholderTextColor="#999"
               value={searchQuery}
               onChangeText={setSearchQuery}
+              onFocus={() => setIsSearchFocused(true)}
+              onBlur={() => setIsSearchFocused(false)}
               returnKeyType="search"
-              onSubmitEditing={() => {
-              }}
+              onSubmitEditing={addQueryToHistory}
+              numberOfLines={1}
             />
-            <View style={styles.micWrap}>
-              <MicIcon />
-            </View>
+            {searchQuery.length > 0 ? (
+              <TouchableOpacity
+                onPress={clearSearchQuery}
+                style={styles.clearButton}
+                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                accessibilityRole="button"
+                accessibilityLabel="Clear search"
+                testID="search-clear"
+              >
+                <MaterialCommunityIcons name="close-circle" size={scale(18)} color="#999" />
+              </TouchableOpacity>
+            ) : null}
           </View>
           <TouchableOpacity
             onPress={() => setShowFilters((v) => !v)}
@@ -385,44 +493,83 @@ export default function SearchScreen() {
           style={styles.mainContent}
           contentContainerStyle={{ paddingBottom: bottomNavHeight }}
           showsVerticalScrollIndicator={false}
+          // Taps on the recent list must reach their buttons instead of first dismissing the keyboard
+          // (which would blur the field and hide the list before the tap lands).
+          keyboardShouldPersistTaps="handled"
         >
-          {searchHistory.length > 0 ? (
-          <View style={{ paddingHorizontal: scale(12) }}>
-          <Text style={[styles.sectionTitle, { marginTop: scale(16) }]}>
-            Recent Searches
-          </Text>
-          <View style={{ gap: scaleVertical(8) }}>
-            {searchHistory.map((query, index) => (
+          {isSearchFocused && searchHistory.length > 0 ? (
+          <View style={styles.recentBlock}>
+            <View style={styles.recentHeader}>
+              <Text style={styles.recentHeading}>Recent</Text>
               <TouchableOpacity
-                key={`${query}-${index}`}
-                onPress={() => setSearchQuery(query)}
-                style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  paddingVertical: scaleVertical(12),
-                  paddingHorizontal: scale(12),
-                  backgroundColor: COLORS.surface,
-                  borderRadius: scale(8),
-                }}
+                onPress={() =>
+                  searchHistory.length > RECENT_COLLAPSED && !showAllRecent
+                    ? setShowAllRecent(true)
+                    : clearRecent()
+                }
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                accessibilityRole="button"
               >
-                <Text style={{ color: COLORS.text, flex: 1, fontSize: getFontSize(14) }}>
-                  {query}
+                <Text style={styles.recentAction}>
+                  {searchHistory.length > RECENT_COLLAPSED && !showAllRecent ? "See all" : "Clear all"}
                 </Text>
-                <TouchableOpacity
-                  onPress={async () => {
-                    const updated = searchHistory.filter((_, i) => i !== index);
-                    setSearchHistory(updated);
-                    await AsyncStorage.setItem("searchHistory", JSON.stringify(updated)).catch(
-                      (err) => undefined
-                    );
-                  }}
-                  style={{ padding: scale(8) }}
-                >
-                  <Text style={{ color: COLORS.textMuted, fontSize: getFontSize(12) }}>✕</Text>
-                </TouchableOpacity>
               </TouchableOpacity>
-            ))}
-          </View>
+            </View>
+            {(showAllRecent ? searchHistory : searchHistory.slice(0, RECENT_COLLAPSED)).map((item) => {
+              const isUser = item.type === "user";
+              const title = isUser ? item.username : item.text;
+              const subtitle = isUser
+                ? [item.name, typeof item.followers === "number" ? `${formatCount(item.followers)} followers` : null]
+                    .filter(Boolean)
+                    .join(" • ")
+                : "";
+              return (
+                <TouchableOpacity
+                  key={recentKey(item)}
+                  activeOpacity={0.7}
+                  style={styles.recentRow}
+                  accessibilityRole="button"
+                  accessibilityLabel={isUser ? `Open ${title}` : `Search ${title}`}
+                  onPress={() => {
+                    if (item.type === "user") {
+                      openUserFromSearch({
+                        _id: item.id,
+                        username: item.username,
+                        first_name: item.name,
+                        profile_picture_url: item.avatar,
+                        followers_count: item.followers,
+                      });
+                    } else {
+                      setSearchQuery(item.text);
+                      addToSearchHistory(item);
+                      Keyboard.dismiss();
+                    }
+                  }}
+                >
+                  {isUser ? (
+                    <UserAvatar uri={item.avatar} name={item.username} style={styles.recentAvatar} />
+                  ) : (
+                    <View style={styles.recentIconCircle}>
+                      <MaterialCommunityIcons name="clock-outline" size={scale(26)} color={COLORS.text} />
+                    </View>
+                  )}
+                  <View style={styles.recentInfo}>
+                    <Text style={styles.recentTitle} numberOfLines={1}>{title}</Text>
+                    {subtitle ? (
+                      <Text style={styles.recentSub} numberOfLines={1}>{subtitle}</Text>
+                    ) : null}
+                  </View>
+                  <TouchableOpacity
+                    onPress={() => removeRecent(item)}
+                    hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                    style={styles.recentRemove}
+                    accessibilityLabel={`Remove ${title} from recent`}
+                  >
+                    <MaterialCommunityIcons name="close" size={scale(20)} color={COLORS.textMuted} />
+                  </TouchableOpacity>
+                </TouchableOpacity>
+              );
+            })}
           </View>
           ) : null}
 
@@ -543,7 +690,7 @@ export default function SearchScreen() {
                       <TouchableOpacity
                         key={comp._id}
                         activeOpacity={0.9}
-                        onPress={() => openCompetition(comp._id, comp.status)}
+                        onPress={() => { addQueryToHistory(); openCompetition(comp._id, comp.status); }}
                         style={styles.suggestCard}
                       >
                         <Image
@@ -572,18 +719,11 @@ export default function SearchScreen() {
                       <TouchableOpacity
                         key={user._id}
                         style={styles.topUserCard}
-                        onPress={() => {
-                          openUserProfile({
-                            id: user._id,
-                            firstName: user.first_name,
-                            lastName: user.last_name,
-                            username: user.username,
-                            avatar: user.profile_picture_url,
-                          });
-                        }}
+                        onPress={() => openUserFromSearch(user)}
                       >
-                        <Image
-                          source={safeImageSource(user.profile_picture_url)}
+                        <UserAvatar
+                          uri={user.profile_picture_url}
+                          name={user.username}
                           style={styles.topUserAvatar}
                         />
                         <Text style={styles.topUserName} numberOfLines={1}>
@@ -618,6 +758,7 @@ export default function SearchScreen() {
                           accessibilityLabel="Open reel"
                           style={styles.trendCard}
                           onPress={() => {
+                            addQueryToHistory();
                             router.push({ pathname: "/(main)/reel", params: { startReelId: item._id } } as any);
                           }}
                         >
@@ -652,18 +793,11 @@ export default function SearchScreen() {
               renderItem={({ item }) => (
                 <TouchableOpacity 
                   style={styles.userListItem}
-                  onPress={() => {
-                    openUserProfile({
-                      id: item._id,
-                      firstName: item.first_name,
-                      lastName: item.last_name,
-                      username: item.username,
-                      avatar: item.profile_picture_url,
-                    });
-                  }}
+                  onPress={() => openUserFromSearch(item)}
                 >
-                  <Image
-                    source={safeImageSource(item.profile_picture_url)}
+                  <UserAvatar
+                    uri={item.profile_picture_url}
+                    name={item.username}
                     style={styles.userListAvatar}
                   />
                   <View style={styles.userListInfo}>
@@ -702,7 +836,7 @@ export default function SearchScreen() {
                 paddingTop: spacing.sm,
               }}
               renderItem={({ item }) => (
-                <TouchableOpacity style={styles.compCard} activeOpacity={0.9} onPress={() => openCompetition(item._id, item.status)}>
+                <TouchableOpacity style={styles.compCard} activeOpacity={0.9} onPress={() => { addQueryToHistory(); openCompetition(item._id, item.status); }}>
                   <Image
                     source={safeImageSource(item.image)}
                     style={styles.compImage}
@@ -749,7 +883,9 @@ export default function SearchScreen() {
         </View>
       )}
 
-      {}
+    </SafeAreaView>
+    </KeyboardAvoidingScreen>
+
       <BottomNav
         activeTab={activeTab}
         setActiveTab={setActiveTab}
@@ -757,13 +893,11 @@ export default function SearchScreen() {
         onOpenDrawer={() => setDrawerVisible(true)}
       />
 
-      {}
       <DrawerMenu
         visible={drawerVisible}
         onClose={() => setDrawerVisible(false)}
       />
-    </SafeAreaView>
-    </KeyboardAvoidingScreen>
+    </View>
   );
 }
 
@@ -792,9 +926,18 @@ const styles = StyleSheet.create({
   },
   searchInput: {
     flex: 1,
+    alignSelf: "stretch",
     fontSize: getFontSize(14),
     color: COLORS.text,
     padding: 0,
+    // Keeps text and placeholder vertically centred on Android (no extra font padding) and iOS.
+    textAlignVertical: "center",
+    includeFontPadding: false,
+  },
+  clearButton: {
+    marginLeft: scale(8),
+    justifyContent: "center",
+    alignItems: "center",
   },
   pillsWrapper: {
     marginTop: scale(4),
@@ -844,9 +987,6 @@ const styles = StyleSheet.create({
   searchBarInRow: {
     flex: 1,
     marginBottom: 0,
-  },
-  micWrap: {
-    marginLeft: scale(8),
   },
   sectionBlock: {
     marginTop: scale(18),
@@ -949,6 +1089,65 @@ const styles = StyleSheet.create({
     color: COLORS.text,
     fontSize: getFontSize(14),
     fontWeight: "700",
+  },
+  recentBlock: {
+    paddingTop: scale(12),
+  },
+  recentHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: scale(16),
+    paddingBottom: scale(8),
+  },
+  recentHeading: {
+    color: COLORS.text,
+    fontSize: getFontSize(16),
+    fontWeight: "700",
+  },
+  recentAction: {
+    color: COLORS.accent,
+    fontSize: getFontSize(14),
+    fontWeight: "600",
+  },
+  recentRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: scale(16),
+    paddingVertical: scale(8),
+  },
+  recentAvatar: {
+    width: scale(54),
+    height: scale(54),
+    borderRadius: scale(27),
+  },
+  recentIconCircle: {
+    width: scale(54),
+    height: scale(54),
+    borderRadius: scale(27),
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  recentInfo: {
+    flex: 1,
+    marginLeft: scale(14),
+    justifyContent: "center",
+  },
+  recentTitle: {
+    color: COLORS.text,
+    fontSize: getFontSize(15),
+    fontWeight: "600",
+  },
+  recentSub: {
+    color: COLORS.textMuted,
+    fontSize: getFontSize(13),
+    marginTop: scale(2),
+  },
+  recentRemove: {
+    padding: scale(6),
+    marginLeft: scale(8),
   },
   sectionTitle: {
     color: COLORS.text,

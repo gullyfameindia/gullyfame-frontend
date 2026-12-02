@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { safeIdParam } from "@/utils/routeParams";
 import { Stack, router } from 'expo-router';
 import { setupNotificationListeners } from '@/api/services/notificationIntegrationService';
-import { askForNotificationsOnce } from '@/utils/pushToken';
+import { askForNotificationsOnce, registerPushTokenWithBackend, NOTIFICATION_PROMPT } from '@/utils/pushToken';
+import ConfirmPopup from '@/components/ui/ConfirmPopup';
 import { socketChatService } from '@/api/services/socketChatService';
 import { getAuthToken } from "@/api/client";
 import { openCompetition } from "@/utils/openCompetition";
@@ -20,6 +21,7 @@ const openFromPush = (data: Record<string, any> | undefined) => {
 
 export default function MainLayout() {
   const [isReady, setIsReady] = useState(false);
+  const [showNotifPrompt, setShowNotifPrompt] = useState(false);
 
   useEffect(() => {
     let unsubscribe: (() => void) | undefined;
@@ -27,7 +29,9 @@ export default function MainLayout() {
       try {
         if (await getAuthToken()) {
           // Explain first, then ask (once) for notification permission, now that the user is signed in.
-          setTimeout(() => { askForNotificationsOnce(); }, 1500);
+          setTimeout(async () => {
+            if (await askForNotificationsOnce()) setShowNotifPrompt(true);
+          }, 1500);
           socketChatService.connect();
           unsubscribe = setupNotificationListeners(undefined, (content) => openFromPush(content.data as any));
         }
@@ -43,6 +47,19 @@ export default function MainLayout() {
   return (
     <>
     <ReportHost />
+    <ConfirmPopup
+      visible={showNotifPrompt}
+      icon="notifications-outline"
+      title={NOTIFICATION_PROMPT.title}
+      message={NOTIFICATION_PROMPT.message}
+      confirmText={NOTIFICATION_PROMPT.confirmText}
+      cancelText={NOTIFICATION_PROMPT.cancelText}
+      onConfirm={() => {
+        setShowNotifPrompt(false);
+        registerPushTokenWithBackend({ prompt: true });
+      }}
+      onCancel={() => setShowNotifPrompt(false)}
+    />
     <Stack
       screenOptions={{
         headerShown: false,

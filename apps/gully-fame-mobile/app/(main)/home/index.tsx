@@ -213,7 +213,7 @@ export default function GullyFameHome() {
   const liveCompetitionsFull = useMemo(
     () =>
       liveCompetitions.map((comp) => ({
-        defaultThumbnailImage: require("@assets/images/trending_reel2.png"),
+        defaultThumbnailImage: require("@assets/images/media-placeholder.png"),
         people: convertToFormattedString(Number(comp.participants ?? 0)),
         endDate: comp.endDate ? String(comp.endDate) : "",
         prize: convertToFormattedPrize(comp.prize),
@@ -225,7 +225,7 @@ export default function GullyFameHome() {
   const pastCompetitionsFull = useMemo(
     () =>
       pastCompetitions.map((comp) => ({
-        defaultThumbnailImage: require("@assets/images/trending_reel2.png"),
+        defaultThumbnailImage: require("@assets/images/media-placeholder.png"),
         ...comp,
       })),
     [pastCompetitions]
@@ -234,7 +234,7 @@ export default function GullyFameHome() {
   const upcomingCompetitionsFull = useMemo(
     () =>
       upcomingCompetitions.map((comp) => ({
-        defaultThumbnailImage: require("@assets/images/trending_reel2.png"),
+        defaultThumbnailImage: require("@assets/images/media-placeholder.png"),
         ...comp,
       })),
     [upcomingCompetitions]
@@ -511,7 +511,7 @@ export default function GullyFameHome() {
                       <SafeImage
                         style={styles.trendingReelImage}
                         imageUrl={resolveMediaUrl(reel.image) || undefined}
-                        defaultImage={require("@assets/images/trending_reel2.png")}
+                        defaultImage={require("@assets/images/media-placeholder.png")}
                         resizeMode="cover"
                       />
                     </TouchableOpacity>
@@ -988,7 +988,7 @@ export default function GullyFameHome() {
                   <SafeImage
                     style={styles.hallOfFameImage}
                     imageUrl={resolveMediaUrl(competitor.image) || undefined}
-                    defaultImage={require("@assets/images/trending_reel2.png")}
+                    defaultImage={require("@assets/images/media-placeholder.png")}
                   />
                   <Text style={styles.hallOfFameName} numberOfLines={1}>
                     {competitor.name}

@@ -47,7 +47,6 @@ export const chatMessageStyles = StyleSheet.create({
     width: 26,
     height: 26,
     borderRadius: 13,
-    backgroundColor: colors.card,
   },
   /** Keeps received bubbles lined up when the avatar is hidden (same sender in a row). */
   avatarSpacer: {
