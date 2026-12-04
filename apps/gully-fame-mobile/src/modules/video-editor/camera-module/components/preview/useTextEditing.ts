@@ -13,7 +13,11 @@ export function useTextEditing(startTime = 0) {
   const texts = useAppSelector((state) => state.editor.texts);
   const [editor, setEditor] = useState<{ id: string | null; draft: TextDraft } | null>(null);
 
-  const openNew = useCallback(() => setEditor({ id: null, draft: NEW_DRAFT }), []);
+  /** Opens the text editor for a new item; `text` pre-fills it (used by the editor's Paste). */
+  const openNew = useCallback(
+    (text?: string) => setEditor({ id: null, draft: typeof text === "string" ? { ...NEW_DRAFT, text } : NEW_DRAFT }),
+    []
+  );
 
   const openEdit = useCallback(
     (id: string) => {

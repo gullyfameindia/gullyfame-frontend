@@ -10,6 +10,7 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { listSoundFX, searchSoundFX } from "@/api/services/soundFXService";
+import { createAudioPlayer, type AudioPlayer } from "expo-audio";
 import { SkeletonList } from "@/components/Skeleton/Skeleton";
 
 interface SoundEffect {
@@ -32,8 +33,6 @@ interface SoundFXToolPanelProps {
   currentTime: number;
 }
 
-// Predefined sound effects (fallback if API returns empty)
-
 const CATEGORIES = ["All", "Transitions", "UI", "Impact", "Notifications"];
 
 export default function SoundFXToolPanel({
@@ -47,17 +46,28 @@ export default function SoundFXToolPanel({
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [previewingId, setPreviewingId] = useState<string | null>(null);
-  const [sound, setSound] = useState<any>(null);
+  // One preview player at a time (expo-audio); released when the panel closes.
+  const playerRef = useRef<AudioPlayer | null>(null);
+  const stopPreview = () => {
+    try {
+      playerRef.current?.pause();
+      playerRef.current?.release();
+    } catch { /* already released */
+    }
+    playerRef.current = null;
+    setPreviewingId(null);
+  };
+  useEffect(() => () => {
+    try {
+      playerRef.current?.release();
+    } catch { /* already released */
+    }
+  }, []);
   // Only the newest request may update state (category/search changes can overlap).
   const latestRequest = useRef(0);
 
   useEffect(() => {
     fetchSoundEffects();
-    return () => {
-      if (sound && sound.unloadAsync) {
-        sound.unloadAsync();
-      }
-    };
   // Category changes fetch immediately; search is debounced in the effect below. fetch* is
   // re-created each render, so it is deliberately not a dependency (it would loop).
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -130,66 +140,35 @@ export default function SoundFXToolPanel({
     return matchesSearch && matchesCategory;
   });
 
-  const handlePreview = async (sfx: SoundEffect) => {
+  const handlePreview = (sfx: SoundEffect) => {
+    const wasPlaying = previewingId === sfx._id;
+    stopPreview();
+    if (wasPlaying) return;
+    if (!sfx.url) {
+      Alert.alert("Can't play this sound", "This sound effect has no audio file.");
+      return;
+    }
     try {
-      if (sound && sound.unloadAsync) {
-        await sound.unloadAsync();
-        setSound(null);
-      }
-
-      if (previewingId === sfx._id) {
-        setPreviewingId(null);
-      } else {
-        // Try to load audio preview, but gracefully fail
-        let Audio;
-        try {
-          Audio = require('expo-audio').Audio;
-        } catch {
-          Alert.alert("Info", "Audio preview not available in this build. Added to timeline instead.");
-          onAddSoundFX({
-            id: sfx._id,
-            name: sfx.name,
-            url: sfx.url,
-            duration: sfx.duration,
-          });
-          return;
-        }
-        
-        if (Audio && Audio.Sound && Audio.Sound.createAsync) {
-          try {
-            const { sound: newSound } = await Audio.Sound.createAsync(
-              { uri: sfx.url },
-              { shouldPlay: true, volume: 0.8 }
-            );
-            setSound(newSound);
-            setPreviewingId(sfx._id);
-
-            newSound.setOnPlaybackStatusUpdate((status: any) => {
-              if (status.isLoaded && status.didJustFinish) {
-                setPreviewingId(null);
-              }
-            });
-          } catch {
-            Alert.alert("Error", "Failed to play audio preview");
-          }
-        } else {
-          Alert.alert("Info", "Audio preview not available");
-        }
-      }
+      const player = createAudioPlayer({ uri: sfx.url });
+      player.volume = 0.8;
+      player.addListener("playbackStatusUpdate", (status) => {
+        if (status.didJustFinish && playerRef.current === player) stopPreview();
+      });
+      playerRef.current = player;
+      setPreviewingId(sfx._id);
+      player.play();
     } catch {
-      Alert.alert("Error", "Failed to preview sound effect");
+      stopPreview();
+      Alert.alert("Can't play this sound", "Please check your internet connection and try again.");
     }
   };
 
-  const handleAddSoundFX = async (sfx: SoundEffect) => {
-    if (sound) {
-      if (sound.unloadAsync) {
-        await sound.unloadAsync();
-      }
-      setSound(null);
-      setPreviewingId(null);
+  const handleAddSoundFX = (sfx: SoundEffect) => {
+    stopPreview();
+    if (!sfx.url) {
+      Alert.alert("Can't add this sound", "This sound effect has no audio file.");
+      return;
     }
-
     onAddSoundFX({
       id: sfx._id,
       name: sfx.name,

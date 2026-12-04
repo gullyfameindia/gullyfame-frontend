@@ -60,6 +60,7 @@ import {
 import { apiGet, getErrorMessage } from "@api/client";
 import { sendMessage } from "@api/services/chatService";
 import { showToast, toastError, toastSuccess } from "@/components/ui/Toast";
+import InfoPopup from "@/components/ui/InfoPopup";
 import { blockUser, getBlockedUserIds, reportContent } from "@/utils/moderation";
 import {
   HomeIconSVG,
@@ -87,6 +88,7 @@ import {
   Star,
   Trophy,
 } from "lucide-react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { saveDownload } from "@/services/downloadsStore";
 import UserAvatar from "@/components/UserAvatar";
 import { Skeleton, SkeletonList, SkeletonReel } from "@/components/Skeleton/Skeleton";
@@ -743,6 +745,8 @@ export default function GullyReelScreen() {
   // The star button is "Vote": POST /reels/:id/action { action_type: "vote" }.
   // The backend only accepts votes on entries in a LIVE competition.
   const voteInFlight = useRef<Set<number>>(new Set());
+  // Shown when the server refuses a vote because the account is too new.
+  const [voteBlockedMessage, setVoteBlockedMessage] = useState<string | null>(null);
   const handleLike = useCallback(
     async (id: number) => {
       const targetReel = reels.find((r) => r.id === id);
@@ -785,7 +789,13 @@ export default function GullyReelScreen() {
         );
       } catch (error) {
         setReels((prev) => prev.map((reel) => (reel.id === id ? targetReel : reel)));
-        toastError(getErrorMessage(error));
+        setShowVotePopup(null);
+        const message = getErrorMessage(error);
+        if (/new account|account.*(days|old|new)|days.*vote/i.test(message)) {
+          setVoteBlockedMessage(message);
+        } else {
+          toastError(message);
+        }
       } finally {
         voteInFlight.current.delete(id);
       }
@@ -1347,6 +1357,19 @@ export default function GullyReelScreen() {
                     <Text style={styles.competitionTagText} numberOfLines={1}>
                       {reel.competition.title || "Competition entry"}
                     </Text>
+                  </TouchableOpacity>
+                ) : null}
+
+                {reel.ctaLink?.url ? (
+                  <TouchableOpacity
+                    style={styles.ctaButton}
+                    onPress={() => Linking.openURL(reel.ctaLink.url).catch(() => toastError("Couldn't open this link"))}
+                    accessibilityRole="link"
+                    accessibilityLabel={`${reel.ctaLink.label}: ${reel.ctaLink.url}`}
+                  >
+                    <Ionicons name="link" size={14} color="#fff" />
+                    <Text style={styles.ctaButtonText} numberOfLines={1}>{reel.ctaLink.label}</Text>
+                    <Ionicons name="chevron-forward" size={14} color="#fff" />
                   </TouchableOpacity>
                 ) : null}
 
@@ -2357,6 +2380,14 @@ export default function GullyReelScreen() {
       />
 
       <DrawerMenu visible={drawerVisible} onClose={() => setDrawerVisible(false)} />
+
+      <InfoPopup
+        visible={!!voteBlockedMessage}
+        icon="time-outline"
+        title="Voting unlocks soon"
+        message={voteBlockedMessage || ""}
+        onClose={() => setVoteBlockedMessage(null)}
+      />
 
       <ReportReelModal
         visible={!!reportReelId}
@@ -3444,6 +3475,19 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   competitionTagText: { color: "#FFFFFF", fontSize: 12, fontFamily: "Inter_600SemiBold", flexShrink: 1 },
+  ctaButton: {
+    alignSelf: "flex-start",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    maxWidth: "85%",
+    paddingHorizontal: 12,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: "#EC9A15",
+    marginBottom: 8,
+  },
+  ctaButtonText: { color: "#FFFFFF", fontSize: 13, fontFamily: "Inter_700Bold", flexShrink: 1 },
   voteButtonActive: {
     backgroundColor: "#EC9A15",
   },

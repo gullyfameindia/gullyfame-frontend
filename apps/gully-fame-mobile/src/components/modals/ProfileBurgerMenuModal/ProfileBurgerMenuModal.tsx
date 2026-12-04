@@ -320,6 +320,8 @@ function ProfileBurgerMenuModal({ isVisible, onClose = () => {}, profileData }: 
                 <Text style={styles.logoutText}>Logout</Text>
               </TouchableOpacity>
 
+              <Text style={styles.versionText}>Version 0.1.0</Text>
+
               <View style={{ height: 40 }} />
             </ScrollView>
           </View>
@@ -521,6 +523,13 @@ const styles = StyleSheet.create({
     color: C.danger,
     fontSize: 15,
     fontFamily: "Inter_600SemiBold",
+  },
+  versionText: {
+    color: C.faint,
+    fontSize: 12,
+    fontFamily: "Inter_400Regular",
+    textAlign: "center",
+    marginTop: 14,
   },
 });
 

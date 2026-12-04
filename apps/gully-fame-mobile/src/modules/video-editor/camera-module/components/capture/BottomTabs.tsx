@@ -37,7 +37,8 @@ const BottomTabs: React.FC<BottomTabsProps> = ({
     </TouchableOpacity>
 
     <View style={styles.tabs}>
-      {(["live", "camera"] as CaptureTab[]).map(tab => {
+      {/* "Live" is hidden: live streaming needs a streaming server, which the backend doesn't have yet. */}
+      {(["camera"] as CaptureTab[]).map(tab => {
         const active = activeTab === tab;
         return (
           <TouchableOpacity key={tab} style={styles.tab} onPress={() => onTabChange(tab)} accessibilityState={{ selected: active }}>

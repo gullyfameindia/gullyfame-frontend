@@ -103,12 +103,51 @@ export interface SocialLoginRequest {
 
 export interface ForgotPasswordData {
   txnId: string;
-  /** Masked, e.g. "ab***@gmail.com". */
-  email: string;
-  emailSent: boolean;
+  /** Where the server sent the code. Older servers omit it and always email. */
+  channel?: "sms" | "email";
+  /** Masked, e.g. "ab***@gmail.com" (email channel). */
+  email?: string;
+  emailSent?: boolean;
+  /** Masked, e.g. "******3210" (sms channel). */
+  mobile?: string;
+  smsSent?: boolean;
   expiresIn: number;
   resendIn?: number;
   reused?: boolean;
+}
+
+/**
+ * Where a forgot-password code went, from the server's reply. `delivered` is false only when the
+ * server says the send failed (smsSent / emailSent === false).
+ */
+export function resetCodeDelivery(data: ForgotPasswordData): {
+  channel: "sms" | "email";
+  target: string;
+  delivered: boolean;
+} {
+  const channel = data.channel ?? (data.mobile || data.smsSent !== undefined ? "sms" : "email");
+  return channel === "sms"
+    ? { channel, target: data.mobile || "", delivered: data.smsSent !== false }
+    : { channel, target: data.email || "", delivered: data.emailSent !== false };
+}
+
+/**
+ * The forgot-password / login identifier as the server expects it: an email (lower-cased) or a
+ * 10-digit mobile number. Spaces, dashes and a leading +91 / 0 are dropped from phone numbers.
+ * Returns null when it is neither.
+ */
+export function normalizeIdentifier(raw: string): { kind: "email" | "mobile"; value: string } | null {
+  const text = raw.trim();
+  if (!text) return null;
+  if (text.includes("@")) {
+    const email = text.toLowerCase();
+    return AUTH_RULES.email.test(email) ? { kind: "email", value: email } : null;
+  }
+  let digits = text.replace(/[\s\-().]/g, "");
+  if (digits.startsWith("+91")) digits = digits.slice(3);
+  else if (digits.length === 12 && digits.startsWith("91")) digits = digits.slice(2);
+  else if (digits.length === 11 && digits.startsWith("0")) digits = digits.slice(1);
+  return AUTH_RULES.mobile.test(digits) ? { kind: "mobile", value: digits } : null;
 }
 
 export interface ResetOtpData {
@@ -239,9 +278,11 @@ export const authService = {
     }, "Login successful"),
 
   /**
-   * Forgot password, step 1: emails a 6-digit code to the account's email. A first request inside
-   * the resend window gets the code already sent; `resend: true` asks for a new one (and gets the
-   * remaining wait when it is too soon).
+   * Forgot password, step 1: the server sends a 6-digit code. `userId` is an email or a 10-digit
+   * mobile number; the server picks the channel (SMS for a mobile number, email for an email) and
+   * says which in the reply (see resetCodeDelivery). A first request inside the resend window gets
+   * the code already sent; `resend: true` asks for a new one (and gets the remaining wait when it
+   * is too soon).
    */
   forgotPassword: (userId: string, opts: { resend?: boolean } = {}) =>
     toResult(
@@ -251,7 +292,7 @@ export const authService = {
           { userId: userId.trim(), ...(opts.resend ? { resend: true } : {}) },
           { skipAuth: true }
         ),
-      "Reset code sent to your email"
+      "Reset code sent"
     ),
 
   /** Step 2: check the code -> one-time resetToken (valid 10 minutes). */

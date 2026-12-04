@@ -15,6 +15,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { openOwnProfile } from "@/utils/openProfile";
 import Svg, { Path } from "react-native-svg";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { ONBOARDING_TOTAL_STEPS } from "@/config/features";
 
 const { width } = Dimensions.get("window");
 
@@ -71,10 +72,13 @@ export default function OnboardingVerifyId() {
 
           <View style={styles.headerTextBlock}>
             <Text style={styles.headerEyebrow}>
-              Step <Text style={styles.headerEyebrowNumber}>1</Text> of <Text style={styles.headerEyebrowNumber}>5</Text>
+              Step <Text style={styles.headerEyebrowNumber}>1</Text> of <Text style={styles.headerEyebrowNumber}>{ONBOARDING_TOTAL_STEPS}</Text>
             </Text>
-            <Text style={styles.headerTitle}>Verify your identity</Text>
           </View>
+        </View>
+
+        <View style={styles.titleBlock}>
+            <Text style={styles.headerTitle}>Verify your identity</Text>
         </View>
 
         <View style={styles.welcomeCard}>
@@ -126,37 +130,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: width * 0.06,
     flexGrow: 1,
   },
-  headerRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginTop: 20,
-  },
-  headerBackButton: {
-    width: 20,
-    height: 20,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  headerTextBlock: {
-    flex: 1,
-    marginHorizontal: 16,
-  },
-  headerEyebrow: {
-    color: "#C8C8C8",
-    fontSize: 14,
-    letterSpacing: 0,
-    textTransform: "uppercase",
-    marginBottom: 1,
-    fontFamily: "Inter_500Medium",
-  },
-  headerEyebrowNumber: {
-    fontFamily: "Inter_500Medium",
-  },
-  headerTitle: {
-    color: "#FFFFFF",
-    fontSize: 25,
-    fontFamily: "PlayfairDisplay_700Bold",
-  },
+  headerRow: { flexDirection: "row", alignItems: "flex-start", marginTop: 20 },
+  headerBackButton: { width: 24, height: 16, justifyContent: "center", alignItems: "center" },
+  headerTextBlock: { flex: 1, marginHorizontal: 12 },
+  headerEyebrow: { color: "#8A8F90", fontSize: 12, lineHeight: 16, letterSpacing: 0.5, textTransform: "uppercase", marginBottom: 4, fontFamily: "Inter_600SemiBold" },
+  headerEyebrowNumber: { fontFamily: "Inter_600SemiBold" },
+  headerTitle: { color: "#FFFFFF", fontSize: 24, lineHeight: 30, textAlign: "center", fontFamily: "PlayfairDisplay_800ExtraBold" },
+  titleBlock: { alignItems: "center", paddingTop: 40 },
   welcomeCard: {
     backgroundColor: "#FFFFFF",
     borderRadius: 22,

@@ -173,3 +173,27 @@ export function ffmpegFilterChain(filter: EditorFilter | null): string {
   }
   return chain.join(",");
 }
+
+/**
+ * FFmpeg chain for the editor's Adjust sliders, matching previewFilterStyle:
+ * saturation and brightness (x exposure) as one colorchannelmixer, contrast as lutrgb.
+ * Temperature, vignette and sharpen are not shown in the preview, so they are not exported either.
+ */
+export function ffmpegAdjustChain(adjust: EditorAdjust | null | undefined): string {
+  if (!adjust) return "";
+  const contrast = 1 + (adjust.contrast || 0) / 100;
+  const saturate = 1 + (adjust.saturation || 0) / 100;
+  const brightness = (1 + (adjust.brightness || 0) / 100) * (1 + (adjust.exposure || 0) / 100);
+  const chain: string[] = [];
+  const m = multiply(scaleMatrix(brightness), saturateMatrix(saturate));
+  const isIdentity = m.every((row, i) => row.every((v, j) => Math.abs(v - (i === j ? 1 : 0)) < 1e-5));
+  if (!isIdentity) {
+    const names = ["r", "g", "b"];
+    chain.push(`colorchannelmixer=${m.flatMap((row, i) => row.map((v, j) => `${names[i]}${names[j]}=${num(v)}`)).join(":")}`);
+  }
+  if (Math.abs(contrast - 1) > 1e-5) {
+    const expr = `clip(val*${num(contrast)}+${num(127.5 * (1 - contrast))},0,255)`.replace(/\+-/g, "-");
+    chain.push(`lutrgb='r=${expr}:g=${expr}:b=${expr}'`);
+  }
+  return chain.join(",");
+}

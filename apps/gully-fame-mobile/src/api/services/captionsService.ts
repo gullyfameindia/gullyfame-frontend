@@ -7,8 +7,20 @@ import { fileNameFromUri, guessMimeType } from "./uploadService";
  * Returns { caption }.
  */
 
+export interface AutoCaptionSegment {
+  text: string;
+  /** Seconds from the start of the video. */
+  start: number;
+  end: number;
+}
+
 export interface AutoCaptionResponse {
   caption: string;
+  /**
+   * Timed lines from the transcription. Not sent by the server yet (see
+   * EDITOR_BACKEND_REQUIREMENTS.md); without them the app spreads the text over the video.
+   */
+  segments?: AutoCaptionSegment[];
 }
 
 export async function generateCaption(videoUri: string): Promise<AutoCaptionResponse> {

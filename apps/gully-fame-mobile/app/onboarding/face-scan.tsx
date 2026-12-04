@@ -15,7 +15,10 @@ import { safeBack } from "@/utils/safeBack";
 import { router, useLocalSearchParams } from "expo-router";
 import Svg, { Path } from "react-native-svg";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { ONBOARDING_TOTAL_STEPS } from "@/config/features";
 
+// DISABLED: this screen is not reachable while ONBOARDING_FACE_SCAN_STEP_ENABLED is false
+// (src/config/features.ts). The code is kept as is. See DISABLED_FEATURES.md.
 const { width } = Dimensions.get("window");
 
 export default function OnboardingFaceScan() {
@@ -113,13 +116,13 @@ export default function OnboardingFaceScan() {
 
           <View style={styles.headerTextBlock}>
             <Text style={styles.headerEyebrow}>
-              Step <Text style={styles.headerEyebrowNumber}>5</Text> of <Text style={styles.headerEyebrowNumber}>5</Text>
+              Step <Text style={styles.headerEyebrowNumber}>{ONBOARDING_TOTAL_STEPS}</Text> of <Text style={styles.headerEyebrowNumber}>{ONBOARDING_TOTAL_STEPS}</Text>
             </Text>
-            <Text style={styles.headerTitle}>Verify yourself</Text>
           </View>
         </View>
 
         <View style={styles.welcomeCard}>
+            <Text style={styles.headerTitle}>Verify yourself</Text>
           <Text style={styles.welcomeSubtitle}>Hold steady for a quick scan. This future-proofs your profile for payouts, contests, and brand deals.</Text>
         </View>
 
@@ -183,51 +186,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: width * 0.06,
     flexGrow: 1,
   },
-  headerRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginTop: 20,
-  },
-  headerBackButton: {
-    width: 20,
-    height: 20,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  headerTextBlock: {
-    flex: 1,
-    marginHorizontal: 16,
-  },
-  headerEyebrow: {
-    color: "#C8C8C8",
-    fontSize: 14,
-    letterSpacing: 0,
-    textTransform: "uppercase",
-    marginBottom: 1,
-    fontFamily: "Inter_500Medium",
-  },
-  headerEyebrowNumber: {
-    fontFamily: "Inter_500Medium",
-  },
-  headerTitle: {
-    color: "#FFFFFF",
-    fontSize: 25,
-    fontFamily: "PlayfairDisplay_700Bold",
-  },
-  welcomeCard: {
-    borderRadius: 22,
-    paddingVertical: 20,
-    paddingLeft: 13,
-    paddingRight: 10,
-    marginTop: 5,
-  },
-  welcomeSubtitle: {
-    color: "#CAD7D8",
-    fontSize: 13.8,
-    lineHeight: 20,
-    letterSpacing: 0,
-    fontFamily: "Inter_400Regular",
-  },
+  headerRow: { flexDirection: "row", alignItems: "flex-start", marginTop: 20 },
+  headerBackButton: { width: 24, height: 16, justifyContent: "center", alignItems: "center" },
+  headerTextBlock: { flex: 1, marginHorizontal: 12 },
+  headerEyebrow: { color: "#8A8F90", fontSize: 12, lineHeight: 16, letterSpacing: 0.5, textTransform: "uppercase", marginBottom: 4, fontFamily: "Inter_600SemiBold" },
+  headerEyebrowNumber: { fontFamily: "Inter_600SemiBold" },
+  headerTitle: { color: "#FFFFFF", fontSize: 24, lineHeight: 30, textAlign: "center", fontFamily: "PlayfairDisplay_800ExtraBold" },
+  welcomeCard: { paddingTop: 40, paddingBottom: 16, alignItems: "center" },
+  welcomeSubtitle: { color: "#CAD7D8", fontSize: 14, lineHeight: 20, textAlign: "center", fontFamily: "Inter_400Regular" },
   card: {
     backgroundColor: "#FFFFFF",
     borderRadius: 22,

@@ -1,6 +1,7 @@
 import { Alert } from "react-native";
 import { router } from "expo-router";
 import { getMyKyc, KycRecord } from "@api/services/kycService";
+import { ONBOARDING_FACE_SCAN_STEP_ENABLED } from "@/config/features";
 
 /** Onboarding step routes (profile details collected after sign-up). */
 export async function navigateToNextKycStep(step: string): Promise<void> {
@@ -10,7 +11,8 @@ export async function navigateToNextKycStep(step: string): Promise<void> {
     gender: "/onboarding/personal-details",
     bio: "/onboarding/personal-details",
     image: "/onboarding/upload-avatar",
-    faceScan: "/onboarding/face-scan",
+    // Face scan is switched off (see ONBOARDING_FACE_SCAN_STEP_ENABLED): skip to "All done".
+    faceScan: ONBOARDING_FACE_SCAN_STEP_ENABLED ? "/onboarding/face-scan" : "/onboarding/all-done",
     kycCompleted: "/onboarding/all-done",
     allDone: "/onboarding/all-done",
   };

@@ -1,6 +1,7 @@
 import React, { useState, useRef } from "react";
 import LocationPickerSheet, { currentPlaceIfAllowed, type PickedLocation } from "@/components/location/LocationPickerSheet";
-import { LocateFixed, MapPin, X } from "lucide-react-native";
+import { LocateFixed, MapPin, Trophy, X } from "lucide-react-native";
+import { Ionicons } from "@expo/vector-icons";
 import KeyboardAvoidingScreen from "@/components/KeyboardAvoidingScreen";
 import {
   View,
@@ -16,6 +17,7 @@ import {
   Animated,
   Switch,
   StatusBar,
+  ActivityIndicator,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router, useLocalSearchParams } from "expo-router";
@@ -32,6 +34,9 @@ import { startPosting } from "@/services/postingService";
 import { PHOTO_POST_SECONDS } from "@modules/video-editor/camera-module/utils/photoToVideo";
 import { MusicLibraryModal } from "@/components/MusicLibraryModal";
 import { clearCameraSession } from "@/utils/cameraSession";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { joinCompetition, listCompetitionsByStatus, type CompetitionListItem } from "@/api/services/competitionService";
+import { ApiError, getErrorMessage } from "@/api/client";
 
 const { height } = Dimensions.get("window");
 
@@ -49,7 +54,8 @@ interface PostVideoPreviewProps {
 function PostVideoPreview({ videoUri, playerRef, musicUrl }: PostVideoPreviewProps) {
   const player = useVideoPlayer(videoUri, (player) => {
     player.loop = true;
-    player.muted = true;
+    // Muted only when separate music plays over it; a baked video carries its own mixed sound.
+    player.muted = !!musicUrl;
     player.timeUpdateEventInterval = 0.25;
     player.play();
   });
@@ -102,6 +108,8 @@ export default function PostReelScreen() {
   const dispatch = useAppDispatch();
   // Same state as the editor's Audio tool: the first "audio-" track in editorSlice.
   const musicTrack = useAppSelector((state) => state.editor.audioTracks.find(isMusicTrack));
+  // The editor's Link tool: published as the post's call-to-action button (ctaLink).
+  const ctaLink = useAppSelector((state) => state.editor.links[0] ?? null);
 
   const clipsFromParams = params.clips
     ? (() => {
@@ -178,8 +186,47 @@ export default function PostReelScreen() {
   const [showLocationModal, setShowLocationModal] = useState(false);
   const [showPrivacyModal, setShowPrivacyModal] = useState(false);
 
-  const competitionId = params.competitionId ? String(params.competitionId) : null;
+  // Competition entry: opened from a competition (route param) or picked below. Only Participant
+  // accounts can enter; every account (Fan or Participant) can publish a normal post.
+  const routeCompetitionId = params.competitionId ? String(params.competitionId) : null;
+  const routeCompetitionName = params.competitionName ? String(params.competitionName) : "";
+  const [isParticipant, setIsParticipant] = useState<boolean | null>(null);
+  React.useEffect(() => {
+    AsyncStorage.getItem("userRole")
+      .then((role) => setIsParticipant(role === "participant" || role === "participants"))
+      .catch(() => setIsParticipant(false));
+  }, []);
+  const [pickedCompetition, setPickedCompetition] = useState<{ id: string; title: string } | null>(null);
+  const [showCompetitionPicker, setShowCompetitionPicker] = useState(false);
+  const [liveCompetitions, setLiveCompetitions] = useState<CompetitionListItem[] | null>(null);
+  const [competitionsError, setCompetitionsError] = useState("");
+  const [checkingEntry, setCheckingEntry] = useState(false);
+  // Fans never send a competitionId, even if a competition link opened this screen.
+  const competitionId = isParticipant ? routeCompetitionId || pickedCompetition?.id || null : null;
+  const competitionTitle = routeCompetitionId ? routeCompetitionName : pickedCompetition?.title || "";
+
+  const openCompetitionPicker = async () => {
+    setShowCompetitionPicker(true);
+    if (liveCompetitions) return;
+    setCompetitionsError("");
+    try {
+      setLiveCompetitions(await listCompetitionsByStatus("LIVE"));
+    } catch (error) {
+      setLiveCompetitions([]);
+      setCompetitionsError(getErrorMessage(error));
+    }
+  };
+
   const isPhoto = params.mediaType === "photo" || clipsFromParams[0]?.type === "photo";
+  // Music and voiceovers are mixed into the video on the preview screen (bakeEdits), so the
+  // post screen only shows the song's name for a video; it can't change the sound any more.
+  const bakedAudio = (() => {
+    try {
+      return !!JSON.parse(String(params.editMetadata ?? "{}"))?.baked?.includes("audio");
+    } catch {
+      return false;
+    }
+  })();
 
   const [turnOffCommenting, setTurnOffCommenting] = useState(
     params.allowComments === "false" ? false : true
@@ -276,18 +323,41 @@ export default function PostReelScreen() {
       tags: hashtags,
       music: musicForUpload ?? undefined,
       competitionId: competitionId || undefined,
+      ...(ctaLink?.url ? { ctaLink: { label: ctaLink.label, url: ctaLink.url } } : {}),
       // Sent with the post; the server stores it once it has a location field (see note in videoUploadService).
       ...(location ? { location } : {}),
       ...(draftReelId ? { draftReelId } : {}),
     },
   });
 
-  const handlePost = () => {
-    if (isUploading) return;
+  const handlePost = async () => {
+    if (isUploading || checkingEntry) return;
     const fileUri = clipsFromParams[0]?.uri;
     if (!fileUri) {
       dispatch(showToast({ message: "Nothing to post. Go back and record again.", kind: "error" }));
       return;
+    }
+
+    // Competition entry: check eligibility with the server before anything is uploaded.
+    // POST /competitions/:id/join registers the user; "already joined" means they are eligible.
+    // The server makes the final decision again when the reel is published.
+    if (competitionId) {
+      setCheckingEntry(true);
+      try {
+        await joinCompetition(competitionId);
+      } catch (error) {
+        if ((error as ApiError)?.key !== "already_joined") {
+          setCheckingEntry(false);
+          dispatch(
+            showToast({
+              message: getErrorMessage(error, "You can't enter this competition right now."),
+              kind: "error",
+            })
+          );
+          return;
+        }
+      }
+      setCheckingEntry(false);
     }
 
     // The upload runs in the background (postingService); progress shows in the banner on every screen.
@@ -340,7 +410,7 @@ export default function PostReelScreen() {
             <ExpoImage source={{ uri: clipsFromParams[0].uri }} style={styles.video} contentFit="cover" />
           ) : clipsFromParams.length > 0 && clipsFromParams[0]?.uri ? (
             <View style={styles.video}>
-              <PostVideoPreview videoUri={clipsFromParams[0].uri} playerRef={videoPlayer} musicUrl={musicTrack?.url} />
+              <PostVideoPreview videoUri={clipsFromParams[0].uri} playerRef={videoPlayer} musicUrl={bakedAudio ? undefined : musicTrack?.url} />
             </View>
           ) : (
             <View style={styles.video}>
@@ -435,6 +505,14 @@ export default function PostReelScreen() {
           )}
         </View>
 
+        {!isPhoto ? (
+          selectedMusic ? (
+            <View style={styles.optionRow} accessibilityLabel={`Music: ${selectedMusic}`}>
+              <MusicIcon />
+              <Text style={styles.optionText} numberOfLines={1}>{selectedMusic}</Text>
+            </View>
+          ) : null
+        ) : (
         <TouchableOpacity style={styles.optionRow} onPress={() => setShowMusicModal(true)} accessibilityLabel="Add Music">
           <MusicIcon />
           <Text style={styles.optionText} numberOfLines={1}>{selectedMusic || "Add Music"}</Text>
@@ -446,6 +524,7 @@ export default function PostReelScreen() {
             <Text style={styles.chevron}>›</Text>
           )}
         </TouchableOpacity>
+        )}
 
         {TAGGING_ENABLED && (
         <TouchableOpacity style={styles.optionRow} onPress={() => setShowTagModal(true)}>
@@ -487,6 +566,44 @@ export default function PostReelScreen() {
             <Text style={styles.chevron}>›</Text>
           )}
         </TouchableOpacity>
+        {ctaLink?.url ? (
+          <View style={styles.optionRow} accessibilityLabel={`Link: ${ctaLink.label}`}>
+            <Ionicons name="link" size={22} color="#EC9A15" />
+            <Text style={styles.optionText} numberOfLines={1}>
+              {ctaLink.label} · {ctaLink.url.replace(/^https?:\/\//, "")}
+            </Text>
+          </View>
+        ) : null}
+
+        {/* Competition entry: Participants only. Fans (and Participants who skip this) post a normal reel. */}
+        {routeCompetitionId && isParticipant ? (
+          <View style={styles.optionRow}>
+            <Trophy size={22} color="#EC9A15" strokeWidth={1.8} />
+            <Text style={styles.optionText} numberOfLines={1}>
+              {competitionTitle ? `Entry: ${competitionTitle}` : "Competition entry"}
+            </Text>
+          </View>
+        ) : !routeCompetitionId && isParticipant ? (
+          <TouchableOpacity
+            style={styles.optionRow}
+            onPress={openCompetitionPicker}
+            accessibilityRole="button"
+            testID="post-competition"
+          >
+            <Trophy size={22} color={pickedCompetition ? "#EC9A15" : "#fff"} strokeWidth={1.8} />
+            <Text style={[styles.optionText, !pickedCompetition && styles.optionTextMuted]} numberOfLines={1}>
+              {pickedCompetition ? `Entry: ${pickedCompetition.title}` : "Enter a competition (optional)"}
+            </Text>
+            {pickedCompetition ? (
+              <TouchableOpacity onPress={() => setPickedCompetition(null)} hitSlop={10} accessibilityLabel="Post without a competition">
+                <X size={18} color="#999" />
+              </TouchableOpacity>
+            ) : (
+              <Text style={styles.chevron}>›</Text>
+            )}
+          </TouchableOpacity>
+        ) : null}
+
         {!location && suggestedPlace ? (
           <View style={styles.placeSuggestRow}>
             <TouchableOpacity
@@ -539,14 +656,71 @@ export default function PostReelScreen() {
           <Text style={styles.saveDraftText}>Save Draft</Text>
         </TouchableOpacity>
         <TouchableOpacity 
-          style={[styles.postButton, isUploading && styles.postButtonDisabled]} 
+          style={[styles.postButton, (isUploading || checkingEntry) && styles.postButtonDisabled]} 
           onPress={handlePost}
           testID="upload-post"
-          disabled={isUploading}
+          disabled={isUploading || checkingEntry}
         >
-          <Text style={styles.postButtonText}>{isUploading ? 'Posting...' : 'Post Now'}</Text>
+          <Text style={styles.postButtonText}>
+            {isUploading ? 'Posting...' : checkingEntry ? 'Checking...' : competitionId ? 'Post Entry' : 'Post Now'}
+          </Text>
         </TouchableOpacity>
       </View>
+
+      <Modal
+        visible={showCompetitionPicker}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShowCompetitionPicker(false)}
+      >
+        <TouchableOpacity
+          style={styles.competitionOverlay}
+          activeOpacity={1}
+          onPress={() => setShowCompetitionPicker(false)}
+          accessibilityLabel="Close"
+        >
+          <TouchableOpacity activeOpacity={1} style={styles.competitionSheet}>
+            <Text style={styles.competitionSheetTitle}>Enter a competition</Text>
+            <Text style={styles.competitionSheetSubtitle}>
+              Optional. Pick a live competition to post this as your entry, or post it as a normal reel.
+            </Text>
+            <ScrollView style={{ maxHeight: height * 0.45 }}>
+              <TouchableOpacity
+                style={styles.competitionItem}
+                onPress={() => {
+                  setPickedCompetition(null);
+                  setShowCompetitionPicker(false);
+                }}
+              >
+                <Text style={styles.competitionItemText}>No competition (normal post)</Text>
+                {!pickedCompetition ? <Text style={styles.competitionCheck}>✓</Text> : null}
+              </TouchableOpacity>
+              {liveCompetitions === null ? (
+                <ActivityIndicator color="#EC9A15" style={{ marginVertical: 20 }} />
+              ) : liveCompetitions.length === 0 ? (
+                <Text style={styles.competitionEmpty}>
+                  {competitionsError || "No live competitions right now."}
+                </Text>
+              ) : (
+                liveCompetitions.map((c) => (
+                  <TouchableOpacity
+                    key={c._id}
+                    style={styles.competitionItem}
+                    onPress={() => {
+                      setPickedCompetition({ id: c._id, title: c.title });
+                      setShowCompetitionPicker(false);
+                    }}
+                  >
+                    <Trophy size={18} color="#EC9A15" strokeWidth={1.8} />
+                    <Text style={styles.competitionItemText} numberOfLines={1}>{c.title}</Text>
+                    {pickedCompetition?.id === c._id ? <Text style={styles.competitionCheck}>✓</Text> : null}
+                  </TouchableOpacity>
+                ))
+              )}
+            </ScrollView>
+          </TouchableOpacity>
+        </TouchableOpacity>
+      </Modal>
 
       <Modal
         visible={showMoreOptions}
@@ -968,6 +1142,41 @@ const styles = StyleSheet.create({
     fontSize: 24,
   },
   optionTextMuted: { color: "#CAD7D8" },
+  competitionOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.65)", justifyContent: "flex-end" },
+  competitionSheet: {
+    backgroundColor: "#1A1A1A",
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    borderWidth: 1,
+    borderBottomWidth: 0,
+    borderColor: "rgba(236, 154, 21, 0.35)",
+    paddingHorizontal: 16,
+    paddingTop: 20,
+    paddingBottom: 32,
+  },
+  competitionSheetTitle: { color: "#fff", fontSize: 18, fontFamily: "Inter_700Bold", textAlign: "center" },
+  competitionSheetSubtitle: {
+    color: "#8A8F90",
+    fontSize: 13,
+    fontFamily: "Inter_400Regular",
+    textAlign: "center",
+    marginTop: 4,
+    marginBottom: 16,
+  },
+  competitionItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    backgroundColor: "#252525",
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "#3A3A3A",
+    padding: 14,
+    marginBottom: 8,
+  },
+  competitionItemText: { flex: 1, color: "#fff", fontSize: 15, fontFamily: "Inter_600SemiBold" },
+  competitionCheck: { color: "#EC9A15", fontSize: 16, fontFamily: "Inter_700Bold" },
+  competitionEmpty: { color: "#8A8F90", fontSize: 14, textAlign: "center", marginVertical: 20 },
   placeSuggestRow: { flexDirection: "row", paddingHorizontal: 20, paddingVertical: 10, backgroundColor: "#0f0f0f" },
   placeChip: {
     flexDirection: "row",

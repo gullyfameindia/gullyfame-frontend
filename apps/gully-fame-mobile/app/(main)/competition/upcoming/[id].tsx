@@ -15,6 +15,7 @@ import { validateKycBeforeCompetition } from "@/utils/kycValidation";
 import { toastError, toastSuccess } from "@/components/ui/Toast";
 import { upcomingCompetitionStyles as styles } from "@/styles/upcomingCompetitionStyles";
 import { SkeletonDetail } from "@/components/Skeleton/Skeleton";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const formatCurrency = (amount: number): string => {
   if (!amount) return "₹0";
@@ -80,6 +81,13 @@ export default function UpcomingCompetitionScreen() {
 
   const [loadError, setLoadError] = useState("");
   const [joining, setJoining] = useState(false);
+  // Competitions are for Participant accounts only; Fans see a notice instead of "Enter the Battle".
+  const [isFan, setIsFan] = useState(false);
+  useEffect(() => {
+    AsyncStorage.getItem("userRole")
+      .then((role) => setIsFan(role === "fan"))
+      .catch(() => undefined);
+  }, []);
 
   const fetchComp = useCallback(async () => {
     if (!competitionIdFromParams) return;
@@ -153,6 +161,10 @@ export default function UpcomingCompetitionScreen() {
         {competitionData.is_current_user_joined ? (
           <View style={[styles.fullWidthButton, styles.disabledButton]}>
             <Text style={styles.disabledText}>You're registered</Text>
+          </View>
+        ) : isFan ? (
+          <View style={[styles.fullWidthButton, styles.disabledButton]}>
+            <Text style={styles.disabledText}>Participant accounts only</Text>
           </View>
         ) : (
           <TouchableOpacity style={styles.fullWidthButton} onPress={handleJoinNow} activeOpacity={0.8} disabled={joining}>

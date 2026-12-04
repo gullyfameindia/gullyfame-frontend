@@ -13,7 +13,8 @@ interface CaptureControlsProps {
   progress: number;
   clipCount: number;
   disabled?: boolean;
-  onModeChange: (mode: CaptureMode) => void;
+  /** Unused: capture is video only (photo posts are not allowed). */
+  onModeChange?: (mode: CaptureMode) => void;
   onRecordPress: () => void;
   onRecordLongPress?: () => void;
   onRecordPressOut?: () => void;
@@ -31,7 +32,6 @@ const CaptureControls: React.FC<CaptureControlsProps> = ({
   progress,
   clipCount,
   disabled,
-  onModeChange,
   onRecordPress,
   onRecordLongPress,
   onRecordPressOut,
@@ -44,14 +44,7 @@ const CaptureControls: React.FC<CaptureControlsProps> = ({
 
   return (
     <View>
-      {/* Kept in the layout while recording so the shutter doesn't jump. */}
-      <View style={[styles.modeSwitch, isRecording && styles.invisible]} pointerEvents={isRecording ? "none" : "auto"}>
-        {(["video", "photo"] as CaptureMode[]).map(m => (
-          <TouchableOpacity key={m} onPress={() => onModeChange(m)} hitSlop={8} accessibilityState={{ selected: mode === m }}>
-            <Text style={[styles.modeText, mode === m && styles.modeTextActive]}>{m.toUpperCase()}</Text>
-          </TouchableOpacity>
-        ))}
-      </View>
+      {/* Video only: the VIDEO/PHOTO switch was removed (photo posts are not allowed). */}
 
       {lensCarousel ?? (
         <View style={styles.row}>

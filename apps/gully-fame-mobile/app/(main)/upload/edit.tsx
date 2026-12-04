@@ -18,7 +18,10 @@ import {
   addSticker,
   removeSticker,
   removeDoodle,
+  addDoodle,
   setDoodles,
+  addLink,
+  removeLink,
   setCaptions,
   setAdjust,
   setFilter,
@@ -50,6 +53,11 @@ import CutoutToolPanel, {
   CutoutSettings,
 } from "@/components/VideoEditor/CutoutToolPanel";
 import VideoPreviewWithOverlays from "@/components/VideoEditor/VideoPreviewWithOverlays";
+import DoodleCanvas from "@/components/VideoEditor/DoodleCanvas";
+import LinksToolPanel from "@/components/VideoEditor/LinksToolPanel";
+import * as Clipboard from "expo-clipboard";
+import * as FileSystem from "expo-file-system/legacy";
+import { isMusicTrack } from "@/store/slices/editorSlice";
 import { useClipSequence } from "@/components/VideoEditor/useClipSequence";
 import { PREVIEW_RADIUS } from "@/components/VideoEditor/editorTheme";
 import TrashZone from "@modules/video-editor/camera-module/components/preview/TrashZone";
@@ -75,6 +83,7 @@ export default function EditScreen() {
   const captions = useAppSelector((state: any) => state.editor.captions);
   const adjust = useAppSelector((state: any) => state.editor.adjust);
   const filter = useAppSelector((state: any) => state.editor.filter);
+  const links = useAppSelector((state: any) => state.editor.links);
   const frameAspect = useAppSelector((state: any) => state.editor.frameAspect) ?? 9 / 16;
   const selectedItemId = useAppSelector((state: any) => state.editor.selectedItemId);
   const undoStack = useAppSelector((state: any) => state.editor.undoStack);
@@ -94,6 +103,7 @@ export default function EditScreen() {
   const [isDrawingMode, setIsDrawingMode] = useState(false);
   const [doodleBrushColor, setDoodleBrushColor] = useState("#EC9A15");
   const [doodleBrushSize, setDoodleBrushSize] = useState(5);
+  const [doodleDuration, setDoodleDuration] = useState(3);
   const insets = useSafeAreaInsets();
   const { height: windowHeight } = useWindowDimensions();
   const trashTop = windowHeight - insets.bottom - 130;
@@ -164,24 +174,56 @@ export default function EditScreen() {
         openNewText();
         return;
       }
+      if (tool === "paste") {
+        setSelectedTool(null);
+        handlePaste();
+        return;
+      }
+      if (tool !== "doodles") setIsDrawingMode(false);
       setSelectedTool(tool === selectedTool ? null : tool);
     },
+    // handlePaste is declared below and only reads stable values.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [selectedTool, openNewText]
   );
 
-  // Add a video or photo from the gallery (true duration in seconds, rotation normalised).
+  /** Paste: an image on the clipboard becomes an overlay; text opens the text editor pre-filled. */
+  const handlePaste = async () => {
+    try {
+      if (await Clipboard.hasImageAsync()) {
+        const image = await Clipboard.getImageAsync({ format: "png" });
+        const base64 = image?.data?.replace(/^data:image\/\w+;base64,/, "");
+        if (base64) {
+          const path = `${FileSystem.cacheDirectory}paste_${Date.now()}.png`;
+          await FileSystem.writeAsStringAsync(path, base64, { encoding: FileSystem.EncodingType.Base64 });
+          addImageLayer(path, "Pasted image", null);
+          return;
+        }
+      }
+      const text = (await Clipboard.getStringAsync()).trim();
+      if (text) {
+        openNewText(text.slice(0, 500));
+        return;
+      }
+      Alert.alert("Nothing to paste", "Copy some text or an image first, then tap Paste.");
+    } catch {
+      Alert.alert("Couldn't paste", "Please try again.");
+    }
+  };
+
+  // Add a video from the gallery (true duration in seconds, rotation normalised). Photos are not allowed.
   const [importingClip, setImportingClip] = useState(false);
   const handleAddClip = useCallback(async () => {
     try {
       const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ["videos", "images"],
+        mediaTypes: ["videos"],
         allowsEditing: false,
         quality: 1,
       });
       const asset = result.canceled ? undefined : result.assets?.[0];
       if (!asset) return;
 
-      const invalid = validatePickedAsset(asset, ["image", "video"]);
+      const invalid = validatePickedAsset(asset, ["video"]);
       if (invalid) {
         Alert.alert("Couldn't add this clip", invalid);
         return;
@@ -253,12 +295,29 @@ export default function EditScreen() {
     [dispatch]
   );
 
-  // Doodle drawing is rebuilt in a later step; for now only "clear all" reaches the store.
+  // Undo / Clear in the Doodles panel: the store keeps exactly the strokes the panel lists.
   const handleDoodlesChange = useCallback(
     (paths: unknown[]) => {
-      if (paths.length === 0) dispatch(setDoodles([]));
+      dispatch(setDoodles(paths as any));
     },
     [dispatch]
+  );
+  // A finished stroke on the DoodleCanvas: visible from now for the panel's duration.
+  const handleDoodleStroke = useCallback(
+    (stroke: { points: { x: number; y: number }[]; color: string; width: number }) => {
+      dispatch(
+        addDoodle({
+          id: `doodle-${Date.now()}`,
+          type: "doodle",
+          points: stroke.points,
+          color: stroke.color,
+          width: stroke.width,
+          startTime: currentTime,
+          endTime: currentTime + doodleDuration,
+        })
+      );
+    },
+    [currentTime, doodleDuration, dispatch]
   );
 
   // Handle adding sound FX
@@ -327,29 +386,39 @@ export default function EditScreen() {
     [dispatch, captions]
   );
 
-  // Handle adding overlay
-  const handleAddOverlay = useCallback(
-    (overlay: Omit<OverlayItem, "id">) => {
+  /**
+   * An image placed on the video (Overlay tool and Paste). Stored as an image layer in the
+   * stickers list, so it can be moved / pinched / rotated (EditLayers) and is baked on export.
+   */
+  const addImageLayer = useCallback(
+    (uri: string, name: string, endTime: number | null, startTime = currentTime) => {
       dispatch(
-        addOverlay({
+        addSticker({
           id: `overlay-${Date.now()}`,
-          type: overlay.type as "sticker" | "image" | "shape",
-          uri: overlay.uri,
-          startTime: overlay.startTime,
-          // The panel sends start/end times; the store keeps a duration.
-          duration: Math.max(0, overlay.endTime - overlay.startTime),
-          x: overlay.x || 0,
-          y: overlay.y || 0,
-          width: overlay.width || 100,
-          height: overlay.height || 100,
-          rotation: overlay.rotation || 0,
-          opacity: overlay.opacity || 1,
-          scaleX: 1,
-          scaleY: 1,
+          type: "sticker",
+          name,
+          imageUrl: uri,
+          category: "overlay",
+          x: 0.5,
+          y: 0.5,
+          scale: 1,
+          rotation: 0,
+          size: 0.5,
+          startTime,
+          endTime,
         })
       );
     },
-    [dispatch]
+    [currentTime, dispatch]
+  );
+
+  const handleAddOverlay = useCallback(
+    (overlay: Omit<OverlayItem, "id">) => {
+      if (!overlay.uri) return;
+      addImageLayer(overlay.uri, "Image overlay", overlay.endTime ?? null, overlay.startTime ?? currentTime);
+      setSelectedTool(null);
+    },
+    [addImageLayer, currentTime]
   );
 
   // Handle cutout settings
@@ -435,6 +504,9 @@ export default function EditScreen() {
               <Text style={styles.videoPlaceholderText}>No video</Text>
             </View>
           )}
+          {selectedTool === "doodles" && isDrawingMode && (
+            <DoodleCanvas color={doodleBrushColor} brushSize={doodleBrushSize} onStroke={handleDoodleStroke} />
+          )}
         </View>
       </View>
 
@@ -466,7 +538,23 @@ export default function EditScreen() {
             onScrubStart={sequence.pause}
           />
 
-          <BottomToolbar selectedTool={selectedTool} onSelectTool={handleToolSelect} />
+          <BottomToolbar
+            selectedTool={selectedTool}
+            onSelectTool={handleToolSelect}
+            active={{
+              audio: audioTracks.some((t: any) => isMusicTrack(t)),
+              voice: audioTracks.some((t: any) => String(t.id).startsWith("voice-")),
+              soundfx: audioTracks.some((t: any) => String(t.id).startsWith("soundfx-")),
+              text: texts.length > 0,
+              captions: captions.length > 0,
+              stickers: stickers.some((t: any) => t.category !== "overlay"),
+              overlay: stickers.some((t: any) => t.category === "overlay"),
+              doodles: doodles.length > 0,
+              links: links.length > 0,
+              filters: !!filter,
+              adjust: !!adjust && Object.values(adjust).some((v) => Number(v) !== 0),
+            }}
+          />
       </>
 
       {/* Tool-specific panels */}
@@ -530,7 +618,8 @@ export default function EditScreen() {
             (sum: number, clip: any) => sum + ((clip.trimEnd || clip.duration) - (clip.trimStart || 0)),
             0
           )}
-          initialDoodles={[]}
+          initialDoodles={doodles}
+          onDurationChange={setDoodleDuration}
           isDrawingMode={isDrawingMode}
           onDrawingModeChange={setIsDrawingMode}
           brushColor={doodleBrushColor}
@@ -573,6 +662,37 @@ export default function EditScreen() {
         />
       )}
 
+      {selectedTool === "links" && (
+        <LinksToolPanel
+          current={links[0] ? { url: links[0].url, label: links[0].label } : null}
+          onClose={() => setSelectedTool(null)}
+          onRemove={() => {
+            links.forEach((l: any) => dispatch(removeLink(l.id)));
+            setSelectedTool(null);
+          }}
+          onSave={(link) => {
+            // One link per post: replace any earlier one.
+            links.forEach((l: any) => dispatch(removeLink(l.id)));
+            dispatch(
+              addLink({
+                id: `link-${Date.now()}`,
+                type: "link",
+                url: link.url,
+                label: link.label,
+                startTime: 0,
+                endTime: null,
+                x: 0.5,
+                y: 0.85,
+                scale: 1,
+                rotation: 0,
+              })
+            );
+            setSelectedTool(null);
+          }}
+        />
+      )}
+
+      {/* Cutout is hidden from the toolbar until background removal exists (EDITOR_BACKEND_REQUIREMENTS.md). */}
       {selectedTool === "cutout" && (
         <CutoutToolPanel
           onClose={() => setSelectedTool(null)}

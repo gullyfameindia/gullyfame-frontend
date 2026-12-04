@@ -6,6 +6,7 @@ import { getMyKyc } from "@/api/services/kycService";
 import { useFocusEffect } from "expo-router/react-navigation";
 import { Circle } from "react-native-svg";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { ONBOARDING_FACE_SCAN_STEP_ENABLED } from "@/config/features";
 import { useOwnProfile } from "@/components/profile/shared/profileHooks";
 import {
   BackIcon,
@@ -46,7 +47,8 @@ export default function VerifiedScreen() {
 
       const hasBio = bio.trim().length > 0;
       const hasImage = profileImage.length > 0;
-      const hasFaceScan = faceScanDone === "true";
+      // Face scan is switched off (ONBOARDING_FACE_SCAN_STEP_ENABLED): count it as done.
+      const hasFaceScan = !ONBOARDING_FACE_SCAN_STEP_ENABLED || faceScanDone === "true";
       const hasDob = dob.trim().length > 0;
       const hasGender = gender.trim().length > 0;
 
@@ -317,6 +319,7 @@ export default function VerifiedScreen() {
                 )}
               </TouchableOpacity>
 
+              {ONBOARDING_FACE_SCAN_STEP_ENABLED && (
               <TouchableOpacity
                 style={[
                   styles.stepCard,
@@ -355,6 +358,7 @@ export default function VerifiedScreen() {
                   <Text style={styles.stepAction}>Tap to start →</Text>
                 )}
               </TouchableOpacity>
+              )}
             </View>
 
             {hasDob &&

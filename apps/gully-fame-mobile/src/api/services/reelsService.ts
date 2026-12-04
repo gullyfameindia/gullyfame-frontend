@@ -26,6 +26,8 @@ export interface FeedReel {
   music: { id: string; name: string };
   /** Missing on servers older than the competition flag. */
   competition?: { _id: string; title: string; status: string } | null;
+  /** Call-to-action link set in the editor's Link tool (POST reels/publish ctaLink). */
+  ctaLink?: { label?: string; url?: string } | null;
   stats: {
     votes: number;
     comments: number;
@@ -87,6 +89,8 @@ export interface UiReel {
   isLiked: boolean;
   /** Set when the reel is a competition entry: it gets a Vote button instead of Like. */
   competition: { id: string; title: string; status: string } | null;
+  /** Button under the video that opens this link; null when the post has none. */
+  ctaLink: { label: string; url: string } | null;
   isSaved: boolean;
   hasVoted: boolean;
   hasTipped: boolean;
@@ -117,6 +121,10 @@ export function toUiReel(reel: FeedReel, index = 0): UiReel {
     competition: reel.competition
       ? { id: String(reel.competition._id), title: reel.competition.title || "", status: reel.competition.status || "" }
       : null,
+    ctaLink:
+      reel.ctaLink?.url && /^https?:\/\//i.test(reel.ctaLink.url)
+        ? { label: (reel.ctaLink.label || "Visit link").slice(0, 30), url: reel.ctaLink.url }
+        : null,
     isSaved: !!reel.user_interactions?.is_saved,
     hasVoted: !!reel.user_interactions?.has_voted,
     hasTipped: !!reel.user_interactions?.has_tipped,

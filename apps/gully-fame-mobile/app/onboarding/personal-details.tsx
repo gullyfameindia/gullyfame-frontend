@@ -19,6 +19,9 @@ import Svg, { Path } from "react-native-svg";
 import { updateProfile, toBackendGender, applyReferralCode } from "@api/services/userService";
 import { getErrorMessage } from "@api/client";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import DateOfBirthCalendar from "@/components/ui/DateOfBirthCalendar";
+import { Ionicons } from "@expo/vector-icons";
+import { ONBOARDING_CATEGORY_STEP_ENABLED, ONBOARDING_TOTAL_STEPS } from "@/config/features";
 
 
 const genders = ["Female", "Male", "Non-binary", "Prefer not to say"];
@@ -33,6 +36,7 @@ export default function OnboardingPersonalDetails() {
   const fromKycFlow = params.fromKycFlow === "true";
 
   const [dob, setDob] = useState("");
+  const [calendarVisible, setCalendarVisible] = useState(false);
   const [selectedGender, setSelectedGender] = useState(genders[0]);
   const [saving, setSaving] = useState(false);
   // Optional friend's referral code (new accounts only; checked by the server).
@@ -116,6 +120,9 @@ export default function OnboardingPersonalDetails() {
     goNext();
   };
 
+  // The category step is switched off in src/config/features.ts; when off, go straight to the photo step.
+  const nextStepRoute = ONBOARDING_CATEGORY_STEP_ENABLED ? "/onboarding/select-category" : "/onboarding/upload-avatar";
+
   const goNext = () => {
     if (fromKycFlow) {
       const query = [
@@ -127,7 +134,7 @@ export default function OnboardingPersonalDetails() {
         `gender=${encodeURIComponent(selectedGender)}`,
         `fromKycFlow=true`,
       ].join("&");
-      router.push(`/onboarding/select-category?${query}` as any);
+      router.push(`${nextStepRoute}?${query}` as any);
       return;
     }
 
@@ -147,7 +154,7 @@ export default function OnboardingPersonalDetails() {
       `gender=${encodeURIComponent(selectedGender)}`,
     ].join("&");
 
-    router.push(`/onboarding/select-category?${query}` as any);
+    router.push(`${nextStepRoute}?${query}` as any);
   };
 
   return (
@@ -166,22 +173,23 @@ export default function OnboardingPersonalDetails() {
 
           <View style={styles.headerTextBlock}>
             <Text style={styles.headerEyebrow}>
-              Step <Text style={styles.headerEyebrowNumber}>2</Text> of <Text style={styles.headerEyebrowNumber}>5</Text>
+              Step <Text style={styles.headerEyebrowNumber}>2</Text> of <Text style={styles.headerEyebrowNumber}>{ONBOARDING_TOTAL_STEPS}</Text>
             </Text>
-            <Text style={styles.headerTitle}>Personal details</Text>
           </View>
         </View>
 
         <View style={styles.welcomeCard}>
-          <Text style={styles.welcomeSubtitle}>We use this to put you in the right age group for contests.</Text>
+          <Text style={styles.headerTitle}>Personal details</Text>
+          <Text style={styles.welcomeSubtitle} numberOfLines={1} adjustsFontSizeToFit>Tell us a bit about yourself so we can set up your profile.</Text>
         </View>
 
+        <View style={styles.body}>
         <View style={styles.formCard}>
           <View style={styles.fieldBlock}>
             <Text style={styles.fieldLabel}>Date of birth</Text>
-            <View style={styles.dobContainer}>
+            <View style={[styles.dobContainer, styles.dobRow]}>
               <TextInput
-                style={styles.input}
+                style={[styles.input, { flex: 1 }]}
                 placeholder="DD/MM/YYYY"
                 placeholderTextColor={colors.placeholder}
                 value={dob}
@@ -189,6 +197,15 @@ export default function OnboardingPersonalDetails() {
                 keyboardType="number-pad"
                 maxLength={10}
               />
+              <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel="Open calendar"
+                hitSlop={8}
+                onPress={() => setCalendarVisible(true)}
+                style={styles.calendarButton}
+              >
+                <Ionicons name="calendar-outline" size={20} color={colors.accent} />
+              </TouchableOpacity>
             </View>
             <Text style={styles.helperText}>You must be 13+ to participate. We never display this publicly.</Text>
           </View>
@@ -237,7 +254,17 @@ export default function OnboardingPersonalDetails() {
         <TouchableOpacity style={styles.secondaryButton} activeOpacity={0.75} onPress={handleContinue}>
           <Text style={styles.secondaryButtonText}>Skip for now</Text>
         </TouchableOpacity>
+        </View>
       </ScrollView>
+      <DateOfBirthCalendar
+        visible={calendarVisible}
+        value={dob}
+        onClose={() => setCalendarVisible(false)}
+        onSelect={(v) => {
+          setDob(v);
+          setCalendarVisible(false);
+        }}
+      />
     </KeyboardAvoidingScreen>
   );
 }
@@ -250,14 +277,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.lg,
     flexGrow: 1,
   },
-  headerRow: { flexDirection: "row", alignItems: "center", marginTop: 20 },
-  headerBackButton: { width: 24, height: 24, justifyContent: "center", alignItems: "center" },
+  headerRow: { flexDirection: "row", alignItems: "flex-start", marginTop: 20 },
+  body: { paddingBottom: space.lg },
+  headerBackButton: { width: 24, height: 16, justifyContent: "center", alignItems: "center" },
   headerTextBlock: { flex: 1, marginHorizontal: space.md },
-  headerEyebrow: { color: colors.textMuted, fontSize: 12, letterSpacing: 0.5, textTransform: "uppercase", marginBottom: 2, fontFamily: font.semibold },
+  headerEyebrow: { color: colors.textMuted, fontSize: 12, lineHeight: 16, letterSpacing: 0.5, textTransform: "uppercase", marginBottom: 4, fontFamily: font.semibold },
   headerEyebrowNumber: { fontFamily: font.semibold },
-  headerTitle: { ...type.screenTitle, fontSize: 24 },
-  welcomeCard: { paddingTop: space.md, paddingBottom: space.lg },
-  welcomeSubtitle: { ...type.body },
+  headerTitle: { ...type.screenTitle, fontSize: 24, lineHeight: 30, textAlign: "center" },
+  welcomeCard: { paddingTop: space.xl + space.lg, paddingBottom: space.md, alignItems: "center" },
+  welcomeSubtitle: { ...type.body, textAlign: "center", marginTop: 0 },
   formCard: {
     backgroundColor: colors.card,
     borderRadius: radius.lg,
@@ -268,6 +296,8 @@ const styles = StyleSheet.create({
   },
   fieldBlock: { marginTop: space.lg },
   fieldLabel: { ...type.label, marginBottom: space.sm },
+  dobRow: { flexDirection: "row", alignItems: "center" },
+  calendarButton: { paddingHorizontal: 14, height: 46, justifyContent: "center" },
   dobContainer: { backgroundColor: colors.field, borderRadius: radius.md, borderWidth: 1, borderColor: colors.line },
   input: { paddingHorizontal: 14, height: 46, fontSize: 14, color: colors.text, fontFamily: font.regular },
   helperText: { ...type.caption, marginTop: 6 },

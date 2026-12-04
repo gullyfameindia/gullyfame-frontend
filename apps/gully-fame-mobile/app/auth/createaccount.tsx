@@ -99,12 +99,16 @@ export default function CreateAccount() {
     }, [])
   );
 
-  // Mirrors the backend: any password of 6+ characters is accepted.
+  // Sign-up rule (stricter than the backend, which only needs 6+ characters):
+  // 6+ characters, one uppercase letter, one number and one special character.
   const validatePassword = (pwd: string): string[] => {
     const errors: string[] = [];
     if (pwd.length < AUTH_RULES.passwordMinLength) {
-      errors.push(`Minimum ${AUTH_RULES.passwordMinLength} characters`);
+      errors.push(`At least ${AUTH_RULES.passwordMinLength} characters`);
     }
+    if (!/[A-Z]/.test(pwd)) errors.push("One uppercase letter");
+    if (!/[0-9]/.test(pwd)) errors.push("One number");
+    if (!/[^A-Za-z0-9]/.test(pwd)) errors.push("One special character");
     if (pwd.length > AUTH_RULES.stringMaxLength) {
       errors.push(`Maximum ${AUTH_RULES.stringMaxLength} characters`);
     }
@@ -457,18 +461,20 @@ export default function CreateAccount() {
             required
             icon="lock-closed-outline"
             focused={focus === "password"}
-            error={passwordErrors.length > 0 && password.length > 0 ? passwordErrors[0] : false}
+            error={
+              passwordErrors.length > 0 && password.length > 0
+                ? `Needs: ${passwordErrors.join(", ").toLowerCase()}`
+                : false
+            }
             helper={
-              password.length > 0
-                ? password.length >= AUTH_RULES.passwordMinLength
-                  ? `✓ At least ${AUTH_RULES.passwordMinLength} characters`
-                  : `${password.length}/${AUTH_RULES.passwordMinLength} characters`
-                : undefined
+              password.length > 0 && passwordErrors.length === 0
+                ? "✓ Strong password"
+                : "6+ characters, 1 uppercase, 1 number, 1 special character"
             }
           >
             <TextInput
               style={darkFieldInputStyle}
-              placeholder={`At least ${AUTH_RULES.passwordMinLength} characters`}
+              placeholder="Create a strong password"
               placeholderTextColor={DARK_FIELD_COLORS.placeholder}
               autoComplete="new-password"
               textContentType="newPassword"

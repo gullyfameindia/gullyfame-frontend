@@ -35,12 +35,6 @@ interface OverlayToolPanelProps {
   existingOverlays?: OverlayItem[];
 }
 
-const BLEND_MODES: { id: OverlayItem["blendMode"]; label: string }[] = [
-  { id: "normal", label: "Normal" },
-  { id: "multiply", label: "Multiply" },
-  { id: "screen", label: "Screen" },
-  { id: "overlay", label: "Overlay" },
-];
 
 export default function OverlayToolPanel({
   onClose,
@@ -50,8 +44,9 @@ export default function OverlayToolPanel({
   existingOverlays = [],
 }: OverlayToolPanelProps) {
   const [isPickingMedia, setIsPickingMedia] = useState(false);
-  const [opacity, setOpacity] = useState(100);
-  const [blendMode, setBlendMode] = useState<OverlayItem["blendMode"]>("normal");
+  // Overlays are placed fully opaque with a normal blend (the export draws them as image layers).
+  const opacity = 100;
+  const blendMode: OverlayItem["blendMode"] = "normal";
   const [duration, setDuration] = useState(3);
 
   const pickImage = async () => {
@@ -100,52 +95,6 @@ export default function OverlayToolPanel({
     }
   };
 
-  const pickVideo = async () => {
-    try {
-      const { status, canAskAgain } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-      if (status !== "granted" && !canAskAgain) {
-        showPermissionSettingsAlert("Photo library access");
-        return;
-      }
-      if (status !== "granted") {
-        Alert.alert(
-          "Permission Required",
-          "Please grant photo library access to add overlays"
-        );
-        return;
-      }
-
-      setIsPickingMedia(true);
-      const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ImagePicker.MediaTypeOptions.Videos,
-        allowsEditing: false,
-        quality: 1,
-      });
-
-      if (!result.canceled && result.assets[0]) {
-        const newOverlay: Omit<OverlayItem, "id"> = {
-          type: "video",
-          uri: result.assets[0].uri,
-          x: 0.5,
-          y: 0.5,
-          width: 0.5,
-          height: 0.5,
-          rotation: 0,
-          opacity: opacity / 100,
-          startTime: currentTime,
-          endTime: Math.min(currentTime + duration, videoDuration),
-          blendMode,
-        };
-
-        onAddOverlay(newOverlay);
-      }
-    } catch {
-      Alert.alert("Error", "Failed to add video overlay");
-    } finally {
-      setIsPickingMedia(false);
-    }
-  };
-
   const handleDurationChange = (delta: number) => {
     setDuration(Math.max(0.5, Math.min(videoDuration, duration + delta)));
   };
@@ -164,6 +113,9 @@ export default function OverlayToolPanel({
         {/* Add Overlay Buttons */}
         <View style={styles.section}>
           <Text style={styles.sectionLabel}>Add Overlay</Text>
+          <Text style={styles.hintText}>
+            The image is placed on your video. Drag it to move, pinch to resize or rotate, drag to the bin to delete.
+          </Text>
 
           <TouchableOpacity
             style={styles.addButton}
@@ -175,106 +127,11 @@ export default function OverlayToolPanel({
             ) : (
               <>
                 <Ionicons name="image" size={24} color="#000" />
-                <Text style={styles.addButtonText}>Add Image Overlay</Text>
+                <Text style={styles.addButtonText}>Add image from gallery</Text>
               </>
             )}
           </TouchableOpacity>
 
-          <TouchableOpacity
-            style={[styles.addButton, styles.addButtonSecondary]}
-            onPress={pickVideo}
-            disabled={isPickingMedia}
-          >
-            {isPickingMedia ? (
-              <ActivityIndicator size="small" color="#fff" />
-            ) : (
-              <>
-                <Ionicons name="videocam" size={24} color="#fff" />
-                <Text style={[styles.addButtonText, styles.addButtonTextSecondary]}>
-                  Add Video Overlay
-                </Text>
-              </>
-            )}
-          </TouchableOpacity>
-        </View>
-
-        {/* Opacity Control */}
-        <View style={styles.section}>
-          <View style={styles.sectionHeader}>
-            <Text style={styles.sectionLabel}>Opacity</Text>
-            <Text style={styles.sectionValue}>{opacity}%</Text>
-          </View>
-
-          <View style={styles.opacityControl}>
-            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Decrease opacity"
-              style={styles.opacityButton}
-              onPress={() => setOpacity(Math.max(0, opacity - 10))}
-            >
-              <Ionicons name="remove-circle" size={28} color="#888" />
-            </TouchableOpacity>
-
-            <View style={styles.opacityBar}>
-              <View
-                style={[styles.opacityFill, { width: `${opacity}%` }]}
-              />
-            </View>
-
-            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Increase opacity"
-              style={styles.opacityButton}
-              onPress={() => setOpacity(Math.min(100, opacity + 10))}
-            >
-              <Ionicons name="add-circle" size={28} color="#888" />
-            </TouchableOpacity>
-          </View>
-
-          {/* Opacity presets */}
-          <View style={styles.presets}>
-            {[25, 50, 75, 100].map((value) => (
-              <TouchableOpacity
-                key={value}
-                style={[
-                  styles.presetButton,
-                  opacity === value && styles.presetButtonActive,
-                ]}
-                onPress={() => setOpacity(value)}
-              >
-                <Text
-                  style={[
-                    styles.presetText,
-                    opacity === value && styles.presetTextActive,
-                  ]}
-                >
-                  {value}%
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-        </View>
-
-        {/* Blend Mode */}
-        <View style={styles.section}>
-          <Text style={styles.sectionLabel}>Blend Mode</Text>
-          <View style={styles.blendModes}>
-            {BLEND_MODES.map((mode) => (
-              <TouchableOpacity
-                key={mode.id}
-                style={[
-                  styles.blendButton,
-                  blendMode === mode.id && styles.blendButtonActive,
-                ]}
-                onPress={() => setBlendMode(mode.id)}
-              >
-                <Text
-                  style={[
-                    styles.blendText,
-                    blendMode === mode.id && styles.blendTextActive,
-                  ]}
-                >
-                  {mode.label}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
         </View>
 
         {/* Duration Control */}
@@ -306,29 +163,6 @@ export default function OverlayToolPanel({
           </View>
         </View>
 
-        {/* Existing Overlays */}
-        {existingOverlays.length > 0 && (
-          <View style={styles.section}>
-            <Text style={styles.sectionLabel}>
-              Overlays ({existingOverlays.length})
-            </Text>
-            {existingOverlays.map((overlay, index) => (
-              <View key={overlay.id} style={styles.overlayItem}>
-                <Ionicons
-                  name={overlay.type === "image" ? "image" : "videocam"}
-                  size={20}
-                  color="#EC9A15"
-                />
-                <Text style={styles.overlayText}>
-                  {overlay.type === "image" ? "Image" : "Video"} Overlay {index + 1}
-                </Text>
-                <Text style={styles.overlayTime}>
-                  {overlay.startTime.toFixed(1)}s - {overlay.endTime.toFixed(1)}s
-                </Text>
-              </View>
-            ))}
-          </View>
-        )}
 
         {/* Info */}
         <View style={styles.infoCard}>
@@ -380,6 +214,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: 12,
   },
+  hintText: { color: "#8A8F90", fontSize: 12, marginBottom: 12, lineHeight: 17 },
   sectionLabel: {
     color: "#888",
     fontSize: 12,

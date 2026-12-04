@@ -426,9 +426,7 @@ export default function OwnProfileScreen({ role }: { role: "fan" | "participant"
       Icon: ReelsTabIcon,
       source: { ...postsSource, items: videos },
       emptyTitle: "No reels yet",
-      emptyText: isFan
-        ? "Upgrade to Participant to start posting."
-        : "Share your talent with the Gully Fame community.",
+      emptyText: "Share your talent with the Gully Fame community.",
       ownContent: true,
     },
     {
@@ -706,7 +704,7 @@ export default function OwnProfileScreen({ role }: { role: "fan" | "participant"
   return (
     <View style={{ flex: 1, backgroundColor: "#3C2610" }}>
       <StatusBar barStyle="light-content" />
-      <ProfileView loading={isLoading} top={isLoading ? topLoading : top} tabs={tabs} canCreatePost={!isFan} ownerId={userId} textTabs />
+      <ProfileView loading={isLoading} top={isLoading ? topLoading : top} tabs={tabs} canCreatePost ownerId={userId} textTabs />
 
       <ProfileBurgerMenuModal
         isVisible={menuVisible}

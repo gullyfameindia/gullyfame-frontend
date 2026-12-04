@@ -3,7 +3,8 @@ import { toastError } from "@/components/ui/Toast";
 import { validatePickedAsset } from "@/utils/fileValidation";
 import { AppState, View, Text, TouchableOpacity, StyleSheet, StatusBar, Platform, Animated, Modal, ScrollView, Alert, Linking, PanResponder,  InteractionManager } from "react-native";
 import * as ImagePicker from "expo-image-picker";
-import { setAudioModeAsync } from "expo-audio";
+import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from "expo-audio";
+import { applyClipSpeed } from "@modules/video-editor/camera-module/utils/clipSpeed";
 import { 
   Camera, 
   useCameraDevice, 
@@ -22,11 +23,9 @@ import BottomTabs, { type CaptureTab } from "@modules/video-editor/camera-module
 import LensCarousel, { LENS_REMOVE_ROW } from "@modules/video-editor/camera-module/components/capture/LensCarousel";
 import LensOverlay from "@modules/video-editor/camera-module/components/capture/LensOverlay";
 import LensBar from "@modules/video-editor/camera-module/components/capture/LensBar";
-import PhotoPreview from "@modules/video-editor/camera-module/components/capture/PhotoPreview";
 import { useLenses, type Lens } from "@modules/video-editor/camera-module/components/capture/lenses";
 import { LENSES_ENABLED } from "@/config/features";
 import { clearCameraSession, loadCameraSession, saveCameraSession } from "@/utils/cameraSession";
-import { capturePhotoWithLens } from "@modules/video-editor/camera-module/components/capture/photoCapture";
 import * as Haptics from "expo-haptics";
 import { importGalleryAsset } from "@modules/video-editor/camera-module/utils/clipImport";
 import MusicLibraryModal from "@/components/MusicLibraryModal";
@@ -41,6 +40,9 @@ import { Skeleton, SkeletonGrid, SkeletonList } from "@/components/Skeleton/Skel
 // or false to use react-native-vision-camera (v5.2.3, TextureView/compatible mode on Android)
 // ============================================================================
 const CAMERA_USE_EXPO_CAMERA = false;
+
+/** Playable address of a music-library track (the library sends `url`, older code used `uri`). */
+const musicUrlOf = (track: any): string => (track ? String(track.url || track.uri || track.audioUrl || "") : "");
 
 type RecordingMode = "video" | "photo";
 type CameraFacing = "front" | "back";
@@ -159,15 +161,15 @@ export default function TikTokCameraScreen() {
     enableAudio: true,
   });
 
-  const [recordingMode, setRecordingMode] = useState<RecordingMode>("video");
+  // Video only: photo capture is not allowed, so the mode never changes.
+  const [recordingMode] = useState<RecordingMode>("video");
   // Read by the shutter handler so it never acts on a stale mode.
   const modeRef = useRef<RecordingMode>("video");
   useEffect(() => {
     modeRef.current = recordingMode;
   }, [recordingMode]);
-  const isCapturingRef = useRef(false);
-  const [isCapturing, setIsCapturing] = useState(false);
-  const [photoPreviewUri, setPhotoPreviewUri] = useState<string | null>(null);
+  // Photo capture was removed, so nothing is ever "capturing"; kept for the shutter's disabled state.
+  const [isCapturing] = useState(false);
   const [shutterFlash] = useState(() => new Animated.Value(0));
   const { lenses, loading: lensesLoading, toggleSaved: toggleLensSaved } = useLenses();
   const [lensCarouselOpen, setLensCarouselOpen] = useState(false);
@@ -209,6 +211,11 @@ export default function TikTokCameraScreen() {
   const [, setRecordingTime] = useState("00:00");
   const [cameraReady, setCameraReady] = useState(false);
   const [recordedClips, setRecordedClips] = useState<VideoClip[]>([]);
+  // Read when recording starts, so the music continues from the end of the clips so far.
+  const recordedClipsRef = useRef<VideoClip[]>([]);
+  useEffect(() => {
+    recordedClipsRef.current = recordedClips;
+  }, [recordedClips]);
 
   // Keep the clip list on disk so recordings survive Android closing the app before posting.
   // Saving starts only after the restore check, so the empty initial list can't wipe a saved session.
@@ -285,9 +292,9 @@ export default function TikTokCameraScreen() {
   const [showFilterGrid, setShowFilterGrid] = useState(false);
 
   // Audio playback state
-  const [isPlayingPreview, setIsPlayingPreview] = useState(false);
-  const audioPlayerRef = useRef<any>(null);
-  const recordingAudioPlayerRef = useRef<any>(null);
+  // Background music: plays while recording (at 1/speed, so it sounds right after the speed
+  // change) and continues across clips. It is also attached to the post on Next.
+  const musicPlayerRef = useRef<AudioPlayer | null>(null);
 
   const cameraRef = useRef<CameraRef | null>(null);
   const recordingRef = useRef<any>(null);
@@ -320,6 +327,10 @@ export default function TikTokCameraScreen() {
   };
 
   const resetRecordingUI = () => {
+    try {
+      musicPlayerRef.current?.pause();
+    } catch { /* player already released */
+    }
     Animated.timing(toolbarOpacity, {
       toValue: 1,
       duration: 200,
@@ -420,33 +431,23 @@ export default function TikTokCameraScreen() {
 
     try {
       
-      // Start music playback if track selected (only on fresh start, not resume)
-      if (!isResuming && selectedMusicTrack?.uri) {
+      // Start the music on a fresh start (a camera flip keeps it playing). It picks up where the
+      // clips recorded so far end, in final-video time, so the song continues across clips.
+      if (!isResuming && musicPlayerRef.current && selectedMusicTrack) {
         try {
-          if (audioPlayerRef.current) {
-            await audioPlayerRef.current.pauseAsync();
-            await audioPlayerRef.current.unloadAsync();
-            audioPlayerRef.current = null;
-            setIsPlayingPreview(false);
-          }
-
-
-          const musicStartTime = selectedMusicTrack.startTime || 0;
-          
-          // Store track info for playback
-          recordingAudioPlayerRef.current = {
-            uri: selectedMusicTrack.uri,
-            startTime: musicStartTime,
-            duration: selectedMusicTrack.duration,
-            isLooping: true,
-          };
-          
-          // Note: Actual playback would be handled by native module or Video component
+          const player = musicPlayerRef.current;
+          const doneSeconds = recordedClipsRef.current.reduce(
+            (sum, clip) => sum + (clip.duration || 0) / (clip.speed || 1),
+            0
+          );
+          player.setPlaybackRate(1 / selectedSpeed, "high");
+          await player.seekTo((Number(selectedMusicTrack.startTime) || 0) + doneSeconds);
+          player.play();
         } catch {
-          // Continue recording without music if playback fails
+          // Record without music if playback fails.
         }
       }
-      
+
       // Vision-camera v5 recording via videoOutput.createRecorder()
       if (!videoOutput) {
         throw new Error("Video output not available");
@@ -468,7 +469,7 @@ export default function TikTokCameraScreen() {
               speed: selectedSpeed,
               musicTrack: selectedMusicTrack ? {
                 id: selectedMusicTrack.id || selectedMusicTrack._id,
-                uri: selectedMusicTrack.uri,
+                uri: musicUrlOf(selectedMusicTrack),
                 title: selectedMusicTrack.title || selectedMusicTrack.name,
                 artist: selectedMusicTrack.artist || selectedMusicTrack.singer,
                 duration: selectedMusicTrack.duration,
@@ -582,13 +583,9 @@ export default function TikTokCameraScreen() {
 
     try {
       // Stop music playback
-      if (recordingAudioPlayerRef.current) {
-        try {
-          await recordingAudioPlayerRef.current.pauseAsync();
-          await recordingAudioPlayerRef.current.unloadAsync();
-        } catch { /* intentionally ignored */
-        }
-        recordingAudioPlayerRef.current = null;
+      try {
+        musicPlayerRef.current?.pause();
+      } catch { /* player already released */
       }
 
       if (timerIntervalRef.current) {
@@ -611,58 +608,42 @@ export default function TikTokCameraScreen() {
     }
   };
 
-  const takePicture = async () => {
-    if (isCapturingRef.current) return;
-    if (!cameraRef.current || !cameraReady) {
-      Alert.alert("Camera not ready", "Please wait a moment and try again.");
+  // Countdown timer (3 s / 10 s) before recording starts; tapping the shutter again cancels it.
+  const [countdownSetting, setCountdownSetting] = useState<0 | 3 | 10>(0);
+  const [countdownLeft, setCountdownLeft] = useState<number | null>(null);
+  const countdownIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const cancelCountdown = () => {
+    if (countdownIntervalRef.current) clearInterval(countdownIntervalRef.current);
+    countdownIntervalRef.current = null;
+    setCountdownLeft(null);
+  };
+  useEffect(() => () => {
+    if (countdownIntervalRef.current) clearInterval(countdownIntervalRef.current);
+  }, []);
+
+  /** Single entry point for the shutter (normal button and lens carousel centre icon). Video only. */
+  const handleShutterPress = () => {
+    if (countdownLeft !== null) {
+      cancelCountdown();
       return;
     }
-    isCapturingRef.current = true;
-    setIsCapturing(true);
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
-    shutterFlash.setValue(1);
-    Animated.timing(shutterFlash, { toValue: 0, duration: 220, useNativeDriver: true }).start();
-    try {
-      const uri = await capturePhotoWithLens(cameraRef.current, selectedLens);
-      setPhotoPreviewUri(uri);
-    } catch (error: any) {
-      Alert.alert("Couldn't take photo", error?.message ?? "Please try again.");
-    } finally {
-      isCapturingRef.current = false;
-      setIsCapturing(false);
-    }
-  };
-
-  /** Single entry point for the shutter (normal button and lens carousel centre icon). */
-  const handleShutterPress = () => {
-    const mode = modeRef.current;
-    if (mode === "photo") {
-      takePicture();
+    if (!isRecording && countdownSetting > 0) {
+      let left: number = countdownSetting;
+      setCountdownLeft(left);
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+      countdownIntervalRef.current = setInterval(() => {
+        left -= 1;
+        if (left <= 0) {
+          cancelCountdown();
+          handleRecordPressRef.current();
+        } else {
+          setCountdownLeft(left);
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+        }
+      }, 1000);
       return;
     }
     handleRecordPress();
-  };
-
-  const handlePhotoNext = () => {
-    if (!photoPreviewUri) return;
-    const photoClip = {
-      id: `photo-${Date.now()}`,
-      uri: photoPreviewUri,
-      duration: 0,
-      type: "photo",
-      lens: selectedLens ? { id: selectedLens.id, name: selectedLens.name } : null,
-    };
-    setPhotoPreviewUri(null);
-    router.push({
-      pathname: "/(main)/upload/preview",
-      params: {
-        clips: JSON.stringify([photoClip]),
-        mediaType: "photo",
-        ...(competitionId && { competitionId }),
-        ...(competitionName && { competitionName }),
-        ...(entryFee && { entryFee }),
-      },
-    });
   };
 
   const openLenses = () => {
@@ -682,6 +663,11 @@ export default function TikTokCameraScreen() {
       startRecording();
     }
   };
+  // The countdown fires after a delay, so it calls the latest handler through this ref.
+  const handleRecordPressRef = useRef(handleRecordPress);
+  useEffect(() => {
+    handleRecordPressRef.current = handleRecordPress;
+  });
 
   const deleteClip = (clipId: string) => {
     Alert.alert("Discard this clip?", "Are you sure you want to delete this clip?", [
@@ -760,7 +746,8 @@ export default function TikTokCameraScreen() {
   const pickFromGallery = async () => {
     try {
       const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ImagePicker.MediaTypeOptions.All,
+        // Video only: photo posts are not allowed.
+        mediaTypes: ImagePicker.MediaTypeOptions.Videos,
         allowsEditing: false,
         quality: 1,
       });
@@ -770,7 +757,7 @@ export default function TikTokCameraScreen() {
       const asset = result.assets?.[0];
       if (!asset) return;
 
-      const invalid = validatePickedAsset(asset, ["image", "video"]);
+      const invalid = validatePickedAsset(asset, ["video"]);
       if (invalid) {
         toastError(invalid);
         return;
@@ -784,7 +771,8 @@ export default function TikTokCameraScreen() {
         duration: media.duration,
         type: media.type,
         thumbnail: media.type === "video" ? media.uri : undefined,
-        speed: selectedSpeed,
+        // Speed is for clips recorded here; a gallery video keeps its own speed.
+        speed: 1,
         musicTrack: selectedMusicTrack,
         filter: selectedFilter,
         resolution: selectedCameraFormat.resolution,
@@ -796,26 +784,59 @@ export default function TikTokCameraScreen() {
     }
   };
 
-  const handleNext = () => {
+  const [preparingClips, setPreparingClips] = useState(false);
+  const handleNext = async () => {
+    if (preparingClips) return;
     if (recordedClips.length === 0) {
       Alert.alert("No Clips", "Please record at least one clip before proceeding.");
       return;
     }
 
-    const clipsWithMetadata = recordedClips.map((clip) => ({
-      ...clip,
-      speed: selectedSpeed,
-      musicTrack: selectedMusicTrack,
-      filter: selectedFilter,
-      resolution: selectedCameraFormat.resolution,
-      frameRate: selectedCameraFormat.frameRate,
-    }));
+    // Each clip keeps the speed it was recorded at; apply it to the file now (0.5x, 1.5x, 2x).
+    setPreparingClips(true);
+    let clipsWithMetadata: VideoClip[];
+    try {
+      clipsWithMetadata = [];
+      for (const clip of recordedClips) {
+        const speed = clip.speed || 1;
+        const uri = clip.type !== "photo" && speed !== 1 ? await applyClipSpeed(clip.uri, speed) : clip.uri;
+        clipsWithMetadata.push({
+          ...clip,
+          uri,
+          duration: speed !== 1 ? clip.duration / speed : clip.duration,
+          speed: 1,
+          musicTrack: selectedMusicTrack,
+          filter: selectedFilter,
+          resolution: selectedCameraFormat.resolution,
+          frameRate: selectedCameraFormat.frameRate,
+        });
+      }
+    } catch {
+      setPreparingClips(false);
+      Alert.alert("Couldn't prepare your video", "Applying the speed failed. Please try again.");
+      return;
+    }
+    setPreparingClips(false);
+
+    // The chosen music goes to the editor, so the post screen shows it and publishes it.
+    const musicUrl = musicUrlOf(selectedMusicTrack);
+    const music = selectedMusicTrack && musicUrl
+      ? JSON.stringify({
+          trackId: selectedMusicTrack._id ?? selectedMusicTrack.id ?? "",
+          title: selectedMusicTrack.title || selectedMusicTrack.name || "Music",
+          artist: selectedMusicTrack.artist || selectedMusicTrack.singer || "",
+          url: musicUrl,
+          duration: Number(selectedMusicTrack.duration) || 0,
+          startOffset: Number(selectedMusicTrack.startTime) || 0,
+        })
+      : undefined;
 
     router.push({
       pathname: "/(main)/upload/preview",
       params: {
         clips: JSON.stringify(clipsWithMetadata),
         mediaType: "video",
+        ...(music && { music }),
         ...(competitionId && { competitionId }),
         ...(competitionName && { competitionName }),
         ...(entryFee && { entryFee }),
@@ -867,7 +888,7 @@ export default function TikTokCameraScreen() {
 
   // The responder below is created once, so it reads live state through this ref.
   const filterSwipeBlockedRef = useRef(false);
-  filterSwipeBlockedRef.current = isRecording || lensCarouselOpen || !!photoPreviewUri;
+  filterSwipeBlockedRef.current = isRecording || lensCarouselOpen || countdownLeft !== null;
 
   const cameraSwipeResponder = useRef(
     PanResponder.create({
@@ -905,21 +926,24 @@ export default function TikTokCameraScreen() {
     return () => clearInterval(id);
   }, [isRecording]);
 
+  // The camera and editor are open to every signed-in user (Fan or Participant).
+  // Only competition entries are for Participants: a Fan who reaches the camera from a
+  // competition is told so and continues with a normal post (no competitionId).
   useEffect(() => {
+    if (!competitionId) return;
     const verifyRole = async () => {
       const role = await AsyncStorage.getItem("userRole");
       const isParticipant = role === "participant" || role === "participants";
-
       if (!isParticipant) {
         Alert.alert(
           "Participants only",
-          "Switch your account role to participant to submit entries.",
-          [{ text: "OK", onPress: () => router.replace("/(main)") }]
+          "Only Participant accounts can enter competitions. You can still record and post a normal video.",
+          [{ text: "OK", onPress: () => router.replace("/(main)/camera" as any) }]
         );
       }
     };
     verifyRole();
-  }, []);
+  }, [competitionId]);
 
   useEffect(() => {
     const loadFilterLibrary = async () => {
@@ -942,50 +966,26 @@ export default function TikTokCameraScreen() {
     loadFilterLibrary();
   }, []);
 
-  // Music preview playback
+  // One audio player per chosen track, used while recording.
   useEffect(() => {
-    const playMusicPreview = async () => {
-      // Stop any existing preview
-      if (isPlayingPreview && audioPlayerRef.current) {
-        try {
-          // We'll implement this with a hidden Video component or just track state
-          audioPlayerRef.current = null;
-        } catch { /* intentionally ignored */
-        }
-        setIsPlayingPreview(false);
-      }
-
-      if (selectedMusicTrack?.uri) {
-        try {
-          
-          // Store track reference for preview
-          audioPlayerRef.current = {
-            uri: selectedMusicTrack.uri,
-            isPlaying: true,
-          };
-          
-          setIsPlayingPreview(true);
-          
-          // Note: For actual playback, this would need a native audio player
-          // or the hidden Video component. For now, we're tracking state.
-          // The system will handle audio mode auto-ducking during preview.
-        } catch {
-          audioPlayerRef.current = null;
-          setIsPlayingPreview(false);
-        }
-      }
-    };
-
-    playMusicPreview();
-
+    const url = musicUrlOf(selectedMusicTrack);
+    if (!url) return;
+    let player: AudioPlayer | null = null;
+    try {
+      player = createAudioPlayer({ uri: url });
+      player.loop = true;
+      musicPlayerRef.current = player;
+    } catch {
+      musicPlayerRef.current = null;
+    }
     return () => {
-      if (audioPlayerRef.current) {
-        audioPlayerRef.current = null;
+      try {
+        player?.pause();
+        player?.release();
+      } catch { /* already released */
       }
+      if (musicPlayerRef.current === player) musicPlayerRef.current = null;
     };
-    // Keyed on the chosen track only: isPlayingPreview is read to stop the previous
-    // preview, and listing it would restart playback every time it toggles.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedMusicTrack]);
 
   useEffect(() => {
@@ -1009,8 +1009,7 @@ export default function TikTokCameraScreen() {
 
     // Cleanup audio on unmount
     return () => {
-      audioPlayerRef.current?.release();
-      recordingAudioPlayerRef.current?.release();
+      // The music player is released by its own effect.
     };
     // Mount-only on purpose: request permissions once when the screen opens. Re-running
     // when the permission objects change would re-prompt after the user denies.
@@ -1103,16 +1102,16 @@ export default function TikTokCameraScreen() {
         <ToolRail
           top={insets.top + 140}
           maxDuration={maxRecordingDuration}
-          countdown={0}
+          countdown={countdownSetting}
           speed={selectedSpeed}
           flash={flashEnabled}
           hasSound={!!selectedMusicTrack}
           hasEffect={!!selectedFilter}
           showFlash={facing === "back"}
-          disabled={isRecording}
+          disabled={isRecording || countdownLeft !== null || preparingClips}
           onSound={() => setShowMusicPickerModal(true)}
           onDuration={() => setMaxRecordingDuration((prev) => (prev === 15 ? 30 : prev === 30 ? 60 : 15))}
-          onTimer={() => {}}
+          onTimer={() => setCountdownSetting((prev) => (prev === 0 ? 3 : prev === 3 ? 10 : 0))}
           onEffects={() => setShowFilterGrid(true)}
           onSpeed={() =>
             setSelectedSpeed((prev) => {
@@ -1124,10 +1123,17 @@ export default function TikTokCameraScreen() {
         />
       )}
 
-      {activeTab === "live" && (
+      {/* Countdown before recording starts. */}
+      {countdownLeft !== null && (
+        <View style={styles.countdownOverlay} pointerEvents="none">
+          <Text style={styles.countdownNumber}>{countdownLeft}</Text>
+          <Text style={styles.liveComingSoonText}>Tap the button to cancel</Text>
+        </View>
+      )}
+
+      {preparingClips && (
         <View style={styles.liveComingSoon} pointerEvents="none">
-          <Text style={styles.liveComingSoonTitle}>Live</Text>
-          <Text style={styles.liveComingSoonText}>Coming soon</Text>
+          <Text style={styles.liveComingSoonText}>Preparing your video…</Text>
         </View>
       )}
 
@@ -1139,7 +1145,6 @@ export default function TikTokCameraScreen() {
             progress={recordingSeconds / (maxRecordingDuration > 0 ? maxRecordingDuration : 60)}
             clipCount={recordedClips.length}
             disabled={isCapturing}
-            onModeChange={(mode) => !isCapturing && setRecordingMode(mode)}
             onRecordPress={handleShutterPress}
             onLenses={LENSES_ENABLED ? openLenses : undefined}
             onDeleteLast={() => {
@@ -1610,15 +1615,6 @@ export default function TikTokCameraScreen() {
           </View>
         </Animated.View>
       )}
-      {photoPreviewUri && (
-        <PhotoPreview
-          uri={photoPreviewUri}
-          topInset={insets.top}
-          bottomInset={insets.bottom}
-          onRetake={() => setPhotoPreviewUri(null)}
-          onNext={handlePhotoNext}
-        />
-      )}
     </View>
   );
 }
@@ -1643,7 +1639,14 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     zIndex: 30,
   },
-  liveComingSoonTitle: { color: "#fff", fontSize: 28, fontWeight: "800" },
+  countdownOverlay: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: "rgba(0,0,0,0.3)",
+    alignItems: "center",
+    justifyContent: "center",
+    zIndex: 30,
+  },
+  countdownNumber: { color: "#fff", fontSize: 96, fontWeight: "800" },
   liveComingSoonText: { color: "rgba(255,255,255,0.7)", fontSize: 16, marginTop: 8 },
   container: {
     flex: 1,

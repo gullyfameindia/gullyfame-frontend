@@ -33,5 +33,25 @@ export const SOCIAL_LOGIN_ENABLED = false;
 // preview and are missing from the exported video (bakeEdits has no lens step).
 export const LENSES_ENABLED = false;
 
+// Onboarding step 3: "What do you perform?" (participants) / "What do you like to watch?" (fans),
+// app/onboarding/select-category.tsx. Off: it is skipped, so personal details go straight to the
+// profile photo step, and the step counter reads "of 4" instead of "of 5". Turn on only when the
+// categories list on the server is filled in (the screen is empty without it).
+// See DISABLED_FEATURES.md in the project root.
+export const ONBOARDING_CATEGORY_STEP_ENABLED = false;
+
+// Last onboarding step: "Verify yourself" face scan, app/onboarding/face-scan.tsx. Off: the server has
+// no face-verification service yet, so the screen could only show "Not available yet". Profile photo
+// now finishes onboarding and goes straight to "All done", the step counter reads "of 3", and the
+// "Face Recognition" card on the Verified screen is hidden. Turn on once the backend can verify a face.
+// See DISABLED_FEATURES.md in the project root.
+export const ONBOARDING_FACE_SCAN_STEP_ENABLED = false;
+
+// Step counter shown at the top of the onboarding screens (follows the two switches above).
+// Steps: verify identity, personal details, [category], profile photo, [face scan].
+export const ONBOARDING_TOTAL_STEPS =
+  3 + (ONBOARDING_CATEGORY_STEP_ENABLED ? 1 : 0) + (ONBOARDING_FACE_SCAN_STEP_ENABLED ? 1 : 0);
+export const ONBOARDING_AVATAR_STEP = ONBOARDING_CATEGORY_STEP_ENABLED ? 4 : 3;
+
 /** Opens the Withdraw screen (earned coins to UPI / bank, paid within 24-48 hours). */
 export const WITHDRAW_ROUTE = "/(main)/withdraw";

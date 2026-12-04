@@ -127,13 +127,13 @@ export default function OnboardingSelectCategory() {
             <Text style={styles.headerEyebrow}>
               Step <Text style={styles.headerEyebrowNumber}>3</Text> of <Text style={styles.headerEyebrowNumber}>5</Text>
             </Text>
-            <Text style={styles.headerTitle}>
-              {role === "participant" ? "What do you perform?" : "What do you like to watch?"}
-            </Text>
           </View>
         </View>
 
         <View style={styles.welcomeCard}>
+            <Text style={styles.headerTitle}>
+              {role === "participant" ? "What do you perform?" : "What do you like to watch?"}
+            </Text>
           <Text style={styles.welcomeSubtitle}>
             {role === "participant"
               ? "Pick one or more. We'll show you contests in these categories."
@@ -202,14 +202,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.lg,
     flexGrow: 1,
   },
-  headerRow: { flexDirection: "row", alignItems: "center", marginTop: 20 },
-  headerBackButton: { width: 24, height: 24, justifyContent: "center", alignItems: "center" },
-  headerTextBlock: { flex: 1, marginHorizontal: space.md },
-  headerEyebrow: { color: colors.textMuted, fontSize: 12, letterSpacing: 0.5, textTransform: "uppercase", marginBottom: 2, fontFamily: font.semibold },
-  headerEyebrowNumber: { fontFamily: font.semibold },
-  headerTitle: { ...type.screenTitle, fontSize: 24 },
-  welcomeCard: { paddingTop: space.md, paddingBottom: space.sm },
-  welcomeSubtitle: { ...type.body },
+  headerRow: { flexDirection: "row", alignItems: "flex-start", marginTop: 20 },
+  headerBackButton: { width: 24, height: 16, justifyContent: "center", alignItems: "center" },
+  headerTextBlock: { flex: 1, marginHorizontal: 12 },
+  headerEyebrow: { color: "#8A8F90", fontSize: 12, lineHeight: 16, letterSpacing: 0.5, textTransform: "uppercase", marginBottom: 4, fontFamily: "Inter_600SemiBold" },
+  headerEyebrowNumber: { fontFamily: "Inter_600SemiBold" },
+  headerTitle: { color: "#FFFFFF", fontSize: 24, lineHeight: 30, textAlign: "center", fontFamily: "PlayfairDisplay_800ExtraBold" },
+  welcomeCard: { paddingTop: 40, paddingBottom: 16, alignItems: "center" },
+  welcomeSubtitle: { color: "#CAD7D8", fontSize: 14, lineHeight: 20, textAlign: "center", fontFamily: "Inter_400Regular" },
   grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", marginTop: space.md },
   card: {
     width: (width - space.lg * 2 - space.md) / 2,

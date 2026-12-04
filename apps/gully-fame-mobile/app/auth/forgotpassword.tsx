@@ -15,7 +15,7 @@ import { router } from "expo-router";
 import OutlinedField, { DARK_FIELD_COLORS, darkFieldInputStyle } from "@/components/ui/OutlinedField";
 import { safeBack } from "@/utils/safeBack";
 import Svg, { Path } from "react-native-svg";
-import { authService, AUTH_RULES } from "@api/services/authService";
+import { authService, normalizeIdentifier, resetCodeDelivery } from "@api/services/authService";
 
 const { width } = Dimensions.get("window");
 
@@ -30,27 +30,41 @@ export default function ForgotPassword() {
     if (isLoading) return;
     setErrorMessage("");
     setSuccessMessage("");
-    const identifier = email.trim().toLowerCase();
-    if (!identifier) {
+    if (!email.trim()) {
       setErrorMessage("Please enter the email or mobile number associated with your account.");
       return;
     }
-    if (identifier.includes("@") ? !AUTH_RULES.email.test(identifier) : !AUTH_RULES.mobile.test(identifier)) {
+    // Email, or a 10-digit mobile number (spaces, dashes and +91 are allowed and dropped).
+    const parsed = normalizeIdentifier(email);
+    if (!parsed) {
       setErrorMessage("Enter a valid email or 10-digit mobile number.");
       return;
     }
+    const identifier = parsed.value;
     setIsLoading(true);
     try {
-      // Step 1: the backend emails a 6-digit code to the account's email.
+      // Step 1: the server checks the account exists and sends the code: SMS for a mobile number,
+      // email for an email address. Its reply says which channel was used.
       const result = await authService.forgotPassword(identifier);
       if (!result.success || !result.data?.txnId) {
         setErrorMessage(result.message);
         return;
       }
-      setSuccessMessage(`Code sent to ${result.data.email}`);
+      const delivery = resetCodeDelivery(result.data);
+      if (!delivery.delivered) {
+        setErrorMessage(
+          delivery.channel === "sms"
+            ? "We couldn't send the SMS right now. Please try again in a moment."
+            : "We couldn't send the email right now. Please try again in a moment."
+        );
+        return;
+      }
+      const sentTo = delivery.target || (delivery.channel === "sms" ? "your mobile number" : "your email");
+      setSuccessMessage(`Code sent to ${sentTo}`);
       const query =
         `mode=reset&txnId=${encodeURIComponent(result.data.txnId)}` +
-        `&target=${encodeURIComponent(result.data.email)}&userId=${encodeURIComponent(identifier)}` +
+        `&channel=${delivery.channel}` +
+        `&target=${encodeURIComponent(delivery.target)}&userId=${encodeURIComponent(identifier)}` +
         `&resendIn=${result.data.resendIn ?? ""}`;
       router.push(`/auth/verify-otp?${query}` as any);
     } finally {

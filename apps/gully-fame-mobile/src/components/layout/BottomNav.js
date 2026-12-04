@@ -116,16 +116,8 @@ export default function BottomNav({ activeTab, setActiveTab, tabs, onOpenDrawer 
       }
     }
 
-    if (tabName === "Upload") {
-      try {
-        const userRole = await AsyncStorage.getItem("userRole");
-        if (userRole === "fan") {
-          setShowUpgrade(true);
-          return;
-        }
-      } catch { /* intentionally ignored */
-      }
-    }
+    // Upload (camera + editor) is open to Fans and Participants alike; only competition
+    // entries are limited to Participants (checked on the post screen and by the server).
 
     // MyFame is pushed on top of this screen, so this screen stays mounted underneath. Marking it
     // active would leave the highlight and the "already on this tab" check wrong after coming back

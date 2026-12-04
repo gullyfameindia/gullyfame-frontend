@@ -22,9 +22,11 @@ import { getErrorMessage } from "@api/client";
 import Svg, { Path } from "react-native-svg";
 import { colors, font, radius, space, type } from "@/theme/tokens";
 import { UserProfileIcon } from "@/icons";
+import PhotoSourceSheet from "@/components/ui/PhotoSourceSheet";
 import * as ImagePicker from "expo-image-picker";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { showPermissionSettingsAlert } from "@/utils/permissionSettings";
+import { ONBOARDING_AVATAR_STEP, ONBOARDING_FACE_SCAN_STEP_ENABLED, ONBOARDING_TOTAL_STEPS } from "@/config/features";
 
 
 export default function OnboardingUploadAvatar() {
@@ -56,71 +58,54 @@ export default function OnboardingUploadAvatar() {
   const [threeWords, setThreeWords] = useState(["", "", ""]);
   const [errorMessage, setErrorMessage] = useState("");
   const [saving, setSaving] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(false);
 
-  const handlePickImage = async () => {
-    
-    Alert.alert("Select Image", "Choose an option", [
-      {
-        text: "Camera",
-        onPress: async () => {
-          const { status, canAskAgain } = await ImagePicker.requestCameraPermissionsAsync();
-          if (status !== "granted" && !canAskAgain) {
-            showPermissionSettingsAlert("Camera access");
-            return;
-          }
-          if (status !== "granted") {
-            Alert.alert(
-              "Permission needed",
-              "Please grant permission to access your camera.",
-            );
-            return;
-          }
-          const result = await ImagePicker.launchCameraAsync({
-            mediaTypes: ImagePicker.MediaTypeOptions.Images,
-            allowsEditing: true,
-            aspect: [1, 1],
-            quality: 0.8,
-          });
-          if (!result.canceled && result.assets[0]) {
-            await processImage(result.assets[0]);
-          }
-        },
-      },
-      {
-        text: "Gallery",
-        onPress: async () => {
-          const { status, canAskAgain } =
-            await ImagePicker.requestMediaLibraryPermissionsAsync();
-          if (status !== "granted" && !canAskAgain) {
-            showPermissionSettingsAlert("Photo library access");
-            return;
-          }
-          if (status !== "granted") {
-            Alert.alert(
-              "Permission needed",
-              "Please grant permission to access your photos.",
-            );
-            return;
-          }
-          const result = await ImagePicker.launchImageLibraryAsync({
-            mediaTypes: ImagePicker.MediaTypeOptions.Images,
-            allowsEditing: true,
-            aspect: [1, 1],
-            quality: 0.8,
-            presentationStyle:
-              ImagePicker.UIImagePickerPresentationStyle.FULL_SCREEN,
-          });
-          if (!result.canceled && result.assets[0]) {
-            await processImage(result.assets[0]);
-          }
-        },
-      },
-      {
-        text: "Cancel",
-        style: "cancel",
-      },
-    ]);
+  const pickFromCamera = async () => {
+    setSheetOpen(false);
+    const { status, canAskAgain } = await ImagePicker.requestCameraPermissionsAsync();
+    if (status !== "granted" && !canAskAgain) {
+      showPermissionSettingsAlert("Camera access");
+      return;
+    }
+    if (status !== "granted") {
+      Alert.alert("Permission needed", "Please grant permission to access your camera.");
+      return;
+    }
+    const result = await ImagePicker.launchCameraAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.8,
+    });
+    if (!result.canceled && result.assets[0]) {
+      await processImage(result.assets[0]);
+    }
   };
+
+  const pickFromGallery = async () => {
+    setSheetOpen(false);
+    const { status, canAskAgain } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (status !== "granted" && !canAskAgain) {
+      showPermissionSettingsAlert("Photo library access");
+      return;
+    }
+    if (status !== "granted") {
+      Alert.alert("Permission needed", "Please grant permission to access your photos.");
+      return;
+    }
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.8,
+      presentationStyle: ImagePicker.UIImagePickerPresentationStyle.FULL_SCREEN,
+    });
+    if (!result.canceled && result.assets[0]) {
+      await processImage(result.assets[0]);
+    }
+  };
+
+  const handlePickImage = () => setSheetOpen(true);
 
   const processImage = async (asset: ImagePicker.ImagePickerAsset) => {
     const invalid = validatePickedAsset(asset, ["image"]);
@@ -132,8 +117,39 @@ export default function OnboardingUploadAvatar() {
     setErrorMessage("");
   };
 
+  // Face scan is switched off: finish onboarding here, the way face-scan.tsx does after a scan.
+  const finishOnboarding = async (saved: { bio: string; profileImage: string }) => {
+    try {
+      if (fromKycFlow) {
+        await AsyncStorage.removeItem("kycFlowActive");
+        router.replace("/onboarding/all-done");
+        return;
+      }
+      const backendRole = role === "participant" ? "participants" : role === "fan" ? "fan" : "participants";
+      await AsyncStorage.multiSet([
+        ["profileCompleted", "true"],
+        ["userRole", backendRole],
+        ["userFirstName", firstName],
+        ["userLastName", lastName],
+        ["userEmail", email],
+        ["userDob", dob],
+        ["userGender", gender],
+        ["userCategories", JSON.stringify(categories)],
+        ["userBio", saved.bio],
+        ["userProfileImage", saved.profileImage],
+      ]);
+      router.replace("/onboarding/all-done");
+    } catch {
+      Alert.alert("Save failed", "We couldn't finish onboarding. Please try again.");
+    }
+  };
+
   const goToFaceScan = async (isSkip: boolean = false) => {
     if (isSkip) {
+      if (!ONBOARDING_FACE_SCAN_STEP_ENABLED) {
+        await finishOnboarding({ bio: "", profileImage: "" });
+        return;
+      }
       const query = [
         `role=${encodeURIComponent(role)}`,
         `firstName=${encodeURIComponent(firstName)}`,
@@ -189,6 +205,11 @@ export default function OnboardingUploadAvatar() {
       setSaving(false);
     }
 
+    if (!ONBOARDING_FACE_SCAN_STEP_ENABLED) {
+      await finishOnboarding({ bio: bio.trim(), profileImage: uploadedImage || "" });
+      return;
+    }
+
     const query = [
       `role=${encodeURIComponent(role)}`,
       `firstName=${encodeURIComponent(firstName)}`,
@@ -230,14 +251,14 @@ export default function OnboardingUploadAvatar() {
 
           <View style={styles.headerTextBlock}>
             <Text style={styles.headerEyebrow}>
-              Step <Text style={styles.headerEyebrowNumber}>4</Text> of{" "}
-              <Text style={styles.headerEyebrowNumber}>5</Text>
+              Step <Text style={styles.headerEyebrowNumber}>{ONBOARDING_AVATAR_STEP}</Text> of{" "}
+              <Text style={styles.headerEyebrowNumber}>{ONBOARDING_TOTAL_STEPS}</Text>
             </Text>
-            <Text style={styles.headerTitle}>Set up your profile</Text>
           </View>
         </View>
 
         <View style={styles.welcomeCard}>
+            <Text style={styles.headerTitle}>Set up your profile</Text>
           <Text style={styles.welcomeSubtitle}>
             A photo and a short bio help people recognise you.
           </Text>
@@ -367,6 +388,12 @@ export default function OnboardingUploadAvatar() {
           </Text>
         </TouchableOpacity>
       </ScrollView>
+      <PhotoSourceSheet
+        visible={sheetOpen}
+        onCamera={pickFromCamera}
+        onGallery={pickFromGallery}
+        onClose={() => setSheetOpen(false)}
+      />
     </KeyboardAvoidingScreen>
   );
 }
@@ -379,14 +406,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.lg,
     flexGrow: 1,
   },
-  headerRow: { flexDirection: "row", alignItems: "center", marginTop: 20 },
-  headerBackButton: { width: 24, height: 24, justifyContent: "center", alignItems: "center" },
-  headerTextBlock: { flex: 1, marginHorizontal: space.md },
-  headerEyebrow: { color: colors.textMuted, fontSize: 12, letterSpacing: 0.5, textTransform: "uppercase", marginBottom: 2, fontFamily: font.semibold },
-  headerEyebrowNumber: { fontFamily: font.semibold },
-  headerTitle: { ...type.screenTitle, fontSize: 24 },
-  welcomeCard: { paddingTop: space.md, paddingBottom: space.lg },
-  welcomeSubtitle: { ...type.body },
+  headerRow: { flexDirection: "row", alignItems: "flex-start", marginTop: 20 },
+  headerBackButton: { width: 24, height: 16, justifyContent: "center", alignItems: "center" },
+  headerTextBlock: { flex: 1, marginHorizontal: 12 },
+  headerEyebrow: { color: "#8A8F90", fontSize: 12, lineHeight: 16, letterSpacing: 0.5, textTransform: "uppercase", marginBottom: 4, fontFamily: "Inter_600SemiBold" },
+  headerEyebrowNumber: { fontFamily: "Inter_600SemiBold" },
+  headerTitle: { color: "#FFFFFF", fontSize: 24, lineHeight: 30, textAlign: "center", fontFamily: "PlayfairDisplay_800ExtraBold" },
+  welcomeCard: { paddingTop: 40, paddingBottom: 16, alignItems: "center" },
+  welcomeSubtitle: { color: "#CAD7D8", fontSize: 14, lineHeight: 20, textAlign: "center", fontFamily: "Inter_400Regular" },
   card: {
     backgroundColor: colors.card,
     borderRadius: radius.lg,

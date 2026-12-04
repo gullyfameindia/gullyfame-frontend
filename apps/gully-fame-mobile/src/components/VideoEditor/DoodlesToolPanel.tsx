@@ -36,7 +36,12 @@ interface DoodlesToolPanelProps {
   onBrushColorChange?: (color: string) => void;
   brushSize?: number;
   onBrushSizeChange?: (size: number) => void;
+  /** How long each new stroke stays on screen, in seconds. */
+  onDurationChange?: (seconds: number) => void;
 }
+
+// Stable default, so the sync effect below doesn't re-run on every render.
+const NO_DOODLES: DoodlePath[] = [];
 
 const PRESET_COLORS = [
   "#FFFFFF", // White
@@ -63,19 +68,24 @@ export default function DoodlesToolPanel({
   onDoodlesChange,
   currentTime,
   videoDuration,
-  initialDoodles = [],
+  initialDoodles = NO_DOODLES,
   isDrawingMode: externalIsDrawingMode,
   onDrawingModeChange,
   brushColor: externalBrushColor,
   onBrushColorChange,
   brushSize: externalBrushSize,
   onBrushSizeChange,
+  onDurationChange,
 }: DoodlesToolPanelProps) {
   const [doodles, setDoodles] = useState<DoodlePath[]>(initialDoodles);
   const [selectedColor, setSelectedColor] = useState(externalBrushColor || "#EC9A15");
   const [selectedBrushSize, setSelectedBrushSize] = useState(externalBrushSize || 5);
   const [isDrawingMode, setIsDrawingMode] = useState(externalIsDrawingMode || false);
   const [doodleDuration, setDoodleDuration] = useState(3); // Default 3 seconds
+  // The strokes live in the editor store; follow it so Undo / Clear act on what is drawn.
+  React.useEffect(() => {
+    setDoodles(initialDoodles);
+  }, [initialDoodles]);
 
   // Sync external drawing mode state
   React.useEffect(() => {
@@ -138,7 +148,9 @@ export default function DoodlesToolPanel({
   };
 
   const handleDurationChange = (delta: number) => {
-    setDoodleDuration(Math.max(1, Math.min(videoDuration, doodleDuration + delta)));
+    const next = Math.max(1, Math.min(Math.max(1, videoDuration), doodleDuration + delta));
+    setDoodleDuration(next);
+    onDurationChange?.(next);
   };
 
   // This would be called from the video preview component

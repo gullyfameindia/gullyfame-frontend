@@ -18,7 +18,8 @@ type benefits = {
     icon?: any;
 };
 const benefitsForUpgrading: benefits[] = [
-    { text: "Use our Premium Video Editor", icon: VideoEditorIcon },
+    // The video editor is open to Fans too, so it is no longer listed as an upgrade benefit.
+    { text: "Get votes and Support on your entries", icon: VideoEditorIcon },
     { text: "Grow your fanbase", icon: FansIcon },
     {
         text: "Participate in Competitions to earn cash prizes",

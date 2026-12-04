@@ -16,7 +16,7 @@ import { safeBack } from "@/utils/safeBack";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import Svg, { Path } from "react-native-svg";
 import { Ionicons } from "@expo/vector-icons";
-import { authService, AUTH_RULES } from "@api/services/authService";
+import { authService, AUTH_RULES, resetCodeDelivery, type ForgotPasswordData } from "@api/services/authService";
 import { getErrorMessage } from "@api/client";
 import OtpCodeInput, { OTP_LENGTH } from "@/components/ui/OtpCodeInput";
 import { registerPushTokenWithBackend } from "@utils/pushToken";
@@ -31,9 +31,13 @@ export default function VerifyOtp() {
   // "login" (default): OTP sign-in. "reset": step 2 of forgot password.
   const mode = params.mode === "reset" ? "reset" : "login";
   const mobile = params.mobile ? safeDecode(String(params.mobile)) : "";
-  // For reset mode the backend returns an already-masked email.
-  const maskedTarget = params.target ? safeDecode(String(params.target)) : "";
   const resetUserId = params.userId ? safeDecode(String(params.userId)) : "";
+  // Reset mode: where the server sent the code (SMS to a mobile number, or email) and the
+  // already-masked address it sent to. Resending can change both, so they are state.
+  const [resetChannel, setResetChannel] = useState<"sms" | "email">(params.channel === "sms" ? "sms" : "email");
+  const [maskedTarget, setMaskedTarget] = useState(params.target ? safeDecode(String(params.target)) : "");
+  // The code arrived by SMS (OTP login, or a reset sent to the mobile number).
+  const viaSms = mode === "login" || resetChannel === "sms";
   const { setRole } = useUserRole();
 
   const [otp, setOtp] = useState("");
@@ -55,7 +59,7 @@ export default function VerifyOtp() {
   }, [cooldown]);
 
   const getMaskedEmailOrMobile = () => {
-    if (mode === "reset") return maskedTarget || "your email";
+    if (mode === "reset") return maskedTarget || (resetChannel === "sms" ? "your mobile number" : "your email");
     if (mobile.length < 4) return "your mobile number";
     return `${"*".repeat(mobile.length - 4)}${mobile.slice(-4)}`;
   };
@@ -74,6 +78,19 @@ export default function VerifyOtp() {
         setErrorMessage(result.message);
         if (result.retryAfterSeconds) setCooldown(result.retryAfterSeconds);
         return;
+      }
+      if (mode === "reset") {
+        const delivery = resetCodeDelivery(result.data as ForgotPasswordData);
+        if (!delivery.delivered) {
+          setErrorMessage(
+            delivery.channel === "sms"
+              ? "We couldn't send the SMS right now. Please try again in a moment."
+              : "We couldn't send the email right now. Please try again in a moment."
+          );
+          return;
+        }
+        setResetChannel(delivery.channel);
+        if (delivery.target) setMaskedTarget(delivery.target);
       }
       setCurrentTxnId(result.data.txnId);
       // The old code is replaced; clear what was typed for it.
@@ -155,12 +172,12 @@ export default function VerifyOtp() {
 
         <View style={styles.card}>
           <Text style={styles.title}>
-            {mode === "reset" ? "Verify Your Email" : "Verify Mobile Number"}
+            {viaSms ? "Verify Mobile Number" : "Verify Your Email"}
           </Text>
 
           <View style={styles.iconContainer}>
             <View style={styles.iconCircle}>
-              <Ionicons name={mode === "reset" ? "mail-outline" : "chatbubble-ellipses-outline"} size={26} color="#EC9A15" />
+              <Ionicons name={viaSms ? "chatbubble-ellipses-outline" : "mail-outline"} size={26} color="#EC9A15" />
             </View>
           </View>
 
@@ -178,7 +195,7 @@ export default function VerifyOtp() {
               }}
               autoFocus
               hasError={Boolean(errorMessage)}
-              source={mode === "reset" ? "email" : "sms"}
+              source={viaSms ? "sms" : "email"}
               theme="dark"
               testID="verify-otp-input"
             />

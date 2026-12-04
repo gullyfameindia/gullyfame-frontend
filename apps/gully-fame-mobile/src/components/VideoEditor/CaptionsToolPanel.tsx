@@ -79,105 +79,56 @@ export default function CaptionsToolPanel({
   const [position, setPosition] = useState<"top" | "center" | "bottom">("bottom");
   const [animation, setAnimation] = useState<"none" | "fade" | "slide" | "typewriter">("fade");
 
-  // Generate captions from video audio
+  // Generate captions from the video's speech (POST /reels/auto-caption).
   const generateCaptions = async () => {
+    if (!videoUri) {
+      Alert.alert("No video", "Add a video clip first.");
+      return;
+    }
     try {
       setIsGenerating(true);
-
-      // Call auto-caption service
-      const result = await autoCaption("temp-reel-id", videoUri);
-
-      if (result.success && result.data) {
-        // Parse captions from API response
-        const captionText = result.data.caption || "";
-        
-        // Split caption into sentences for better timing
-        const sentences = captionText
-          .split(/[.!?]+/)
-          .map((s) => s.trim())
-          .filter((s) => s.length > 0);
-
-        const generatedCaptions: Caption[] = sentences.map(
-          (text: string, index: number) => {
-            const startTime = (index * videoDuration) / Math.max(sentences.length, 1);
-            const endTime = Math.min(
-              startTime + 3,
-              videoDuration
-            );
-
-            return {
-              id: `caption-${Date.now()}-${index}`,
-              text: text,
-              startTime,
-              endTime,
-              fontSize,
-              fontFamily,
-              color,
-              backgroundColor,
-              position,
-              animation,
-            };
-          }
-        );
-
-        setCaptions(generatedCaptions);
-        Alert.alert(
-          "Success",
-          `Generated ${generatedCaptions.length} caption(s) from audio`
-        );
-      } else {
-        Alert.alert("Info", result.message || "No speech detected in video");
+      const result = await autoCaption("", videoUri);
+      if (!result.success || !result.data) {
+        Alert.alert("Couldn't generate captions", result.message || "Please try again.");
+        return;
       }
+      const style = { fontSize, fontFamily, color, backgroundColor, position, animation };
+      const stamp = Date.now();
+      let generated: Caption[];
+
+      const segments = (result.data.segments ?? []).filter((seg) => seg.text?.trim() && seg.end > seg.start);
+      if (segments.length > 0) {
+        // Real timings from the server.
+        generated = segments.map((seg, index) => ({
+          id: `caption-${stamp}-${index}`,
+          text: seg.text.trim(),
+          startTime: Math.max(0, seg.start),
+          endTime: Math.min(videoDuration || seg.end, seg.end),
+          ...style,
+        }));
+      } else {
+        // Plain text only: short lines spread over the video in proportion to their word count.
+        const words = (result.data.caption || "").split(/\s+/).filter(Boolean);
+        if (words.length === 0) {
+          Alert.alert("No speech found", "We couldn't hear any speech in this video. You can add captions manually.");
+          return;
+        }
+        const lines: string[] = [];
+        for (let i = 0; i < words.length; i += 6) lines.push(words.slice(i, i + 6).join(" "));
+        const total = Math.max(videoDuration, 1);
+        const perWord = total / words.length;
+        let t = 0;
+        generated = lines.map((text, index) => {
+          const length = text.split(" ").length * perWord;
+          const caption = { id: `caption-${stamp}-${index}`, text, startTime: t, endTime: Math.min(total, t + length), ...style };
+          t += length;
+          return caption;
+        });
+      }
+      setCaptions(generated);
+      Alert.alert("Captions added", `Generated ${generated.length} caption line(s). Tap a line to edit it.`);
     } catch {
-
-      // For demo purposes, create sample captions if API fails
-      if (__DEV__) {
-        const sampleCaptions: Caption[] = [
-          {
-            id: `caption-${Date.now()}-0`,
-            text: "Welcome to the video",
-            startTime: 0,
-            endTime: 2,
-            fontSize,
-            fontFamily,
-            color,
-            backgroundColor,
-            position,
-            animation,
-          },
-          {
-            id: `caption-${Date.now()}-1`,
-            text: "This is a sample caption",
-            startTime: 2,
-            endTime: 4,
-            fontSize,
-            fontFamily,
-            color,
-            backgroundColor,
-            position,
-            animation,
-          },
-          {
-            id: `caption-${Date.now()}-2`,
-            text: "You can edit or add more",
-            startTime: 4,
-            endTime: 6,
-            fontSize,
-            fontFamily,
-            color,
-            backgroundColor,
-            position,
-            animation,
-          },
-        ];
-        setCaptions(sampleCaptions);
-        Alert.alert("Captions unavailable", "Showing sample captions because the captions service is not available.");
-      } else {
-        Alert.alert(
-          "Error",
-          "Failed to generate captions. Please check your internet connection."
-        );
-      }
+      Alert.alert("Couldn't generate captions", "Please check your internet connection and try again.");
     } finally {
       setIsGenerating(false);
     }
