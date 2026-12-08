@@ -1,10 +1,15 @@
+import { Platform } from "react-native";
+
 // App-wide feature switches. Flip a value to true to bring the feature back;
 // the code behind each switch is kept as it is.
 
 // Buying GFI coins (Razorpay). Off for launch: competition entry is free, so
 // users have no need to buy coins. Turn on only after the Play Store payments
 // decision (Play Billing) is made.
-export const COIN_PURCHASE_ENABLED = false;
+// Always off on iOS: Apple requires coins bought in an iPhone app to use Apple
+// In-App Purchase, not Razorpay (App Review guideline 3.1.1).
+const COIN_PURCHASE_ON = false;
+export const COIN_PURCHASE_ENABLED = COIN_PURCHASE_ON && Platform.OS !== "ios";
 
 // Tipping creators with coins. On: users tip with coins they earned
 // (competition prizes, referrals). The backend limits tips per day.
@@ -27,7 +32,11 @@ export const XP_AND_MISSIONS_ENABLED = false;
 // ID token yet (backend B1), Instagram and Apple sign-in are not built, and
 // EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID is not set for release builds. Turn on only
 // after the backend verifies the idToken the app now sends.
-export const SOCIAL_LOGIN_ENABLED = false;
+// Always off on iOS until Sign in with Apple is built: Apple requires it
+// whenever Google sign-in is offered (App Review guideline 4.8), and Google
+// sign-in on iOS also needs an iOS client ID and URL scheme.
+const SOCIAL_LOGIN_ON = false;
+export const SOCIAL_LOGIN_ENABLED = SOCIAL_LOGIN_ON && Platform.OS !== "ios";
 
 // Camera "Lenses" (face effects). Off: lenses are only drawn on the camera
 // preview and are missing from the exported video (bakeEdits has no lens step).

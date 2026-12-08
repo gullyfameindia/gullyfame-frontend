@@ -47,6 +47,10 @@ target 'GullyFame' do
 
   config = use_native_modules!(config_command)
 
+  # ffmpeg-kit was retired and its prebuilt iOS binaries were removed from
+  # GitHub, so use the copy built from source in vendor/ffmpeg-kit-ios-https.
+  pod 'ffmpeg-kit-ios-https', :path => '../vendor/ffmpeg-kit-ios-https'
+
   use_frameworks! :linkage => podfile_properties['ios.useFrameworks'].to_sym if podfile_properties['ios.useFrameworks']
   use_frameworks! :linkage => ENV['USE_FRAMEWORKS'].to_sym if ENV['USE_FRAMEWORKS']
 

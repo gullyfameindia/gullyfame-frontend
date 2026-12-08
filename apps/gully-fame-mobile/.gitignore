@@ -110,3 +110,6 @@ audit-output/
 # Firebase app config (EAS still uploads it: .easignore does not exclude it)
 google-services.json
 GoogleService-Info.plist
+
+# Locally built ffmpeg-kit (not on GitHub)
+vendor/
