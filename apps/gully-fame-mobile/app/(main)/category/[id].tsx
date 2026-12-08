@@ -1007,7 +1007,7 @@ const styles = StyleSheet.create({
   sectionTitle: { fontSize: 16, color: colors.text, fontFamily: font.semibold, marginBottom: space.md },
   compCard: {
     backgroundColor: "#40301F",
-    borderRadius: 10,
+    borderRadius: 16,
     marginBottom: 10,
     overflow: "hidden",
     shadowColor: "#000",
@@ -1019,6 +1019,8 @@ const styles = StyleSheet.create({
   compCardImage: {
     width: "100%",
     height: 200,
+    borderTopLeftRadius: 16,
+    borderTopRightRadius: 16,
   },
   compCardContent: {
     padding: 9,
@@ -1111,6 +1113,7 @@ const styles = StyleSheet.create({
   pastCompImage: {
     width: "100%",
     height: "100%",
+    borderRadius: 16,
   },
   pastCompGradient: {
     position: "absolute",
@@ -1302,7 +1305,7 @@ const styles = StyleSheet.create({
   reelCard: {
     width: (width - 50) / 2,
     height: 260,
-    borderRadius: 12,
+    borderRadius: 16,
     overflow: "hidden",
     backgroundColor: "#2a2a2a",
     marginBottom: 10,
@@ -1310,6 +1313,7 @@ const styles = StyleSheet.create({
   reelImage: {
     width: "100%",
     height: "100%",
+    borderRadius: 16,
   },
   reelGradient: {
     position: "absolute",
@@ -1355,8 +1359,8 @@ const styles = StyleSheet.create({
   emptyStateText: { fontSize: 15, color: colors.text, fontFamily: font.semibold },
   emptyStateSubtext: { fontSize: 13, lineHeight: 18, color: colors.textBody, fontFamily: font.regular, marginTop: 2 },
   
-  compCardNew: { width: width * 0.72, borderRadius: radius.md, overflow: "hidden", backgroundColor: colors.card, borderWidth: 1, borderColor: "rgba(255, 255, 255, 0.06)" },
-  compCardImageNew: { width: "100%", height: 190 },
+  compCardNew: { width: width * 0.72, borderRadius: 16, overflow: "hidden", backgroundColor: colors.card, borderWidth: 1, borderColor: "rgba(255, 255, 255, 0.06)" },
+  compCardImageNew: { width: "100%", height: 190, borderTopLeftRadius: 16, borderTopRightRadius: 16 },
   compCardContentNew: { padding: space.md },
   compCardTitleNew: { fontSize: 16, lineHeight: 21, color: colors.text, fontFamily: font.semibold, marginBottom: 6 },
   compCardDetailsNew: { flexDirection: "row", flexWrap: "wrap", gap: space.md, marginBottom: space.md },

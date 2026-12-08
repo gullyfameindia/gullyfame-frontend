@@ -6,7 +6,11 @@ const MAX_BUBBLE_WIDTH = SCREEN_WIDTH * 0.78;
 
 export const chatMessageStyles = StyleSheet.create({
   messageItemContainer: {
-    marginBottom: 8,
+    marginBottom: 10,
+  },
+  /** Next message is from the same person: keep the run tight. */
+  messageItemGrouped: {
+    marginBottom: 3,
   },
   messageWrapper: {
     flexDirection: "row",
@@ -65,8 +69,14 @@ export const chatMessageStyles = StyleSheet.create({
   messageBubbleReceived: {
     backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: colors.line,
+    borderColor: "rgba(236, 154, 21, 0.22)",
     borderBottomLeftRadius: 6,
+  },
+  joinedTopSent: {
+    borderTopRightRadius: 6,
+  },
+  joinedTopReceived: {
+    borderTopLeftRadius: 6,
   },
   messageText: {
     fontSize: 15,

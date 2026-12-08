@@ -73,6 +73,7 @@ export default function LiveCompetitionsScreen() {
                   activeOpacity={0.9}
                   onPress={() => router.push(`/(main)/competition/live/${comp.id}` as any)}
                 >
+                  <View style={styles.compCardInner}>
                   <View style={styles.compCardImageWrapper}>
                     <Image
                       source={resolveMediaUrl(comp.image) ? { uri: resolveMediaUrl(comp.image)! } : require("@assets/images/media-placeholder.png")}
@@ -131,6 +132,7 @@ export default function LiveCompetitionsScreen() {
                       </TouchableOpacity>
                     </View>
                   </View>
+                  </View>
                 </TouchableOpacity>
               ))}
             </ScrollView>
@@ -156,10 +158,11 @@ const styles = StyleSheet.create({
   competitionsSection: { paddingHorizontal: 16, marginTop: 10, marginBottom: 30 },
   sectionTitle: { fontSize: 20, color: "#fff", marginBottom: 14, fontWeight: "700" },
   pastCompScroll: { gap: 15, paddingHorizontal: 0 },
-  compCardNew: { borderRadius: 10, overflow: "hidden", backgroundColor: "#40301F", marginRight: 15, width: width * 0.75, shadowColor: "#000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.2, shadowRadius: 4, elevation: 4 },
-  compCardImageWrapper: { position: "relative", width: "100%" },
-  compCardImageNew: { width: "100%", height: 220 },
-  compCardContentNew: { backgroundColor: "#40301F", padding: 12 },
+  compCardNew: { marginRight: 15, width: width * 0.75, borderRadius: 16, shadowColor: "#E53935", shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.35, shadowRadius: 8 },
+  compCardInner: { borderRadius: 16, overflow: "hidden", backgroundColor: "#2A1A0B", borderWidth: 1, borderColor: "rgba(229, 57, 53, 0.7)" },
+  compCardImageWrapper: { position: "relative", width: "100%", borderTopLeftRadius: 15, borderTopRightRadius: 15, overflow: "hidden", backgroundColor: "#1E1208" },
+  compCardImageNew: { width: "100%", height: 220, borderTopLeftRadius: 16, borderTopRightRadius: 16 },
+  compCardContentNew: { backgroundColor: "#2A1A0B", padding: 12 },
   dateBadge: { position: "absolute", top: 12, right: 12, backgroundColor: "rgba(60, 38, 16, 0.85)", paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8 },
   dateBadgeText: { color: "#fff", fontSize: 11, fontWeight: "500" },
   compCardTitleNew: { fontSize: 18, color: "#fff", fontWeight: "700", marginTop: 0, marginBottom: 4 },

@@ -15,7 +15,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import OutlinedField, { DARK_FIELD_COLORS, darkFieldInputStyle } from "@/components/ui/OutlinedField";
 import { safeBack } from "@/utils/safeBack";
 import Svg, { Path } from "react-native-svg";
-import { authService, AUTH_RULES } from "@api/services/authService";
+import { authService, validateNewPassword, PASSWORD_RULE_HINT } from "@api/services/authService";
 import { EyeIcon, EyeOffIcon } from "@/icons";
 
 const { width } = Dimensions.get("window");
@@ -35,20 +35,12 @@ export default function ResetPassword() {
   const [passwordErrors, setPasswordErrors] = useState<string[]>([]);
   const [confirmPasswordError, setConfirmPasswordError] = useState("");
 
-  // Mirrors the backend rule (forgot-password/reset rejects < 6 characters).
-  const validatePassword = (pwd: string): string[] => {
-    const errors: string[] = [];
-    if (pwd.length < AUTH_RULES.passwordMinLength) {
-      errors.push(`At least ${AUTH_RULES.passwordMinLength} characters`);
-    }
-    if (pwd.length > AUTH_RULES.stringMaxLength) {
-      errors.push(`At most ${AUTH_RULES.stringMaxLength} characters`);
-    }
-    return errors;
-  };
+  // Same rule as Create Account: 6+ characters, 1 uppercase, 1 number, 1 special character.
+  const validatePassword = validateNewPassword;
 
   const handlePasswordChange = (text: string) => {
     setPassword(text);
+    setErrorMessage(""); // an earlier "doesn't meet requirements" no longer applies
     if (text.length > 0) {
       const errors = validatePassword(text);
       setPasswordErrors(errors);
@@ -64,6 +56,7 @@ export default function ResetPassword() {
 
   const handleConfirmPasswordChange = (text: string) => {
     setConfirmPassword(text);
+    setErrorMessage("");
     if (password && text !== password) {
       setConfirmPasswordError("Passwords do not match");
     } else {
@@ -85,9 +78,7 @@ export default function ResetPassword() {
     const passwordValidationErrors = validatePassword(password);
     if (passwordValidationErrors.length > 0) {
       setPasswordErrors(passwordValidationErrors);
-      setErrorMessage(
-        "Password does not meet requirements. Please check the requirements below.",
-      );
+      setErrorMessage("Password does not meet requirements.");
       return;
     }
 
@@ -148,10 +139,24 @@ export default function ResetPassword() {
           Reset Password
         </Text>
 
-        <OutlinedField dark label="New Password" required icon="lock-closed-outline" focused={focus === "pw"}>
+        <OutlinedField
+          dark
+          label="New Password"
+          required
+          icon="lock-closed-outline"
+          focused={focus === "pw"}
+          error={
+            passwordErrors.length > 0 && password.length > 0
+              ? `Needs: ${passwordErrors.join(", ").toLowerCase()}`
+              : false
+          }
+          helper={password.length > 0 && passwordErrors.length === 0 ? "✓ Strong password" : PASSWORD_RULE_HINT}
+        >
           <TextInput
             style={darkFieldInputStyle}
-            placeholder="At least 6 characters"
+            placeholder="Create a strong password"
+            autoComplete="new-password"
+            textContentType="newPassword"
             placeholderTextColor={DARK_FIELD_COLORS.placeholder}
             secureTextEntry={!showPassword}
             value={password}
@@ -172,7 +177,14 @@ export default function ResetPassword() {
             )}
         </OutlinedField>
 
-        <OutlinedField dark label="Confirm Password" required icon="shield-checkmark-outline" focused={focus === "cpw"}>
+        <OutlinedField
+          dark
+          label="Confirm Password"
+          required
+          icon="shield-checkmark-outline"
+          focused={focus === "cpw"}
+          error={confirmPasswordError || false}
+        >
           <TextInput
             style={darkFieldInputStyle}
             placeholder="Re-enter your new password"
@@ -196,24 +208,7 @@ export default function ResetPassword() {
             )}
         </OutlinedField>
 
-        {/* Password Requirements */}
-        {password.length > 0 && passwordErrors.length > 0 && (
-          <View style={styles.requirementsContainer}>
-            <Text style={styles.requirementsTitle}>Password Requirements:</Text>
-            {passwordErrors.map((error, index) => (
-              <Text key={index} style={styles.requirementError}>
-                • {error}
-              </Text>
-            ))}
-          </View>
-        )}
 
-        {/* Confirm Password Error */}
-        {confirmPasswordError ? (
-          <View style={styles.errorContainer}>
-            <Text style={styles.errorText}>{confirmPasswordError}</Text>
-          </View>
-        ) : null}
 
         {errorMessage ? (
           <View style={styles.errorContainer}>
@@ -343,26 +338,5 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontFamily: "Inter_500Medium",
     textAlign: "center",
-  },
-  requirementsContainer: {
-    backgroundColor: "rgba(236, 154, 21, 0.10)",
-    borderRadius: 12,
-    padding: 12,
-    marginTop: 6,
-    marginBottom: 6,
-    borderWidth: 1,
-    borderColor: "rgba(236, 154, 21, 0.45)",
-  },
-  requirementsTitle: {
-    color: "#EC9A15",
-    fontSize: 13,
-    fontFamily: "Inter_600SemiBold",
-    marginBottom: 8,
-  },
-  requirementError: {
-    color: "#F87171",
-    fontSize: 12,
-    fontFamily: "Inter_400Regular",
-    marginBottom: 4,
   },
 });

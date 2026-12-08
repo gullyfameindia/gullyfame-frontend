@@ -30,8 +30,11 @@ interface ChatMessageProps {
   onPress: (msgId: string) => void;
   onLongPress: (msg: ChatMessageAPIData, event: any) => void;
   isMultiSelectMode: boolean;
-  /** False when the previous message is from the same person (avatar hidden, tighter spacing). */
+  /** Show the other person's avatar beside this message (the last of a run from them). */
   showAvatar?: boolean;
+  /** First / last of consecutive messages from the same person: sets corner shape and spacing. */
+  isFirstInGroup?: boolean;
+  isLastInGroup?: boolean;
 }
 
 function ChatMessage({
@@ -47,6 +50,8 @@ function ChatMessage({
   onPress,
   onLongPress,
   showAvatar = true,
+  isFirstInGroup = true,
+  isLastInGroup = true,
 }: ChatMessageProps) {
   const deleted = message.is_deleted;
   const textStyle = [
@@ -60,7 +65,7 @@ function ChatMessage({
   const read = Boolean(message.read_at || message.is_read);
 
   return (
-    <View style={styles.messageItemContainer}>
+    <View style={[styles.messageItemContainer, !isLastInGroup && styles.messageItemGrouped]}>
       <View
         style={[
           styles.messageWrapper,
@@ -107,6 +112,8 @@ function ChatMessage({
             style={[
               styles.messageBubble,
               isSent ? styles.messageBubbleSent : styles.messageBubbleReceived,
+              // Bubbles in a run join on the sender's side; only the first keeps a round top corner.
+              !isFirstInGroup && (isSent ? styles.joinedTopSent : styles.joinedTopReceived),
               { maxWidth: MAX_BUBBLE_WIDTH },
             ]}
           >

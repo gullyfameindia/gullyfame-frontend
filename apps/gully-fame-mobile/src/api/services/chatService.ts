@@ -26,6 +26,9 @@ export interface ChatListItem {
   profile_image?: string;
   pinned?: boolean;
   muted?: boolean;
+  /** Presence of the other person, when the server sends it (see chat-presence-backend.md). */
+  is_online?: boolean;
+  last_seen_at?: string | null;
 }
 
 export interface ChatSearchResult {

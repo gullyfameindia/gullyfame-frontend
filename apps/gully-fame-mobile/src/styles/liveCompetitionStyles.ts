@@ -397,15 +397,20 @@ export const liveCompetitionStyles = StyleSheet.create({
     },
     bannerContainer: {
         position: "relative",
-        width: width,
+        width: width - 32,
         height: height * 0.3,
+        marginHorizontal: 16,
+        marginTop: 8,
+        borderRadius: 20,
+        overflow: "hidden",
     },
     bannerImage: {
         width: "100%",
         height: "100%",
         resizeMode: "cover",
-        borderBottomLeftRadius: 25,
-        borderBottomRightRadius: 25,
+        borderBottomLeftRadius: 20,
+        borderBottomRightRadius: 20,
+        borderRadius: 20,
     },
     bannerGradient: {
         position: "absolute",
@@ -728,7 +733,7 @@ export const liveCompetitionStyles = StyleSheet.create({
     },
     entryCardVertical: {
         backgroundColor: "#40301F",
-        borderRadius: 10,
+        borderRadius: 16,
         borderWidth: 1,
         borderColor: "#4a3a2a",
         overflow: "hidden",
@@ -739,6 +744,8 @@ export const liveCompetitionStyles = StyleSheet.create({
         width: "100%",
         height: width * 0.5,
         resizeMode: "cover",
+        borderTopLeftRadius: 16,
+        borderTopRightRadius: 16,
     },
     entryCardContent: {
         flexDirection: "column",
@@ -749,6 +756,8 @@ export const liveCompetitionStyles = StyleSheet.create({
         width: "100%",
         height: width * 0.5,
         resizeMode: "cover",
+        borderTopLeftRadius: 16,
+        borderTopRightRadius: 16,
     },
     entryInfo: {
         padding: 12,

@@ -1001,6 +1001,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#000",
     marginBottom: 18,
     overflow: "hidden",
+    borderRadius: 16,
   },
   video: {
     width: "100%",

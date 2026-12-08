@@ -132,6 +132,16 @@ export function resetCodeDelivery(data: ForgotPasswordData): {
 }
 
 /**
+ * What to tell the user when the server found the account but its SMS or email provider failed.
+ * Points them to the other channel, since that one may still work.
+ */
+export function resetDeliveryFailureMessage(channel: "sms" | "email"): string {
+  return channel === "sms"
+    ? "We couldn't send the SMS right now. Try again in a minute, or enter your email address to get the code by email."
+    : "We couldn't send the email right now. Try again in a minute, or enter your mobile number to get the code by SMS.";
+}
+
+/**
  * The forgot-password / login identifier as the server expects it: an email (lower-cased) or a
  * 10-digit mobile number. Spaces, dashes and a leading +91 / 0 are dropped from phone numbers.
  * Returns null when it is neither.
@@ -165,6 +175,23 @@ export const AUTH_RULES = {
   otpLength: 6,
   resendCooldownSeconds: 30,
 };
+
+/** Shown under every new-password field (sign-up and reset). */
+export const PASSWORD_RULE_HINT = "6+ characters, 1 uppercase, 1 number, 1 special character";
+
+/**
+ * The rule for a new password, on sign-up and on reset (stricter than the backend, which only
+ * needs 6+ characters). Returns what is still missing; empty means the password is fine.
+ */
+export function validateNewPassword(pwd: string): string[] {
+  const errors: string[] = [];
+  if (pwd.length < AUTH_RULES.passwordMinLength) errors.push(`At least ${AUTH_RULES.passwordMinLength} characters`);
+  if (!/[A-Z]/.test(pwd)) errors.push("One uppercase letter");
+  if (!/[0-9]/.test(pwd)) errors.push("One number");
+  if (!/[^A-Za-z0-9]/.test(pwd)) errors.push("One special character");
+  if (pwd.length > AUTH_RULES.stringMaxLength) errors.push(`Maximum ${AUTH_RULES.stringMaxLength} characters`);
+  return errors;
+}
 
 export const authService = {
   /**

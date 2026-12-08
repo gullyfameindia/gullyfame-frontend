@@ -277,6 +277,8 @@ const styles = StyleSheet.create({
   mediaPreview: {
     width: "100%",
     height: width * 0.55,
+    borderTopLeftRadius: 18,
+    borderTopRightRadius: 18,
   },
   emptyMedia: {
     width: "100%",
@@ -403,6 +405,7 @@ const styles = StyleSheet.create({
   linkCardImage: {
     width: "100%",
     height: "100%",
+    borderRadius: 12,
   },
   linkCardPlaceholder: {
     width: "100%",

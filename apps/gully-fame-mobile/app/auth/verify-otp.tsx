@@ -16,7 +16,7 @@ import { safeBack } from "@/utils/safeBack";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import Svg, { Path } from "react-native-svg";
 import { Ionicons } from "@expo/vector-icons";
-import { authService, AUTH_RULES, resetCodeDelivery, type ForgotPasswordData } from "@api/services/authService";
+import { authService, AUTH_RULES, resetCodeDelivery, resetDeliveryFailureMessage, type ForgotPasswordData } from "@api/services/authService";
 import { getErrorMessage } from "@api/client";
 import OtpCodeInput, { OTP_LENGTH } from "@/components/ui/OtpCodeInput";
 import { registerPushTokenWithBackend } from "@utils/pushToken";
@@ -82,11 +82,7 @@ export default function VerifyOtp() {
       if (mode === "reset") {
         const delivery = resetCodeDelivery(result.data as ForgotPasswordData);
         if (!delivery.delivered) {
-          setErrorMessage(
-            delivery.channel === "sms"
-              ? "We couldn't send the SMS right now. Please try again in a moment."
-              : "We couldn't send the email right now. Please try again in a moment."
-          );
+          setErrorMessage(resetDeliveryFailureMessage(delivery.channel));
           return;
         }
         setResetChannel(delivery.channel);

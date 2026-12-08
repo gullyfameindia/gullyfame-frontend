@@ -367,6 +367,7 @@ export const pastCompetitionStyles = StyleSheet.create({
         width: "100%",
         height: "100%",
         resizeMode: "cover",
+        borderRadius: 12,
     },
     entryPlayIcon: {
         position: "absolute",
@@ -443,16 +444,21 @@ export const pastCompetitionStyles = StyleSheet.create({
     },
     compCardImageWrapper: {
         position: "relative",
-        width: "100%",
+        width: "auto",
         aspectRatio: 16 / 9,
         overflow: "hidden",
+        marginHorizontal: 16,
+        borderRadius: 20,
     },
     titleCardImage: {
         width: "100%",
+        borderRadius: 20,
     },
     compCardImageNew: {
         width: "100%",
         aspectRatio: 16 / 9,
+        borderTopLeftRadius: 16,
+        borderTopRightRadius: 16,
     },
     compCardContentNew: {
         padding: 20,
@@ -726,13 +732,15 @@ export const pastCompetitionStyles = StyleSheet.create({
         width: width * 0.45,
         marginRight: 12,
         backgroundColor: "#40301F",
-        borderRadius: 12,
+        borderRadius: 16,
         overflow: "hidden",
     },
     topEntryImage: {
         width: "100%",
         height: width * 0.5,
         resizeMode: "cover",
+        borderTopLeftRadius: 16,
+        borderTopRightRadius: 16,
     },
     topEntryInfo: {
         padding: 12,
@@ -900,7 +908,7 @@ export const pastCompetitionStyles = StyleSheet.create({
     bestMomentCard: {
         width: width * 0.75,
         height: 200,
-        borderRadius: 12,
+        borderRadius: 16,
         overflow: "hidden",
         backgroundColor: "#40301F",
         marginRight: 15,
@@ -909,6 +917,7 @@ export const pastCompetitionStyles = StyleSheet.create({
     bestMomentImage: {
         width: "100%",
         height: "100%",
+        borderRadius: 16,
     },
     topBadgeNew: {
         position: "absolute",

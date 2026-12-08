@@ -207,7 +207,9 @@ export const homeScreenStyles = StyleSheet.create({
   trendingReelCard: {
     width: "100%",
     height: hp(30),
+    borderRadius: scale(20),
     overflow: "hidden",
+    backgroundColor: "#2A1A0A",
     position: "relative",
     justifyContent: "center",
     alignItems: "center",
@@ -241,6 +243,8 @@ export const homeScreenStyles = StyleSheet.create({
   trendingReelImage: {
     width: "100%",
     height: "100%",
+    borderRadius: scale(20),
+    overflow: "hidden",
     resizeMode: "cover",
   },
   participateButtonContainer: {
@@ -281,7 +285,7 @@ export const homeScreenStyles = StyleSheet.create({
   trendingCompCard: {
     width: width * 0.45,
     marginRight: width * 0.025,
-    borderRadius: 12,
+    borderRadius: scale(16),
     backgroundColor: "#1a1a1a",
     overflow: "hidden",
     borderWidth: 1,
@@ -295,6 +299,8 @@ export const homeScreenStyles = StyleSheet.create({
   trendingCompImage: {
     width: "100%",
     height: height * 0.12,
+    borderTopLeftRadius: scale(16),
+    borderTopRightRadius: scale(16),
   },
   liveStatusBadge: {
     position: "absolute",
@@ -361,9 +367,16 @@ export const homeScreenStyles = StyleSheet.create({
   },
   upcomingCompCard: {
     width: "100%",
-    borderRadius: scale(0),
+    borderRadius: scale(16),
     backgroundColor: "#3C2610",
     overflow: "hidden",
+    borderWidth: 1,
+    borderColor: "rgba(236, 154, 21, 0.6)",
+    shadowColor: "#EC9A15",
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.4,
+    shadowRadius: 8,
+    elevation: 5,
   },
   upcomingCompImageWrapper: {
     position: "relative",
@@ -373,10 +386,14 @@ export const homeScreenStyles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     paddingBottom: scale(8),
+    borderTopLeftRadius: scale(16),
+    borderTopRightRadius: scale(16),
+    overflow: "hidden",
   },
   upcomingCompImage: {
     width: "100%",
     height: "100%",
+    borderRadius: scale(16),
   },
   joinButtonOverlay: {
     position: "absolute",
@@ -452,9 +469,11 @@ export const homeScreenStyles = StyleSheet.create({
   pastCompCard: {
     width: wp(45),
     marginRight: wp(4),
-    borderRadius: scale(0),
+    borderRadius: scale(16),
     backgroundColor: "#3C2610",
     overflow: "hidden",
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.18)",
   },
   pastCompImageWrapper: {
     position: "relative",
@@ -463,10 +482,14 @@ export const homeScreenStyles = StyleSheet.create({
     backgroundColor: "#3C2610",
     justifyContent: "center",
     alignItems: "center",
+    borderTopLeftRadius: scale(16),
+    borderTopRightRadius: scale(16),
+    overflow: "hidden",
   },
   pastCompImage: {
     width: "100%",
     height: "100%",
+    borderRadius: scale(16),
   },
   pastCompBadge: {
     position: "absolute",

@@ -1024,6 +1024,7 @@ const styles = StyleSheet.create({
     width: "100%",
     height: "100%",
     resizeMode: "cover",
+    borderRadius: scale(12),
   },
   suggestScrim: {
     ...StyleSheet.absoluteFill,
@@ -1055,6 +1056,7 @@ const styles = StyleSheet.create({
     width: "100%",
     height: "100%",
     resizeMode: "cover",
+    borderRadius: scale(14),
   },
   trendMeta: {
     position: "absolute",
@@ -1206,6 +1208,7 @@ const styles = StyleSheet.create({
     opacity: 0.8,
     resizeMode: "cover",
     backgroundColor: COLORS.surface,
+    borderRadius: scale(12),
   },
   topCompOverlay: {
     position: "absolute",
@@ -1225,14 +1228,17 @@ const styles = StyleSheet.create({
   topReelCard: {
     width: SCREEN_WIDTH / 3,
     height: (SCREEN_WIDTH / 3) * 1.5,
-    borderWidth: 0.5,
+    borderWidth: 3,
     borderColor: COLORS.background,
     backgroundColor: COLORS.surface,
+    borderRadius: scale(14),
+    overflow: "hidden",
   },
   gridMedia: {
     width: "100%",
     height: "100%",
-    resizeMode: "cover", 
+    resizeMode: "cover",
+    borderRadius: scale(11), 
   },
 
   
@@ -1307,6 +1313,7 @@ const styles = StyleSheet.create({
     opacity: 0.7,
     resizeMode: "cover",
     backgroundColor: COLORS.surface,
+    borderRadius: scale(16),
   },
   compOverlay: {
     position: "absolute",

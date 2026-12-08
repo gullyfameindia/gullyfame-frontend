@@ -51,6 +51,8 @@ import {
 } from "@api/services/chatService";
 import { searchUsersPage, type SearchUser } from "@api/services/searchService";
 import { socketChatService } from "@api/services/socketChatService";
+import { applyPresence } from "@api/services/presenceStore";
+import PresenceDot from "@/components/PresenceDot";
 import { getErrorMessage } from "@api/client";
 import { getChatContacts, fallbackChatName, rememberChatContact } from "@utils/chatContacts";
 import { resolveMediaUrl } from "@/utils/mediaUrl";
@@ -174,6 +176,12 @@ export default function InboxScreen() {
       };
       // Conversations with users the viewer has blocked are hidden.
       const visible = (list: ChatListItem[]) => list.filter((c) => !blocked.has(String(c.chatter_user_id))).map(toItem);
+      // Starting presence from the list, when the server includes it; live changes come over the socket.
+      applyPresence(
+        [...all.chatlist, ...archived.chatlist]
+          .filter((c) => typeof c.is_online === "boolean")
+          .map((c) => ({ userId: String(c.chatter_user_id), online: !!c.is_online, lastSeenAt: c.last_seen_at ?? null }))
+      );
       setChats(sortChats([...visible(all.chatlist), ...visible(archived.chatlist)]));
     } catch (error) {
       setLoadError(getErrorMessage(error));
@@ -190,6 +198,10 @@ export default function InboxScreen() {
 
   // A message arriving over the socket refreshes the list.
   useEffect(() => socketChatService.onMessage(() => loadChats()), [loadChats]);
+
+  // Live online / last-seen for everyone in the list.
+  const chatIdsKey = chats.map((c) => c.id).join(",");
+  useEffect(() => (chatIdsKey ? socketChatService.watchPresence(chatIdsKey.split(",")) : undefined), [chatIdsKey]);
 
   // Message search (server side) once the query has 2+ characters, debounced.
   useEffect(() => {
@@ -347,7 +359,7 @@ export default function InboxScreen() {
           if (!selecting) setMenuChat(c);
         }}
         delayLongPress={300}
-        style={({ pressed }) => [styles.row, isSelected && styles.rowSelected, pressed && !selecting && styles.rowPressed]}
+        style={({ pressed }) => [styles.row, c.unread > 0 && styles.rowUnread, isSelected && styles.rowSelected, pressed && !selecting && styles.rowPressed]}
         testID={`chat-${c.id}`}
       >
         {selecting ? (
@@ -355,7 +367,10 @@ export default function InboxScreen() {
             {isSelected ? <CircleCheck size={22} color={colors.accent} /> : null}
           </View>
         ) : null}
-        <Avatar uri={c.avatar} name={c.name} />
+        <View>
+          <Avatar uri={c.avatar} name={c.name} />
+          <PresenceDot userId={c.id} ringColor={isSelected ? "#2A2118" : colors.card} />
+        </View>
         <View style={styles.rowBody}>
           <View style={styles.rowTop}>
             <Text style={[styles.name, c.unread > 0 && styles.nameUnread]} numberOfLines={1}>
@@ -378,10 +393,11 @@ export default function InboxScreen() {
         </View>
       </Pressable>
     );
-    if (selecting) return row;
+    if (selecting) return <View style={styles.rowOuter}>{row}</View>;
     // Swipe either way to reveal an icon; tapping it opens selection mode with this chat picked.
     return (
       <Swipeable
+        containerStyle={styles.rowOuter}
         friction={2}
         leftThreshold={40}
         rightThreshold={40}
@@ -402,7 +418,7 @@ export default function InboxScreen() {
           <SideAction
             icon={Ellipsis}
             label="More"
-            tone={colors.card}
+            tone="#4A3116"
             onPress={() => {
               methods.close();
               startSelection(c.id);
@@ -455,7 +471,7 @@ export default function InboxScreen() {
           return (
             <Pressable
               key={m.message_id}
-              style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
+              style={({ pressed }) => [styles.row, styles.rowSpaced, pressed && styles.rowPressed]}
               onPress={() =>
                 openChat({ id: String(m.chatter_user_id), name, avatar: chat?.avatar ?? null, username: chat?.username })
               }
@@ -725,7 +741,7 @@ function NewMessageSheet({ visible, onClose }: { visible: boolean; onClose: () =
             people.map((u) => {
               const name = [u.first_name, u.last_name].filter(Boolean).join(" ").trim() || u.username;
               return (
-                <Pressable key={u._id} style={({ pressed }) => [styles.row, pressed && styles.rowPressed]} onPress={() => pick(u)}>
+                <Pressable key={u._id} style={({ pressed }) => [styles.row, styles.rowSpaced, pressed && styles.rowPressed]} onPress={() => pick(u)}>
                   <Avatar uri={resolveMediaUrl(u.profile_picture_url)} name={name} size={44} />
                   <View style={styles.rowBody}>
                     <Text style={styles.name} numberOfLines={1}>{name}</Text>
@@ -784,16 +800,28 @@ const styles = StyleSheet.create({
   },
   noHits: { color: colors.textMuted, fontSize: 14, fontFamily: font.regular, paddingHorizontal: space.lg, paddingVertical: space.md },
 
+  // Each chat is a dark card with a faint gold edge, so it stands out from the brown page.
+  rowOuter: {
+    marginHorizontal: space.lg,
+    marginBottom: space.sm,
+    borderRadius: radius.lg - 4,
+    overflow: "hidden",
+  },
   row: {
     flexDirection: "row",
     alignItems: "center",
     gap: space.md,
-    paddingHorizontal: space.lg,
-    paddingVertical: 10,
-    backgroundColor: colors.page,
+    paddingHorizontal: space.md,
+    paddingVertical: space.md,
+    borderRadius: radius.lg - 4,
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: "rgba(236, 154, 21, 0.18)",
   },
-  rowPressed: { backgroundColor: "#4A3116" },
-  rowSelected: { backgroundColor: "#4A3116" },
+  rowUnread: { borderColor: colors.cardBorder },
+  rowSpaced: { marginHorizontal: space.lg, marginBottom: space.sm },
+  rowPressed: { backgroundColor: "#2A2118" },
+  rowSelected: { backgroundColor: "#2A2118", borderColor: colors.accent },
   check: {
     width: 22,
     height: 22,

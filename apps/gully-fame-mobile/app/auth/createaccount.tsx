@@ -26,7 +26,7 @@ import {
   EyeIcon,
   EyeOffIcon,
 } from "@/icons";
-import { authService, AUTH_RULES } from "@api/services/authService";
+import { authService, AUTH_RULES, validateNewPassword, PASSWORD_RULE_HINT } from "@api/services/authService";
 import { getErrorMessage } from "@api/client";
 import { getNativePushToken, getDeviceType, registerPushTokenWithBackend } from "@utils/pushToken";
 import { saveUserSession } from "@utils/userSession";
@@ -99,24 +99,12 @@ export default function CreateAccount() {
     }, [])
   );
 
-  // Sign-up rule (stricter than the backend, which only needs 6+ characters):
-  // 6+ characters, one uppercase letter, one number and one special character.
-  const validatePassword = (pwd: string): string[] => {
-    const errors: string[] = [];
-    if (pwd.length < AUTH_RULES.passwordMinLength) {
-      errors.push(`At least ${AUTH_RULES.passwordMinLength} characters`);
-    }
-    if (!/[A-Z]/.test(pwd)) errors.push("One uppercase letter");
-    if (!/[0-9]/.test(pwd)) errors.push("One number");
-    if (!/[^A-Za-z0-9]/.test(pwd)) errors.push("One special character");
-    if (pwd.length > AUTH_RULES.stringMaxLength) {
-      errors.push(`Maximum ${AUTH_RULES.stringMaxLength} characters`);
-    }
-    return errors;
-  };
+  // Same rule as Reset Password (validateNewPassword in authService).
+  const validatePassword = validateNewPassword;
 
   const handlePasswordChange = (text: string) => {
     setPassword(text);
+    setErrorMessage("");
     if (text.length > 0) {
       const errors = validatePassword(text);
       setPasswordErrors(errors);
@@ -133,6 +121,7 @@ export default function CreateAccount() {
 
   const handleConfirmPasswordChange = (text: string) => {
     setConfirmPassword(text);
+    setErrorMessage("");
     if (text.length > 0 && text !== password) {
       setConfirmPasswordError("Passwords do not match");
     } else {
@@ -469,7 +458,7 @@ export default function CreateAccount() {
             helper={
               password.length > 0 && passwordErrors.length === 0
                 ? "✓ Strong password"
-                : "6+ characters, 1 uppercase, 1 number, 1 special character"
+                : PASSWORD_RULE_HINT
             }
           >
             <TextInput

@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useCallback, useMemo } from "react";
+import React, { useState, useRef, useEffect, useCallback, useMemo, type ComponentProps } from "react";
 import * as FileSystem from "expo-file-system/legacy";
 import * as MediaLibrary from "expo-media-library/legacy";
 import { Asset } from "expo-asset";
@@ -76,7 +76,7 @@ import { showPermissionSettingsAlert } from "@/utils/permissionSettings";
 import { openCompetition } from "@/utils/openCompetition";
 import {
   Bookmark,
-  Coins,
+  HandHeart,
   Download,
   EllipsisVertical,
   Heart,
@@ -235,6 +235,14 @@ function ReelVideoPlayer({ reel, isVisible, videoRefs }: ReelVideoPlayerProps) {
   );
 }
 
+
+type VoteBlockedPopup = { icon: NonNullable<ComponentProps<typeof InfoPopup>["icon"]>; title: string; message: string };
+
+const OWN_REEL_VOTE_POPUP: VoteBlockedPopup = {
+  icon: "star-outline",
+  title: "You can't vote for your own reel",
+  message: "Votes have to come from other people. Share your reel so friends and fans can vote for it.",
+};
 
 export default function GullyReelScreen() {
   const params = useLocalSearchParams();
@@ -745,12 +753,16 @@ export default function GullyReelScreen() {
   // The star button is "Vote": POST /reels/:id/action { action_type: "vote" }.
   // The backend only accepts votes on entries in a LIVE competition.
   const voteInFlight = useRef<Set<number>>(new Set());
-  // Shown when the server refuses a vote because the account is too new.
-  const [voteBlockedMessage, setVoteBlockedMessage] = useState<string | null>(null);
+  // Popup shown when a vote isn't allowed (own reel, or the account is too new).
+  const [voteBlocked, setVoteBlocked] = useState<VoteBlockedPopup | null>(null);
   const handleLike = useCallback(
     async (id: number) => {
       const targetReel = reels.find((r) => r.id === id);
       if (!targetReel || !targetReel._backendId || voteInFlight.current.has(id)) return;
+      if (myUserId && targetReel.userId === myUserId) {
+        setVoteBlocked(OWN_REEL_VOTE_POPUP);
+        return;
+      }
       // One vote per user per reel: the backend action is a toggle, so never send a second one.
       if (targetReel.hasVoted) {
         showToast("You have already voted", "error");
@@ -791,8 +803,10 @@ export default function GullyReelScreen() {
         setReels((prev) => prev.map((reel) => (reel.id === id ? targetReel : reel)));
         setShowVotePopup(null);
         const message = getErrorMessage(error);
-        if (/new account|account.*(days|old|new)|days.*vote/i.test(message)) {
-          setVoteBlockedMessage(message);
+        if (/own (reel|entry|post|video)|vote for yourself|yourself/i.test(message)) {
+          setVoteBlocked(OWN_REEL_VOTE_POPUP);
+        } else if (/new account|account.*(days|old|new)|days.*vote/i.test(message)) {
+          setVoteBlocked({ icon: "time-outline", title: "Voting unlocks soon", message });
         } else {
           toastError(message);
         }
@@ -800,7 +814,7 @@ export default function GullyReelScreen() {
         voteInFlight.current.delete(id);
       }
     },
-    [reels, votePopupAnim]
+    [reels, votePopupAnim, myUserId]
   );
 
   const handleSave = useCallback(
@@ -1210,7 +1224,73 @@ export default function GullyReelScreen() {
             </TouchableOpacity>
 
             <View style={styles.rightActionContainer}>
-              {!isEntry(reel) ? (
+              {/* Competition entries get Vote (and Support, never on your own reel) instead of Like. */}
+              {isEntry(reel) ? (
+                <>
+                  <View style={styles.rightActionButton}>
+                    {showVotePopup === reel.id && (
+                    <Animated.View
+                      style={[
+                        styles.floatingXP,
+                        {
+                          opacity: votePopupAnim.interpolate({
+                            inputRange: [0, 0.2, 0.8, 1],
+                            outputRange: [0, 1, 1, 0],
+                          }),
+                          transform: [
+                            {
+                              translateY: votePopupAnim.interpolate({
+                                inputRange: [0, 1],
+                                outputRange: [0, -40],
+                              }),
+                            },
+                            {
+                              scale: votePopupAnim.interpolate({
+                                inputRange: [0, 0.2, 1],
+                                outputRange: [0.5, 1.2, 1],
+                              }),
+                            },
+                          ],
+                        },
+                      ]}
+                      pointerEvents="none"
+                    >
+                      <Text style={styles.floatingXPText}>{XP_AND_MISSIONS_ENABLED ? "+5 XP" : "Voted"}</Text>
+                    </Animated.View>
+                  )}
+                    <TouchableOpacity
+                      style={styles.rightActionButton}
+                      onPress={() => {
+                        if (votingState(reel) === "open" || reel.hasVoted) handleLike(reel.id);
+                        else showToast(votingState(reel) === "soon" ? "Voting opens soon" : "Voting has closed", "info");
+                      }}
+                      accessibilityRole="button"
+                      accessibilityLabel={reel.hasVoted ? `Voted, ${reel.votes} votes` : `Vote, ${reel.votes} votes`}
+                      testID="reel-vote"
+                    >
+                      <Star
+                        size={30}
+                        strokeWidth={1.8}
+                        color={reel.hasVoted ? THEME_COLOR : votingState(reel) === "open" ? "#fff" : "rgba(255,255,255,0.45)"}
+                        fill={reel.hasVoted ? THEME_COLOR : "transparent"}
+                      />
+                      <Text style={styles.actionIconCount}>{reel.votes}</Text>
+                    </TouchableOpacity>
+                  </View>
+                  {TIPPING_ENABLED && !(myUserId && reel.userId === myUserId) ? (
+                    <TouchableOpacity
+                      style={styles.rightActionButton}
+                      onPress={() => handleSupportPress(reel.id, reel.userId)}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Support @${reel.username} with coins`}
+                      testID="reel-support"
+                    >
+                      <HandHeart color="#fff" size={29} strokeWidth={1.8} />
+                      <Text style={styles.actionIconCount}>Support</Text>
+                    </TouchableOpacity>
+                  ) : null}
+                </>
+              ) : (
                 <TouchableOpacity
                   style={styles.rightActionButton}
                   onPress={() => handleLikeReel(reel.id)}
@@ -1226,7 +1306,7 @@ export default function GullyReelScreen() {
                   />
                   <Text style={styles.actionIconCount}>{reel.likes || 0}</Text>
                 </TouchableOpacity>
-              ) : null}
+              )}
 
               <TouchableOpacity
                 style={styles.rightActionButton}
@@ -1406,89 +1486,6 @@ export default function GullyReelScreen() {
                     {reel.musicName}
                   </Text>
                 </View>
-              </View>
-
-              <View style={styles.bottomButtonsRow}>
-                {/* Support is for competition entries only (normal reels get likes), and never on your own reel. */}
-                {TIPPING_ENABLED && isEntry(reel) && !(myUserId && reel.userId === myUserId) ? (
-                <View style={styles.flexButtonWrapper}>
-                  <TouchableOpacity
-                    style={styles.tipButton}
-                    onPress={() => handleSupportPress(reel.id, reel.userId)}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Support @${reel.username} with coins`}
-                    testID="reel-support"
-                  >
-                    <Coins size={16} color="#fff" strokeWidth={2} />
-                    <Text style={styles.tipButtonText}>Support</Text>
-                  </TouchableOpacity>
-                </View>
-                ) : null}
-
-                {isEntry(reel) ? (
-                <View style={styles.flexButtonWrapper}>
-                  {showVotePopup === reel.id && (
-                    <Animated.View
-                      style={[
-                        styles.floatingXP,
-                        {
-                          opacity: votePopupAnim.interpolate({
-                            inputRange: [0, 0.2, 0.8, 1],
-                            outputRange: [0, 1, 1, 0],
-                          }),
-                          transform: [
-                            {
-                              translateY: votePopupAnim.interpolate({
-                                inputRange: [0, 1],
-                                outputRange: [0, -40],
-                              }),
-                            },
-                            {
-                              scale: votePopupAnim.interpolate({
-                                inputRange: [0, 0.2, 1],
-                                outputRange: [0.5, 1.2, 1],
-                              }),
-                            },
-                          ],
-                        },
-                      ]}
-                      pointerEvents="none"
-                    >
-                      <Text style={styles.floatingXPText}>{XP_AND_MISSIONS_ENABLED ? "+5 XP" : "Voted"}</Text>
-                    </Animated.View>
-                  )}
-
-                  {votingState(reel) === "open" || reel.hasVoted ? (
-                    <TouchableOpacity
-                      style={[
-                        styles.tipButton,
-                        reel.hasVoted ? styles.voteButtonActive : styles.voteButtonInactive,
-                      ]}
-                      onPress={() => handleLike(reel.id)}
-                      accessibilityRole="button"
-                      accessibilityLabel={reel.hasVoted ? `Voted, ${reel.votes} votes` : `Vote, ${reel.votes} votes`}
-                      testID="reel-vote"
-                    >
-                      <Star
-                        size={17}
-                        strokeWidth={2}
-                        color={reel.hasVoted ? "#fff" : THEME_COLOR}
-                        fill={reel.hasVoted ? "#fff" : "transparent"}
-                      />
-                      <Text style={[styles.tipButtonText, { color: reel.hasVoted ? "#fff" : THEME_COLOR }]}>
-                        {reel.hasVoted ? "Voted" : "Vote"} · {reel.votes}
-                      </Text>
-                    </TouchableOpacity>
-                  ) : (
-                    <View style={[styles.tipButton, styles.voteButtonInactive, { opacity: 0.6 }]}>
-                      <Star size={17} strokeWidth={2} color={THEME_COLOR} />
-                      <Text style={[styles.tipButtonText, { color: THEME_COLOR }]}>
-                        {votingState(reel) === "soon" ? "Voting opens soon" : "Voting closed"} · {reel.votes}
-                      </Text>
-                    </View>
-                  )}
-                </View>
-                ) : null}
               </View>
             </View>
           </View>
@@ -2382,11 +2379,11 @@ export default function GullyReelScreen() {
       <DrawerMenu visible={drawerVisible} onClose={() => setDrawerVisible(false)} />
 
       <InfoPopup
-        visible={!!voteBlockedMessage}
-        icon="time-outline"
-        title="Voting unlocks soon"
-        message={voteBlockedMessage || ""}
-        onClose={() => setVoteBlockedMessage(null)}
+        visible={!!voteBlocked}
+        icon={voteBlocked?.icon}
+        title={voteBlocked?.title || ""}
+        message={voteBlocked?.message || ""}
+        onClose={() => setVoteBlocked(null)}
       />
 
       <ReportReelModal
@@ -2813,21 +2810,6 @@ const styles = StyleSheet.create({
     zIndex: 10,
   },
   
-  tipButton: {
-    width: "100%", 
-    backgroundColor: "#EC9A15",
-    paddingVertical: scale(12),
-    borderRadius: scale(25),
-    alignItems: "center",
-    justifyContent: "center",
-    flexDirection: "row",
-    gap: spacing.sm,
-  },
-  tipButtonText: {
-    color: "#fff",
-    fontSize: getFontSize(15),
-    fontWeight: "700",
-  },
   bottomInfoContainer: {
     width: width * 0.75, 
     marginBottom: scale(12),
@@ -2889,8 +2871,8 @@ const styles = StyleSheet.create({
   },
   floatingXP: {
     position: "absolute",
-    top: -20,
-    left: 10,
+    top: -28,
+    alignSelf: "center",
     zIndex: 20,
   },
   floatingXPText: {
@@ -3335,11 +3317,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-  flexButtonWrapper: {
-    flex: 1, 
-    alignItems: "center",
-    justifyContent: "center",
-  },
   postButtonDisabled: {
     opacity: 0.5,
   },
@@ -3452,13 +3429,6 @@ const styles = StyleSheet.create({
     gap: scale(4),
   },
   
-  bottomButtonsRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: scale(12), 
-    width: "100%", 
-  },
   
   competitionTag: {
     alignSelf: "flex-start",
@@ -3488,14 +3458,6 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   ctaButtonText: { color: "#FFFFFF", fontSize: 13, fontFamily: "Inter_700Bold", flexShrink: 1 },
-  voteButtonActive: {
-    backgroundColor: "#EC9A15",
-  },
-  voteButtonInactive: {
-    backgroundColor: "rgba(0, 0, 0, 0.5)", 
-    borderWidth: 1,
-    borderColor: "#EC9A15",
-  },
   
   bottomContent: {
     position: "absolute",

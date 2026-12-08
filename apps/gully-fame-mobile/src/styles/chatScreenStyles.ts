@@ -12,9 +12,10 @@ export const chatScreenStyles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: space.sm,
-    backgroundColor: colors.page,
+    // Darker than the page so the header reads as its own bar.
+    backgroundColor: "#2A1A0B",
     borderBottomWidth: 1,
-    borderBottomColor: "rgba(255, 255, 255, 0.08)",
+    borderBottomColor: "rgba(236, 154, 21, 0.25)",
   },
   headerButton: {
     width: 44,
@@ -51,6 +52,10 @@ export const chatScreenStyles = StyleSheet.create({
   },
   headerSubWarn: {
     color: colors.accent,
+  },
+  headerSubOnline: {
+    color: "#22C55E",
+    fontFamily: font.medium,
   },
   headerCancelText: {
     fontSize: 15,
@@ -144,18 +149,18 @@ export const chatScreenStyles = StyleSheet.create({
     alignItems: "flex-end",
     paddingHorizontal: space.md,
     paddingTop: space.sm,
-    backgroundColor: colors.page,
+    backgroundColor: "#2A1A0B",
     borderTopWidth: 1,
-    borderTopColor: "rgba(255, 255, 255, 0.08)",
+    borderTopColor: "rgba(236, 154, 21, 0.25)",
     gap: space.sm,
   },
   inputWrapper: {
     flex: 1,
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: colors.field,
+    backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: colors.line,
+    borderColor: "rgba(236, 154, 21, 0.3)",
     borderRadius: radius.lg,
     paddingHorizontal: space.lg,
     minHeight: 44,
@@ -340,7 +345,9 @@ export const chatScreenStyles = StyleSheet.create({
     height: 24,
     justifyContent: "center",
     borderRadius: 12,
-    backgroundColor: "rgba(0, 0, 0, 0.25)",
+    backgroundColor: "rgba(0, 0, 0, 0.35)",
+    borderWidth: 1,
+    borderColor: "rgba(236, 154, 21, 0.2)",
   },
   dayText: {
     color: colors.textBody,

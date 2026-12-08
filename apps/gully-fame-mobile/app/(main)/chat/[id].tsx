@@ -60,6 +60,8 @@ import { Skeleton, SkeletonRoot } from "@/components/Skeleton/Skeleton";
 import { blockUser, reportContent } from "@/utils/moderation";
 import { openUserProfile } from "@/utils/openProfile";
 import UserAvatar from "@/components/UserAvatar";
+import PresenceDot from "@/components/PresenceDot";
+import { presenceLabel, usePresence } from "@api/services/presenceStore";
 import { colors } from "@/theme/tokens";
 
 const getDimensions = () => Dimensions.get("window");
@@ -208,6 +210,18 @@ export default function ChatDetailScreen() {
       offMessage();
     };
   }, [chatUserId]);
+
+  // Online / last seen for the person I'm chatting with.
+  useEffect(() => (chatUserId ? socketChatService.watchPresence([chatUserId]) : undefined), [chatUserId]);
+  const presence = usePresence(chatUserId);
+  // "Last seen 5m ago" needs to move on while the screen stays open.
+  const [, setPresenceTick] = useState(0);
+  useEffect(() => {
+    if (!presence || presence.online) return;
+    const t = setInterval(() => setPresenceTick((n) => n + 1), 60000);
+    return () => clearInterval(t);
+  }, [presence]);
+  const presenceText = presenceLabel(presence);
 
   useEffect(() => {
     if (scrollViewRef.current && messages.length > 0) {
@@ -423,22 +437,25 @@ export default function ChatDetailScreen() {
     })();
   }, [showForwardScreen, chatUserId]);
 
-  // Messages with a day separator before the first message of each day, and the avatar
-  // only on the first of a run from the same person.
-  const rows = useMemo(
-    () =>
-      messages.map((msg, i) => {
-        const prev = i > 0 ? messages[i - 1] : null;
-        const label = dayLabel(msg.createdAt);
-        const newDay = !prev || label !== dayLabel(prev.createdAt);
-        return {
-          msg,
-          dayLabel: newDay ? label : null,
-          showAvatar: newDay || !prev || String(prev.sender_id) !== String(msg.sender_id),
-        };
-      }),
-    [messages]
-  );
+  // Messages with a day separator before the first message of each day. Consecutive messages
+  // from the same person on the same day form a run: they sit closer together, their bubbles
+  // join, and the avatar shows once, beside the last one.
+  const rows = useMemo(() => {
+    const labels = messages.map((m) => dayLabel(m.createdAt));
+    const sameRun = (a: number, b: number) =>
+      a >= 0 && b < messages.length && labels[a] === labels[b] && String(messages[a].sender_id) === String(messages[b].sender_id);
+    return messages.map((msg, i) => {
+      const newDay = i === 0 || labels[i] !== labels[i - 1];
+      const isLastInGroup = !sameRun(i, i + 1);
+      return {
+        msg,
+        dayLabel: newDay ? labels[i] : null,
+        isFirstInGroup: !sameRun(i - 1, i),
+        isLastInGroup,
+        showAvatar: isLastInGroup,
+      };
+    });
+  }, [messages]);
 
   const handle = chatUserHandle ? `@${chatUserHandle.replace(/^@+/, "")}` : "";
   const overLimit = message.length > MESSAGE_MAX_LENGTH;
@@ -512,13 +529,20 @@ export default function ChatDetailScreen() {
               accessibilityLabel={`Open ${chatUserName}'s profile`}
               testID="chat-open-profile"
             >
-              <UserAvatar uri={chatUserAvatar} name={chatUserName} style={styles.headerAvatar} />
+              <View>
+                <UserAvatar uri={chatUserAvatar} name={chatUserName} style={styles.headerAvatar} />
+                <PresenceDot userId={chatUserId} size={13} ringColor="#2A1A0B" />
+              </View>
               <View style={styles.headerInfo}>
                 <Text style={styles.headerName} numberOfLines={1}>
                   {chatUserName}
                 </Text>
                 {!socketConnected ? (
                   <Text style={[styles.headerSub, styles.headerSubWarn]}>Connecting…</Text>
+                ) : presenceText ? (
+                  <Text style={[styles.headerSub, presence?.online && styles.headerSubOnline]} numberOfLines={1}>
+                    {presenceText}
+                  </Text>
                 ) : handle ? (
                   <Text style={styles.headerSub} numberOfLines={1}>
                     {handle}
@@ -576,7 +600,7 @@ export default function ChatDetailScreen() {
                 </View>
               </View>
             ) : (
-              rows.map(({ msg, dayLabel: label, showAvatar }) => (
+              rows.map(({ msg, dayLabel: label, showAvatar, isFirstInGroup, isLastInGroup }) => (
                 <View key={msg._id}>
                   {label ? (
                     <View style={styles.dayRow}>
@@ -596,6 +620,8 @@ export default function ChatDetailScreen() {
                     onPress={handleMessagePress}
                     reactions={(msg.reactions || []).map((r) => r.emoji)}
                     showAvatar={showAvatar}
+                    isFirstInGroup={isFirstInGroup}
+                    isLastInGroup={isLastInGroup}
                   />
                 </View>
               ))

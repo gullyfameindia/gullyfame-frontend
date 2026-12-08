@@ -96,13 +96,16 @@ export const upcomingCompetitionStyles = StyleSheet.create({
     },
     compCardImageWrapper: {
         position: "relative",
-        width: "100%",
+        width: "auto",
         aspectRatio: 16 / 9,
         overflow: "hidden",
+        marginHorizontal: 16,
+        borderRadius: 20,
     },
     titleCardImage: {
         width: "100%",
         height: "100%",
+        borderRadius: 20,
     },
     bannerGradient: {
         position: "absolute",

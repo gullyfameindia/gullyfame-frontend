@@ -130,13 +130,13 @@ export const otherProfileStyles = StyleSheet.create({
     gap: 4,
   },
   gridItem: {
-    borderRadius: 4,
+    borderRadius: 12,
     overflow: "hidden",
   },
   gridImage: {
     width: "100%",
     height: "100%",
-    borderRadius: 4,
+    borderRadius: 12,
   },
   modalOverlay: {
     flex: 1,

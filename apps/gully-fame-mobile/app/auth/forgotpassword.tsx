@@ -15,7 +15,7 @@ import { router } from "expo-router";
 import OutlinedField, { DARK_FIELD_COLORS, darkFieldInputStyle } from "@/components/ui/OutlinedField";
 import { safeBack } from "@/utils/safeBack";
 import Svg, { Path } from "react-native-svg";
-import { authService, normalizeIdentifier, resetCodeDelivery } from "@api/services/authService";
+import { authService, normalizeIdentifier, resetCodeDelivery, resetDeliveryFailureMessage } from "@api/services/authService";
 
 const { width } = Dimensions.get("window");
 
@@ -52,11 +52,7 @@ export default function ForgotPassword() {
       }
       const delivery = resetCodeDelivery(result.data);
       if (!delivery.delivered) {
-        setErrorMessage(
-          delivery.channel === "sms"
-            ? "We couldn't send the SMS right now. Please try again in a moment."
-            : "We couldn't send the email right now. Please try again in a moment."
-        );
+        setErrorMessage(resetDeliveryFailureMessage(delivery.channel));
         return;
       }
       const sentTo = delivery.target || (delivery.channel === "sms" ? "your mobile number" : "your email");

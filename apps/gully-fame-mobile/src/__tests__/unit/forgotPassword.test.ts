@@ -71,6 +71,40 @@ describe("resetCodeDelivery", () => {
   });
 });
 
+describe("resetDeliveryFailureMessage", () => {
+  it("points an email failure to the SMS option", () => {
+    expect(auth.resetDeliveryFailureMessage("email")).toMatch(/couldn't send the email.*mobile number/);
+  });
+
+  it("points an SMS failure to the email option", () => {
+    expect(auth.resetDeliveryFailureMessage("sms")).toMatch(/couldn't send the SMS.*email address/);
+  });
+});
+
+describe("validateNewPassword (shared by sign-up and reset)", () => {
+  it("accepts a password with 6+ characters, an uppercase letter, a number and a special character", () => {
+    expect(auth.validateNewPassword("Gully@1")).toEqual([]);
+  });
+
+  it("lists everything that is missing", () => {
+    expect(auth.validateNewPassword("abc")).toEqual([
+      "At least 6 characters",
+      "One uppercase letter",
+      "One number",
+      "One special character",
+    ]);
+  });
+
+  it.each([
+    ["gully@123", "One uppercase letter"],
+    ["Gully@abc", "One number"],
+    ["Gully1234", "One special character"],
+    ["G@1a", "At least 6 characters"],
+  ])("rejects %p: %s", (pwd, missing) => {
+    expect(auth.validateNewPassword(pwd)).toEqual([missing]);
+  });
+});
+
 describe("forgotPassword request", () => {
   it("sends only the identifier, so the server picks the channel", async () => {
     mockApiPost.mockResolvedValue({ txnId: "t1", channel: "sms", mobile: "******3210", smsSent: true, expiresIn: 600 });

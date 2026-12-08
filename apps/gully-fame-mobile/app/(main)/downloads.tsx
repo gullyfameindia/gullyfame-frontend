@@ -325,6 +325,7 @@ const styles = StyleSheet.create({
   thumb: {
     width: 96,
     height: 72,
+    borderRadius: 12,
   },
   thumbPlaceholder: {
     justifyContent: "center",

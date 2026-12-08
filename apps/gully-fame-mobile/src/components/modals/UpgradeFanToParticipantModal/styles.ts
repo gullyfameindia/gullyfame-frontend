@@ -55,6 +55,8 @@ export const styles = StyleSheet.create({
   upgradeImage: {
     width: "100%",
     height: "100%",
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
   },
   upgradeCross: {
     position: "absolute",

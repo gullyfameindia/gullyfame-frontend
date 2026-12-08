@@ -22,7 +22,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import BottomNav from "@components/layout/BottomNav";
 import DrawerMenu from "@components/layout/DrawerMenu";
-import { hp, wp } from "@utils/responsive";
+import { hp, scale, wp } from "@utils/responsive";
 import RoleBasedBanner from "@/components/home/RoleBasedBanner/RoleBasedBanner";
 import Svg, { Rect, Defs, RadialGradient, Stop } from "react-native-svg";
 import { getUnreadNotificationCount } from "@/api/services/notificationIntegrationService";
@@ -473,7 +473,7 @@ export default function GullyFameHome() {
               <SkeletonRoot style={[styles.trendingScroll, { flexDirection: "row", overflow: "hidden" }]}>
                 {[0, 1, 2].map((i) => (
                   <View key={i} style={styles.trendingReelCardWrapper}>
-                    <Skeleton style={styles.trendingReelCard} radius={0} />
+                    <Skeleton style={styles.trendingReelCard} radius={scale(20)} />
                     <SkeletonCaption />
                   </View>
                 ))}
@@ -493,10 +493,10 @@ export default function GullyFameHome() {
                 {currentFeedData.map((reel, index) => (
                   <View key={reel.id || index} style={styles.trendingReelCardWrapper}>
                     <TouchableOpacity
-                      style={styles.trendingReelCard}
                       onPress={() => openReel(reel.id)}
                       activeOpacity={0.9}
                     >
+                     <View style={styles.trendingReelCard}>
                       <ImageBackground
                         source={require("@assets/images/badge.png")}
                         style={styles.topBadge}
@@ -514,6 +514,7 @@ export default function GullyFameHome() {
                         defaultImage={require("@assets/images/media-placeholder.png")}
                         resizeMode="cover"
                       />
+                     </View>
                     </TouchableOpacity>
                     <Text
                       style={styles.trendingReelTitleBelow}
