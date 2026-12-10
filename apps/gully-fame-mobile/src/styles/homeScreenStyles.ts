@@ -1,5 +1,6 @@
 import { wp, scaleVertical, scale, getFontSize, hp } from "@/utils/responsive";
 import { Dimensions, Platform, StyleSheet } from "react-native";
+import { colors, font, radius, space } from "@/theme/tokens";
 
 const getDimensions = () => Dimensions.get("window");
 const { width, height } = getDimensions();
@@ -145,7 +146,7 @@ export const homeScreenStyles = StyleSheet.create({
   // Section Styles - Enhanced
 
   sectionHeaderWithIcon: {
-    marginBottom: 10,
+    marginBottom: space.md,
   },
   sectionTitleRow: {
     flexDirection: "row",
@@ -159,8 +160,9 @@ export const homeScreenStyles = StyleSheet.create({
     gap: 4,
   },
   viewAllButton: {
-    color: "#ffffff",
-    fontSize: width * 0.035,
+    color: colors.accent,
+    fontSize: 13,
+    fontFamily: font.semibold,
   },
   viewAllLink: {
     color: "#ffffff",
@@ -179,20 +181,20 @@ export const homeScreenStyles = StyleSheet.create({
   },
   // Circular Categories - Premium Design
   sectionTitle: {
-    fontSize: width * 0.044,
-    color: "#fff",
+    fontSize: 17,
+    color: colors.text,
     letterSpacing: 0.2,
-    fontFamily: "Inter_600SemiBold",
+    fontFamily: font.semibold,
   },
   section: {
-    paddingHorizontal: width * 0.05,
-    marginBottom: 20,
+    paddingHorizontal: wp(5),
+    marginBottom: space.xl,
   },
   sectionHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 10,
+    marginBottom: space.md,
   },
   // Trending Reels - TOP Event Cards Design
   trendingScroll: {
@@ -201,13 +203,13 @@ export const homeScreenStyles = StyleSheet.create({
     paddingLeft: wp(1),
   },
   trendingReelCardWrapper: {
-    marginRight: wp(4),
+    marginRight: space.md,
     width: wp(45), // Fixed width for consistent card sizing
   },
   trendingReelCard: {
     width: "100%",
     height: hp(30),
-    borderRadius: scale(20),
+    borderRadius: radius.lg,
     overflow: "hidden",
     backgroundColor: "#2A1A0A",
     position: "relative",
@@ -243,7 +245,7 @@ export const homeScreenStyles = StyleSheet.create({
   trendingReelImage: {
     width: "100%",
     height: "100%",
-    borderRadius: scale(20),
+    borderRadius: radius.lg,
     overflow: "hidden",
     resizeMode: "cover",
   },
@@ -275,11 +277,10 @@ export const homeScreenStyles = StyleSheet.create({
     fontFamily: "Inter_700Bold",
   },
   trendingReelTitleBelow: {
-    color: "#fff",
-    fontSize: getFontSize(15),
-    marginTop: scaleVertical(5),
-    marginBottom: scaleVertical(10),
-    fontFamily: "Inter_700Bold",
+    color: colors.text,
+    fontSize: 14,
+    marginTop: space.sm,
+    fontFamily: font.semibold,
   },
   // Trending Competitions - Enhanced Design
   trendingCompCard: {
@@ -362,12 +363,12 @@ export const homeScreenStyles = StyleSheet.create({
     paddingLeft: wp(1),
   },
   upcomingCompCardWrapper: {
-    marginRight: wp(2.5),
+    marginRight: space.md,
     width: wp(45),
   },
   upcomingCompCard: {
     width: "100%",
-    borderRadius: scale(16),
+    borderRadius: radius.lg,
     backgroundColor: "#3C2610",
     overflow: "hidden",
     borderWidth: 1,
@@ -385,15 +386,13 @@ export const homeScreenStyles = StyleSheet.create({
     backgroundColor: "#3C2610",
     justifyContent: "center",
     alignItems: "center",
-    paddingBottom: scale(8),
-    borderTopLeftRadius: scale(16),
-    borderTopRightRadius: scale(16),
+    borderTopLeftRadius: radius.lg,
+    borderTopRightRadius: radius.lg,
     overflow: "hidden",
   },
   upcomingCompImage: {
     width: "100%",
     height: "100%",
-    borderRadius: scale(16),
   },
   joinButtonOverlay: {
     position: "absolute",
@@ -432,13 +431,16 @@ export const homeScreenStyles = StyleSheet.create({
     paddingBottom: scaleVertical(0),
   },
   upcomingCompContent: {
-    padding: scale(3),
+    paddingHorizontal: space.md,
+    paddingTop: space.sm + 2,
+    paddingBottom: space.md,
+    gap: 6,
   },
   upcomingCompTitle: {
-    color: "#fff",
-    fontSize: getFontSize(14),
-    marginBottom: scale(2),
-    fontFamily: "Inter_700Bold",
+    color: colors.text,
+    fontSize: 14,
+    lineHeight: 19,
+    fontFamily: font.bold,
   },
   compInfoRow: {
     flexDirection: "row",
@@ -468,8 +470,8 @@ export const homeScreenStyles = StyleSheet.create({
   },
   pastCompCard: {
     width: wp(45),
-    marginRight: wp(4),
-    borderRadius: scale(16),
+    marginRight: space.md,
+    borderRadius: radius.lg,
     backgroundColor: "#3C2610",
     overflow: "hidden",
     borderWidth: 1,
@@ -482,39 +484,40 @@ export const homeScreenStyles = StyleSheet.create({
     backgroundColor: "#3C2610",
     justifyContent: "center",
     alignItems: "center",
-    borderTopLeftRadius: scale(16),
-    borderTopRightRadius: scale(16),
+    borderTopLeftRadius: radius.lg,
+    borderTopRightRadius: radius.lg,
     overflow: "hidden",
   },
   pastCompImage: {
     width: "100%",
     height: "100%",
-    borderRadius: scale(16),
   },
   pastCompBadge: {
     position: "absolute",
-    top: 5,
-    left: 5,
-    backgroundColor: "rgba(150, 150, 150, 0.9)",
-    paddingHorizontal: scale(8),
-    paddingVertical: scale(4),
-    borderRadius: scale(25),
+    top: space.md,
+    left: space.md,
+    backgroundColor: "rgba(0, 0, 0, 0.6)",
+    paddingHorizontal: 10,
+    paddingVertical: space.xs,
+    borderRadius: radius.pill,
     zIndex: 10,
   },
   pastCompBadgeText: {
-    color: "#fff",
-    fontSize: getFontSize(10),
-    fontFamily: "Inter_700Bold",
+    color: colors.text,
+    fontSize: 11,
+    letterSpacing: 0.5,
+    fontFamily: font.bold,
   },
   pastCompContent: {
-    padding: scale(3),
-    gap: scale(1),
+    paddingHorizontal: space.md,
+    paddingTop: space.sm + 2,
+    paddingBottom: space.md,
+    gap: 6,
   },
   pastCompTitle: {
-    color: "#fff",
-    fontSize: getFontSize(13),
-    marginBottom: scale(2),
-    fontFamily: "Inter_700Bold",
+    color: colors.text,
+    fontSize: 14,
+    fontFamily: font.bold,
   },
   winnerViewsRow: {
     flexDirection: "row",
@@ -525,28 +528,29 @@ export const homeScreenStyles = StyleSheet.create({
   winnerRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: scale(1),
+    gap: space.xs,
     flex: 1,
   },
   pastCompWinnerLabel: {
-    color: "#CAD7D8",
-    fontSize: getFontSize(8),
-    fontFamily: "Inter_400Regular",
+    color: colors.textBody,
+    fontSize: 11,
+    fontFamily: font.regular,
   },
   pastCompWinner: {
-    color: "#EC9A15",
-    fontSize: getFontSize(8),
-    fontFamily: "Inter_600SemiBold",
+    flexShrink: 1,
+    color: colors.accent,
+    fontSize: 11,
+    fontFamily: font.semibold,
   },
   viewsRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: scale(1),
+    gap: space.xs,
   },
   pastCompViews: {
-    color: "#CAD7D8",
-    fontSize: getFontSize(8),
-    fontFamily: "Inter_500Medium",
+    color: colors.textBody,
+    fontSize: 11,
+    fontFamily: font.medium,
   },
   viewResultsButtonOverlay: {
     position: "absolute",
@@ -583,43 +587,106 @@ export const homeScreenStyles = StyleSheet.create({
     paddingBottom: scaleVertical(15),
   },
   hallOfFameSubtitle: {
-    color: "#CAD7D8",
-    paddingHorizontal: wp(5),
-    marginBottom: scaleVertical(15),
-    fontSize: getFontSize(13),
-    fontFamily: "Inter_400Regular",
+    color: colors.textBody,
+    marginTop: -space.xs,
+    marginBottom: space.md,
+    fontSize: 13,
+    lineHeight: 18,
+    fontFamily: font.regular,
   },
   hallOfFameCard: {
-    backgroundColor: "#1E1111",
-    borderRadius: scale(16),
-    padding: scale(15),
-    marginRight: wp(4),
+    backgroundColor: colors.card,
+    borderRadius: radius.lg,
+    padding: space.lg,
+    marginRight: space.md,
     alignItems: "center",
     width: wp(35),
     borderWidth: 1,
   },
   hallOfFameRank: {
-    fontFamily: "Inter_700Bold",
-    fontSize: getFontSize(18),
-    marginBottom: scaleVertical(8),
+    fontFamily: font.bold,
+    fontSize: 18,
+    marginBottom: space.sm,
   },
   hallOfFameImage: {
     width: scale(64),
     height: scale(64),
     borderRadius: scale(32),
-    marginBottom: scaleVertical(10),
+    marginBottom: space.md,
   },
   hallOfFameName: {
-    color: "#fff",
-    fontSize: getFontSize(14),
-    fontFamily: "Inter_700Bold",
+    color: colors.text,
+    fontSize: 14,
+    fontFamily: font.bold,
     textAlign: "center",
   },
   hallOfFamePoints: {
-    color: "#EC9A15",
-    fontSize: getFontSize(12),
-    marginTop: scaleVertical(4),
-    fontFamily: "Inter_600SemiBold",
+    color: colors.accent,
+    fontSize: 12,
+    marginTop: space.xs,
+    fontFamily: font.semibold,
+  },
+
+  // Feed filter chips (Trending / For You / Popular / Saved)
+  feedTabsScroll: {
+    marginBottom: space.md,
+    marginHorizontal: -wp(5),
+  },
+  feedTabsContent: {
+    paddingHorizontal: wp(5),
+    gap: space.sm,
+  },
+  feedTab: {
+    paddingHorizontal: 14,
+    height: 34,
+    justifyContent: "center",
+    borderRadius: radius.pill,
+    backgroundColor: "rgba(255,255,255,0.08)",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.06)",
+  },
+  feedTabActive: {
+    backgroundColor: colors.accent,
+    borderColor: colors.accent,
+  },
+  feedTabText: {
+    color: colors.textBody,
+    fontSize: 13,
+    fontFamily: font.semibold,
+  },
+  feedTabTextActive: {
+    color: "#1A1A1A",
+  },
+  // Red blinking dot beside "Live Competitions" and the LIVE pill on each card
+  liveTitleDot: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: "#FF3B30",
+  },
+  livePill: {
+    position: "absolute",
+    top: space.md,
+    left: space.md,
+    backgroundColor: "#FF3B30",
+    paddingHorizontal: 10,
+    paddingVertical: space.xs,
+    borderRadius: radius.pill,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+  },
+  livePillDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: colors.text,
+  },
+  livePillText: {
+    color: colors.text,
+    fontSize: 11,
+    letterSpacing: 0.5,
+    fontFamily: font.bold,
   },
 
   // ------------------------------------------------------------------

@@ -22,7 +22,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import BottomNav from "@components/layout/BottomNav";
 import DrawerMenu from "@components/layout/DrawerMenu";
-import { hp, scale, wp } from "@utils/responsive";
+import { hp, scale } from "@utils/responsive";
 import RoleBasedBanner from "@/components/home/RoleBasedBanner/RoleBasedBanner";
 import Svg, { Rect, Defs, RadialGradient, Stop } from "react-native-svg";
 import { getUnreadNotificationCount } from "@/api/services/notificationIntegrationService";
@@ -51,6 +51,13 @@ import { convertToFormattedString } from "@/utils/convertToFormattedString";
 import { convertToFormattedPrize } from "@/utils/convertToFormattedPrize";
 import { convertDateToDaysLeft } from "@/utils/convertDateToDaysLeft";
 import { XP_AND_MISSIONS_ENABLED } from "@/config/features";
+import { colors, radius } from "@/theme/tokens";
+
+/** "1 day left" / "5 days left"; non-numeric values pass through unchanged. */
+const daysLeftLabel = (endDate: unknown) => {
+  const days = convertDateToDaysLeft(endDate ? String(endDate) : "");
+  return typeof days === "number" ? `${days} ${days === 1 ? "day" : "days"} left` : String(days ?? "");
+};
 
 const getDimensions = () => Dimensions.get("window");
 
@@ -432,40 +439,30 @@ export default function GullyFameHome() {
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
-              style={{ marginBottom: 12, marginHorizontal: -wp(5) }}
-              contentContainerStyle={{ paddingHorizontal: wp(5), gap: 8 }}
+              style={styles.feedTabsScroll}
+              contentContainerStyle={styles.feedTabsContent}
             >
               {[
                 { id: "trending", label: "Trending" },
                 { id: "for-you", label: "For You" },
                 { id: "popular", label: "Popular" },
                 { id: "saved", label: "Saved" },
-              ].map((tab) => (
-                <TouchableOpacity
-                  key={tab.id}
-                  onPress={() => setFeedTab(tab.id as any)}
-                  testID={`home-feed-tab-${tab.id}`}
-                  style={[
-                    {
-                      paddingHorizontal: 14,
-                      height: 32,
-                      justifyContent: "center",
-                      borderRadius: 16,
-                      backgroundColor: feedTab === tab.id ? "#EC9A15" : "rgba(255,255,255,0.08)",
-                    },
-                  ]}
-                >
-                  <Text
-                    style={{
-                      color: feedTab === tab.id ? "#1A1A1A" : "#CAD7D8",
-                      fontSize: 13,
-                      fontFamily: "Inter_600SemiBold",
-                    }}
+              ].map((tab) => {
+                const selected = feedTab === tab.id;
+                return (
+                  <TouchableOpacity
+                    key={tab.id}
+                    onPress={() => setFeedTab(tab.id as FeedTab)}
+                    testID={`home-feed-tab-${tab.id}`}
+                    accessibilityRole="tab"
+                    accessibilityState={{ selected }}
+                    activeOpacity={0.8}
+                    style={[styles.feedTab, selected && styles.feedTabActive]}
                   >
-                    {tab.label}
-                  </Text>
-                </TouchableOpacity>
-              ))}
+                    <Text style={[styles.feedTabText, selected && styles.feedTabTextActive]}>{tab.label}</Text>
+                  </TouchableOpacity>
+                );
+              })}
             </ScrollView>
             )}
 
@@ -480,8 +477,8 @@ export default function GullyFameHome() {
               </SkeletonRoot>
             ) : feedTab !== "trending" && feedError ? (
               <TouchableOpacity onPress={loadFeed} style={{ paddingVertical: 40, alignItems: "center" }}>
-                <Text style={{ color: "#999", fontSize: 14, textAlign: "center" }}>{feedError}</Text>
-                <Text style={{ color: "#EC9A15", fontSize: 14, marginTop: 8 }}>Tap to retry</Text>
+                <Text style={homeExtraStyles.muted}>{feedError}</Text>
+                <Text style={[homeExtraStyles.accent, { marginTop: 8 }]}>Tap to retry</Text>
               </TouchableOpacity>
             ) : currentFeedData && currentFeedData.length > 0 ? (
               <ScrollView
@@ -566,16 +563,7 @@ export default function GullyFameHome() {
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
               <View style={[styles.sectionTitleRow, { alignItems: "center" }]}>
-                <Animated.View
-                  style={{
-                    width: 10,
-                    height: 10,
-                    borderRadius: 5,
-                    backgroundColor: "#FF3B30",
-                    marginRight: 8,
-                    opacity: liveDotBlink,
-                  }}
-                />
+                <Animated.View style={[styles.liveTitleDot, { opacity: liveDotBlink }]} />
                 <Text style={styles.sectionTitle}>Live Competitions</Text>
               </View>
               <TouchableOpacity
@@ -583,7 +571,7 @@ export default function GullyFameHome() {
                 onPress={() => checkAuthAndNavigate("/(main)/competitions/live")}
                 testID="home-live-view-all"
               >
-                <Text style={styles.viewAllButton}>View All</Text>
+                <Text style={styles.viewAllButton}>View all</Text>
                 <CaretRightIcon></CaretRightIcon>
               </TouchableOpacity>
             </View>
@@ -607,38 +595,9 @@ export default function GullyFameHome() {
                         style={styles.upcomingCompImage}
                         resizeMode="contain"
                       />
-                      <View
-                        style={{
-                          position: "absolute",
-                          top: 12,
-                          left: 12,
-                          backgroundColor: "#FF3B30",
-                          paddingHorizontal: 12,
-                          paddingVertical: 4,
-                          borderRadius: 20,
-                          flexDirection: "row",
-                          alignItems: "center",
-                          gap: 6,
-                        }}
-                      >
-                        <View
-                          style={{
-                            width: 6,
-                            height: 6,
-                            borderRadius: 3,
-                            backgroundColor: "#FFF",
-                          }}
-                        />
-                        <Text
-                          style={{
-                            color: "#fff",
-                            fontSize: 11,
-                            fontWeight: "700",
-                            letterSpacing: 0.5,
-                          }}
-                        >
-                          LIVE
-                        </Text>
+                      <View style={styles.livePill}>
+                        <View style={styles.livePillDot} />
+                        <Text style={styles.livePillText}>LIVE</Text>
                       </View>
 
                       <Animated.View
@@ -680,16 +639,12 @@ export default function GullyFameHome() {
                       </Text>
                       <View style={styles.compInfoRow}>
                         <View style={styles.compInfoItem}>
-                          <LimitedTimeEventClockIcon />
-                          <Text style={styles.upcomingCompDeadline}>
-                            {convertDateToDaysLeft(comp.endDate ? String(comp.endDate) : "")} Days Left
-                          </Text>
+                          <LimitedTimeEventClockIcon size={14} strokeWidth={2} />
+                          <Text style={homeExtraStyles.metaText}>{daysLeftLabel(comp.endDate)}</Text>
                         </View>
                         <View style={styles.compInfoItem}>
                           <PeopleIcon color="#EC9A15" size={14} />
-                          <Text style={styles.upcomingCompParticipants}>
-                            {comp.people}
-                          </Text>
+                          <Text style={homeExtraStyles.metaText}>{comp.people}</Text>
                         </View>
                       </View>
                     </View>
@@ -778,12 +733,7 @@ export default function GullyFameHome() {
                       <View style={styles.compInfoRow}>
                         <View style={styles.compInfoItem}>
                           <LimitedTimeEventClockIcon size={14} strokeWidth={2} />
-                          <Text style={homeExtraStyles.metaText}>
-                            {(() => {
-                              const days = convertDateToDaysLeft(comp.endDate ? String(comp.endDate) : "");
-                              return `${days} ${days === 1 ? "day" : "days"} left`;
-                            })()}
-                          </Text>
+                          <Text style={homeExtraStyles.metaText}>{daysLeftLabel(comp.endDate)}</Text>
                         </View>
                         <View style={styles.compInfoItem}>
                           <PeopleIcon color="#EC9A15" size={14} />
@@ -815,7 +765,7 @@ export default function GullyFameHome() {
                 onPress={() => checkAuthAndNavigate("/(main)/competitions/past")}
                 testID="home-past-view-all"
               >
-                <Text style={styles.viewAllButton}>View All</Text>
+                <Text style={styles.viewAllButton}>View all</Text>
                 <CaretRightIcon></CaretRightIcon>
               </TouchableOpacity>
             </View>
@@ -869,7 +819,7 @@ export default function GullyFameHome() {
                       <View style={styles.winnerRow}>
                         <TrophyIcon size={10} />
                         <Text style={styles.pastCompWinnerLabel}>Winner: </Text>
-                        <Text style={styles.pastCompWinner}>{comp.winner}</Text>
+                        <Text style={styles.pastCompWinner} numberOfLines={1}>{comp.winner}</Text>
                       </View>
                       <View style={styles.viewsRow}>
                         <ViewsEyeIcon size={15}></ViewsEyeIcon>
@@ -972,7 +922,7 @@ export default function GullyFameHome() {
                   style={[
                     styles.hallOfFameCard,
                     {
-                      borderColor: competitor.rank === 1 ? "#EAB04B" : "#333",
+                      borderColor: competitor.rank === 1 ? "#EAB04B" : colors.line,
                     },
                   ]}
                 >
@@ -1095,8 +1045,8 @@ const homeExtraStyles = StyleSheet.create({
     flexDirection: "row",
     gap: 12,
     padding: 14,
-    borderRadius: 12,
-    backgroundColor: "#1A1A1A",
+    borderRadius: radius.md,
+    backgroundColor: colors.card,
     borderWidth: 1,
     borderColor: "rgba(236, 154, 21, 0.25)",
   },
@@ -1128,7 +1078,7 @@ const homeExtraStyles = StyleSheet.create({
     marginTop: 0,
     marginBottom: 16,
     padding: 16,
-    borderRadius: 16,
+    borderRadius: radius.lg,
     backgroundColor: "rgba(255,255,255,0.06)",
     borderWidth: 1,
     borderColor: "rgba(236,154,21,0.35)",
