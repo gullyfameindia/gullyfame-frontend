@@ -17,6 +17,7 @@ import { safeBack } from "@/utils/safeBack";
 import Svg, { Path } from "react-native-svg";
 import { authService, validateNewPassword, PASSWORD_RULE_HINT } from "@api/services/authService";
 import { EyeIcon, EyeOffIcon } from "@/icons";
+import { usePopupError } from "@/components/ui/AppPopup";
 
 const { width } = Dimensions.get("window");
 
@@ -29,7 +30,7 @@ export default function ResetPassword() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [errorMessage, setErrorMessage] = useState("");
+  const [, setErrorMessage] = usePopupError();
   const [successMessage, setSuccessMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [passwordErrors, setPasswordErrors] = useState<string[]>([]);
@@ -209,12 +210,6 @@ export default function ResetPassword() {
         </OutlinedField>
 
 
-
-        {errorMessage ? (
-          <View style={styles.errorContainer}>
-            <Text style={styles.errorText}>{errorMessage}</Text>
-          </View>
-        ) : null}
 
         {successMessage ? (
           <View style={styles.successContainer}>

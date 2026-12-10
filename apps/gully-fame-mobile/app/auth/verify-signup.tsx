@@ -19,6 +19,7 @@ import OtpCodeInput, { OTP_LENGTH } from "@/components/ui/OtpCodeInput";
 import { saveUserSession } from "@utils/userSession";
 import { registerPushTokenWithBackend } from "@utils/pushToken";
 import { useUserRole } from "@/contexts/UserRoleContext";
+import { usePopupError } from "@/components/ui/AppPopup";
 
 // Same dark card look as Create Account (app/auth/createaccount.tsx).
 const C = {
@@ -61,7 +62,7 @@ export default function VerifySignup() {
   });
   const [resending, setResending] = useState<Channel | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [errorMessage, setErrorMessage] = useState("");
+  const [, setErrorMessage] = usePopupError();
   const [infoMessage, setInfoMessage] = useState("");
 
   useEffect(() => {
@@ -256,12 +257,6 @@ export default function VerifySignup() {
         {renderSection("mobile")}
         {renderSection("email")}
 
-        {errorMessage ? (
-          <View style={styles.errorBox}>
-            <Ionicons name="alert-circle" size={18} color="#F87171" />
-            <Text style={styles.errorText}>{errorMessage}</Text>
-          </View>
-        ) : null}
         {infoMessage ? (
           <View style={styles.infoBox}>
             <Ionicons name="checkmark-circle" size={18} color={C.green} />

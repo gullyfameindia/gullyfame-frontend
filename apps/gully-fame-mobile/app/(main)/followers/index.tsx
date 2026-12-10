@@ -21,6 +21,7 @@ import { getErrorMessage } from "@/api/client";
 import { openUserProfile } from "@/utils/openProfile";
 import { safeIdParam } from "@/utils/routeParams";
 import { SkeletonList } from "@/components/Skeleton/Skeleton";
+import { usePopupError } from "@/components/ui/AppPopup";
 
 type TabKey = FollowListKind;
 const TABS: TabKey[] = ["followers", "following"];
@@ -47,7 +48,7 @@ function FollowList({
   const [hasMore, setHasMore] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = usePopupError();
   const [loaded, setLoaded] = useState(false);
   const requestRef = useRef(0);
   const loadingMoreRef = useRef(false);
@@ -71,14 +72,14 @@ function FollowList({
       .finally(() => {
         if (requestId === requestRef.current) setLoading(false);
       });
-  }, [kind, userId, search]);
+  }, [kind, userId, search, setError]);
 
   /** Retry / pull-to-refresh: show the spinner again, then reload page 1. */
   const loadFirstPage = useCallback(() => {
     setLoading(true);
     setError("");
     fetchFirstPage();
-  }, [fetchFirstPage]);
+  }, [fetchFirstPage, setError]);
 
   // Load a tab the first time it is shown.
   useEffect(() => {
@@ -98,7 +99,7 @@ function FollowList({
     } else {
       setLoaded(false);
     }
-  }, [search, active, fetchFirstPage]);
+  }, [search, active, fetchFirstPage, setError]);
 
   const loadMore = useCallback(async () => {
     if (loadingMoreRef.current || !hasMore || loading) return;

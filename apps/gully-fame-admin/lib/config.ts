@@ -8,6 +8,12 @@
  *  - Production: a missing or invalid value falls back to the production backend instead of
  *    breaking the panel.
  * The CSP in middleware.ts derives connect-src from API_ORIGIN, so the two can never drift apart.
+ *
+ * Local dev proxy (NEXT_PUBLIC_DEV_API_PROXY=1, development only): the backend's session cookie is
+ * SameSite=Strict, so a panel on http://localhost can never send it to api.gullyfame.com. With the
+ * proxy on, the browser calls this origin's same path (e.g. /v1/api/...) and next.config.js
+ * rewrites it to NEXT_PUBLIC_API_BASE_URL, so the cookie becomes a same-site localhost cookie.
+ * Ignored in production builds.
  */
 
 export const PRODUCTION_API_BASE_URL = 'https://api.gullyfame.com/v1/api/';
@@ -42,21 +48,34 @@ export interface AdminConfig {
   problems: string[];
 }
 
-export function resolveConfig(apiBaseUrl: string | undefined, isDevelopment: boolean): AdminConfig {
+export function resolveConfig(
+  apiBaseUrl: string | undefined,
+  isDevelopment: boolean,
+  devProxy = false
+): AdminConfig {
   const problem = urlProblem(apiBaseUrl, 'NEXT_PUBLIC_API_BASE_URL');
   if (problem && isDevelopment) {
     throw new Error(
       `Invalid API configuration: ${problem}. Set it in apps/gully-fame-admin/.env.local (see .env.example).`
     );
   }
-  const API_BASE_URL = withSingleTrailingSlash(problem ? PRODUCTION_API_BASE_URL : (apiBaseUrl as string));
-  return { API_BASE_URL, API_ORIGIN: new URL(API_BASE_URL).origin, problems: problem ? [problem] : [] };
+  const upstream = withSingleTrailingSlash(problem ? PRODUCTION_API_BASE_URL : (apiBaseUrl as string));
+  const API_ORIGIN = new URL(upstream).origin;
+  // Same-origin path ("/v1/api/"); next.config.js forwards it to the upstream API.
+  const API_BASE_URL = isDevelopment && devProxy ? withSingleTrailingSlash(new URL(upstream).pathname) : upstream;
+  return { API_BASE_URL, API_ORIGIN, problems: problem ? [problem] : [] };
 }
 
-// Next.js inlines NEXT_PUBLIC_* only for direct `process.env.NAME` reads, so keep this literal.
+/** True for "1" / "true" (any case). */
+export function isFlagOn(value: unknown): boolean {
+  return /^(1|true)$/i.test(String(value ?? '').trim());
+}
+
+// Next.js inlines NEXT_PUBLIC_* only for direct `process.env.NAME` reads, so keep these literal.
 export const config: AdminConfig = resolveConfig(
   process.env.NEXT_PUBLIC_API_BASE_URL,
-  process.env.NODE_ENV === 'development'
+  process.env.NODE_ENV === 'development',
+  isFlagOn(process.env.NEXT_PUBLIC_DEV_API_PROXY)
 );
 
 export const API_BASE_URL = config.API_BASE_URL;

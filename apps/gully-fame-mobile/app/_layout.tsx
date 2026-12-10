@@ -32,6 +32,7 @@ import { store } from "@/store";
 import PostingBanner from "@/components/PostingBanner";
 import OfflineBanner from "@/components/OfflineBanner";
 import ToastHost, { toastError } from "@/components/ui/Toast";
+import AppPopupHost, { installAppPopup } from "@/components/ui/AppPopup";
 import { installGlobalErrorHandlers } from "@/utils/globalErrorHandler";
 import { initMonitoring, reportError } from "@/utils/monitoring";
 import { config as appConfig } from "@/config/env";
@@ -40,6 +41,8 @@ import { performLogout } from "@/utils/logout";
 
 initMonitoring();
 installGlobalErrorHandlers();
+// Every Alert.alert and error toast in the app shows the themed popup (src/components/ui/AppPopup.tsx).
+installAppPopup();
 // A production build with a bad API/socket URL falls back to the production backend; report it once.
 if (appConfig.problems.length) reportError(new Error(`API config: ${appConfig.problems.join("; ")}`), "config");
 
@@ -112,6 +115,7 @@ export default function RootLayout() {
                             <PostingBanner />
                             <OfflineBanner />
                             <ToastHost />
+                            <AppPopupHost />
                             <StatusBar style="light" />
                         </GestureHandlerRootView>
                     </UserRoleProvider>

@@ -33,6 +33,17 @@ const nextConfig = {
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];
   },
+
+  // Local dev proxy (see lib/config.ts): `next dev` only, opt-in with NEXT_PUBLIC_DEV_API_PROXY=1.
+  // /v1/api/* on this origin is forwarded to the same path on NEXT_PUBLIC_API_BASE_URL's host, so
+  // the backend's SameSite=Strict session cookie is stored for localhost and sent back.
+  async rewrites() {
+    const proxyOn = /^(1|true)$/i.test(String(process.env.NEXT_PUBLIC_DEV_API_PROXY || '').trim());
+    if (process.env.NODE_ENV !== 'development' || !proxyOn) return [];
+    const upstream = new URL(process.env.NEXT_PUBLIC_API_BASE_URL || 'https://api.gullyfame.com/v1/api/');
+    const basePath = upstream.pathname.replace(/\/+$/, '');
+    return [{ source: `${basePath}/:path*`, destination: `${upstream.origin}${basePath}/:path*` }];
+  },
 };
 
 module.exports = nextConfig;

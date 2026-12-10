@@ -55,10 +55,14 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
 
   if (isChecking) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-gray-50">
+      <div className="flex min-h-screen items-center justify-center bg-app-bg" role="status" aria-live="polite">
         <div className="text-center">
-          <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-primary-600 border-r-transparent"></div>
-          <p className="mt-4 text-sm text-gray-600">Loading...</p>
+        <div className="relative mx-auto h-12 w-12">
+            <div className="absolute inset-0 animate-ping rounded-2xl bg-primary-500/20" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/gfi-logo.png" alt="" className="relative h-12 w-12 rounded-2xl border border-white/10 bg-app-surface object-contain p-1.5" />
+          </div>
+          <p className="mt-5 text-xs font-medium uppercase tracking-[0.16em] text-gray-500">Loading</p>
         </div>
       </div>
     );

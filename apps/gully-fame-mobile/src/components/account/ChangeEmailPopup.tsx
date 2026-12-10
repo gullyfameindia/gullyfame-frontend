@@ -14,6 +14,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { getRetryAfterSeconds } from "@/api/client";
 import { authService, AUTH_RULES } from "@/api/services/authService";
 import OtpCodeInput, { OTP_LENGTH } from "@/components/ui/OtpCodeInput";
+import { usePopupError } from "@/components/ui/AppPopup";
 
 // Same brown + orange palette as the rest of the app.
 const C = {
@@ -50,7 +51,7 @@ export default function ChangeEmailPopup({ visible, currentEmail, onClose, onCha
   const [otp, setOtp] = useState("");
   const [txnId, setTxnId] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = usePopupError();
   const [resendIn, setResendIn] = useState(0);
 
   // Start fresh each time the popup opens.
@@ -63,7 +64,7 @@ export default function ChangeEmailPopup({ visible, currentEmail, onClose, onCha
     setTxnId("");
     setError("");
     setResendIn(0);
-  }, [visible]);
+  }, [visible, setError]);
 
   useEffect(() => {
     if (resendIn <= 0) return;
@@ -179,8 +180,6 @@ export default function ChangeEmailPopup({ visible, currentEmail, onClose, onCha
               </View>
             </>
           )}
-
-          {!!error && <Text style={styles.error}>{error}</Text>}
 
           <TouchableOpacity
             style={[styles.primaryButton, (busy || codeIncomplete) && styles.disabled]}

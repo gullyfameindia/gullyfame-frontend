@@ -668,6 +668,8 @@ export interface ApiResult<T = any> {
   data?: T;
   message: string;
   error?: string;
+  /** Backend error key on failure, e.g. "user_not_found" (empty when the server gave none). */
+  errorKey?: string;
   status?: number | null;
   isNetworkError?: boolean;
   /** Set when the server said how long to wait before trying again (OTP resend / rate limit). */
@@ -688,6 +690,7 @@ export async function toResult<T>(fn: () => Promise<T>, successMessage = "succes
       success: false,
       message,
       error: message,
+      errorKey: error instanceof ApiError ? error.key : undefined,
       status: error instanceof ApiError ? error.status : null,
       isNetworkError: error instanceof ApiError ? error.isNetworkError : false,
       retryAfterSeconds: getRetryAfterSeconds(error) || undefined,

@@ -17,6 +17,7 @@ import { colors, font, radius, space, type } from "@/theme/tokens";
 import { EyeIcon, EyeOffIcon } from "@/icons";
 import { authService, AUTH_RULES } from "@api/services/authService";
 import { toastSuccess } from "@/components/ui/Toast";
+import { usePopupError } from "@/components/ui/AppPopup";
 
 export default function ChangePassword() {
   const [currentPassword, setCurrentPassword] = useState("");
@@ -26,7 +27,7 @@ export default function ChangePassword() {
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showRetypePassword, setShowRetypePassword] = useState(false);
   const [focus, setFocus] = useState<string | null>(null);
-  const [errorMessage, setErrorMessage] = useState("");
+  const [, setErrorMessage] = usePopupError();
   const [successMessage, setSuccessMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [passwordErrors, setPasswordErrors] = useState<string[]>([]);
@@ -229,12 +230,6 @@ export default function ChangePassword() {
           >
             <Text style={styles.forgotPasswordText}>Forgot password?</Text>
           </TouchableOpacity>
-
-          {errorMessage ? (
-            <View style={styles.errorContainer}>
-              <Text style={styles.errorText}>{errorMessage}</Text>
-            </View>
-          ) : null}
 
           {successMessage ? (
             <View style={styles.successContainer}>

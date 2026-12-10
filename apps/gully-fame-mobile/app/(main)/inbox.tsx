@@ -63,6 +63,7 @@ import { SkeletonList } from "@/components/Skeleton/Skeleton";
 import UserAvatar from "@/components/UserAvatar";
 import { DEFAULT_ROLE, getProfileRoute } from "@/components/profile/shared/profileTypes";
 import { colors, font, radius, space } from "@/theme/tokens";
+import { usePopupError } from "@/components/ui/AppPopup";
 
 
 interface ChatItem {
@@ -137,7 +138,7 @@ export default function InboxScreen() {
   const insets = useSafeAreaInsets();
   const [chats, setChats] = useState<ChatItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState("");
+  const [loadError, setLoadError] = usePopupError();
   const [filter, setFilter] = useState<Filter>("All");
   const [query, setQuery] = useState("");
   const [messageHits, setMessageHits] = useState<ChatSearchResult[]>([]);
@@ -188,7 +189,7 @@ export default function InboxScreen() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [setLoadError]);
 
   useFocusEffect(
     useCallback(() => {
@@ -679,7 +680,7 @@ function NewMessageSheet({ visible, onClose }: { visible: boolean; onClose: () =
   const [q, setQ] = useState("");
   const [people, setPeople] = useState<SearchUser[]>([]);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = usePopupError();
 
   useEffect(() => {
     if (!visible) return;
@@ -695,7 +696,7 @@ function NewMessageSheet({ visible, onClose }: { visible: boolean; onClose: () =
       }
     }, 250);
     return () => clearTimeout(t);
-  }, [q, visible]);
+  }, [q, visible, setError]);
 
   const pick = (u: SearchUser) => {
     const name = [u.first_name, u.last_name].filter(Boolean).join(" ").trim() || u.username;

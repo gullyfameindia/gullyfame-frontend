@@ -217,7 +217,7 @@ function greeting() {
 }
 
 function Skeleton({ className = '' }: { className?: string }) {
-  return <div className={`animate-pulse rounded-md bg-app-hover ${className}`} />;
+  return <div className={`skeleton ${className}`} />;
 }
 
 /* ---------------- Page ---------------- */
@@ -261,12 +261,17 @@ export default function Dashboard() {
     <DashboardLayout>
       <div className="space-y-6">
         {/* Hero */}
-        <div className="relative overflow-hidden rounded-2xl border border-app-border bg-gradient-to-br from-[#1d1609] via-app-surface to-app-surface p-6 sm:p-7">
-          <div className="pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full bg-primary-500/20 blur-3xl" />
+        <div className="relative overflow-hidden rounded-2xl border border-app-border bg-gradient-to-br from-[#221909] via-app-surface to-app-surface p-6 shadow-card sm:p-8">
+          <div aria-hidden className="bg-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_top_right,black_10%,transparent_60%)]" />
+          <div aria-hidden className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full bg-primary-500/25 blur-3xl" />
+          <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary-500/50 to-transparent" />
           <div className="relative flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="text-sm text-primary-400">{greeting()}{name ? `, ${name}` : ''}</p>
-              <h1 className="mt-1 text-2xl font-semibold tracking-tight text-gray-900 sm:text-[28px]">
+              <p className="inline-flex items-center gap-2 rounded-full border border-primary-500/25 bg-primary-500/10 px-2.5 py-0.5 text-xs font-medium text-primary-400">
+                <span className="h-1.5 w-1.5 rounded-full bg-primary-500 shadow-[0_0_8px_rgba(236,154,21,0.9)]" />
+                {greeting()}{name ? `, ${name}` : ''}
+              </p>
+              <h1 className="mt-3 text-2xl font-semibold tracking-tight text-gray-900 sm:text-[30px]">
                 {role === 'sponsor' ? 'Your competitions' : 'Gully Fame at a glance'}
               </h1>
               <p className="mt-1.5 max-w-xl text-sm text-gray-500">
@@ -434,7 +439,9 @@ export default function Dashboard() {
                       href={`/app-content?tab=${t.tab}`}
                       className="group flex flex-col gap-3 bg-app-surface p-4 transition-colors hover:bg-app-raised"
                     >
-                      <t.icon className="h-[18px] w-[18px] text-gray-500 transition-colors group-hover:text-primary-500" />
+                      <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-app-hover ring-1 ring-inset ring-white/5 transition-colors group-hover:bg-primary-500/15 group-hover:ring-primary-500/25">
+                        <t.icon className="h-4 w-4 text-gray-500 transition-colors group-hover:text-primary-500" />
+                      </span>
                       <div>
                         <p className="text-xl font-semibold text-gray-900 tabular-nums">{tileCount(t.key)}</p>
                         <p className="text-xs text-gray-500">{t.title}</p>

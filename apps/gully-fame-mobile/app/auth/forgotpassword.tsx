@@ -16,13 +16,14 @@ import OutlinedField, { DARK_FIELD_COLORS, darkFieldInputStyle } from "@/compone
 import { safeBack } from "@/utils/safeBack";
 import Svg, { Path } from "react-native-svg";
 import { authService, normalizeIdentifier, resetCodeDelivery, resetDeliveryFailureMessage } from "@api/services/authService";
+import { usePopupError } from "@/components/ui/AppPopup";
 
 const { width } = Dimensions.get("window");
 
 export default function ForgotPassword() {
   const [focus, setFocus] = useState<string | null>(null);
   const [email, setEmail] = useState("");
-  const [errorMessage, setErrorMessage] = useState("");
+  const [, setErrorMessage] = usePopupError();
   const [successMessage, setSuccessMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
@@ -116,12 +117,6 @@ export default function ForgotPassword() {
             testID="forgot-identifier"
           />
         </OutlinedField>
-
-        {errorMessage ? (
-          <View style={styles.errorContainer}>
-            <Text style={styles.errorText}>{errorMessage}</Text>
-          </View>
-        ) : null}
 
         {successMessage ? (
           <View style={styles.successContainer}>

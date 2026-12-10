@@ -12,6 +12,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { listSoundFX, searchSoundFX } from "@/api/services/soundFXService";
 import { createAudioPlayer, type AudioPlayer } from "expo-audio";
 import { SkeletonList } from "@/components/Skeleton/Skeleton";
+import { showError } from "@/components/ui/AppPopup";
 
 interface SoundEffect {
   _id: string;
@@ -119,11 +120,13 @@ export default function SoundFXToolPanel({
         setSoundEffects(mappedFX);
       } else {
         setError(result.message || "Failed to load sound effects");
+        showError(result.message || "Failed to load sound effects");
         setSoundEffects([]);
       }
     } catch {
       if (requestId !== latestRequest.current) return;
       setError("Failed to load sound effects");
+      showError("Failed to load sound effects");
       setSoundEffects([]);
     } finally {
       if (requestId === latestRequest.current) setLoading(false);

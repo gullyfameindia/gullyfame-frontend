@@ -16,7 +16,7 @@ import { Ionicons } from "@expo/vector-icons";
 import CountryCodePicker from "@/components/CountryCodePicker";
 import OutlinedField, { DARK_FIELD_COLORS, darkFieldInputStyle } from "@/components/ui/OutlinedField";
 import { DEFAULT_COUNTRY_ISO, findCountry, isValidNationalNumber, type Country } from "@/constants/countries";
-import { router, useFocusEffect } from "expo-router";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { SOCIAL_LOGIN_ENABLED } from "@/config/features";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
@@ -31,6 +31,7 @@ import { getErrorMessage } from "@api/client";
 import { getNativePushToken, getDeviceType, registerPushTokenWithBackend } from "@utils/pushToken";
 import { saveUserSession } from "@utils/userSession";
 import { cleanUsername, usernameRuleProblem, useUsernameCheck, USERNAME_MAX } from "@/hooks/useUsernameCheck";
+import { usePopupError } from "@/components/ui/AppPopup";
 
 let GoogleSignin: any = null;
 try {
@@ -42,19 +43,21 @@ try {
 const { width } = Dimensions.get("window");
 
 export default function CreateAccount() {
+  // Sign In sends the email or mobile it found no account for, so the user doesn't retype it.
+  const params = useLocalSearchParams<{ email?: string; mobile?: string }>();
   const [fullName, setFullName] = useState("");
   const [username, setUsername] = useState("");
   const usernameCheck = useUsernameCheck(username);
   const [focus, setFocus] = useState<string | null>(null);
   const [country, setCountry] = useState<Country>(findCountry(DEFAULT_COUNTRY_ISO));
-  const [mobileNo, setMobileNo] = useState("");
-  const [email, setEmail] = useState("");
+  const [mobileNo, setMobileNo] = useState(typeof params.mobile === "string" ? params.mobile : "");
+  const [email, setEmail] = useState(typeof params.email === "string" ? params.email : "");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [role, setRole] = useState<"participant" | "fan" | null>(null);
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [errorMessage, setErrorMessage] = useState("");
+  const [, setErrorMessage] = usePopupError();
   const [successMessage, setSuccessMessage] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -579,12 +582,6 @@ export default function CreateAccount() {
               <Text style={styles.required}> *</Text>
             </Text>
           </TouchableOpacity>
-
-          {errorMessage ? (
-            <View style={styles.errorContainer}>
-              <Text style={styles.errorText}>{errorMessage}</Text>
-            </View>
-          ) : null}
 
           {successMessage ? (
             <View style={styles.successContainer}>

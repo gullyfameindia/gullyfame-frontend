@@ -3,6 +3,7 @@ import { ActivityIndicator, Image, Linking, Modal, StyleSheet, Text, TouchableOp
 import { CameraView, useCameraPermissions } from "expo-camera";
 import type { CameraCapturedPicture } from "expo-camera";
 import { Ionicons } from "@expo/vector-icons";
+import { showError, showPopup } from "@/components/ui/AppPopup";
 
 /**
  * Front-camera selfie capture for KYC. Shows a permission prompt, a live
@@ -22,24 +23,22 @@ export function SelfieCaptureModal({
   const cameraRef = useRef<CameraView>(null);
   const [captured, setCaptured] = useState<CameraCapturedPicture | null>(null);
   const [capturing, setCapturing] = useState(false);
-  const [error, setError] = useState("");
+  const [cameraBlocked, setCameraBlocked] = useState(false);
 
   const close = () => {
     setCaptured(null);
-    setError("");
     onClose();
   };
 
   const takePhoto = async () => {
     if (!cameraRef.current || capturing) return;
     setCapturing(true);
-    setError("");
     try {
       const photo = await cameraRef.current.takePictureAsync({ quality: 0.8, skipProcessing: false });
       if (!photo?.uri) throw new Error("No photo was returned");
       setCaptured(photo);
     } catch {
-      setError("Could not take the photo. Please try again.");
+      showError("Could not take the photo. Please try again.");
     } finally {
       setCapturing(false);
     }
@@ -59,17 +58,27 @@ export function SelfieCaptureModal({
             style={styles.primary}
             onPress={async () => {
               const result = await requestPermission();
-              if (!result.granted && !result.canAskAgain) setError("Camera permission is blocked. Open Settings to allow it.");
+              if (!result.granted && !result.canAskAgain) {
+                setCameraBlocked(true);
+                showPopup({
+                  type: "warning",
+                  title: "Camera blocked",
+                  message: "Camera permission is blocked. Open Settings to allow it.",
+                  buttons: [
+                    { text: "Open Settings", onPress: () => Linking.openSettings() },
+                    { text: "Not now", style: "cancel" },
+                  ],
+                });
+              }
             }}
           >
             <Text style={styles.primaryText}>Allow camera</Text>
           </TouchableOpacity>
-          {error ? (
+          {cameraBlocked ? (
             <TouchableOpacity onPress={() => Linking.openSettings()}>
               <Text style={styles.link}>Open Settings</Text>
             </TouchableOpacity>
           ) : null}
-          {error ? <Text style={styles.error}>{error}</Text> : null}
         </View>
       );
     }
@@ -99,7 +108,6 @@ export function SelfieCaptureModal({
         <CameraView ref={cameraRef} style={styles.fill} facing="front" />
         <View style={styles.guide} pointerEvents="none" />
         <View style={styles.actions}>
-          {error ? <Text style={styles.error}>{error}</Text> : null}
           <TouchableOpacity
             style={[styles.shutter, capturing && styles.disabled]}
             onPress={takePhoto}

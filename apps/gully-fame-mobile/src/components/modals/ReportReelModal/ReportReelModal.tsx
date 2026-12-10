@@ -21,6 +21,7 @@ import {
   reportTarget,
 } from "@/api/services/reportService";
 import { getErrorMessage } from "@/api/client";
+import { usePopupError } from "@/components/ui/AppPopup";
 
 interface ReportReelModalProps {
   visible: boolean;
@@ -43,7 +44,7 @@ export default function ReportReelModal({ visible, reelId, kind = "reel", onClos
   const [reason, setReason] = useState<ReportReason | null>(null);
   const [details, setDetails] = useState("");
   const [sending, setSending] = useState(false);
-  const [error, setError] = useState("");
+  const [, setError] = usePopupError();
 
   // Start fresh each time the sheet opens.
   useEffect(() => {
@@ -53,7 +54,7 @@ export default function ReportReelModal({ visible, reelId, kind = "reel", onClos
       setError("");
       setSending(false);
     }
-  }, [visible, reelId]);
+  }, [visible, reelId, setError]);
 
   const submit = async () => {
     if (!reelId || !reason || sending) return;
@@ -113,8 +114,6 @@ export default function ReportReelModal({ visible, reelId, kind = "reel", onClos
               />
             ) : null}
           </ScrollView>
-
-          {error ? <Text style={styles.error}>{error}</Text> : null}
 
           <TouchableOpacity
             style={[styles.submit, (!reason || sending) && styles.submitDisabled]}

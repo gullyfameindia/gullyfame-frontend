@@ -22,6 +22,7 @@ import OtpCodeInput, { OTP_LENGTH } from "@/components/ui/OtpCodeInput";
 import { registerPushTokenWithBackend } from "@utils/pushToken";
 import { useUserRole } from "@/contexts/UserRoleContext";
 import { saveUserSession } from "@utils/userSession";
+import { usePopupError } from "@/components/ui/AppPopup";
 
 const { width } = Dimensions.get("window");
 
@@ -41,7 +42,7 @@ export default function VerifyOtp() {
   const { setRole } = useUserRole();
 
   const [otp, setOtp] = useState("");
-  const [errorMessage, setErrorMessage] = useState("");
+  const [errorMessage, setErrorMessage] = usePopupError();
   const [successMessage, setSuccessMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [isResending, setIsResending] = useState(false);
@@ -209,12 +210,6 @@ export default function VerifyOtp() {
               <Text style={styles.resendText}>{cooldown > 0 ? `Resend OTP in ${cooldown}s` : "Resend OTP"}</Text>
             )}
           </TouchableOpacity>
-
-          {errorMessage ? (
-            <View style={styles.errorContainer}>
-              <Text style={styles.errorText}>{errorMessage}</Text>
-            </View>
-          ) : null}
 
           {successMessage ? (
             <View style={styles.successContainer}>

@@ -3,6 +3,7 @@ import { StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-nativ
 import { Ionicons } from "@expo/vector-icons";
 
 import { EDITOR_ACCENT } from "./editorTheme";
+import { usePopupError } from "@/components/ui/AppPopup";
 
 interface LinksToolPanelProps {
   /** The post's current link, if one is set. */
@@ -35,7 +36,7 @@ export function normalizeLink(input: string): string | null {
 export default function LinksToolPanel({ current, onSave, onRemove, onClose }: LinksToolPanelProps) {
   const [url, setUrl] = useState(current?.url ?? "");
   const [label, setLabel] = useState(current?.label ?? LABELS[0]);
-  const [error, setError] = useState("");
+  const [error, setError] = usePopupError();
 
   const save = () => {
     const normalized = normalizeLink(url);
@@ -71,7 +72,6 @@ export default function LinksToolPanel({ current, onSave, onRemove, onClose }: L
         keyboardType="url"
         maxLength={300}
       />
-      {error ? <Text style={styles.error}>{error}</Text> : null}
 
       <Text style={styles.label}>Button text</Text>
       <View style={styles.chips}>

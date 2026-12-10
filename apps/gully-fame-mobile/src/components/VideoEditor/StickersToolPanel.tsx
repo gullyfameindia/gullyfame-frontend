@@ -11,6 +11,7 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { listStickers, searchStickers } from "@/api/services/stickerEmojiService";
 import { SkeletonGrid } from "@/components/Skeleton/Skeleton";
+import { showError } from "@/components/ui/AppPopup";
 
 export interface StickerItem {
   id: string;
@@ -112,11 +113,13 @@ export default function StickersToolPanel({
         setStickers(mappedStickers);
       } else {
         setError(result.message || "Failed to load stickers");
+        showError(result.message || "Failed to load stickers");
         setStickers([]);
       }
     } catch {
       if (requestId !== latestRequest.current) return;
       setError("Failed to load stickers");
+      showError("Failed to load stickers");
       setStickers([]);
     } finally {
       if (requestId === latestRequest.current) setLoading(false);

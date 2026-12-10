@@ -64,6 +64,18 @@ describe('config validator', () => {
     const c = config.resolveConfig(undefined, false);
     assert.equal(c.API_BASE_URL, config.PRODUCTION_API_BASE_URL);
   });
+
+  test('dev proxy uses the same-origin path in development only', () => {
+    const dev = config.resolveConfig('https://api.gullyfame.com/v1/api/', true, true);
+    assert.equal(dev.API_BASE_URL, '/v1/api/');
+    assert.equal(dev.API_ORIGIN, 'https://api.gullyfame.com');
+    const prod = config.resolveConfig('https://api.gullyfame.com/v1/api/', false, true);
+    assert.equal(prod.API_BASE_URL, 'https://api.gullyfame.com/v1/api/');
+    assert.equal(config.isFlagOn('1'), true);
+    assert.equal(config.isFlagOn('TRUE'), true);
+    assert.equal(config.isFlagOn(''), false);
+    assert.equal(config.isFlagOn(undefined), false);
+  });
 });
 
 describe('URL building', () => {

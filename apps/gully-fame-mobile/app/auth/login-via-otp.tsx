@@ -20,6 +20,7 @@ import { SOCIAL_LOGIN_ENABLED } from "@/config/features";
 import { GoogleIcon, InstagramIcon, AppleIcon } from "@/icons";
 import { authService, AUTH_RULES } from "@api/services/authService";
 import { friendlyMessage } from "@api/client";
+import { usePopupError } from "@/components/ui/AppPopup";
 
 const { width } = Dimensions.get("window");
 
@@ -27,7 +28,7 @@ export default function LoginViaOTP() {
   const [focus, setFocus] = useState<string | null>(null);
   const params = useLocalSearchParams();
   const [emailOrMobile, setEmailOrMobile] = useState("");
-  const [errorMessage, setErrorMessage] = useState("");
+  const [, setErrorMessage] = usePopupError();
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
@@ -103,12 +104,6 @@ export default function LoginViaOTP() {
               maxLength={10}
             />
           </OutlinedField>
-
-          {errorMessage ? (
-            <View style={styles.errorContainer}>
-              <Text style={styles.errorText}>{errorMessage}</Text>
-            </View>
-          ) : null}
 
           {}
           <TouchableOpacity

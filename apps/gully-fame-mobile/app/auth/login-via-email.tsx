@@ -17,13 +17,14 @@ import OutlinedField, { DARK_FIELD_COLORS, darkFieldInputStyle } from "@/compone
 import { SOCIAL_LOGIN_ENABLED } from "@/config/features";
 import { GoogleIcon, InstagramIcon, AppleIcon } from "@/icons";
 import { AUTH_RULES } from "@api/services/authService";
+import { usePopupError } from "@/components/ui/AppPopup";
 
 const { width } = Dimensions.get("window");
 
 export default function LoginViaEmail() {
   const [focus, setFocus] = useState<string | null>(null);
   const [email, setEmail] = useState("");
-  const [errorMessage, setErrorMessage] = useState("");
+  const [, setErrorMessage] = usePopupError();
   const isLoading = false;
 
   // The backend delivers OTPs by SMS only (email OTP returns
@@ -120,12 +121,6 @@ export default function LoginViaEmail() {
               </TouchableOpacity>
             </View>
           </View>
-
-          {errorMessage ? (
-            <View style={styles.errorContainer}>
-              <Text style={styles.errorText}>{errorMessage}</Text>
-            </View>
-          ) : null}
 
           {}
           <TouchableOpacity

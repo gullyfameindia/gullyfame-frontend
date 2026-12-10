@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Animated, StyleSheet, Text } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { showError } from "./AppPopup";
 
 type ToastType = "success" | "error" | "info";
 interface ToastMessage {
@@ -13,9 +14,13 @@ type Listener = (toast: ToastMessage) => void;
 const listeners = new Set<Listener>();
 let nextId = 1;
 
-/** Shows a short non-blocking message at the top of the screen. */
+/** Shows a short non-blocking message at the top of the screen. Errors open the app popup instead. */
 export function showToast(text: string, type: ToastType = "success") {
   if (!text) return;
+  if (type === "error") {
+    showError(text);
+    return;
+  }
   const toast = { id: nextId++, text, type };
   listeners.forEach((l) => l(toast));
 }

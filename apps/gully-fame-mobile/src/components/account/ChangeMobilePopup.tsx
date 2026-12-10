@@ -13,6 +13,7 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { apiPost, getErrorMessage, getRetryAfterSeconds } from "@/api/client";
 import OtpCodeInput, { OTP_LENGTH } from "@/components/ui/OtpCodeInput";
+import { usePopupError } from "@/components/ui/AppPopup";
 
 // Same brown + orange palette as the rest of the app.
 const C = {
@@ -47,7 +48,7 @@ export default function ChangeMobilePopup({ visible, currentMobile, onClose, onC
   const [otp, setOtp] = useState("");
   const [txnId, setTxnId] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = usePopupError();
   const [resendIn, setResendIn] = useState(0);
 
   // Start fresh each time the popup opens.
@@ -59,7 +60,7 @@ export default function ChangeMobilePopup({ visible, currentMobile, onClose, onC
     setTxnId("");
     setError("");
     setResendIn(0);
-  }, [visible]);
+  }, [visible, setError]);
 
   // Countdown before another code can be requested.
   useEffect(() => {
@@ -181,8 +182,6 @@ export default function ChangeMobilePopup({ visible, currentMobile, onClose, onC
               </View>
             </>
           )}
-
-          {!!error && <Text style={styles.error}>{error}</Text>}
 
           <TouchableOpacity
             style={[styles.primaryButton, (busy || (step === "code" && otp.length !== OTP_LENGTH)) && styles.disabled]}

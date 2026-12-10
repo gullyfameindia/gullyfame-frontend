@@ -9,6 +9,7 @@ import {
   type AudioSortOption,
 } from '@/api/services/musicLibraryService';
 import { SkeletonList } from "@/components/Skeleton/Skeleton";
+import { showError } from "@/components/ui/AppPopup";
 
 interface MusicLibraryModalProps {
   visible: boolean;
@@ -66,6 +67,7 @@ export const MusicLibraryModal: React.FC<MusicLibraryModalProps> = ({
     } catch (err: any) {
       setTracks([]);
       setError(err?.message || 'Unable to load the music library');
+      showError(err?.message || 'Unable to load the music library');
     } finally {
       setLoading(false);
     }
@@ -87,6 +89,7 @@ export const MusicLibraryModal: React.FC<MusicLibraryModalProps> = ({
       }
     } else {
       setError(result.message);
+      showError(result.message);
     }
   };
 

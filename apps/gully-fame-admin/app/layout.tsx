@@ -31,7 +31,9 @@ export default async function RootLayout({
 
   return (
     <html lang="en" className={inter.variable}>
-      <body className="bg-app-bg font-sans text-gray-800 antialiased">
+      {/* Browser extensions (e.g. ColorZilla's cz-shortcut-listen) add attributes to <body> before
+          React hydrates; this ignores attribute mismatches on <body> only, not its children. */}
+      <body className="bg-app-bg font-sans text-gray-800 antialiased" suppressHydrationWarning>
         <AuthGuard>{children}</AuthGuard>
         <FeedbackHost />
       </body>

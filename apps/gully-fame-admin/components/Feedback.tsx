@@ -97,10 +97,11 @@ export default function FeedbackHost() {
           <div
             key={t.id}
             role={t.kind === 'error' ? 'alert' : 'status'}
-            className={`pointer-events-auto flex animate-fade-in items-start gap-3 rounded-xl border bg-app-raised p-4 text-gray-800 shadow-pop ${
+            className={`pointer-events-auto relative flex animate-fade-in items-start gap-3 overflow-hidden rounded-xl border bg-app-raised/95 p-4 pl-5 text-gray-800 shadow-pop backdrop-blur-md ${
               t.kind === 'success' ? 'border-green-200' : 'border-red-200'
             }`}
           >
+            <span aria-hidden className={`absolute inset-y-0 left-0 w-1 ${t.kind === 'success' ? 'bg-green-400' : 'bg-red-400'}`} />
             {t.kind === 'success' ? (
               <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-green-400" />
             ) : (
@@ -129,7 +130,7 @@ export default function FeedbackHost() {
             aria-modal="true"
             aria-labelledby="confirm-title"
             aria-describedby="confirm-message"
-            className="w-full max-w-md animate-fade-in rounded-2xl border border-app-border bg-app-surface p-6 shadow-pop"
+            className="w-full max-w-md animate-scale-in rounded-2xl border border-app-border bg-app-surface bg-gradient-to-b from-white/[0.03] to-transparent p-6 shadow-pop"
             onClick={(e) => e.stopPropagation()}
           >
             <h2 id="confirm-title" className="text-lg font-semibold text-gray-900">

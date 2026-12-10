@@ -14,6 +14,8 @@ import { ActivityIndicator } from "react-native";
 import { saveUserSession } from "@utils/userSession";
 import { useUserRole } from "@/contexts/UserRoleContext";
 import AuthCenteredLayout from "@/components/AuthCenteredLayout";
+import ConfirmPopup from "@/components/ui/ConfirmPopup";
+import { usePopupError } from "@/components/ui/AppPopup";
 
 const { width } = Dimensions.get("window");
 
@@ -24,9 +26,11 @@ export default function SignIn() {
   const [showPassword, setShowPassword] = useState(false);
   const [focus, setFocus] = useState<string | null>(null);
   const { setRole } = useUserRole();
-  const [errorMessage, setErrorMessage] = useState("");
+  const [, setErrorMessage] = usePopupError();
   const [successMessage, setSuccessMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  // The email/mobile the server had no account for; shows the "create an account" popup.
+  const [noAccountFor, setNoAccountFor] = useState<string | null>(null);
   const isSocialLoading = false;
 
   useEffect(() => {
@@ -58,6 +62,10 @@ export default function SignIn() {
     setIsLoading(true);
     try {
       const result = await authService.login({ userId: identifier, viaPassword: true, password });
+      if (!result.success && result.errorKey === "user_not_found") {
+        setNoAccountFor(identifier);
+        return;
+      }
       if (!result.success || !result.data?.token) {
         setErrorMessage(result.message);
         return;
@@ -75,6 +83,17 @@ export default function SignIn() {
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const goToCreateAccount = () => {
+    const id = noAccountFor;
+    setNoAccountFor(null);
+    if (!id) {
+      router.push("/auth/createaccount");
+      return;
+    }
+    const param = id.includes("@") ? "email" : "mobile";
+    router.push(`/auth/createaccount?${param}=${encodeURIComponent(id)}` as any);
   };
 
   const handleAppleLogin = () => {
@@ -151,13 +170,6 @@ export default function SignIn() {
             <Text style={styles.forgotText}>Forgot Password?</Text>
           </TouchableOpacity>
 
-          {errorMessage ? (
-            <View style={styles.errorContainer}>
-              <Ionicons name="alert-circle" size={18} color="#F87171" />
-              <Text style={styles.errorText}>{errorMessage}</Text>
-            </View>
-          ) : null}
-
           {successMessage ? (
             <View style={styles.successContainer}>
               <Ionicons name="checkmark-circle" size={18} color="#34D399" />
@@ -219,6 +231,17 @@ export default function SignIn() {
           </View>
         </View>
       </AuthCenteredLayout>
+
+      <ConfirmPopup
+        visible={noAccountFor !== null}
+        icon="person-add-outline"
+        title="No account found"
+        message={`We couldn't find a Gully Fame account for ${noAccountFor ?? "these details"}. Create one in a minute and start showing your talent!`}
+        confirmText="Create Account"
+        cancelText="Try Again"
+        onConfirm={goToCreateAccount}
+        onCancel={() => setNoAccountFor(null)}
+      />
     </KeyboardAvoidingScreen>
   );
 }

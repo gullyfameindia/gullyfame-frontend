@@ -27,6 +27,7 @@ import * as ImagePicker from "expo-image-picker";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { showPermissionSettingsAlert } from "@/utils/permissionSettings";
 import { ONBOARDING_AVATAR_STEP, ONBOARDING_FACE_SCAN_STEP_ENABLED, ONBOARDING_TOTAL_STEPS } from "@/config/features";
+import { usePopupError } from "@/components/ui/AppPopup";
 
 
 export default function OnboardingUploadAvatar() {
@@ -56,7 +57,7 @@ export default function OnboardingUploadAvatar() {
   const [profileImage, setProfileImage] = useState<string | null>(null);
   const [bio, setBio] = useState("");
   const [threeWords, setThreeWords] = useState(["", "", ""]);
-  const [errorMessage, setErrorMessage] = useState("");
+  const [errorMessage, setErrorMessage] = usePopupError();
   const [saving, setSaving] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
 
@@ -358,11 +359,6 @@ export default function OnboardingUploadAvatar() {
             </Text>
           </View>
 
-          {errorMessage ? (
-            <View style={styles.errorContainer}>
-              <Text style={styles.errorText}>{errorMessage}</Text>
-            </View>
-          ) : null}
         </View>
 
         <TouchableOpacity
