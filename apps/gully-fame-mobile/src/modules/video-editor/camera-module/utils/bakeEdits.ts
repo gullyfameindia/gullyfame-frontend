@@ -4,9 +4,11 @@ import type { AudioTrack, CaptionItem, Clip, DoodleItem, EditorAdjust, EditorFil
 import { ffmpegAdjustChain, ffmpegFilterChain } from "../components/preview/filterPresets";
 import { buildTextAss, ensureFonts, type FrameSize } from "./bakeOverlays";
 import { mp4AudioArgs, probeMedia, runFFmpeg, toFFmpegPath, videoEncodeArgs } from "./ffmpeg";
+import { MIX_SAMPLE_RATE, audioTrackFilters, audioTrackLength } from "./audioEffects";
+import { DEFAULT_MAX_HEIGHT, withBitRate } from "./videoQuality";
 
-/** Exports are scaled down to this height (keeps aspect); smaller media is left as is. */
-export const MAX_OUTPUT_HEIGHT = 1280;
+/** Default export height (keeps aspect); smaller media is left as is. See videoQuality for 1080p-4K. */
+export const MAX_OUTPUT_HEIGHT = DEFAULT_MAX_HEIGHT;
 
 export interface BakeEditsInput {
   mediaType: "photo" | "video";
@@ -23,10 +25,12 @@ export interface BakeEditsInput {
   stickers?: StickerItem[];
   /** Music and voiceovers mixed over the clips' own sound (video only). */
   audioTracks?: AudioTrack[];
-  /** Volume of the clips' own sound when audio tracks are mixed in (default 1). */
+  /** Volume of the clips' own sound, 0..1 (default 1). */
   originalVolume?: number;
   /** The on-screen media frame the edits were placed in. */
   frame: FrameSize;
+  /** Longest side of the export in px (the camera quality; default 1280). Smaller media is not enlarged. */
+  maxHeight?: number;
   /** 0..1 while FFmpeg encodes (video only). */
   onProgress?: (fraction: number) => void;
 }
@@ -77,6 +81,7 @@ export async function bakeEdits({
   audioTracks = [],
   originalVolume = 1,
   frame,
+  maxHeight = MAX_OUTPUT_HEIGHT,
   onProgress,
 }: BakeEditsInput): Promise<BakeEditsResult> {
   if (clips.length === 0) throw new Error("Nothing to export");
@@ -118,22 +123,24 @@ export async function bakeEdits({
     }
   }
 
+  // The clips' own sound only needs re-mixing when its volume changed and there is sound.
+  const originalSoundChanged = !isPhoto && Math.abs(originalVolume - 1) > 0.005 && probes.some((p) => p.hasAudio);
   const baked = [
     ...(filterChain ? ["filter"] : []),
     ...(texts.length || captions.length ? ["text"] : []),
     ...(doodles.length ? ["doodles"] : []),
     ...(stickerFiles.length ? ["stickers"] : []),
-    ...(audioFiles.length ? ["audio"] : []),
+    ...(audioFiles.length || originalSoundChanged ? ["audio"] : []),
   ];
   const needsConcat = used.length > 1;
 
   // Nothing to change: hand over the original file, no re-encode at all.
-  if (!filterChain && texts.length === 0 && captions.length === 0 && doodles.length === 0 && !stickerFiles.length && !audioFiles.length && !needsConcat && !segments[0].trimmed) {
+  if (!filterChain && texts.length === 0 && captions.length === 0 && doodles.length === 0 && !stickerFiles.length && !audioFiles.length && !originalSoundChanged && !needsConcat && !segments[0].trimmed) {
     return { uri: used[0].uri, duration, baked };
   }
 
   const source = probes[0];
-  const outH = source.height > MAX_OUTPUT_HEIGHT ? MAX_OUTPUT_HEIGHT : even(source.height);
+  const outH = source.height > maxHeight ? even(maxHeight) : even(source.height);
   const outW = even((source.width * outH) / source.height);
   // Same cover crop as the preview, so every clip lands on the first clip's size.
   const fit = `scale=${outW}:${outH}:force_original_aspect_ratio=increase,crop=${outW}:${outH},setsar=1`;
@@ -212,9 +219,10 @@ export async function bakeEdits({
   }
   graph.push(`${videoLabel}null[vout]`);
 
-  // Audio: the clips' own sound plus music/voiceovers, each trimmed, delayed to its start and mixed.
+  // Audio: the clips' own sound plus music/voiceovers, each trimmed, given its effect, volume
+  // and fades, delayed to its start and mixed.
   let audioOut: string | null = null;
-  if (!isPhoto && audioFiles.length) {
+  if (!isPhoto && (audioFiles.length || originalSoundChanged)) {
     const mixIn: string[] = [];
     const baseAudio = needsConcat ? (anyAudio ? "[aout]" : null) : probes[0].hasAudio ? "[0:a]" : null;
     if (baseAudio) {
@@ -226,11 +234,19 @@ export async function bakeEdits({
       args.push("-i", toFFmpegPath(path));
       const from = Math.max(0, track.trimStart || 0);
       const to = track.trimEnd && track.trimEnd > from ? `:end=${track.trimEnd.toFixed(3)}` : "";
-      const delayMs = Math.max(0, Math.round((track.startTime || 0) * 1000));
-      graph.push(
-        `[${input}:a]atrim=start=${from.toFixed(3)}${to},asetpts=PTS-STARTPTS,aresample=44100,` +
-          `volume=${(track.volume ?? 1).toFixed(2)}${delayMs ? `,adelay=${delayMs}|${delayMs}` : ""}[at${k}]`
-      );
+      const start = Math.max(0, track.startTime || 0);
+      const delayMs = Math.round(start * 1000);
+      // How long the track is heard: until it runs out or the video ends.
+      const length = audioTrackLength(track);
+      const audible = Math.max(0, length > 0 ? Math.min(length, duration - start) : duration - start);
+      const chain = [
+        `atrim=start=${from.toFixed(3)}${to}`,
+        "asetpts=PTS-STARTPTS",
+        `aresample=${MIX_SAMPLE_RATE}`,
+        ...audioTrackFilters(track, audible),
+        ...(delayMs ? [`adelay=${delayMs}|${delayMs}`] : []),
+      ];
+      graph.push(`[${input}:a]${chain.join(",")}[at${k}]`);
       mixIn.push(`[at${k}]`);
     });
     graph.push(
@@ -250,7 +266,9 @@ export async function bakeEdits({
       if (audioOut) args.push("-map", audioOut, "-c:a", "aac", "-b:a", "128k");
       else if (needsConcat && anyAudio) args.push("-map", "[aout]", "-c:a", "aac", "-b:a", "128k");
       else args.push("-map", "0:a?", ...mp4AudioArgs(probes[0].audioCodec));
-      args.push(...(await videoEncodeArgs()), "-y", output);
+      // Above 720p the bit rate grows with the size, so 1080p-4K exports stay sharp.
+      const encode = await videoEncodeArgs();
+      args.push(...(outH > MAX_OUTPUT_HEIGHT ? withBitRate(encode, outH) : encode), "-y", output);
       await runFFmpeg(args, "bake video", { durationMs: duration * 1000, onProgress });
     }
   } finally {

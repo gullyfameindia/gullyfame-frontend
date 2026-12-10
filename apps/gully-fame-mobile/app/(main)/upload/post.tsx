@@ -1,6 +1,7 @@
 import React, { useState, useRef } from "react";
 import LocationPickerSheet, { currentPlaceIfAllowed, type PickedLocation } from "@/components/location/LocationPickerSheet";
-import { LocateFixed, MapPin, Trophy, X } from "lucide-react-native";
+import { ChevronRight, Eye, Hash, Link2, LocateFixed, MapPin, Music2, Trophy, X } from "lucide-react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import KeyboardAvoidingScreen from "@/components/KeyboardAvoidingScreen";
 import {
@@ -12,12 +13,10 @@ import {
   ScrollView,
   Image,
   Dimensions,
-  Platform,
   Modal,
   Animated,
   Switch,
   StatusBar,
-  ActivityIndicator,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router, useLocalSearchParams } from "expo-router";
@@ -25,18 +24,28 @@ import { safeBack } from "@/utils/safeBack";
 import { VideoView, useVideoPlayer } from "expo-video";
 import { Image as ExpoImage } from "expo-image";
 import Svg, { Path } from "react-native-svg";
-import { BackIcon, MusicIcon, InstagramIcon, TagIcon, ThreeDotsIcon } from "@/icons";
+import { BackIcon, TagIcon, ThreeDotsIcon } from "@/icons";
 import { useAudioPlayer } from "expo-audio";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { isMusicTrack, resetEditor, setMusic } from "@/store/slices/editorSlice";
 import { showToast } from "@/store/slices/postingSlice";
+import { saveToGallery } from "@/utils/saveToGallery";
 import { startPosting } from "@/services/postingService";
 import { PHOTO_POST_SECONDS } from "@modules/video-editor/camera-module/utils/photoToVideo";
 import { MusicLibraryModal } from "@/components/MusicLibraryModal";
 import { clearCameraSession } from "@/utils/cameraSession";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { joinCompetition, listCompetitionsByStatus, type CompetitionListItem } from "@/api/services/competitionService";
+import { joinCompetition } from "@/api/services/competitionService";
+import CompetitionEntrySheet, { type EntryCompetition } from "@/components/competition/CompetitionEntrySheet";
+import {
+  findEntryCategory,
+  getCompetitionEntry,
+  saveCompetitionEntry,
+  selectionLabel,
+  type CompetitionEntrySelection,
+} from "@/utils/competitionEntry";
 import { ApiError, getErrorMessage } from "@/api/client";
+import type { ReelSettings } from "@/api/services/videoUploadService";
 
 const { height } = Dimensions.get("window");
 
@@ -120,7 +129,10 @@ export default function PostReelScreen() {
         }
       })()
     : [];
+  // Only a file on the phone (the edited export) can be copied to the gallery; a reopened draft is a web URL.
+  const canSaveCopy = /^file:/i.test(String(clipsFromParams[0]?.uri ?? ""));
 
+  const insets = useSafeAreaInsets();
   const [caption, setCaption] = useState(params.caption ? String(params.caption) : "");
   const [hashtags, setHashtags] = useState<string[]>(() => {
     if (params.hashtags) {
@@ -180,6 +192,8 @@ export default function PostReelScreen() {
   const [privacy, setPrivacy] = useState("Everyone");
   const [allowShare, setAllowShare] = useState(true);
   const [allowSave, setAllowSave] = useState(true);
+  // From the old editor's export step: also keep the finished video on the phone.
+  const [saveCopy, setSaveCopy] = useState(false);
   const [showMoreOptions, setShowMoreOptions] = useState(false);
   const [showMusicModal, setShowMusicModal] = useState(false);
   const [showTagModal, setShowTagModal] = useState(false);
@@ -197,24 +211,48 @@ export default function PostReelScreen() {
       .catch(() => setIsParticipant(false));
   }, []);
   const [pickedCompetition, setPickedCompetition] = useState<{ id: string; title: string } | null>(null);
-  const [showCompetitionPicker, setShowCompetitionPicker] = useState(false);
-  const [liveCompetitions, setLiveCompetitions] = useState<CompetitionListItem[] | null>(null);
-  const [competitionsError, setCompetitionsError] = useState("");
   const [checkingEntry, setCheckingEntry] = useState(false);
   // Fans never send a competitionId, even if a competition link opened this screen.
   const competitionId = isParticipant ? routeCompetitionId || pickedCompetition?.id || null : null;
   const competitionTitle = routeCompetitionId ? routeCompetitionName : pickedCompetition?.title || "";
 
-  const openCompetitionPicker = async () => {
-    setShowCompetitionPicker(true);
-    if (liveCompetitions) return;
-    setCompetitionsError("");
+  // A competition entry needs the Category and Sub-category chosen when joining (both mandatory).
+  // They are saved per competition, so an entry started from a competition page already has them.
+  const [savedEntry, setSavedEntry] = useState<{ id: string; selection: CompetitionEntrySelection | null } | null>(null);
+  React.useEffect(() => {
+    if (!competitionId) return;
+    let cancelled = false;
+    getCompetitionEntry(competitionId).then((selection) => {
+      if (!cancelled) setSavedEntry({ id: competitionId, selection });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [competitionId]);
+  const entry = savedEntry && savedEntry.id === competitionId ? savedEntry.selection : null;
+  const needsEntryChoice = !!competitionId && !entry;
+  // Opens the entry sheet for this competition, or (no competition yet) to pick one.
+  const [entrySheet, setEntrySheet] = useState<"current" | "pick" | null>(null);
+
+  const openCompetitionPicker = () => setEntrySheet("pick");
+
+  // The sheet has validated the pick; join (already joined is fine) and remember it.
+  const confirmEntry = async ({
+    selection,
+    competition,
+  }: {
+    selection: CompetitionEntrySelection;
+    competition: EntryCompetition;
+  }) => {
     try {
-      setLiveCompetitions(await listCompetitionsByStatus("LIVE"));
+      await joinCompetition(competition.id);
     } catch (error) {
-      setLiveCompetitions([]);
-      setCompetitionsError(getErrorMessage(error));
+      if ((error as ApiError)?.key !== "already_joined") throw error;
     }
+    await saveCompetitionEntry(competition.id, selection);
+    if (!routeCompetitionId) setPickedCompetition({ id: competition.id, title: competition.title });
+    setSavedEntry({ id: competition.id, selection });
+    setEntrySheet(null);
   };
 
   const isPhoto = params.mediaType === "photo" || clipsFromParams[0]?.type === "photo";
@@ -323,10 +361,25 @@ export default function PostReelScreen() {
       tags: hashtags,
       music: musicForUpload ?? undefined,
       competitionId: competitionId || undefined,
+      // The reel is linked to the competition's category and sub-category chosen when joining.
+      ...(competitionId && entry
+        ? { category: findEntryCategory(entry.category)?.name, subCategory: entry.subCategory }
+        : {}),
       ...(ctaLink?.url ? { ctaLink: { label: ctaLink.label, url: ctaLink.url } } : {}),
       // Sent with the post; the server stores it once it has a location field (see note in videoUploadService).
       ...(location ? { location } : {}),
       ...(draftReelId ? { draftReelId } : {}),
+      settings: {
+        visibility: privacy === "Followers only" ? "followers" : privacy.startsWith("Private") ? "private" : "everyone",
+        allowComments: !turnOffCommenting,
+        allowShare,
+        allowSave,
+        allowRemix,
+        hideLikeCount,
+        hideCommentCount,
+        hideShareCount,
+        hideSaveCount,
+      } satisfies ReelSettings,
     },
   });
 
@@ -335,6 +388,12 @@ export default function PostReelScreen() {
     const fileUri = clipsFromParams[0]?.uri;
     if (!fileUri) {
       dispatch(showToast({ message: "Nothing to post. Go back and record again.", kind: "error" }));
+      return;
+    }
+
+    // A competition entry can't be posted without its category and sub-category.
+    if (needsEntryChoice) {
+      setEntrySheet("current");
       return;
     }
 
@@ -358,6 +417,22 @@ export default function PostReelScreen() {
         }
       }
       setCheckingEntry(false);
+    }
+
+    // Saved before the upload starts: the job may clean up the file when it finishes.
+    if (saveCopy && canSaveCopy) {
+      try {
+        const saved = await saveToGallery(fileUri);
+        dispatch(
+          showToast(
+            saved === "saved"
+              ? { message: "A copy was saved to your gallery." }
+              : { message: "No permission to save to your gallery. Your post is still uploading.", kind: "error" }
+          )
+        );
+      } catch {
+        dispatch(showToast({ message: "Couldn't save a copy to your gallery. Your post is still uploading.", kind: "error" }));
+      }
     }
 
     // The upload runs in the background (postingService); progress shows in the banner on every screen.
@@ -391,79 +466,79 @@ export default function PostReelScreen() {
       <StatusBar barStyle="light-content" backgroundColor="#000" />
 
       <View style={styles.header}>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" hitSlop={10} onPress={() => safeBack("/(main)/home")} style={styles.backButton}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" hitSlop={10} onPress={() => safeBack("/(main)/home")} style={styles.headerButton}>
           <BackIcon />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Share Reel</Text>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="More options" onPress={openMoreOptions} style={styles.moreButton}>
+        <Text style={styles.headerTitle}>New reel</Text>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="More options" onPress={openMoreOptions} style={styles.headerButton}>
           <ThreeDotsIcon />
         </TouchableOpacity>
       </View>
 
       <ScrollView
         style={styles.scrollView}
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[styles.scrollContent, { paddingBottom: 96 + insets.bottom }]}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
       >
-        <View style={styles.videoPreview}>
-          {isPhoto && clipsFromParams[0]?.uri ? (
-            <ExpoImage source={{ uri: clipsFromParams[0].uri }} style={styles.video} contentFit="cover" />
-          ) : clipsFromParams.length > 0 && clipsFromParams[0]?.uri ? (
-            <View style={styles.video}>
+        {/* Video on the left, caption on the right */}
+        <View style={styles.composer}>
+          <View style={styles.videoPreview}>
+            {isPhoto && clipsFromParams[0]?.uri ? (
+              <ExpoImage source={{ uri: clipsFromParams[0].uri }} style={styles.video} contentFit="cover" />
+            ) : clipsFromParams.length > 0 && clipsFromParams[0]?.uri ? (
               <PostVideoPreview videoUri={clipsFromParams[0].uri} playerRef={videoPlayer} musicUrl={bakedAudio ? undefined : musicTrack?.url} />
-            </View>
-          ) : (
-            <View style={styles.video}>
-              <Text style={{ color: "#999", textAlign: "center", marginTop: "50%" }}>
-                No video selected
-              </Text>
-            </View>
-          )}
+            ) : (
+              <View style={[styles.video, styles.videoEmpty]}>
+                <Ionicons name="videocam-off-outline" size={22} color="#7C8283" />
+              </View>
+            )}
+          </View>
+          <View style={styles.captionBox}>
+            <TextInput
+              style={styles.captionInput}
+              placeholder="Write a caption…"
+              testID="upload-caption"
+              placeholderTextColor="#7C8283"
+              value={caption}
+              onChangeText={setCaption}
+              multiline
+              maxLength={maxCaptionLength}
+              textAlignVertical="top"
+            />
+            <Text style={styles.charCount}>
+              {caption.length}/{maxCaptionLength}
+            </Text>
+          </View>
         </View>
 
+        {/* Hashtags */}
         <View style={styles.section}>
-          <Text style={styles.sectionLabel}>Caption</Text>
-          <TextInput
-            style={styles.captionInput}
-            placeholder="Write a caption..."
-            testID="upload-caption"
-            placeholderTextColor="#999"
-            value={caption}
-            onChangeText={setCaption}
-            multiline
-            maxLength={maxCaptionLength}
-            textAlignVertical="top"
-          />
-          <Text style={styles.charCount}>
-            {caption.length}/{maxCaptionLength}
-          </Text>
-        </View>
-
-        <View style={styles.section}>
-          <Text style={styles.sectionLabel}>Hashtags</Text>
-          <View style={styles.hashtagInputContainer}>
+          <View style={styles.hashtagField}>
+            <Hash size={18} color="#8A8F90" />
             <TextInput
               style={styles.hashtagInput}
-              placeholder="Type hashtags (e.g., #gullyfame or gullyfame)"
+              placeholder="Add hashtags"
               testID="upload-hashtag-input"
-              placeholderTextColor="#999"
+              placeholderTextColor="#7C8283"
               value={hashtagInput}
               onChangeText={handleHashtagInputChange}
               onSubmitEditing={handleAddHashtag}
               onKeyPress={handleHashtagKeyPress}
               returnKeyType="done"
+              autoCapitalize="none"
+              autoCorrect={false}
             />
-            <TouchableOpacity onPress={handleAddHashtag} style={styles.addHashtagButton}>
-              <Text style={styles.addHashtagText}>Add</Text>
-            </TouchableOpacity>
+            {hashtagInput.trim().length > 0 && (
+              <TouchableOpacity onPress={handleAddHashtag} style={styles.addHashtagButton} accessibilityRole="button">
+                <Text style={styles.addHashtagText}>Add</Text>
+              </TouchableOpacity>
+            )}
           </View>
           {hashtagSuggestions.length > 0 && hashtagInput.length > 0 && (
-            <View style={styles.suggestionsContainer}>
-              <Text style={styles.suggestionsTitle}>Suggestions:</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow} keyboardShouldPersistTaps="handled">
               {hashtagSuggestions
-                .filter((s) =>
-                  s.toLowerCase().includes(hashtagInput.toLowerCase().replace(/^#/, ""))
-                )
+                .filter((sug) => sug.toLowerCase().includes(hashtagInput.toLowerCase().replace(/^#/, "")))
                 .map((suggestion, index) => (
                   <TouchableOpacity
                     key={index}
@@ -476,28 +551,15 @@ export default function PostReelScreen() {
                     <Text style={styles.suggestionText}>#{suggestion}</Text>
                   </TouchableOpacity>
                 ))}
-              {hashtagInput.trim().replace(/^#/, "") &&
-                !hashtagSuggestions.some(
-                  (s) => s.toLowerCase() === hashtagInput.toLowerCase().replace(/^#/, "")
-                ) && (
-                  <TouchableOpacity
-                    style={[styles.suggestionChip, styles.customHashtagChip]}
-                    onPress={handleAddHashtag}
-                  >
-                    <Text style={styles.customHashtagText}>
-                      + Add "{hashtagInput.replace(/^#/, "")}"
-                    </Text>
-                  </TouchableOpacity>
-                )}
-            </View>
+            </ScrollView>
           )}
           {hashtags.length > 0 && (
             <View style={styles.hashtagChips}>
               {hashtags.map((tag, index) => (
                 <View key={index} style={styles.hashtagChip}>
                   <Text style={styles.hashtagChipText}>#{tag}</Text>
-                  <TouchableOpacity onPress={() => handleRemoveHashtag(tag)}>
-                    <Text style={styles.removeHashtag}>×</Text>
+                  <TouchableOpacity onPress={() => handleRemoveHashtag(tag)} hitSlop={8} accessibilityLabel={`Remove #${tag}`}>
+                    <X size={14} color="#EC9A15" />
                   </TouchableOpacity>
                 </View>
               ))}
@@ -505,222 +567,188 @@ export default function PostReelScreen() {
           )}
         </View>
 
-        {!isPhoto ? (
-          selectedMusic ? (
-            <View style={styles.optionRow} accessibilityLabel={`Music: ${selectedMusic}`}>
-              <MusicIcon />
-              <Text style={styles.optionText} numberOfLines={1}>{selectedMusic}</Text>
-            </View>
-          ) : null
-        ) : (
-        <TouchableOpacity style={styles.optionRow} onPress={() => setShowMusicModal(true)} accessibilityLabel="Add Music">
-          <MusicIcon />
-          <Text style={styles.optionText} numberOfLines={1}>{selectedMusic || "Add Music"}</Text>
-          {selectedMusic ? (
-            <TouchableOpacity onPress={removeMusic} hitSlop={10} accessibilityLabel="Remove music">
-              <Text style={styles.removeHashtag}>×</Text>
-            </TouchableOpacity>
-          ) : (
-            <Text style={styles.chevron}>›</Text>
-          )}
-        </TouchableOpacity>
-        )}
-
-        {TAGGING_ENABLED && (
-        <TouchableOpacity style={styles.optionRow} onPress={() => setShowTagModal(true)}>
-          <TagIcon />
-          <Text style={styles.optionText}>
-            {taggedPeople.length > 0
-              ? `${taggedPeople.length} people tagged`
-              : "Tag People / Tag Competitors"}
-          </Text>
-          <Text style={styles.chevron}>›</Text>
-        </TouchableOpacity>
-        )}
-        {TAGGING_ENABLED && taggedPeople.length > 0 && (
-          <View style={styles.taggedContainer}>
-            {taggedPeople.map((person, index) => (
-              <View key={index} style={styles.taggedChip}>
-                <Image source={require("@assets/images/default-avatar.png")} style={styles.taggedAvatar} />
-                <Text style={styles.taggedName}>{person.name}</Text>
+        {/* Details */}
+        <View style={styles.card}>
+          {!isPhoto ? (
+            selectedMusic ? (
+              <View style={styles.row} accessibilityLabel={`Music: ${selectedMusic}`}>
+                <Music2 size={20} color="#EC9A15" />
+                <Text style={styles.rowLabel}>Music</Text>
+                <Text style={styles.rowValue} numberOfLines={1}>{selectedMusic}</Text>
               </View>
-            ))}
-          </View>
-        )}
-
-        <TouchableOpacity
-          style={styles.optionRow}
-          onPress={() => setShowLocationModal(true)}
-          accessibilityRole="button"
-          testID="post-location"
-        >
-          <MapPin size={22} color={location ? "#EC9A15" : "#fff"} strokeWidth={1.8} />
-          <Text style={[styles.optionText, !location && styles.optionTextMuted]} numberOfLines={1}>
-            {location ? location.name : "Add location"}
-          </Text>
-          {location ? (
-            <TouchableOpacity onPress={() => setLocation(null)} hitSlop={10} accessibilityLabel="Remove location">
-              <X size={18} color="#999" />
-            </TouchableOpacity>
+            ) : null
           ) : (
-            <Text style={styles.chevron}>›</Text>
+            <TouchableOpacity style={styles.row} onPress={() => setShowMusicModal(true)} accessibilityRole="button" accessibilityLabel="Add music">
+              <Music2 size={20} color={selectedMusic ? "#EC9A15" : "#fff"} />
+              <Text style={styles.rowLabel}>Music</Text>
+              <Text style={styles.rowValue} numberOfLines={1}>{selectedMusic || "Add"}</Text>
+              {selectedMusic ? (
+                <TouchableOpacity onPress={removeMusic} hitSlop={10} accessibilityLabel="Remove music">
+                  <X size={18} color="#8A8F90" />
+                </TouchableOpacity>
+              ) : (
+                <ChevronRight size={18} color="#5E6466" />
+              )}
+            </TouchableOpacity>
           )}
-        </TouchableOpacity>
-        {ctaLink?.url ? (
-          <View style={styles.optionRow} accessibilityLabel={`Link: ${ctaLink.label}`}>
-            <Ionicons name="link" size={22} color="#EC9A15" />
-            <Text style={styles.optionText} numberOfLines={1}>
-              {ctaLink.label} · {ctaLink.url.replace(/^https?:\/\//, "")}
-            </Text>
-          </View>
-        ) : null}
 
-        {/* Competition entry: Participants only. Fans (and Participants who skip this) post a normal reel. */}
-        {routeCompetitionId && isParticipant ? (
-          <View style={styles.optionRow}>
-            <Trophy size={22} color="#EC9A15" strokeWidth={1.8} />
-            <Text style={styles.optionText} numberOfLines={1}>
-              {competitionTitle ? `Entry: ${competitionTitle}` : "Competition entry"}
-            </Text>
-          </View>
-        ) : !routeCompetitionId && isParticipant ? (
-          <TouchableOpacity
-            style={styles.optionRow}
-            onPress={openCompetitionPicker}
-            accessibilityRole="button"
-            testID="post-competition"
-          >
-            <Trophy size={22} color={pickedCompetition ? "#EC9A15" : "#fff"} strokeWidth={1.8} />
-            <Text style={[styles.optionText, !pickedCompetition && styles.optionTextMuted]} numberOfLines={1}>
-              {pickedCompetition ? `Entry: ${pickedCompetition.title}` : "Enter a competition (optional)"}
-            </Text>
-            {pickedCompetition ? (
-              <TouchableOpacity onPress={() => setPickedCompetition(null)} hitSlop={10} accessibilityLabel="Post without a competition">
-                <X size={18} color="#999" />
+          {TAGGING_ENABLED && (
+            <TouchableOpacity style={styles.row} onPress={() => setShowTagModal(true)}>
+              <TagIcon />
+              <Text style={styles.rowLabel}>Tag people</Text>
+              <Text style={styles.rowValue}>{taggedPeople.length > 0 ? `${taggedPeople.length} tagged` : ""}</Text>
+              <ChevronRight size={18} color="#5E6466" />
+            </TouchableOpacity>
+          )}
+          {TAGGING_ENABLED && taggedPeople.length > 0 && (
+            <View style={styles.taggedContainer}>
+              {taggedPeople.map((person, index) => (
+                <View key={index} style={styles.taggedChip}>
+                  <Image source={require("@assets/images/default-avatar.png")} style={styles.taggedAvatar} />
+                  <Text style={styles.taggedName}>{person.name}</Text>
+                </View>
+              ))}
+            </View>
+          )}
+
+          <TouchableOpacity style={styles.row} onPress={() => setShowLocationModal(true)} accessibilityRole="button" testID="post-location">
+            <MapPin size={20} color={location ? "#EC9A15" : "#fff"} strokeWidth={1.8} />
+            <Text style={styles.rowLabel}>Location</Text>
+            <Text style={styles.rowValue} numberOfLines={1}>{location ? location.name : "Add"}</Text>
+            {location ? (
+              <TouchableOpacity onPress={() => setLocation(null)} hitSlop={10} accessibilityLabel="Remove location">
+                <X size={18} color="#8A8F90" />
               </TouchableOpacity>
             ) : (
-              <Text style={styles.chevron}>›</Text>
+              <ChevronRight size={18} color="#5E6466" />
             )}
           </TouchableOpacity>
-        ) : null}
-
-        {!location && suggestedPlace ? (
-          <View style={styles.placeSuggestRow}>
-            <TouchableOpacity
-              style={styles.placeChip}
-              onPress={() => setLocation(suggestedPlace)}
-              accessibilityRole="button"
-              accessibilityLabel={`Add location ${suggestedPlace.name}`}
-            >
-              <LocateFixed size={14} color="#EC9A15" />
-              <Text style={styles.placeChipText} numberOfLines={1}>{suggestedPlace.name}</Text>
-            </TouchableOpacity>
-          </View>
-        ) : null}
-
-        <View style={styles.section}>
-          <Text style={styles.sectionLabel}>Privacy & Sharing</Text>
-
-          <TouchableOpacity style={styles.optionRow} onPress={() => setShowPrivacyModal(true)}>
-            <Text style={styles.optionText}>Who can see your reel?</Text>
-            <View style={styles.privacyValue}>
-              <Text style={styles.privacyText}>{privacy}</Text>
-              <Text style={styles.chevron}>›</Text>
+          {!location && suggestedPlace ? (
+            <View style={styles.placeSuggestRow}>
+              <TouchableOpacity
+                style={styles.placeChip}
+                onPress={() => setLocation(suggestedPlace)}
+                accessibilityRole="button"
+                accessibilityLabel={`Add location ${suggestedPlace.name}`}
+              >
+                <LocateFixed size={14} color="#EC9A15" />
+                <Text style={styles.placeChipText} numberOfLines={1}>{suggestedPlace.name}</Text>
+              </TouchableOpacity>
             </View>
+          ) : null}
+
+          {ctaLink?.url ? (
+            <View style={styles.row} accessibilityLabel={`Link: ${ctaLink.label}`}>
+              <Link2 size={20} color="#EC9A15" />
+              <Text style={styles.rowLabel}>{ctaLink.label}</Text>
+              <Text style={styles.rowValue} numberOfLines={1}>{ctaLink.url.replace(/^https?:\/\//, "")}</Text>
+            </View>
+          ) : null}
+
+          {/* Competition entry: Participants only. Fans (and Participants who skip this) post a normal reel. */}
+          {routeCompetitionId && isParticipant ? (
+            <TouchableOpacity style={styles.row} onPress={() => setEntrySheet("current")} accessibilityRole="button" testID="post-competition-entry">
+              <Trophy size={20} color="#EC9A15" strokeWidth={1.8} />
+              <View style={styles.rowText}>
+                <Text style={styles.rowTitle} numberOfLines={1}>{competitionTitle || "Competition entry"}</Text>
+                <Text style={[styles.entryMeta, needsEntryChoice && styles.entryMetaRequired]} numberOfLines={1}>
+                  {entry ? selectionLabel(entry) : "Choose category & sub-category (required)"}
+                </Text>
+              </View>
+              <ChevronRight size={18} color="#5E6466" />
+            </TouchableOpacity>
+          ) : !routeCompetitionId && isParticipant ? (
+            <TouchableOpacity style={styles.row} onPress={openCompetitionPicker} accessibilityRole="button" testID="post-competition">
+              <Trophy size={20} color={pickedCompetition ? "#EC9A15" : "#fff"} strokeWidth={1.8} />
+              <View style={styles.rowText}>
+                <Text style={styles.rowTitle} numberOfLines={1}>
+                  {pickedCompetition ? pickedCompetition.title : "Enter a competition"}
+                </Text>
+                <Text style={styles.entryMeta} numberOfLines={1}>
+                  {pickedCompetition && entry ? selectionLabel(entry) : "Optional"}
+                </Text>
+              </View>
+              {pickedCompetition ? (
+                <TouchableOpacity onPress={() => setPickedCompetition(null)} hitSlop={10} accessibilityLabel="Post without a competition">
+                  <X size={18} color="#8A8F90" />
+                </TouchableOpacity>
+              ) : (
+                <ChevronRight size={18} color="#5E6466" />
+              )}
+            </TouchableOpacity>
+          ) : null}
+
+          <TouchableOpacity style={[styles.row, styles.rowLast]} onPress={() => setShowPrivacyModal(true)} accessibilityRole="button">
+            <Eye size={20} color="#fff" strokeWidth={1.8} />
+            <Text style={styles.rowLabel}>Who can see</Text>
+            <Text style={[styles.rowValue, styles.rowValueAccent]} numberOfLines={1}>{privacy}</Text>
+            <ChevronRight size={18} color="#5E6466" />
           </TouchableOpacity>
+        </View>
 
-          <View style={styles.toggleRow}>
-            <Text style={styles.toggleLabel}>Allow share to other users</Text>
-            <Switch
-              value={allowShare}
-              onValueChange={setAllowShare}
-              trackColor={{ false: "#767577", true: "#EC9A15" }}
-              thumbColor="#fff"
-            />
+        {/* Switches */}
+        <Text style={styles.groupLabel}>Sharing</Text>
+        <View style={styles.card}>
+          <View style={styles.row}>
+            <Text style={styles.switchLabel}>Let others share this reel</Text>
+            <Switch value={allowShare} onValueChange={setAllowShare} trackColor={{ false: "#3A3A3A", true: "#EC9A15" }} thumbColor="#fff" />
           </View>
-
-          <View style={styles.toggleRow}>
-            <Text style={styles.toggleLabel}>Allow save</Text>
-            <Switch
-              value={allowSave}
-              onValueChange={setAllowSave}
-              trackColor={{ false: "#767577", true: "#EC9A15" }}
-              thumbColor="#fff"
-            />
+          <View style={[styles.row, !canSaveCopy && styles.rowLast]}>
+            <Text style={styles.switchLabel}>Let others save this reel</Text>
+            <Switch value={allowSave} onValueChange={setAllowSave} trackColor={{ false: "#3A3A3A", true: "#EC9A15" }} thumbColor="#fff" />
           </View>
+          {canSaveCopy && (
+            <View style={[styles.row, styles.rowLast]}>
+              <Text style={styles.switchLabel}>Save a copy to my phone</Text>
+              <Switch
+                value={saveCopy}
+                onValueChange={setSaveCopy}
+                trackColor={{ false: "#3A3A3A", true: "#EC9A15" }}
+                thumbColor="#fff"
+                accessibilityLabel="Save a copy to my phone"
+              />
+            </View>
+          )}
         </View>
       </ScrollView>
 
-      <View style={styles.actionBar}>
-        <TouchableOpacity style={styles.saveDraftButton} onPress={handleSaveDraft} testID="upload-save-draft">
-          <Text style={styles.saveDraftText}>Save Draft</Text>
+      <View style={[styles.actionBar, { paddingBottom: Math.max(insets.bottom, 12) }]}>
+        <TouchableOpacity style={styles.saveDraftButton} onPress={handleSaveDraft} testID="upload-save-draft" accessibilityRole="button">
+          <Text style={styles.saveDraftText}>Save draft</Text>
         </TouchableOpacity>
-        <TouchableOpacity 
-          style={[styles.postButton, (isUploading || checkingEntry) && styles.postButtonDisabled]} 
+        <TouchableOpacity
+          style={[styles.postButton, (isUploading || checkingEntry) && styles.postButtonDisabled]}
           onPress={handlePost}
           testID="upload-post"
           disabled={isUploading || checkingEntry}
+          accessibilityRole="button"
         >
           <Text style={styles.postButtonText}>
-            {isUploading ? 'Posting...' : checkingEntry ? 'Checking...' : competitionId ? 'Post Entry' : 'Post Now'}
+            {isUploading
+              ? "Posting…"
+              : checkingEntry
+                ? "Checking…"
+                : needsEntryChoice
+                  ? "Choose category"
+                  : competitionId
+                    ? "Post entry"
+                    : "Share"}
           </Text>
         </TouchableOpacity>
       </View>
 
-      <Modal
-        visible={showCompetitionPicker}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setShowCompetitionPicker(false)}
-      >
-        <TouchableOpacity
-          style={styles.competitionOverlay}
-          activeOpacity={1}
-          onPress={() => setShowCompetitionPicker(false)}
-          accessibilityLabel="Close"
-        >
-          <TouchableOpacity activeOpacity={1} style={styles.competitionSheet}>
-            <Text style={styles.competitionSheetTitle}>Enter a competition</Text>
-            <Text style={styles.competitionSheetSubtitle}>
-              Optional. Pick a live competition to post this as your entry, or post it as a normal reel.
-            </Text>
-            <ScrollView style={{ maxHeight: height * 0.45 }}>
-              <TouchableOpacity
-                style={styles.competitionItem}
-                onPress={() => {
-                  setPickedCompetition(null);
-                  setShowCompetitionPicker(false);
-                }}
-              >
-                <Text style={styles.competitionItemText}>No competition (normal post)</Text>
-                {!pickedCompetition ? <Text style={styles.competitionCheck}>✓</Text> : null}
-              </TouchableOpacity>
-              {liveCompetitions === null ? (
-                <ActivityIndicator color="#EC9A15" style={{ marginVertical: 20 }} />
-              ) : liveCompetitions.length === 0 ? (
-                <Text style={styles.competitionEmpty}>
-                  {competitionsError || "No live competitions right now."}
-                </Text>
-              ) : (
-                liveCompetitions.map((c) => (
-                  <TouchableOpacity
-                    key={c._id}
-                    style={styles.competitionItem}
-                    onPress={() => {
-                      setPickedCompetition({ id: c._id, title: c.title });
-                      setShowCompetitionPicker(false);
-                    }}
-                  >
-                    <Trophy size={18} color="#EC9A15" strokeWidth={1.8} />
-                    <Text style={styles.competitionItemText} numberOfLines={1}>{c.title}</Text>
-                    {pickedCompetition?.id === c._id ? <Text style={styles.competitionCheck}>✓</Text> : null}
-                  </TouchableOpacity>
-                ))
-              )}
-            </ScrollView>
-          </TouchableOpacity>
-        </TouchableOpacity>
-      </Modal>
+      <CompetitionEntrySheet
+        visible={entrySheet !== null}
+        onClose={() => setEntrySheet(null)}
+        competition={
+          entrySheet === "current" && competitionId
+            ? { id: competitionId, title: competitionTitle || "Competition entry" }
+            : undefined
+        }
+        initialSelection={entrySheet === "current" ? entry : null}
+        confirmLabel={entrySheet === "current" && !needsEntryChoice ? "Save" : "Join Competition"}
+        onConfirm={confirmEntry}
+      />
 
       <Modal
         visible={showMoreOptions}
@@ -733,12 +761,12 @@ export default function PostReelScreen() {
             style={[styles.moreOptionsModal, { transform: [{ translateY: slideAnim }] }]}
           >
             <TouchableOpacity accessible={false} activeOpacity={1} onPress={(e) => e.stopPropagation()}>
+              <View style={styles.sheetHandle} />
               <View style={styles.modalHeader}>
-                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" hitSlop={10} onPress={closeMoreOptions}>
-                  <BackIcon color="#fff" />
-                </TouchableOpacity>
                 <Text style={styles.modalTitle}>More options</Text>
-                <View style={{ width: 24 }} />
+                <TouchableOpacity style={styles.sheetClose} accessibilityRole="button" accessibilityLabel="Close" hitSlop={10} onPress={closeMoreOptions}>
+                  <X size={18} color="#fff" />
+                </TouchableOpacity>
               </View>
 
               <ScrollView style={styles.modalContent} showsVerticalScrollIndicator={false}>
@@ -841,14 +869,6 @@ export default function PostReelScreen() {
                   </View>
                 </View>
 
-                <View style={styles.sharingSection}>
-                  <Text style={styles.sharingTitle}>Share on</Text>
-
-                  <TouchableOpacity style={styles.shareOption}>
-                    <InstagramIcon size={26} />
-                    <Text style={styles.shareOptionText}>Instagram</Text>
-                  </TouchableOpacity>
-                </View>
               </ScrollView>
             </TouchableOpacity>
           </Animated.View>
@@ -866,24 +886,34 @@ export default function PostReelScreen() {
           activeOpacity={1}
           onPress={() => setShowPrivacyModal(false)}
         >
-          <View style={styles.simpleModal}>
-            <Text style={styles.simpleModalTitle}>Who can see your reel?</Text>
-            {["Everyone", "Followers only", "Private (only me)"].map((option) => (
-              <TouchableOpacity
-                key={option}
-                style={styles.modalOption}
-                onPress={() => {
-                  setPrivacy(option);
-                  setShowPrivacyModal(false);
-                }}
-              >
-                <Text style={styles.modalOptionText}>{option}</Text>
-                {privacy === option && <Text style={styles.checkmark}>✓</Text>}
-              </TouchableOpacity>
-            ))}
-            <TouchableOpacity style={styles.modalCancel} onPress={() => setShowPrivacyModal(false)}>
-              <Text style={styles.modalCancelText}>Cancel</Text>
-            </TouchableOpacity>
+          <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) }]} onStartShouldSetResponder={() => true}>
+            <View style={styles.sheetHandle} />
+            <Text style={styles.sheetTitle}>Who can see your reel?</Text>
+            {[
+              { value: "Everyone", note: "Anyone on GullyFame" },
+              { value: "Followers only", note: "Only people who follow you" },
+              { value: "Private (only me)", note: "Only you, on your profile" },
+            ].map((option) => {
+              const on = privacy === option.value;
+              return (
+                <TouchableOpacity
+                  key={option.value}
+                  style={[styles.choiceRow, on && styles.choiceRowOn]}
+                  onPress={() => {
+                    setPrivacy(option.value);
+                    setShowPrivacyModal(false);
+                  }}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: on }}
+                >
+                  <View style={styles.rowText}>
+                    <Text style={styles.rowTitle}>{option.value}</Text>
+                    <Text style={styles.entryMeta}>{option.note}</Text>
+                  </View>
+                  <Ionicons name={on ? "radio-button-on" : "radio-button-off"} size={22} color={on ? "#EC9A15" : "#4A4A4A"} />
+                </TouchableOpacity>
+              );
+            })}
           </View>
         </TouchableOpacity>
       </Modal>
@@ -970,179 +1000,104 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: 20,
-    paddingTop: Platform.OS === "ios" ? 16 : 12,
-    paddingBottom: 16,
-    borderBottomWidth: 0.5,
-    borderBottomColor: "#2a2a2a",
+    paddingHorizontal: 8,
+    height: 52,
     backgroundColor: "#000",
   },
-  backButton: {
-    padding: 8,
-  },
-  headerTitle: {
-    color: "#fff",
-    fontSize: 19,
-    fontWeight: "700",
-    letterSpacing: 0.3,
-  },
-  moreButton: {
-    padding: 8,
-  },
-  scrollView: {
-    flex: 1,
-  },
-  scrollContent: {
-    paddingBottom: 100,
-  },
-  videoPreview: {
-    width: "100%",
-    height: height * 0.4,
-    backgroundColor: "#000",
-    marginBottom: 18,
-    overflow: "hidden",
-    borderRadius: 16,
-  },
-  video: {
-    width: "100%",
-    height: "100%",
-  },
-  section: {
-    paddingHorizontal: 20,
-    marginBottom: 20,
-  },
-  sectionLabel: {
-    color: "#fff",
-    fontSize: 16,
-    fontWeight: "600",
-    marginBottom: 12,
-    letterSpacing: 0.2,
-  },
+  headerButton: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
+  headerTitle: { color: "#fff", fontSize: 17, fontFamily: "Inter_600SemiBold" },
+  scrollView: { flex: 1 },
+  scrollContent: { paddingTop: 8 },
+
+  // Video thumbnail + caption, side by side
+  composer: { flexDirection: "row", gap: 12, paddingHorizontal: 16, marginBottom: 16 },
+  videoPreview: { width: 112, aspectRatio: 9 / 16, borderRadius: 12, overflow: "hidden", backgroundColor: "#1A1A1A" },
+  video: { width: "100%", height: "100%" },
+  videoEmpty: { alignItems: "center", justifyContent: "center" },
+  captionBox: { flex: 1 },
   captionInput: {
-    backgroundColor: "#1a1a1a",
-    borderRadius: 12,
-    padding: 14,
+    flex: 1,
     color: "#fff",
     fontSize: 15,
-    minHeight: 120,
-    borderWidth: 1,
-    borderColor: "#2a2a2a",
-    lineHeight: 20,
+    fontFamily: "Inter_400Regular",
+    lineHeight: 21,
+    paddingTop: 4,
+    paddingHorizontal: 0,
   },
-  charCount: {
-    color: "#999",
-    fontSize: 12,
-    textAlign: "right",
-    marginTop: 8,
-  },
-  hashtagInputContainer: {
+  charCount: { color: "#5E6466", fontSize: 11, fontFamily: "Inter_400Regular", textAlign: "right", fontVariant: ["tabular-nums"] },
+
+  section: { paddingHorizontal: 16, marginBottom: 16 },
+  hashtagField: {
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    marginBottom: 12,
-  },
-  hashtagInput: {
-    flex: 1,
-    backgroundColor: "#1a1a1a",
+    height: 46,
+    paddingLeft: 12,
+    paddingRight: 6,
     borderRadius: 12,
-    padding: 12,
-    color: "#fff",
-    fontSize: 14,
-    borderWidth: 0.5,
+    backgroundColor: "#141414",
+    borderWidth: 1,
+    borderColor: "#262626",
+  },
+  hashtagInput: { flex: 1, color: "#fff", fontSize: 14, fontFamily: "Inter_400Regular", paddingVertical: 0 },
+  addHashtagButton: { height: 32, paddingHorizontal: 14, borderRadius: 16, justifyContent: "center", backgroundColor: "#EC9A15" },
+  addHashtagText: { color: "#000", fontSize: 13, fontFamily: "Inter_700Bold" },
+  chipRow: { gap: 8, paddingTop: 10 },
+  suggestionChip: {
+    height: 30,
+    paddingHorizontal: 12,
+    borderRadius: 15,
+    justifyContent: "center",
+    backgroundColor: "#1A1A1A",
+    borderWidth: 1,
     borderColor: "#333",
   },
-  addHashtagButton: {
-    backgroundColor: "#EC9A15",
-    paddingHorizontal: 20,
-    paddingVertical: 12,
-    borderRadius: 12,
-  },
-  addHashtagText: {
-    color: "#fff",
-    fontWeight: "600",
-  },
-  suggestionsContainer: {
-    marginBottom: 12,
-    marginTop: 8,
-  },
-  suggestionsTitle: {
-    color: "#999",
-    fontSize: 13,
-    marginBottom: 8,
-    fontWeight: "500",
-  },
-  suggestionChip: {
-    backgroundColor: "#1a1a1a",
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 16,
-    borderWidth: 0.5,
-    borderColor: "#EC9A15",
-    marginRight: 8,
-    marginBottom: 8,
-  },
-  suggestionText: {
-    color: "#EC9A15",
-    fontSize: 13,
-    fontWeight: "500",
-  },
-  customHashtagChip: {
-    borderColor: "#fff",
-    backgroundColor: "#2a2a2a",
-  },
-  customHashtagText: {
-    color: "#fff",
-    fontSize: 13,
-    fontWeight: "500",
-  },
-  hashtagChips: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 8,
-  },
+  suggestionText: { color: "#CAD7D8", fontSize: 13, fontFamily: "Inter_500Medium" },
+  hashtagChips: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 10 },
   hashtagChip: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#EC9A15",
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 16,
     gap: 6,
+    height: 30,
+    paddingLeft: 12,
+    paddingRight: 8,
+    borderRadius: 15,
+    backgroundColor: "rgba(236,154,21,0.12)",
+    borderWidth: 1,
+    borderColor: "rgba(236,154,21,0.4)",
   },
-  hashtagChipText: {
-    color: "#fff",
-    fontSize: 12,
-    fontWeight: "600",
+  hashtagChipText: { color: "#EC9A15", fontSize: 13, fontFamily: "Inter_600SemiBold" },
+
+  // Grouped settings card
+  groupLabel: { color: "#8A8F90", fontSize: 12, fontFamily: "Inter_600SemiBold", marginHorizontal: 20, marginBottom: 8 },
+  card: {
+    marginHorizontal: 16,
+    marginBottom: 20,
+    borderRadius: 14,
+    backgroundColor: "#141414",
+    borderWidth: 1,
+    borderColor: "#222",
+    overflow: "hidden",
   },
-  removeHashtag: {
-    color: "#fff",
-    fontSize: 16,
-    fontWeight: "bold",
-  },
-  optionRow: {
+  row: {
     flexDirection: "row",
     alignItems: "center",
-    paddingHorizontal: 20,
-    paddingVertical: 14,
-    borderBottomWidth: 0.5,
-    borderBottomColor: "#2a2a2a",
     gap: 12,
-    backgroundColor: "#0f0f0f",
-    marginHorizontal: 0,
-    marginVertical: 1,
-    borderRadius: 0,
+    minHeight: 52,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: "#262626",
   },
-  optionText: {
-    flex: 1,
-    color: "#fff",
-    fontSize: 16,
-    fontWeight: "500",
-  },
-  chevron: {
-    color: "#999",
-    fontSize: 24,
-  },
-  optionTextMuted: { color: "#CAD7D8" },
+  rowLast: { borderBottomWidth: 0 },
+  rowLabel: { color: "#fff", fontSize: 15, fontFamily: "Inter_500Medium" },
+  rowValue: { flex: 1, color: "#8A8F90", fontSize: 14, fontFamily: "Inter_400Regular", textAlign: "right" },
+  rowValueAccent: { color: "#EC9A15", fontFamily: "Inter_500Medium" },
+  rowText: { flex: 1 },
+  rowTitle: { color: "#fff", fontSize: 15, fontFamily: "Inter_500Medium" },
+  switchLabel: { flex: 1, color: "#fff", fontSize: 15, fontFamily: "Inter_400Regular" },
+  entryMeta: { color: "#8A8F90", fontSize: 12, fontFamily: "Inter_400Regular", marginTop: 2 },
+  entryMetaRequired: { color: "#EC9A15", fontFamily: "Inter_600SemiBold" },
   competitionOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.65)", justifyContent: "flex-end" },
   competitionSheet: {
     backgroundColor: "#1A1A1A",
@@ -1178,142 +1133,112 @@ const styles = StyleSheet.create({
   competitionItemText: { flex: 1, color: "#fff", fontSize: 15, fontFamily: "Inter_600SemiBold" },
   competitionCheck: { color: "#EC9A15", fontSize: 16, fontFamily: "Inter_700Bold" },
   competitionEmpty: { color: "#8A8F90", fontSize: 14, textAlign: "center", marginVertical: 20 },
-  placeSuggestRow: { flexDirection: "row", paddingHorizontal: 20, paddingVertical: 10, backgroundColor: "#0f0f0f" },
+  placeSuggestRow: { flexDirection: "row", paddingHorizontal: 14, paddingBottom: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: "#262626" },
   placeChip: {
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
     maxWidth: "100%",
-    height: 32,
+    height: 30,
     paddingHorizontal: 12,
-    borderRadius: 16,
-    backgroundColor: "rgba(236, 154, 21, 0.15)",
+    borderRadius: 15,
+    backgroundColor: "rgba(236, 154, 21, 0.12)",
     borderWidth: 1,
     borderColor: "rgba(236, 154, 21, 0.4)",
   },
   placeChipText: { flexShrink: 1, color: "#EC9A15", fontSize: 13, fontFamily: "Inter_600SemiBold" },
-  privacyValue: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-  },
-  privacyText: {
-    color: "#EC9A15",
-    fontSize: 16,
-  },
   toggleRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingVertical: 14,
+    paddingVertical: 12,
     paddingHorizontal: 16,
-    borderBottomWidth: 0.5,
-    borderBottomColor: "#2a2a2a",
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: "#262626",
   },
-  toggleLeft: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    flex: 1,
-  },
-  toggleIcon: {
-    opacity: 0.9,
-  },
-  toggleLabel: {
-    color: "#fff",
-    fontSize: 16,
-    fontWeight: "500",
-  },
-  taggedContainer: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    paddingHorizontal: 16,
-    paddingBottom: 16,
-    gap: 8,
-  },
+  toggleLeft: { flexDirection: "row", alignItems: "center", gap: 12, flex: 1 },
+  toggleIcon: { opacity: 0.9 },
+  toggleLabel: { color: "#fff", fontSize: 15, fontFamily: "Inter_400Regular" },
+  taggedContainer: { flexDirection: "row", flexWrap: "wrap", paddingHorizontal: 14, paddingVertical: 10, gap: 8 },
   taggedChip: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#1a1a1a",
+    backgroundColor: "#1A1A1A",
     paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingVertical: 6,
     borderRadius: 20,
     gap: 8,
-    borderWidth: 0.5,
-    borderColor: "#333",
   },
-  taggedAvatar: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-  },
-  taggedName: {
-    color: "#fff",
-    fontSize: 14,
-  },
+  taggedAvatar: { width: 22, height: 22, borderRadius: 11 },
+  taggedName: { color: "#fff", fontSize: 13, fontFamily: "Inter_500Medium" },
+
   actionBar: {
     position: "absolute",
     bottom: 0,
     left: 0,
     right: 0,
     flexDirection: "row",
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    paddingBottom: Platform.OS === "ios" ? 32 : 20,
-    backgroundColor: "#000",
-    borderTopWidth: 0.5,
-    borderTopColor: "#2a2a2a",
     gap: 10,
+    paddingHorizontal: 16,
+    paddingTop: 10,
+    backgroundColor: "#000",
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: "#262626",
   },
   saveDraftButton: {
     flex: 1,
-    backgroundColor: "#1a1a1a",
-    paddingVertical: 14,
-    borderRadius: 12,
+    height: 48,
+    borderRadius: 24,
     alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#1A1A1A",
     borderWidth: 1,
-    borderColor: "#2a2a2a",
+    borderColor: "#333",
   },
-  saveDraftText: {
-    color: "#fff",
-    fontSize: 15,
-    fontWeight: "600",
-    letterSpacing: 0.2,
+  saveDraftText: { color: "#fff", fontSize: 15, fontFamily: "Inter_600SemiBold" },
+  postButton: { flex: 2, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: "#EC9A15" },
+  postButtonText: { color: "#000", fontSize: 15, fontFamily: "Inter_700Bold" },
+  postButtonDisabled: { opacity: 0.5 },
+
+  // Bottom sheets (privacy, more options)
+  sheet: {
+    backgroundColor: "#1A1A1A",
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    borderWidth: 1,
+    borderBottomWidth: 0,
+    borderColor: "rgba(236,154,21,0.35)",
+    paddingHorizontal: 16,
+    paddingTop: 8,
   },
-  postButton: {
-    flex: 2,
-    backgroundColor: "#EC9A15",
-    paddingVertical: 14,
-    borderRadius: 12,
+  sheetHandle: { alignSelf: "center", width: 36, height: 4, borderRadius: 2, backgroundColor: "#3A3A3A", marginTop: 8, marginBottom: 10 },
+  sheetTitle: { color: "#fff", fontSize: 18, fontFamily: "Inter_700Bold", marginBottom: 14 },
+  sheetClose: { width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: "#2A2A2A" },
+  choiceRow: {
+    flexDirection: "row",
     alignItems: "center",
-    shadowColor: "#EC9A15",
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.25,
-    shadowRadius: 6,
-    elevation: 6,
+    gap: 12,
+    padding: 14,
+    borderRadius: 12,
+    marginBottom: 8,
+    backgroundColor: "#222",
+    borderWidth: 1,
+    borderColor: "#2E2E2E",
   },
-  postButtonText: {
-    color: "#fff",
-    fontSize: 16,
-    fontWeight: "700",
-    letterSpacing: 0.4,
-  },
-  postButtonDisabled: {
-    backgroundColor: "#999",
-    opacity: 0.6,
-  },
+  choiceRowOn: { borderColor: "#EC9A15", backgroundColor: "rgba(236,154,21,0.1)" },
   modalOverlay: {
     flex: 1,
     backgroundColor: "rgba(0, 0, 0, 0.7)",
     justifyContent: "flex-end",
   },
   moreOptionsModal: {
-    backgroundColor: "#1a1a1a",
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    backgroundColor: "#1A1A1A",
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
     maxHeight: height * 0.85,
-    borderWidth: 0.5,
-    borderColor: "#2a2a2a",
+    borderWidth: 1,
+    borderBottomWidth: 0,
+    borderColor: "rgba(236,154,21,0.35)",
     shadowColor: "#000",
     shadowOffset: { width: 0, height: -4 },
     shadowOpacity: 0.5,
@@ -1325,14 +1250,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: 16,
-    paddingVertical: 16,
-    borderBottomWidth: 0.5,
-    borderBottomColor: "#333",
+    paddingBottom: 8,
   },
   modalTitle: {
     color: "#fff",
     fontSize: 18,
-    fontWeight: "600",
+    fontFamily: "Inter_700Bold",
   },
   modalContent: {
     paddingHorizontal: 0,
@@ -1340,34 +1263,6 @@ const styles = StyleSheet.create({
   toggleSection: {
     paddingVertical: 8,
     paddingHorizontal: 0,
-  },
-  sharingSection: {
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    borderTopWidth: 0.5,
-    borderTopColor: "#2a2a2a",
-    marginTop: 8,
-  },
-  sharingTitle: {
-    color: "#fff",
-    fontSize: 15,
-    fontWeight: "600",
-    marginBottom: 12,
-    opacity: 0.9,
-  },
-  shareOption: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingVertical: 14,
-    paddingHorizontal: 4,
-    gap: 14,
-    borderBottomWidth: 0.5,
-    borderBottomColor: "#2a2a2a",
-  },
-  shareOptionText: {
-    color: "#fff",
-    fontSize: 15,
-    fontWeight: "500",
   },
   simpleModal: {
     backgroundColor: "#1a1a1a",

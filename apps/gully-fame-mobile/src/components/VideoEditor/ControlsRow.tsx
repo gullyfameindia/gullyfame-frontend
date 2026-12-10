@@ -34,54 +34,44 @@ const ControlsRow: React.FC<ControlsRowProps> = ({
 
   return (
     <View style={styles.container}>
-      {/* Left side: Play button */}
-      <View style={styles.leftSection}>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel={isPlaying ? "Pause" : "Play"}
-          style={styles.playButton}
-          onPress={onPlayPress}
-          activeOpacity={0.7}
-        >
-          <MaterialIcons
-            name={isPlaying ? "pause" : "play-arrow"}
-            size={24}
-            color="#fff"
-          />
-        </TouchableOpacity>
+      {/* Left: where you are / how long the video is. Fixed-width digits so the text never jumps. */}
+      <View style={styles.side}>
+        <Text style={styles.time} numberOfLines={1}>
+          {currentTimeStr}
+          <Text style={styles.total}> / {durationStr}</Text>
+        </Text>
       </View>
 
-      {/* Center: Time display */}
-      <View style={styles.centerSection}>
-        {/* Fixed-width digits: Android clipped the last digit when the text width was re-measured. */}
-        <Text style={[styles.currentTimeText, styles.timeText]} numberOfLines={1}>{currentTimeStr}</Text>
-        <Text style={[styles.durationText, styles.timeText]} numberOfLines={1}>{durationStr}</Text>
-      </View>
+      <TouchableOpacity
+        accessibilityRole="button"
+        accessibilityLabel={isPlaying ? "Pause" : "Play"}
+        style={styles.playButton}
+        onPress={onPlayPress}
+        activeOpacity={0.8}
+      >
+        <MaterialIcons name={isPlaying ? "pause" : "play-arrow"} size={26} color="#000" />
+      </TouchableOpacity>
 
-      {/* Right side: Undo/Redo */}
-      <View style={styles.rightSection}>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Undo" hitSlop={10}
-          style={[styles.controlButton, !canUndo && styles.controlButtonDisabled]}
+      <View style={[styles.side, styles.right]}>
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel="Undo"
+          hitSlop={8}
+          style={[styles.iconButton, !canUndo && styles.disabled]}
           onPress={onUndoPress}
           disabled={!canUndo}
-          activeOpacity={0.7}
         >
-          <MaterialIcons
-            name="undo"
-            size={22}
-            color={canUndo ? "#fff" : "#666"}
-          />
+          <MaterialIcons name="undo" size={22} color="#fff" />
         </TouchableOpacity>
-
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Redo" hitSlop={10}
-          style={[styles.controlButton, !canRedo && styles.controlButtonDisabled]}
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel="Redo"
+          hitSlop={8}
+          style={[styles.iconButton, !canRedo && styles.disabled]}
           onPress={onRedoPress}
           disabled={!canRedo}
-          activeOpacity={0.7}
         >
-          <MaterialIcons
-            name="redo"
-            size={22}
-            color={canRedo ? "#fff" : "#666"}
-          />
+          <MaterialIcons name="redo" size={22} color="#fff" />
         </TouchableOpacity>
       </View>
     </View>
@@ -92,61 +82,24 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
     paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingVertical: 8,
     backgroundColor: "#000",
-    borderBottomWidth: 1,
-    borderBottomColor: "#222",
   },
-  leftSection: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-  },
+  side: { flex: 1, flexDirection: "row", alignItems: "center" },
+  right: { justifyContent: "flex-end", gap: 4 },
+  time: { color: "#fff", fontSize: 13, fontFamily: "Inter_600SemiBold", fontVariant: ["tabular-nums"] },
+  total: { color: "#7C8283", fontFamily: "Inter_400Regular" },
   playButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: "rgba(255, 255, 255, 0.1)",
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: "#fff",
     justifyContent: "center",
     alignItems: "center",
   },
-  centerSection: {
-    flex: 1,
-    alignItems: "center",
-  },
-  currentTimeText: {
-    color: "#fff",
-    fontSize: 14,
-    fontWeight: "700",
-  },
-  durationText: {
-    color: "#888",
-    fontSize: 12,
-    marginTop: 2,
-  },
-  timeText: {
-    minWidth: 72,
-    textAlign: "center",
-    fontVariant: ["tabular-nums"],
-  },
-  rightSection: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-  },
-  controlButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: "rgba(255, 255, 255, 0.1)",
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  controlButtonDisabled: {
-    opacity: 0.3,
-  },
+  iconButton: { width: 40, height: 40, alignItems: "center", justifyContent: "center" },
+  disabled: { opacity: 0.3 },
 });
 
 export default ControlsRow;

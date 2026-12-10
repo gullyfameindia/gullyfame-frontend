@@ -1,5 +1,6 @@
-export const CAPTURE_ORANGE = "#FFA800";
-export const CAPTURE_YELLOW = "#FFD000";
+/** The app accent (same as the editor), so the camera matches every other screen. */
+export const CAPTURE_ORANGE = "#EC9A15";
+export const CAPTURE_YELLOW = CAPTURE_ORANGE;
 export const CAPTURE_MIN_DURATION = 3;
 
 export const iconShadow = {

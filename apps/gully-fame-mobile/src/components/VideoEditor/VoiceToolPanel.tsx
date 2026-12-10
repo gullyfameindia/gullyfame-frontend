@@ -1,538 +1,270 @@
-import { useState, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { View, Text, StyleSheet, TouchableOpacity, Alert, Animated } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  Alert,
-  Animated,
-  ActivityIndicator,
-} from "react-native";
-import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
+  createAudioPlayer,
+  requestRecordingPermissionsAsync,
+  setAudioModeAsync,
+  useAudioRecorder,
+  useAudioRecorderState,
+  RecordingPresets,
+  type AudioPlayer,
+} from "expo-audio";
 import { showPermissionSettingsAlert } from "@/utils/permissionSettings";
+import PanelSheet, { panel } from "./PanelSheet";
+import { EDITOR_ACCENT } from "./editorTheme";
+import { formatSeconds } from "./soundFXFilter";
 
 interface VoiceToolPanelProps {
   onClose: () => void;
-  onAddVoice: (voiceRecording: {
-    uri: string;
-    duration: number;
-    title: string;
-  }) => void;
+  onAddVoice: (voiceRecording: { uri: string; duration: number; title: string }) => void;
   currentTime: number;
 }
 
-export default function VoiceToolPanel({
-  onClose,
-  onAddVoice,
-  currentTime,
-}: VoiceToolPanelProps) {
-  const [recording, setRecording] = useState<any>(null);
-  const [isRecording, setIsRecording] = useState(false);
-  const [recordingDuration, setRecordingDuration] = useState(0);
+/** mm:ss.t, e.g. 00:07.4 */
+function formatClock(seconds: number) {
+  const mins = Math.floor(seconds / 60);
+  const secs = Math.floor(seconds % 60);
+  const tenths = Math.floor((seconds % 1) * 10);
+  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}.${tenths}`;
+}
+
+export default function VoiceToolPanel({ onClose, onAddVoice, currentTime }: VoiceToolPanelProps) {
+  const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
+  const recorderState = useAudioRecorderState(recorder, 100);
+  const isRecording = recorderState.isRecording;
+
   const [recordedUri, setRecordedUri] = useState<string | null>(null);
-  const [sound, setSound] = useState<any>(null);
+  const [recordedLength, setRecordedLength] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [isUploading, setIsUploading] = useState(false);
+  const [starting, setStarting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const [pulseAnim] = useState(() => new Animated.Value(1));
-  const durationInterval = useRef<ReturnType<typeof setInterval> | null>(null);
+  const playerRef = useRef<AudioPlayer | null>(null);
+  const [pulse] = useState(() => new Animated.Value(1));
 
-  // Start recording animation
-  const startPulseAnimation = () => {
-    Animated.loop(
-      Animated.sequence([
-        Animated.timing(pulseAnim, {
-          toValue: 1.3,
-          duration: 800,
-          useNativeDriver: true,
-        }),
-        Animated.timing(pulseAnim, {
-          toValue: 1,
-          duration: 800,
-          useNativeDriver: true,
-        }),
-      ])
-    ).start();
-  };
-
-  // Stop recording animation
-  const stopPulseAnimation = () => {
-    pulseAnim.stopAnimation();
-    pulseAnim.setValue(1);
-  };
-
-  // Request audio permissions and start recording
-  const startRecording = async () => {
-    try {
-      // Import expo-audio for recording
-      let Audio;
+  const stopPlayback = () => {
+    const player = playerRef.current;
+    playerRef.current = null;
+    if (player) {
       try {
-        Audio = require('expo-audio').Audio;
+        player.pause();
+        player.remove();
       } catch {
-        Alert.alert(
-          "Audio Not Available",
-          "Voice recording requires a native rebuild with expo-audio. This feature is not available in this build."
-        );
-        return;
+        // already released
       }
-      
-      // Request permissions
-      const { status, canAskAgain } = await Audio.requestPermissionsAsync();
-      if (status !== "granted" && !canAskAgain) {
-        showPermissionSettingsAlert("Microphone access");
-        return;
-      }
-      if (status !== "granted") {
-        Alert.alert(
-          "Permission Required",
-          "Please grant microphone access to record audio"
-        );
-        return;
-      }
-
-      // Configure audio mode
-      await Audio.setAudioModeAsync({
-        allowsRecordingIOS: true,
-        playsInSilentModeIOS: true,
-      });
-
-      // Start recording
-      const { recording: newRecording } = await Audio.Recording.createAsync(
-        Audio.RecordingOptionsPresets.HIGH_QUALITY
-      );
-
-      setRecording(newRecording);
-      setIsRecording(true);
-      setRecordingDuration(0);
-      startPulseAnimation();
-
-      // Track duration
-      durationInterval.current = setInterval(() => {
-        setRecordingDuration((prev) => prev + 0.1);
-      }, 100);
-    } catch {
-      Alert.alert("Error", "Failed to start recording");
     }
+    setIsPlaying(false);
   };
 
-  // Stop recording
-  const stopRecording = async () => {
-    if (!recording) return;
+  // Release the preview player when the panel closes. The recorder hook cleans itself up.
+  useEffect(
+    () => () => {
+      playerRef.current?.remove();
+      playerRef.current = null;
+    },
+    []
+  );
 
-    try {
-      setIsRecording(false);
-      stopPulseAnimation();
-
-      if (durationInterval.current) {
-        clearInterval(durationInterval.current);
-        durationInterval.current = null;
-      }
-
-      await recording.stopAndUnloadAsync();
-      const uri = recording.getURI();
-
-      if (uri) {
-        setRecordedUri(uri);
-      }
-
-      setRecording(null);
-    } catch {
-      Alert.alert("Error", "Failed to stop recording");
-    }
-  };
-
-  // Play recorded audio
-  const playRecording = async () => {
-    if (!recordedUri) return;
-
-    try {
-      if (sound && isPlaying) {
-        // Stop playback
-        await sound.stopAsync();
-        await sound.unloadAsync();
-        setSound(null);
-        setIsPlaying(false);
-      } else {
-        // Import expo-audio for playback
-        let Audio;
-        try {
-          Audio = require('expo-audio').Audio;
-        } catch {
-          Alert.alert(
-            "Audio Not Available",
-            "Playback requires a native rebuild with expo-audio."
-          );
-          return;
-        }
-        
-        // Start playback
-        const { sound: newSound } = await Audio.Sound.createAsync(
-          { uri: recordedUri },
-          { shouldPlay: true }
-        );
-
-        newSound.setOnPlaybackStatusUpdate((status: any) => {
-          if (status.isLoaded && status.didJustFinish) {
-            setIsPlaying(false);
-          }
-        });
-
-        setSound(newSound);
-        setIsPlaying(true);
-      }
-    } catch {
-      Alert.alert("Error", "Failed to play recording");
-    }
-  };
-
-  // Delete recording
-  const deleteRecording = () => {
-    Alert.alert(
-      "Delete Recording",
-      "Are you sure you want to delete this recording?",
-      [
-        { text: "Cancel", style: "cancel" },
-        {
-          text: "Delete",
-          style: "destructive",
-          onPress: async () => {
-            if (sound) {
-              await sound.unloadAsync();
-              setSound(null);
-            }
-            setRecordedUri(null);
-            setRecordingDuration(0);
-            setIsPlaying(false);
-          },
-        },
-      ]
+  useEffect(() => {
+    if (!isRecording) return;
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulse, { toValue: 1.12, duration: 700, useNativeDriver: true }),
+        Animated.timing(pulse, { toValue: 1, duration: 700, useNativeDriver: true }),
+      ])
     );
+    loop.start();
+    return () => {
+      loop.stop();
+      pulse.setValue(1);
+    };
+  }, [isRecording, pulse]);
+
+  const startRecording = async () => {
+    setError(null);
+    setStarting(true);
+    try {
+      const permission = await requestRecordingPermissionsAsync();
+      if (!permission.granted) {
+        if (!permission.canAskAgain) showPermissionSettingsAlert("Microphone access");
+        else setError("Allow microphone access to record a voice-over.");
+        return;
+      }
+      stopPlayback();
+      await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
+      await recorder.prepareToRecordAsync();
+      recorder.record();
+    } catch {
+      setError("Couldn't start recording. Close other apps using the mic and try again.");
+    } finally {
+      setStarting(false);
+    }
   };
 
-  // Add voice recording to timeline
-  const handleAddVoice = async () => {
-    if (!recordedUri) {
-      Alert.alert("Error", "No recording to add");
+  const stopRecording = async () => {
+    try {
+      const length = recorder.getStatus().durationMillis / 1000;
+      await recorder.stop();
+      // Back to normal playback so the preview plays through the speaker, not the earpiece.
+      await setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true });
+      if (recorder.uri && length >= 0.3) {
+        setRecordedUri(recorder.uri);
+        setRecordedLength(length);
+      } else {
+        setError("That recording was too short. Hold on a little longer.");
+      }
+    } catch {
+      setError("Couldn't save the recording. Please try again.");
+    }
+  };
+
+  const togglePlayback = () => {
+    if (!recordedUri) return;
+    if (isPlaying) {
+      stopPlayback();
       return;
     }
-
     try {
-      setIsUploading(true);
-
-      // Voice-overs stay on the device while editing; publishing uploads them
-      // (POST /reels/upload-url with assetType "voiceovers").
-      onAddVoice({
-        uri: recordedUri,
-        duration: recordingDuration,
-        title: `Voice Recording ${new Date().toLocaleTimeString()}`,
+      const player = createAudioPlayer({ uri: recordedUri });
+      player.addListener("playbackStatusUpdate", (status) => {
+        if (playerRef.current === player && status.didJustFinish) stopPlayback();
       });
+      playerRef.current = player;
+      setIsPlaying(true);
+      player.play();
     } catch {
-      Alert.alert("Error", "Failed to add voice recording");
-    } finally {
-      setIsUploading(false);
+      stopPlayback();
+      setError("Couldn't play the recording.");
     }
   };
 
-  // Format duration
-  const formatDuration = (seconds: number) => {
-    const mins = Math.floor(seconds / 60);
-    const secs = Math.floor(seconds % 60);
-    const ms = Math.floor((seconds % 1) * 10);
-    return `${mins.toString().padStart(2, "0")}:${secs
-      .toString()
-      .padStart(2, "0")}.${ms}`;
+  const discard = () => {
+    Alert.alert("Discard recording?", "You can record a new one after this.", [
+      { text: "Keep", style: "cancel" },
+      {
+        text: "Discard",
+        style: "destructive",
+        onPress: () => {
+          stopPlayback();
+          setRecordedUri(null);
+          setRecordedLength(0);
+        },
+      },
+    ]);
   };
 
+  const add = () => {
+    if (!recordedUri) return;
+    stopPlayback();
+    // The recording stays on the phone; the export mixes it into the video file, so it is
+    // never uploaded on its own (BACKEND_CHANGES.md, part C.8).
+    onAddVoice({
+      uri: recordedUri,
+      duration: recordedLength,
+      title: `Voice-over ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`,
+    });
+  };
+
+  const close = () => {
+    if (isRecording) recorder.stop().catch(() => {});
+    stopPlayback();
+    onClose();
+  };
+
+  const clock = recordedUri ? recordedLength : recorderState.durationMillis / 1000;
+  const status = isRecording ? "Recording…" : recordedUri ? "Recording ready" : starting ? "Starting mic…" : "Ready to record";
+
   return (
-    <View style={styles.container}>
-      {/* Header */}
-      <View style={styles.header}>
-        <Text style={styles.title}>VOICE</Text>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" hitSlop={10} onPress={onClose}>
-          <Ionicons name="close" size={24} color="#fff" />
-        </TouchableOpacity>
-      </View>
-
-      <View style={styles.content}>
-        {/* Recording Status */}
-        <View style={styles.statusContainer}>
-          {isRecording && (
-            <View style={styles.recordingIndicator}>
-              <View style={styles.recordingDot} />
-              <Text style={styles.recordingText}>Recording...</Text>
-            </View>
-          )}
-          <Text style={styles.durationText}>
-            {formatDuration(recordingDuration)}
-          </Text>
+    <PanelSheet
+      title="Voice-over"
+      subtitle={`Record your voice. It starts at ${formatSeconds(currentTime)} on the timeline.`}
+      onClose={close}
+      height="55%"
+    >
+      <View style={styles.stage}>
+        <View style={styles.statusRow}>
+          {isRecording && <View style={styles.liveDot} />}
+          <Text style={[styles.statusText, isRecording && styles.statusLive]}>{status}</Text>
         </View>
+        <Text style={styles.clock}>{formatClock(clock)}</Text>
 
-        {/* Recording Controls */}
-        <View style={styles.recordingControls}>
-          {!recordedUri ? (
-            // Recording mode
-            <TouchableOpacity accessibilityRole="button" accessibilityLabel={isRecording ? "Stop recording" : "Start recording"}
-              style={styles.recordButton}
-              onPress={isRecording ? stopRecording : startRecording}
-              activeOpacity={0.8}
-            >
-              <Animated.View
-                style={[
-                  styles.recordButtonInner,
-                  isRecording && styles.recordButtonInnerActive,
-                  { transform: [{ scale: pulseAnim }] },
-                ]}
-              >
-                {isRecording ? (
-                  <MaterialCommunityIcons
-                    name="stop"
-                    size={48}
-                    color="#fff"
-                  />
-                ) : (
-                  <Ionicons name="mic" size={48} color="#fff" />
-                )}
-              </Animated.View>
-            </TouchableOpacity>
-          ) : (
-            // Playback mode
-            <View style={styles.playbackControls}>
-              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Play recording"
-                style={styles.playbackButton}
-                onPress={playRecording}
-              >
-                <Ionicons
-                  name={isPlaying ? "pause-circle" : "play-circle"}
-                  size={64}
-                  color="#EC9A15"
-                />
-              </TouchableOpacity>
-              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete recording"
-                style={styles.deleteRecordingButton}
-                onPress={deleteRecording}
-              >
-                <Ionicons name="trash" size={32} color="#ff3b30" />
-              </TouchableOpacity>
-            </View>
-          )}
-        </View>
-
-        {/* Instructions */}
-        <View style={styles.instructions}>
-          {!recordedUri ? (
-            <>
-              <Ionicons name="information-circle" size={20} color="#888" />
-              <Text style={styles.instructionText}>
-                {isRecording
-                  ? "Tap the button to stop recording"
-                  : "Tap the microphone to start recording"}
-              </Text>
-            </>
-          ) : (
-            <>
-              <Ionicons name="checkmark-circle" size={20} color="#34C759" />
-              <Text style={styles.instructionText}>
-                Recording ready! Preview or add to timeline
-              </Text>
-            </>
-          )}
-        </View>
-
-        {/* Add Button */}
-        {recordedUri && (
+        {!recordedUri ? (
           <TouchableOpacity
-            style={[styles.addButton, isUploading && styles.addButtonDisabled]}
-            onPress={handleAddVoice}
-            disabled={isUploading}
+            onPress={isRecording ? stopRecording : startRecording}
+            disabled={starting}
+            activeOpacity={0.85}
+            accessibilityRole="button"
+            accessibilityLabel={isRecording ? "Stop recording" : "Start recording"}
           >
-            {isUploading ? (
-              <>
-                <ActivityIndicator size="small" color="#000" />
-                <Text style={styles.addButtonText}>Adding...</Text>
-              </>
-            ) : (
-              <>
-                <Text style={styles.addButtonText}>Add to Timeline</Text>
-                <Ionicons name="arrow-forward" size={20} color="#000" />
-              </>
-            )}
+            <Animated.View style={[styles.recordRing, isRecording && styles.recordRingLive, { transform: [{ scale: pulse }] }]}>
+              <View style={[styles.recordButton, isRecording && styles.recordButtonLive]}>
+                <Ionicons name={isRecording ? "stop" : "mic"} size={isRecording ? 30 : 36} color="#fff" />
+              </View>
+            </Animated.View>
           </TouchableOpacity>
+        ) : (
+          <View style={styles.reviewRow}>
+            <TouchableOpacity style={styles.roundButton} onPress={discard} accessibilityRole="button" accessibilityLabel="Discard recording">
+              <Ionicons name="trash-outline" size={22} color="#FF6B6B" />
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.playButton}
+              onPress={togglePlayback}
+              accessibilityRole="button"
+              accessibilityLabel={isPlaying ? "Stop preview" : "Play recording"}
+            >
+              <Ionicons name={isPlaying ? "pause" : "play"} size={30} color="#000" />
+            </TouchableOpacity>
+            <View style={styles.roundButtonSpacer} />
+          </View>
         )}
 
-        {/* Tips */}
-        <View style={styles.tipsContainer}>
-          <Text style={styles.tipsTitle}>Tips for Better Recording:</Text>
-          <View style={styles.tip}>
-            <Ionicons name="checkmark" size={16} color="#EC9A15" />
-            <Text style={styles.tipText}>Find a quiet environment</Text>
-          </View>
-          <View style={styles.tip}>
-            <Ionicons name="checkmark" size={16} color="#EC9A15" />
-            <Text style={styles.tipText}>
-              Hold the phone 6-8 inches from your mouth
-            </Text>
-          </View>
-          <View style={styles.tip}>
-            <Ionicons name="checkmark" size={16} color="#EC9A15" />
-            <Text style={styles.tipText}>Speak clearly and at a normal pace</Text>
-          </View>
-        </View>
+        {error ? (
+          <Text style={[panel.errorText, styles.message]}>{error}</Text>
+        ) : (
+          <Text style={[panel.hint, styles.message]}>
+            {recordedUri
+              ? "Listen back, then add it. You can change its volume or voice effect on the timeline."
+              : isRecording
+                ? "Tap stop when you're done."
+                : "Find a quiet spot and hold the phone close to your mouth."}
+          </Text>
+        )}
       </View>
-    </View>
+
+      {recordedUri && (
+        <TouchableOpacity style={panel.primaryButton} onPress={add} accessibilityRole="button">
+          <Ionicons name="add" size={20} color="#000" />
+          <Text style={panel.primaryButtonText}>Add to video</Text>
+        </TouchableOpacity>
+      )}
+    </PanelSheet>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    position: "absolute",
-    bottom: 0,
-    left: 0,
-    right: 0,
-    height: "60%",
-    backgroundColor: "#1a1a1a",
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-    paddingTop: 20,
-  },
-  header: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingHorizontal: 20,
-    marginBottom: 24,
-  },
-  title: {
-    color: "#fff",
-    fontSize: 18,
-    fontWeight: "600",
-  },
-  content: {
-    flex: 1,
-    paddingHorizontal: 20,
-    alignItems: "center",
-  },
-  statusContainer: {
-    alignItems: "center",
-    marginBottom: 32,
-  },
-  recordingIndicator: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    marginBottom: 12,
-  },
-  recordingDot: {
-    width: 12,
-    height: 12,
-    borderRadius: 6,
-    backgroundColor: "#ff3b30",
-  },
-  recordingText: {
-    color: "#ff3b30",
-    fontSize: 14,
-    fontWeight: "600",
-  },
-  durationText: {
-    color: "#fff",
-    fontSize: 32,
-    fontWeight: "600",
-    fontVariant: ["tabular-nums"],
-  },
-  recordingControls: {
-    alignItems: "center",
-    marginBottom: 32,
-  },
-  recordButton: {
-    width: 120,
-    height: 120,
-    borderRadius: 60,
-    backgroundColor: "#2a2a2a",
-    justifyContent: "center",
-    alignItems: "center",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 8,
-  },
-  recordButtonInner: {
-    width: 100,
-    height: 100,
-    borderRadius: 50,
-    backgroundColor: "#EC9A15",
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  recordButtonInnerActive: {
-    backgroundColor: "#ff3b30",
-  },
-  playbackControls: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 24,
-  },
-  playbackButton: {
-    padding: 8,
-  },
-  deleteRecordingButton: {
-    padding: 8,
-  },
-  instructions: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    backgroundColor: "#2a2a2a",
-    borderRadius: 10,
-    marginBottom: 24,
-  },
-  instructionText: {
-    flex: 1,
-    color: "#888",
-    fontSize: 13,
-  },
-  addButton: {
-    flexDirection: "row",
+  stage: { flex: 1, alignItems: "center", justifyContent: "center", gap: 14 },
+  statusRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+  liveDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: "#FF3B30" },
+  statusText: { color: "#8A8F90", fontSize: 13, fontFamily: "Inter_600SemiBold" },
+  statusLive: { color: "#FF6B6B" },
+  clock: { color: "#fff", fontSize: 34, fontFamily: "Inter_700Bold", fontVariant: ["tabular-nums"] },
+  recordRing: {
+    width: 96,
+    height: 96,
+    borderRadius: 48,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#EC9A15",
-    paddingHorizontal: 24,
-    paddingVertical: 16,
-    borderRadius: 12,
-    gap: 8,
-    width: "100%",
-    marginBottom: 24,
+    borderWidth: 3,
+    borderColor: "rgba(236,154,21,0.45)",
   },
-  addButtonDisabled: {
-    opacity: 0.6,
-  },
-  addButtonText: {
-    color: "#000",
-    fontSize: 16,
-    fontWeight: "600",
-  },
-  tipsContainer: {
-    width: "100%",
-    backgroundColor: "#2a2a2a",
-    borderRadius: 10,
-    padding: 16,
-    gap: 8,
-  },
-  tipsTitle: {
-    color: "#fff",
-    fontSize: 14,
-    fontWeight: "600",
-    marginBottom: 8,
-  },
-  tip: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-  },
-  tipText: {
-    flex: 1,
-    color: "#888",
-    fontSize: 13,
-  },
+  recordRingLive: { borderColor: "rgba(255,59,48,0.5)" },
+  recordButton: { width: 76, height: 76, borderRadius: 38, alignItems: "center", justifyContent: "center", backgroundColor: EDITOR_ACCENT },
+  recordButtonLive: { backgroundColor: "#FF3B30" },
+  reviewRow: { flexDirection: "row", alignItems: "center", gap: 28 },
+  roundButton: { width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: "#2A2A2A" },
+  roundButtonSpacer: { width: 48 },
+  playButton: { width: 76, height: 76, borderRadius: 38, alignItems: "center", justifyContent: "center", backgroundColor: EDITOR_ACCENT },
+  message: { paddingHorizontal: 12, marginTop: 4 },
 });

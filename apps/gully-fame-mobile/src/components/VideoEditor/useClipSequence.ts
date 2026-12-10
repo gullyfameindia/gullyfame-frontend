@@ -30,11 +30,16 @@ const TICK = 0.1;
  * Video clips play between their trim points; photo clips are held on screen for their
  * duration (the caller draws the image). At the end it stops and rewinds to the start.
  */
-export function useClipSequence(clips: Clip[]): ClipSequence {
+export function useClipSequence(clips: Clip[], volume = 1): ClipSequence {
   const player = useVideoPlayer(null, (p) => {
     p.loop = false;
     p.timeUpdateEventInterval = TICK;
+    p.volume = volume;
   });
+  // The clips' own sound (0..1).
+  useEffect(() => {
+    player.volume = volume;
+  }, [player, volume]);
   const [index, setIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [localTime, setLocalTime] = useState(0);

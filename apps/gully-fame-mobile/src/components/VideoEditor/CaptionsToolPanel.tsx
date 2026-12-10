@@ -1,16 +1,18 @@
 import { useState } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  TextInput,
-  Alert,
-  ActivityIndicator,
-} from "react-native";
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, Alert, ActivityIndicator } from "react-native";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { autoCaption } from "@/api/services/captionsService";
+import PanelSheet, { panel } from "./PanelSheet";
+import { EDITOR_ACCENT } from "./editorTheme";
+import {
+  CAPTION_BOX,
+  DEFAULT_CAPTION_STYLE,
+  NO_BOX,
+  linesFromTranscript,
+  nextCaptionSlot,
+  nudgeCaption,
+  type CaptionStyle,
+} from "./captionHelpers";
 
 export interface Caption {
   id: string;
@@ -34,30 +36,27 @@ interface CaptionsToolPanelProps {
   initialCaptions?: Caption[];
 }
 
-const PRESET_COLORS = [
-  "#FFFFFF", // White
-  "#000000", // Black
-  "#EC9A15", // Brand Orange
-  "#FFFF00", // Yellow
-  "#FF3B30", // Red
-  "#34C759", // Green
-  "#007AFF", // Blue
-  "#FF2D55", // Pink
+const COLORS = ["#FFFFFF", "#000000", EDITOR_ACCENT, "#FFFF00", "#FF3B30", "#34C759", "#007AFF", "#FF2D55"];
+const SIZES = [
+  { label: "S", value: 16 },
+  { label: "M", value: 20 },
+  { label: "L", value: 24 },
+  { label: "XL", value: 28 },
 ];
+const POSITIONS = [
+  { id: "top", label: "Top" },
+  { id: "center", label: "Middle" },
+  { id: "bottom", label: "Bottom" },
+] as const;
 
-const FONT_SIZES = [
-  { label: "Small", value: 16 },
-  { label: "Medium", value: 20 },
-  { label: "Large", value: 24 },
-  { label: "X-Large", value: 28 },
-];
-
-const ANIMATIONS = [
-  { id: "none", label: "None", icon: "ban" },
-  { id: "fade", label: "Fade", icon: "contrast" },
-  { id: "slide", label: "Slide", icon: "arrow-forward" },
-  { id: "typewriter", label: "Type", icon: "text" },
-];
+const styleOf = (c: Caption): CaptionStyle => ({
+  fontSize: c.fontSize,
+  fontFamily: c.fontFamily,
+  color: c.color,
+  backgroundColor: c.backgroundColor,
+  position: c.position,
+  animation: c.animation,
+});
 
 export default function CaptionsToolPanel({
   onClose,
@@ -67,734 +66,289 @@ export default function CaptionsToolPanel({
   initialCaptions,
 }: CaptionsToolPanelProps) {
   const [captions, setCaptions] = useState<Caption[]>(initialCaptions ?? []);
-  const [isGenerating, setIsGenerating] = useState(false);
-  const [selectedCaptionId, setSelectedCaptionId] = useState<string | null>(null);
-  const [editingText, setEditingText] = useState("");
+  // One look for every line; reopening the panel starts from the saved captions' look.
+  const [style, setStyle] = useState<CaptionStyle>(() => (initialCaptions?.[0] ? styleOf(initialCaptions[0]) : DEFAULT_CAPTION_STYLE));
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [generating, setGenerating] = useState(false);
+  const [message, setMessage] = useState<{ text: string; error?: boolean } | null>(null);
+  const [dirty, setDirty] = useState(false);
 
-  // Global caption styles
-  const [fontSize, setFontSize] = useState(20);
-  const [fontFamily] = useState("System");
-  const [color, setColor] = useState("#FFFFFF");
-  const [backgroundColor] = useState("rgba(0,0,0,0.7)");
-  const [position, setPosition] = useState<"top" | "center" | "bottom">("bottom");
-  const [animation, setAnimation] = useState<"none" | "fade" | "slide" | "typewriter">("fade");
+  const change = (next: Caption[]) => {
+    setCaptions(next);
+    setDirty(true);
+  };
+  const updateStyle = (patch: Partial<CaptionStyle>) => {
+    const next = { ...style, ...patch };
+    setStyle(next);
+    change(captions.map((c) => ({ ...c, ...next })));
+  };
 
-  // Generate captions from the video's speech (POST /reels/auto-caption).
-  const generateCaptions = async () => {
+  const generate = async () => {
     if (!videoUri) {
-      Alert.alert("No video", "Add a video clip first.");
+      setMessage({ text: "Add a video clip first.", error: true });
       return;
     }
+    setMessage(null);
+    setGenerating(true);
     try {
-      setIsGenerating(true);
       const result = await autoCaption("", videoUri);
       if (!result.success || !result.data) {
-        Alert.alert("Couldn't generate captions", result.message || "Please try again.");
+        setMessage({ text: result.message || "Couldn't make captions. Please try again.", error: true });
         return;
       }
-      const style = { fontSize, fontFamily, color, backgroundColor, position, animation };
-      const stamp = Date.now();
-      let generated: Caption[];
-
-      const segments = (result.data.segments ?? []).filter((seg) => seg.text?.trim() && seg.end > seg.start);
-      if (segments.length > 0) {
-        // Real timings from the server.
-        generated = segments.map((seg, index) => ({
-          id: `caption-${stamp}-${index}`,
-          text: seg.text.trim(),
-          startTime: Math.max(0, seg.start),
-          endTime: Math.min(videoDuration || seg.end, seg.end),
-          ...style,
-        }));
-      } else {
-        // Plain text only: short lines spread over the video in proportion to their word count.
-        const words = (result.data.caption || "").split(/\s+/).filter(Boolean);
-        if (words.length === 0) {
-          Alert.alert("No speech found", "We couldn't hear any speech in this video. You can add captions manually.");
-          return;
-        }
-        const lines: string[] = [];
-        for (let i = 0; i < words.length; i += 6) lines.push(words.slice(i, i + 6).join(" "));
-        const total = Math.max(videoDuration, 1);
-        const perWord = total / words.length;
-        let t = 0;
-        generated = lines.map((text, index) => {
-          const length = text.split(" ").length * perWord;
-          const caption = { id: `caption-${stamp}-${index}`, text, startTime: t, endTime: Math.min(total, t + length), ...style };
-          t += length;
-          return caption;
-        });
+      const lines = linesFromTranscript(result.data, videoDuration, Date.now());
+      if (lines.length === 0) {
+        setMessage({ text: "We couldn't hear any speech. You can type captions instead.", error: true });
+        return;
       }
-      setCaptions(generated);
-      Alert.alert("Captions added", `Generated ${generated.length} caption line(s). Tap a line to edit it.`);
+      change(lines.map((l) => ({ ...l, ...style })));
+      setSelectedId(null);
+      setMessage({ text: `${lines.length} line${lines.length === 1 ? "" : "s"} added. Tap a line to fix the words or timing.` });
     } catch {
-      Alert.alert("Couldn't generate captions", "Please check your internet connection and try again.");
+      setMessage({ text: "Couldn't reach the server. Check your internet and try again.", error: true });
     } finally {
-      setIsGenerating(false);
+      setGenerating(false);
     }
   };
 
-  // Add manual caption
-  const addManualCaption = () => {
-    const newCaption: Caption = {
-      id: `caption-${Date.now()}`,
-      text: "New caption",
-      startTime: 0,
-      endTime: 2,
-      fontSize,
-      fontFamily,
-      color,
-      backgroundColor,
-      position,
-      animation,
-    };
-    setCaptions([...captions, newCaption]);
-    setSelectedCaptionId(newCaption.id);
-    setEditingText(newCaption.text);
+  const addTyped = () => {
+    const caption: Caption = { id: `caption-${Date.now()}`, text: "", ...nextCaptionSlot(captions, videoDuration), ...style };
+    change([...captions, caption]);
+    setSelectedId(caption.id);
+    setMessage(null);
   };
 
-  // Update caption text
-  const updateCaptionText = (captionId: string, newText: string) => {
-    setCaptions(
-      captions.map((cap) =>
-        cap.id === captionId ? { ...cap, text: newText } : cap
-      )
-    );
+  const update = (id: string, fn: (c: Caption) => Caption) => change(captions.map((c) => (c.id === id ? fn(c) : c)));
+  const remove = (id: string) => {
+    change(captions.filter((c) => c.id !== id));
+    if (selectedId === id) setSelectedId(null);
   };
 
-  // Update caption timing
-  const updateCaptionTiming = (
-    captionId: string,
-    field: "startTime" | "endTime",
-    delta: number
-  ) => {
-    setCaptions(
-      captions.map((cap) => {
-        if (cap.id !== captionId) return cap;
-
-        if (field === "startTime") {
-          const newStart = Math.max(0, cap.startTime + delta);
-          return { ...cap, startTime: Math.min(newStart, cap.endTime - 0.5) };
-        } else {
-          const newEnd = Math.min(videoDuration, cap.endTime + delta);
-          return { ...cap, endTime: Math.max(newEnd, cap.startTime + 0.5) };
-        }
-      })
-    );
-  };
-
-  // Delete caption
-  const deleteCaption = (captionId: string) => {
-    setCaptions(captions.filter((cap) => cap.id !== captionId));
-    if (selectedCaptionId === captionId) {
-      setSelectedCaptionId(null);
-      setEditingText("");
-    }
-  };
-
-  // Apply global styles to all captions
-  const applyStylesToAll = () => {
-    setCaptions(
-      captions.map((cap) => ({
-        ...cap,
-        fontSize,
-        fontFamily,
-        color,
-        backgroundColor,
-        position,
-        animation,
-      }))
-    );
-    Alert.alert("Success", "Styles applied to all captions");
-  };
-
-  // Apply captions
-  const handleApplyCaptions = () => {
-    if (captions.length === 0) {
-      Alert.alert("Error", "Please generate or add captions first");
-      return;
-    }
-    onCaptionsGenerated(captions);
+  const save = () => {
+    onCaptionsGenerated(captions.filter((c) => c.text.trim()).map((c) => ({ ...c, text: c.text.trim() })));
     onClose();
   };
+  const close = () => {
+    if (!dirty) return onClose();
+    Alert.alert("Save your captions?", "You changed the captions.", [
+      { text: "Discard", style: "destructive", onPress: onClose },
+      { text: "Save", onPress: save },
+    ]);
+  };
 
-  const selectedCaption = captions.find((cap) => cap.id === selectedCaptionId);
+  const hasLines = captions.length > 0;
 
   return (
-    <View style={styles.container}>
-      {/* Header */}
-      <View style={styles.header}>
-        <Text style={styles.title}>CAPTIONS</Text>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" hitSlop={10} onPress={onClose}>
-          <Ionicons name="close" size={24} color="#fff" />
-        </TouchableOpacity>
-      </View>
-
-      <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
-        {/* Generate Section */}
-        {captions.length === 0 && (
-          <View style={styles.section}>
-            <View style={styles.emptyState}>
-              <MaterialCommunityIcons
-                name="closed-caption"
-                size={48}
-                color="#666"
-              />
-              <Text style={styles.emptyText}>No captions yet</Text>
-              <Text style={styles.emptySubtext}>
-                Auto-generate from audio or add manually
-              </Text>
-            </View>
-
-            <TouchableOpacity
-              style={styles.generateButton}
-              onPress={generateCaptions}
-              disabled={isGenerating}
-            >
-              {isGenerating ? (
-                <>
-                  <ActivityIndicator size="small" color="#000" />
-                  <Text style={styles.generateButtonText}>Generating...</Text>
-                </>
-              ) : (
-                <>
-                  <Ionicons name="sparkles" size={20} color="#000" />
-                  <Text style={styles.generateButtonText}>
-                    Auto-Generate Captions
-                  </Text>
-                </>
-              )}
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={styles.manualButton}
-              onPress={addManualCaption}
-            >
-              <Ionicons name="add-circle" size={20} color="#fff" />
-              <Text style={styles.manualButtonText}>Add Manual Caption</Text>
-            </TouchableOpacity>
+    <PanelSheet
+      title="Captions"
+      subtitle={hasLines ? `${captions.length} line${captions.length === 1 ? "" : "s"}. Tap one to edit.` : "Turn speech into text, or type your own."}
+      onClose={close}
+      height="72%"
+      headerAction={dirty ? { label: "Save", onPress: save } : undefined}
+      padded={false}
+    >
+      <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        {!hasLines && (
+          <View style={styles.empty}>
+            <MaterialCommunityIcons name="closed-caption-outline" size={44} color="#7C8283" />
+            <Text style={styles.emptyText}>No captions yet</Text>
           </View>
         )}
 
-        {/* Captions List */}
-        {captions.length > 0 && (
-          <>
-            <View style={styles.section}>
-              <View style={styles.sectionHeader}>
-                <Text style={styles.sectionLabel}>
-                  Captions ({captions.length})
+        <View style={styles.actions}>
+          <TouchableOpacity
+            style={[panel.primaryButton, styles.flex, generating && panel.disabled]}
+            onPress={generate}
+            disabled={generating}
+            accessibilityRole="button"
+          >
+            {generating ? <ActivityIndicator size="small" color="#000" /> : <Ionicons name="sparkles" size={18} color="#000" />}
+            <Text style={panel.primaryButtonText}>{generating ? "Listening…" : hasLines ? "Redo from speech" : "From speech"}</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={[panel.secondaryButton, styles.flex]} onPress={addTyped} accessibilityRole="button">
+            <Ionicons name="add" size={18} color="#fff" />
+            <Text style={panel.secondaryButtonText}>Type a line</Text>
+          </TouchableOpacity>
+        </View>
+        {message && <Text style={[message.error ? panel.errorText : panel.hint, styles.message]}>{message.text}</Text>}
+
+        {captions.map((c) => {
+          const open = c.id === selectedId;
+          return (
+            <View key={c.id} style={[panel.card, styles.line, open && styles.lineOpen]}>
+              <TouchableOpacity
+                style={styles.lineHeader}
+                onPress={() => setSelectedId(open ? null : c.id)}
+                accessibilityRole="button"
+                accessibilityState={{ expanded: open }}
+              >
+                <Text style={styles.time}>
+                  {c.startTime.toFixed(1)}s – {c.endTime.toFixed(1)}s
                 </Text>
-                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Add caption"
-                  style={styles.addButton}
-                  onPress={addManualCaption}
-                >
-                  <Ionicons name="add" size={20} color="#EC9A15" />
+                {!open && (
+                  <Text style={[styles.lineText, !c.text.trim() && styles.placeholder]} numberOfLines={1}>
+                    {c.text.trim() || "Empty line"}
+                  </Text>
+                )}
+                {open && <View style={styles.flex} />}
+                <TouchableOpacity onPress={() => remove(c.id)} hitSlop={8} accessibilityRole="button" accessibilityLabel="Delete line">
+                  <Ionicons name="trash-outline" size={18} color="#FF6B6B" />
                 </TouchableOpacity>
-              </View>
-
-              {captions.map((caption) => (
-                <TouchableOpacity
-                  key={caption.id}
-                  style={[
-                    styles.captionItem,
-                    selectedCaptionId === caption.id && styles.captionItemSelected,
-                  ]}
-                  onPress={() => {
-                    setSelectedCaptionId(caption.id);
-                    setEditingText(caption.text);
-                  }}
-                >
-                  <View style={styles.captionContent}>
-                    <Text style={styles.captionText} numberOfLines={2}>
-                      {caption.text}
-                    </Text>
-                    <Text style={styles.captionTime}>
-                      {caption.startTime.toFixed(1)}s - {caption.endTime.toFixed(1)}s
-                    </Text>
+              </TouchableOpacity>
+              {open && (
+                <>
+                  <TextInput
+                    style={styles.input}
+                    value={c.text}
+                    onChangeText={(text) => update(c.id, (x) => ({ ...x, text }))}
+                    placeholder="What's said here"
+                    placeholderTextColor="#7C8283"
+                    multiline
+                    autoFocus={!c.text}
+                  />
+                  <View style={styles.timing}>
+                    {(["startTime", "endTime"] as const).map((field) => (
+                      <View key={field} style={styles.stepper}>
+                        <Text style={styles.stepLabel}>{field === "startTime" ? "Start" : "End"}</Text>
+                        <TouchableOpacity
+                          style={styles.stepButton}
+                          onPress={() => update(c.id, (x) => nudgeCaption(x, field, -0.1, videoDuration))}
+                          accessibilityRole="button"
+                          accessibilityLabel={`${field === "startTime" ? "Start" : "End"} earlier`}
+                        >
+                          <Ionicons name="remove" size={16} color="#fff" />
+                        </TouchableOpacity>
+                        <Text style={styles.stepValue}>{c[field].toFixed(1)}s</Text>
+                        <TouchableOpacity
+                          style={styles.stepButton}
+                          onPress={() => update(c.id, (x) => nudgeCaption(x, field, 0.1, videoDuration))}
+                          accessibilityRole="button"
+                          accessibilityLabel={`${field === "startTime" ? "Start" : "End"} later`}
+                        >
+                          <Ionicons name="add" size={16} color="#fff" />
+                        </TouchableOpacity>
+                      </View>
+                    ))}
                   </View>
-                  <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete caption"
-                    style={styles.deleteButton}
-                    onPress={() => deleteCaption(caption.id)}
-                  >
-                    <Ionicons name="trash-outline" size={20} color="#ff3b30" />
-                  </TouchableOpacity>
-                </TouchableOpacity>
-              ))}
+                </>
+              )}
             </View>
+          );
+        })}
 
-            {/* Edit Caption */}
-            {selectedCaption && (
-              <View style={styles.section}>
-                <Text style={styles.sectionLabel}>Edit Caption</Text>
-
-                <TextInput
-                  style={styles.textInput}
-                  value={editingText}
-                  onChangeText={setEditingText}
-                  onBlur={() => updateCaptionText(selectedCaption.id, editingText)}
-                  placeholder="Caption text"
-                  placeholderTextColor="#999"
-                  multiline
-                />
-
-                <View style={styles.timingRow}>
-                  <View style={styles.timingControl}>
-                    <Text style={styles.timingLabel}>Start</Text>
-                    <View style={styles.timingButtons}>
-                      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Start earlier"
-                        onPress={() =>
-                          updateCaptionTiming(selectedCaption.id, "startTime", -0.1)
-                        }
-                      >
-                        <Ionicons name="remove-circle" size={24} color="#888" />
-                      </TouchableOpacity>
-                      <Text style={styles.timingValue}>
-                        {selectedCaption.startTime.toFixed(1)}s
-                      </Text>
-                      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Start later"
-                        onPress={() =>
-                          updateCaptionTiming(selectedCaption.id, "startTime", 0.1)
-                        }
-                      >
-                        <Ionicons name="add-circle" size={24} color="#888" />
-                      </TouchableOpacity>
-                    </View>
-                  </View>
-
-                  <View style={styles.timingControl}>
-                    <Text style={styles.timingLabel}>End</Text>
-                    <View style={styles.timingButtons}>
-                      <TouchableOpacity accessibilityRole="button" accessibilityLabel="End earlier"
-                        onPress={() =>
-                          updateCaptionTiming(selectedCaption.id, "endTime", -0.1)
-                        }
-                      >
-                        <Ionicons name="remove-circle" size={24} color="#888" />
-                      </TouchableOpacity>
-                      <Text style={styles.timingValue}>
-                        {selectedCaption.endTime.toFixed(1)}s
-                      </Text>
-                      <TouchableOpacity accessibilityRole="button" accessibilityLabel="End later"
-                        onPress={() =>
-                          updateCaptionTiming(selectedCaption.id, "endTime", 0.1)
-                        }
-                      >
-                        <Ionicons name="add-circle" size={24} color="#888" />
-                      </TouchableOpacity>
-                    </View>
-                  </View>
-                </View>
-              </View>
-            )}
-
-            {/* Global Styles */}
-            <View style={styles.section}>
-              <View style={styles.sectionHeader}>
-                <Text style={styles.sectionLabel}>Caption Styles</Text>
-                <TouchableOpacity
-                  style={styles.applyAllButton}
-                  onPress={applyStylesToAll}
-                >
-                  <Text style={styles.applyAllText}>Apply to All</Text>
-                </TouchableOpacity>
-              </View>
-
-              {/* Font Size */}
-              <View style={styles.styleRow}>
-                <Text style={styles.styleLabel}>Size</Text>
-                <View style={styles.sizeButtons}>
-                  {FONT_SIZES.map((size) => (
-                    <TouchableOpacity
-                      key={size.value}
-                      style={[
-                        styles.sizeButton,
-                        fontSize === size.value && styles.sizeButtonActive,
-                      ]}
-                      onPress={() => setFontSize(size.value)}
-                    >
-                      <Text
-                        style={[
-                          styles.sizeButtonText,
-                          fontSize === size.value && styles.sizeButtonTextActive,
-                        ]}
-                      >
-                        {size.label}
-                      </Text>
-                    </TouchableOpacity>
-                  ))}
-                </View>
-              </View>
-
-              {/* Text Color */}
-              <View style={styles.styleRow}>
-                <Text style={styles.styleLabel}>Color</Text>
-                <View style={styles.colorGrid}>
-                  {PRESET_COLORS.map((presetColor) => (
-                    <TouchableOpacity
-                      key={presetColor}
-                      style={[
-                        styles.colorSwatch,
-                        { backgroundColor: presetColor },
-                        color === presetColor && styles.colorSwatchActive,
-                      ]}
-                      onPress={() => setColor(presetColor)}
-                    />
-                  ))}
-                </View>
-              </View>
-
-              {/* Position */}
-              <View style={styles.styleRow}>
-                <Text style={styles.styleLabel}>Position</Text>
-                <View style={styles.positionButtons}>
-                  {(["top", "center", "bottom"] as const).map((pos) => (
-                    <TouchableOpacity
-                      key={pos}
-                      style={[
-                        styles.positionButton,
-                        position === pos && styles.positionButtonActive,
-                      ]}
-                      onPress={() => setPosition(pos)}
-                    >
-                      <Text
-                        style={[
-                          styles.positionButtonText,
-                          position === pos && styles.positionButtonTextActive,
-                        ]}
-                      >
-                        {pos.charAt(0).toUpperCase() + pos.slice(1)}
-                      </Text>
-                    </TouchableOpacity>
-                  ))}
-                </View>
-              </View>
-
-              {/* Animation */}
-              <View style={styles.styleRow}>
-                <Text style={styles.styleLabel}>Animation</Text>
-                <View style={styles.animationButtons}>
-                  {ANIMATIONS.map((anim) => (
-                    <TouchableOpacity
-                      key={anim.id}
-                      style={[
-                        styles.animationButton,
-                        animation === anim.id && styles.animationButtonActive,
-                      ]}
-                      onPress={() => setAnimation(anim.id as any)}
-                    >
-                      <Ionicons
-                        name={anim.icon as any}
-                        size={16}
-                        color={animation === anim.id ? "#000" : "#fff"}
-                      />
-                      <Text
-                        style={[
-                          styles.animationButtonText,
-                          animation === anim.id && styles.animationButtonTextActive,
-                        ]}
-                      >
-                        {anim.label}
-                      </Text>
-                    </TouchableOpacity>
-                  ))}
-                </View>
-              </View>
+        {hasLines && (
+          <>
+            <Text style={[panel.sectionLabel, styles.section]}>Look (all lines)</Text>
+            <View style={styles.row}>
+              {SIZES.map((sz) => {
+                const on = sz.value === style.fontSize;
+                return (
+                  <TouchableOpacity
+                    key={sz.value}
+                    style={[panel.chip, styles.sizeChip, on && panel.chipOn]}
+                    onPress={() => updateStyle({ fontSize: sz.value })}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Text size ${sz.label}`}
+                    accessibilityState={{ selected: on }}
+                  >
+                    <Text style={[panel.chipText, on && panel.chipTextOn]}>{sz.label}</Text>
+                  </TouchableOpacity>
+                );
+              })}
+              <View style={styles.flex} />
+              {[
+                { label: "Box", value: CAPTION_BOX },
+                { label: "None", value: NO_BOX },
+              ].map((b) => {
+                const on = (style.backgroundColor === NO_BOX) === (b.value === NO_BOX);
+                return (
+                  <TouchableOpacity
+                    key={b.label}
+                    style={[panel.chip, on && panel.chipOn]}
+                    onPress={() => updateStyle({ backgroundColor: b.value })}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Background ${b.label}`}
+                    accessibilityState={{ selected: on }}
+                  >
+                    <Text style={[panel.chipText, on && panel.chipTextOn]}>{b.label}</Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+            <View style={[styles.row, styles.rowGap]}>
+              {COLORS.map((col) => {
+                const on = col === style.color;
+                return (
+                  <TouchableOpacity
+                    key={col}
+                    style={[styles.swatch, { backgroundColor: col }, on && styles.swatchOn]}
+                    onPress={() => updateStyle({ color: col })}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Text colour ${col}`}
+                    accessibilityState={{ selected: on }}
+                  />
+                );
+              })}
+            </View>
+            <View style={[styles.row, styles.rowGap]}>
+              {POSITIONS.map((pos) => {
+                const on = pos.id === style.position;
+                return (
+                  <TouchableOpacity
+                    key={pos.id}
+                    style={[panel.chip, styles.flex, on && panel.chipOn]}
+                    onPress={() => updateStyle({ position: pos.id })}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: on }}
+                  >
+                    <Text style={[panel.chipText, on && panel.chipTextOn]}>{pos.label}</Text>
+                  </TouchableOpacity>
+                );
+              })}
             </View>
           </>
         )}
       </ScrollView>
-
-      {/* Apply Button */}
-      {captions.length > 0 && (
-        <View style={styles.footer}>
-          <TouchableOpacity
-            style={styles.applyButton}
-            onPress={handleApplyCaptions}
-          >
-            <Text style={styles.applyButtonText}>Apply Captions</Text>
-          </TouchableOpacity>
-        </View>
-      )}
-    </View>
+    </PanelSheet>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    position: "absolute",
-    bottom: 0,
-    left: 0,
-    right: 0,
-    height: "75%",
-    backgroundColor: "#1a1a1a",
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-    paddingTop: 20,
-  },
-  header: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingHorizontal: 20,
-    marginBottom: 16,
-  },
-  title: {
-    color: "#fff",
-    fontSize: 18,
-    fontWeight: "600",
-  },
-  content: {
-    flex: 1,
-    paddingHorizontal: 20,
-  },
-  section: {
-    marginBottom: 24,
-  },
-  sectionHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 12,
-  },
-  sectionLabel: {
-    color: "#888",
-    fontSize: 12,
-    fontWeight: "600",
-    textTransform: "uppercase",
-  },
-  emptyState: {
-    alignItems: "center",
-    paddingVertical: 32,
-  },
-  emptyText: {
-    color: "#fff",
-    fontSize: 18,
-    fontWeight: "600",
-    marginTop: 12,
-  },
-  emptySubtext: {
-    color: "#888",
-    fontSize: 14,
-    marginTop: 8,
-    textAlign: "center",
-  },
-  generateButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "#EC9A15",
-    borderRadius: 12,
-    paddingVertical: 16,
-    gap: 8,
-    marginBottom: 12,
-  },
-  generateButtonText: {
-    color: "#000",
-    fontSize: 16,
-    fontWeight: "600",
-  },
-  manualButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "#2a2a2a",
-    borderRadius: 12,
-    paddingVertical: 16,
-    gap: 8,
-  },
-  manualButtonText: {
-    color: "#fff",
-    fontSize: 16,
-    fontWeight: "600",
-  },
-  addButton: {
-    padding: 4,
-  },
-  captionItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "#2a2a2a",
-    borderRadius: 10,
-    padding: 12,
-    marginBottom: 8,
-    borderWidth: 2,
-    borderColor: "transparent",
-  },
-  captionItemSelected: {
-    borderColor: "#EC9A15",
-  },
-  captionContent: {
-    flex: 1,
-    marginRight: 12,
-  },
-  captionText: {
-    color: "#fff",
-    fontSize: 14,
-    marginBottom: 4,
-  },
-  captionTime: {
-    color: "#888",
-    fontSize: 12,
-  },
-  deleteButton: {
-    padding: 4,
-  },
-  textInput: {
-    backgroundColor: "#2a2a2a",
-    borderRadius: 10,
-    padding: 12,
+  body: { paddingHorizontal: 16, paddingBottom: 12, gap: 8 },
+  empty: { alignItems: "center", gap: 6, paddingVertical: 18 },
+  emptyText: { color: "#8A8F90", fontSize: 14, fontFamily: "Inter_500Medium" },
+  actions: { flexDirection: "row", gap: 10 },
+  flex: { flex: 1 },
+  message: { marginTop: 0 },
+  line: { paddingVertical: 10 },
+  lineOpen: { borderColor: "rgba(236,154,21,0.45)" },
+  lineHeader: { flexDirection: "row", alignItems: "center", gap: 10 },
+  time: { color: EDITOR_ACCENT, fontSize: 12, fontFamily: "Inter_600SemiBold", fontVariant: ["tabular-nums"] },
+  lineText: { flex: 1, color: "#fff", fontSize: 14, fontFamily: "Inter_500Medium" },
+  placeholder: { color: "#7C8283", fontStyle: "italic" },
+  input: {
+    marginTop: 10,
+    minHeight: 44,
     color: "#fff",
     fontSize: 15,
-    minHeight: 60,
-    textAlignVertical: "top",
-    marginBottom: 12,
-  },
-  timingRow: {
-    flexDirection: "row",
-    gap: 16,
-  },
-  timingControl: {
-    flex: 1,
-  },
-  timingLabel: {
-    color: "#888",
-    fontSize: 12,
-    fontWeight: "600",
-    marginBottom: 8,
-  },
-  timingButtons: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    backgroundColor: "#2a2a2a",
+    fontFamily: "Inter_500Medium",
+    backgroundColor: "#1A1A1A",
     borderRadius: 10,
-    paddingHorizontal: 8,
-    paddingVertical: 8,
-  },
-  timingValue: {
-    color: "#fff",
-    fontSize: 14,
-    fontWeight: "600",
-  },
-  applyAllButton: {
-    backgroundColor: "#EC9A15",
+    borderWidth: 1,
+    borderColor: "#3A3A3A",
     paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 6,
-  },
-  applyAllText: {
-    color: "#000",
-    fontSize: 12,
-    fontWeight: "600",
-  },
-  styleRow: {
-    marginBottom: 16,
-  },
-  styleLabel: {
-    color: "#fff",
-    fontSize: 14,
-    fontWeight: "600",
-    marginBottom: 8,
-  },
-  sizeButtons: {
-    flexDirection: "row",
-    gap: 8,
-  },
-  sizeButton: {
-    flex: 1,
-    backgroundColor: "#2a2a2a",
-    borderRadius: 8,
     paddingVertical: 10,
-    alignItems: "center",
+    textAlignVertical: "top",
   },
-  sizeButtonActive: {
-    backgroundColor: "#EC9A15",
-  },
-  sizeButtonText: {
-    color: "#fff",
-    fontSize: 13,
-    fontWeight: "600",
-  },
-  sizeButtonTextActive: {
-    color: "#000",
-  },
-  colorGrid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 12,
-  },
-  colorSwatch: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    borderWidth: 3,
-    borderColor: "transparent",
-  },
-  colorSwatchActive: {
-    borderColor: "#EC9A15",
-  },
-  positionButtons: {
-    flexDirection: "row",
-    gap: 8,
-  },
-  positionButton: {
-    flex: 1,
-    backgroundColor: "#2a2a2a",
-    borderRadius: 8,
-    paddingVertical: 10,
-    alignItems: "center",
-  },
-  positionButtonActive: {
-    backgroundColor: "#EC9A15",
-  },
-  positionButtonText: {
-    color: "#fff",
-    fontSize: 13,
-    fontWeight: "600",
-  },
-  positionButtonTextActive: {
-    color: "#000",
-  },
-  animationButtons: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 8,
-  },
-  animationButton: {
-    backgroundColor: "#2a2a2a",
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-  },
-  animationButtonActive: {
-    backgroundColor: "#EC9A15",
-  },
-  animationButtonText: {
-    color: "#fff",
-    fontSize: 12,
-    fontWeight: "600",
-  },
-  animationButtonTextActive: {
-    color: "#000",
-  },
-  footer: {
-    paddingHorizontal: 20,
-    paddingVertical: 16,
-    borderTopWidth: 1,
-    borderTopColor: "#2a2a2a",
-  },
-  applyButton: {
-    backgroundColor: "#EC9A15",
-    borderRadius: 12,
-    paddingVertical: 16,
-    alignItems: "center",
-  },
-  applyButtonText: {
-    color: "#000",
-    fontSize: 16,
-    fontWeight: "600",
-  },
+  timing: { flexDirection: "row", gap: 10, marginTop: 10 },
+  stepper: { flex: 1, flexDirection: "row", alignItems: "center", gap: 6 },
+  stepLabel: { color: "#8A8F90", fontSize: 12, fontFamily: "Inter_500Medium", width: 34 },
+  stepButton: { width: 30, height: 30, borderRadius: 15, alignItems: "center", justifyContent: "center", backgroundColor: "#2E2E2E" },
+  stepValue: { flex: 1, color: "#fff", fontSize: 13, fontFamily: "Inter_600SemiBold", textAlign: "center", fontVariant: ["tabular-nums"] },
+  section: { marginTop: 10, marginBottom: 0 },
+  row: { flexDirection: "row", alignItems: "center", gap: 8 },
+  rowGap: { marginTop: 4 },
+  sizeChip: { minWidth: 40, paddingHorizontal: 10 },
+  swatch: { width: 30, height: 30, borderRadius: 15, borderWidth: 2, borderColor: "#3A3A3A" },
+  swatchOn: { borderColor: "#fff", transform: [{ scale: 1.1 }] },
 });

@@ -72,11 +72,11 @@ const CaptureControls: React.FC<CaptureControlsProps> = ({
           <View style={[styles.side, styles.sideRight]}>
             {showClipActions && (
               <>
-                <TouchableOpacity style={styles.roundBtn} onPress={onDeleteLast} accessibilityLabel="Delete last clip">
+                <TouchableOpacity style={styles.roundBtn} onPress={onDeleteLast} accessibilityRole="button" accessibilityLabel="Delete last clip">
                   <Ionicons name="backspace-outline" size={22} color="#fff" />
                 </TouchableOpacity>
-                <TouchableOpacity style={[styles.roundBtn, styles.nextBtn]} onPress={onNext} accessibilityLabel="Next">
-                  <MaterialCommunityIcons name="check" size={26} color="#000" />
+                <TouchableOpacity style={styles.nextBtn} onPress={onNext} accessibilityRole="button" accessibilityLabel="Next">
+                  <Text style={styles.nextText}>Next</Text>
                 </TouchableOpacity>
               </>
             )}
@@ -93,7 +93,7 @@ const styles = StyleSheet.create({
   modeTextActive: { color: "#fff" },
   invisible: { opacity: 0 },
   row: { flexDirection: "row", alignItems: "center", justifyContent: "center" },
-  side: { flex: 1, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 14 },
+  side: { flex: 1, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 10 },
   sideRight: { justifyContent: "center" },
   sideBtn: { alignItems: "center" },
   lensIcon: {
@@ -105,16 +105,17 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  sideLabel: { color: "#fff", fontSize: 13, marginTop: 6, ...iconShadow },
+  sideLabel: { color: "#fff", fontSize: 11, fontFamily: "Inter_500Medium", marginTop: 4, ...iconShadow },
   roundBtn: {
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: "rgba(0,0,0,0.45)",
+    backgroundColor: "rgba(0,0,0,0.4)",
     alignItems: "center",
     justifyContent: "center",
   },
-  nextBtn: { backgroundColor: CAPTURE_ORANGE },
+  nextBtn: { height: 40, paddingHorizontal: 18, borderRadius: 20, backgroundColor: CAPTURE_ORANGE, alignItems: "center", justifyContent: "center" },
+  nextText: { color: "#000", fontSize: 14, fontFamily: "Inter_700Bold" },
 });
 
 export default CaptureControls;

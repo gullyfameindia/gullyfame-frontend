@@ -56,6 +56,13 @@ export const ONBOARDING_CATEGORY_STEP_ENABLED = false;
 // See DISABLED_FEATURES.md in the project root.
 export const ONBOARDING_FACE_SCAN_STEP_ENABLED = false;
 
+// KYC check before joining or entering a competition (validateKycBeforeCompetition in
+// src/utils/kycValidation.ts). Off for now: users join without the "KYC Verification Required" /
+// "Verify now" prompt. The KYC screens themselves (Settings > KYC Status) still work.
+// Turn on before paying out prize money, so winners are verified people.
+// See DISABLED_FEATURES.md in the project root.
+export const KYC_BEFORE_COMPETITION_ENABLED = false;
+
 // Step counter shown at the top of the onboarding screens (follows the two switches above).
 // Steps: verify identity, personal details, [category], profile photo, [face scan].
 export const ONBOARDING_TOTAL_STEPS =

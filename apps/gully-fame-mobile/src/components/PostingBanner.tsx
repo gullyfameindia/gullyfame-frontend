@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Modal, Pressable, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Alert, Modal, Pressable, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -32,6 +32,26 @@ const PostingBanner: React.FC = () => {
   const { phase, progress, stage, stages, error, toast } = posting;
   const stageLabel = POSTING_STAGES.find((s) => s.id === stage)?.label ?? "";
   const show = phase !== "idle";
+  const isDraft = posting.mode === "draft";
+  // Once publishing starts the server may already have the reel, so it can't be taken back.
+  const canCancel = phase === "running" && stage !== "publishing" && stage !== "done";
+
+  const confirmCancel = () =>
+    Alert.alert(
+      isDraft ? "Stop saving the draft?" : "Cancel upload?",
+      isDraft ? "The draft won't be saved." : "Your reel won't be posted.",
+      [
+        { text: isDraft ? "Keep saving" : "Keep uploading", style: "cancel" },
+        {
+          text: isDraft ? "Stop" : "Cancel upload",
+          style: "destructive",
+          onPress: () => {
+            setDetails(false);
+            void cancelPosting();
+          },
+        },
+      ]
+    );
 
   return (
     <>
@@ -45,8 +65,19 @@ const PostingBanner: React.FC = () => {
             {phase === "running" && (
               <>
                 <View style={styles.row}>
-                  <Text style={styles.title}>{`Posting... ${progress}%`}</Text>
-                  <Text style={styles.sub}>{stageLabel}</Text>
+                  <Text style={styles.title}>{`${isDraft ? "Saving draft" : "Posting"}… ${progress}%`}</Text>
+                  <Text style={[styles.sub, styles.flex]} numberOfLines={1}>{stageLabel}</Text>
+                  {canCancel && (
+                    <TouchableOpacity
+                      style={styles.cancelIcon}
+                      onPress={confirmCancel}
+                      hitSlop={10}
+                      accessibilityRole="button"
+                      accessibilityLabel={isDraft ? "Stop saving draft" : "Cancel upload"}
+                    >
+                      <Ionicons name="close" size={16} color="#fff" />
+                    </TouchableOpacity>
+                  )}
                 </View>
                 <View style={styles.track}>
                   <View style={[styles.fill, { width: `${progress}%` }]} />
@@ -107,6 +138,11 @@ const PostingBanner: React.FC = () => {
               );
             })}
             {phase === "failed" && error ? <Text style={styles.error}>{error}</Text> : null}
+            {canCancel && (
+              <TouchableOpacity style={[styles.cancelBtn, styles.cancelWide]} onPress={confirmCancel} accessibilityRole="button">
+                <Text style={styles.cancelText}>{isDraft ? "Stop saving" : "Cancel upload"}</Text>
+              </TouchableOpacity>
+            )}
             {phase === "failed" && (
               <View style={styles.sheetActions}>
                 <TouchableOpacity style={styles.retryBtn} onPress={() => { retryPosting(); setDetails(false); }}>
@@ -132,7 +168,9 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: 10 },
   flex: { flex: 1 },
   title: { color: "#fff", fontSize: 14, fontWeight: "700", flexShrink: 1 },
-  sub: { color: "rgba(255,255,255,0.7)", fontSize: 12, marginLeft: "auto" },
+  sub: { color: "rgba(255,255,255,0.7)", fontSize: 12, textAlign: "right" },
+  cancelIcon: { width: 26, height: 26, borderRadius: 13, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.15)" },
+  cancelWide: { flex: 0, marginTop: 14 },
   track: { height: 4, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.2)", marginTop: 8, overflow: "hidden" },
   fill: { height: "100%", backgroundColor: ACCENT },
   action: { color: "#fff", fontSize: 14, fontWeight: "800", textDecorationLine: "underline" },

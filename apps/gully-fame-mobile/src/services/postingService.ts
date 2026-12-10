@@ -189,6 +189,8 @@ export function retryPosting(): boolean {
 /** Abandons the post (the baked file stays in the cache). */
 export async function cancelPosting(): Promise<void> {
   cancelled = true;
+  // Hide the banner straight away; the running job stops at its next step and never publishes.
+  dispatch(postingCleared());
   await cancelActiveUpload();
   if (!running) {
     job = null;

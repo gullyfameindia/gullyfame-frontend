@@ -10,6 +10,7 @@ import { showToast } from "@/store/slices/postingSlice";
 import {
   addAudioTrack,
   addSticker,
+  effectiveOriginalVolume,
   isMusicTrack,
   resetEditor,
   setAdjust,
@@ -35,7 +36,8 @@ import { useTextEditing } from "../components/preview/useTextEditing";
 import FilterSheet from "../components/preview/FilterSheet";
 import { DEFAULT_FILTER_INTENSITY } from "../components/preview/filterPresets";
 import type { FrameSize } from "../utils/bakeOverlays";
-import { bakeEdits } from "../utils/bakeEdits";
+import { bakeEdits, type BakeEditsInput } from "../utils/bakeEdits";
+import { FALLBACK_MAX_HEIGHT, exportMaxHeight } from "../utils/videoQuality";
 import { PHOTO_DEFAULT_DURATION, readVideoDuration } from "../utils/clipImport";
 
 
@@ -67,6 +69,7 @@ const PostCapturePreviewScreen: React.FC = () => {
   const captions = useAppSelector((state) => state.editor.captions);
   const doodles = useAppSelector((state) => state.editor.doodles);
   const audioTracks = useAppSelector((state) => state.editor.audioTracks);
+  const chosenOriginalVolume = useAppSelector((state) => state.editor.originalVolume);
   const musicTrack = audioTracks.find(isMusicTrack) ?? null;
   const hasVoiceover = audioTracks.some((t) => !isMusicTrack(t));
   const adjustActive = !!adjust && Object.values(adjust).some((v) => Number(v) !== 0);
@@ -101,6 +104,8 @@ const PostCapturePreviewScreen: React.FC = () => {
             duration: type === "photo" ? PHOTO_DEFAULT_DURATION : Number(c.duration) || 0,
             type,
             source: c.source === "gallery" ? "gallery" : "camera",
+            ...(typeof c.resolution === "string" && { resolution: c.resolution }),
+            ...(Number(c.frameRate) > 0 && { frameRate: Number(c.frameRate) }),
           } as Clip;
         });
     } catch {
@@ -278,7 +283,9 @@ const PostCapturePreviewScreen: React.FC = () => {
     if (processing || clips.length === 0) return;
     try {
       setProcessing({ label: "Processing..." });
-      const result = await bakeEdits({
+      // The camera quality (720p by default, up to 4K).
+      const maxHeight = exportMaxHeight(clips);
+      const input: BakeEditsInput = {
         mediaType,
         clips,
         texts,
@@ -288,12 +295,25 @@ const PostCapturePreviewScreen: React.FC = () => {
         captions,
         doodles,
         audioTracks,
-        // A song picked on the camera was also picked up by the mic while recording; keep the
-        // voice audible but lower, so the clean music track carries the song.
-        originalVolume: audioTracks.some((t) => t.id.startsWith("audio-camera-")) ? 0.35 : 1,
+        originalVolume: effectiveOriginalVolume(chosenOriginalVolume, audioTracks),
         frame: frameSize,
+        maxHeight,
         onProgress: (progress) => setProcessing({ label: "Processing...", progress }),
-      });
+      };
+      let result;
+      try {
+        result = await bakeEdits(input);
+      } catch (error) {
+        // Some phones can't encode 2K/4K: make a 1080p video instead of failing.
+        if (maxHeight <= FALLBACK_MAX_HEIGHT) throw error;
+        setProcessing({ label: "Processing in 1080p..." });
+        result = await bakeEdits({
+          ...input,
+          maxHeight: FALLBACK_MAX_HEIGHT,
+          onProgress: (progress) => setProcessing({ label: "Processing in 1080p...", progress }),
+        });
+        dispatch(showToast({ message: "Your phone couldn't make a 4K/2K video, so it was made in 1080p." }));
+      }
       const duration = mediaType === "photo" ? PHOTO_DEFAULT_DURATION : result.duration;
 
       router.push({
@@ -310,7 +330,7 @@ const PostCapturePreviewScreen: React.FC = () => {
     } finally {
       setProcessing(null);
     }
-  }, [processing, clips, mediaType, passThroughParams, texts, filter, adjust, stickers, captions, doodles, audioTracks, frameSize, dispatch]);
+  }, [processing, clips, mediaType, passThroughParams, texts, filter, adjust, stickers, captions, doodles, audioTracks, chosenOriginalVolume, frameSize, dispatch]);
 
   if (clips.length === 0) {
     return (
@@ -508,7 +528,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: "rgba(26,26,26,0.7)",
+    backgroundColor: "rgba(0,0,0,0.4)",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -523,9 +543,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: 18,
-    backgroundColor: "rgba(26,26,26,0.8)",
-    borderWidth: 1,
-    borderColor: "rgba(236,154,21,0.5)",
+    backgroundColor: "rgba(0,0,0,0.45)",
   },
   musicChipText: { color: "#fff", fontSize: 13, fontFamily: "Inter_600SemiBold" },
   emptyText: { color: "#fff", fontSize: 16, textAlign: "center" },

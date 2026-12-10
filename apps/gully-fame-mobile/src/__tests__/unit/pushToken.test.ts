@@ -11,6 +11,8 @@ jest.mock("expo-notifications", () => ({
   getPermissionsAsync: () => mockGetPermissions(),
   requestPermissionsAsync: () => mockRequestPermissions(),
   getDevicePushTokenAsync: () => mockGetDeviceToken(),
+  setNotificationChannelAsync: jest.fn(async () => null),
+  AndroidImportance: { HIGH: 4 },
 }));
 
 const mockRegisterDeviceToken = jest.fn();

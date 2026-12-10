@@ -17,6 +17,14 @@ import { NO_ADJUST } from "@/types/editor.types";
 /** Music added from the editor's Audio tool or the caption screen (voiceover and sound FX use other id prefixes). */
 export const isMusicTrack = (track: AudioTrack) => track.id.startsWith("audio-");
 
+/**
+ * Volume of the clips' own sound in the export. The editor's "Video sound" slider wins.
+ * Otherwise, a song picked on the camera ("audio-camera-") was also picked up by the mic
+ * while recording, so the voice stays audible but lower and the clean music track carries the song.
+ */
+export const effectiveOriginalVolume = (chosen: number | null, tracks: AudioTrack[]) =>
+  chosen ?? (tracks.some((t) => t.id.startsWith("audio-camera-")) ? 0.35 : 1);
+
 const initialState: EditorState = {
   sessionKey: null,
   mediaType: "video",
@@ -31,6 +39,7 @@ const initialState: EditorState = {
   adjust: NO_ADJUST,
   frameAspect: null,
   filter: null,
+  originalVolume: null,
   currentTime: 0,
   isPlaying: false,
   selectedItemId: null,
@@ -78,6 +87,16 @@ const editorSlice = createSlice({
       if (clip) {
         Object.assign(clip, action.payload.updates);
       }
+    },
+    /** Moves a clip one place earlier (-1) or later (+1) in the sequence. */
+    moveClip: (state, action: PayloadAction<{ id: string; direction: -1 | 1 }>) => {
+      const from = state.clips.findIndex((c) => c.id === action.payload.id);
+      const to = from + action.payload.direction;
+      if (from < 0 || to < 0 || to >= state.clips.length) return;
+      state.undoStack.push(snapshot(state));
+      state.redoStack = [];
+      const [clip] = state.clips.splice(from, 1);
+      state.clips.splice(to, 0, clip);
     },
     removeAllClips: (state) => {
       state.undoStack.push(snapshot(state));
@@ -236,6 +255,20 @@ const editorSlice = createSlice({
       state.adjust = action.payload;
     },
 
+    /** Clips' own sound volume (no undo entry: the slider dispatches on every move). */
+    setOriginalVolume: (state, action: PayloadAction<number | null>) => {
+      state.originalVolume = action.payload;
+    },
+
+    /**
+     * Saves an undo point. Sliders call it once when a drag starts, then change the item
+     * with the update* actions (which add no undo entry), so one drag is one undo step.
+     */
+    saveUndoPoint: (state) => {
+      state.undoStack.push(snapshot(state));
+      state.redoStack = [];
+    },
+
     setFrameAspect: (state, action: PayloadAction<number>) => {
       state.frameAspect = action.payload;
     },
@@ -284,6 +317,7 @@ export const {
   addClip,
   removeClip,
   updateClip,
+  moveClip,
   removeAllClips,
   addOverlay,
   removeOverlay,
@@ -310,6 +344,8 @@ export const {
   removeLink,
   updateLink,
   setAdjust,
+  setOriginalVolume,
+  saveUndoPoint,
   setFrameAspect,
   setFilter,
   setCurrentTime,

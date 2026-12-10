@@ -26,7 +26,7 @@ export interface ChatListItem {
   profile_image?: string;
   pinned?: boolean;
   muted?: boolean;
-  /** Presence of the other person, when the server sends it (see chat-presence-backend.md). */
+  /** Presence of the other person, when the server sends it (see BACKEND_CHANGES.md, part F). */
   is_online?: boolean;
   last_seen_at?: string | null;
 }

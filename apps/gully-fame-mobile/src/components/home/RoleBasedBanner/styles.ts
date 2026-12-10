@@ -1,38 +1,37 @@
-import { Dimensions, StyleSheet } from "react-native";
-const getDimensions = () => Dimensions.get("window");
-const { width } = getDimensions();
+import { StyleSheet } from "react-native";
+
 export const styles = StyleSheet.create({
   communityBannerSection: {
     marginBottom: 20,
-    paddingHorizontal: width * 0.05,
+    paddingHorizontal: 16,
   },
   communityBanner: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
     gap: 12,
-    paddingVertical: 12,
-    paddingHorizontal: 14,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: "rgba(236, 154, 21, 0.25)",
+    padding: 16,
+    borderRadius: 14,
+    backgroundColor: "#1A1A1A",
   },
-  bannerLogo: {
-    width: width * 0.12,
-    height: 28,
-  },
+  bannerText: { flex: 1 },
   bannerTitle: {
     color: "#FFFFFF",
-    fontSize: 14,
-    flex: 1,
+    fontSize: 15,
     fontFamily: "Inter_600SemiBold",
+    marginBottom: 2,
+  },
+  bannerBody: {
+    color: "#8A8F90",
+    fontSize: 13,
+    lineHeight: 18,
+    fontFamily: "Inter_400Regular",
   },
   bannerButton: {
     backgroundColor: "#EC9A15",
-    paddingHorizontal: 14,
-    height: 32,
+    paddingHorizontal: 16,
+    height: 34,
     justifyContent: "center",
-    borderRadius: 8,
+    borderRadius: 17,
   },
   bannerButtonText: {
     color: "#1A1A1A",

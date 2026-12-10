@@ -11,6 +11,10 @@ export interface Clip {
   trimEnd?: number;
   type: "video" | "photo";
   source: "camera" | "gallery";
+  /** Camera quality it was recorded at ("HD", "FHD", "2K", "4K"); unset for gallery clips. */
+  resolution?: string;
+  /** Recording frame rate (24, 30, 60); unset for gallery clips. */
+  frameRate?: number;
   thumbnails?: {
     timeSeconds: number[];
     uris: string[];
@@ -49,7 +53,15 @@ export interface AudioTrack {
   trimStart?: number;
   trimEnd?: number;
   originalDuration: number;
+  /** Seconds the sound fades in from silence / out to silence (0 or unset = none). */
+  fadeIn?: number;
+  fadeOut?: number;
+  /** Voice effect applied on export (see utils/audioEffects). Unset = none. */
+  effect?: AudioEffectId;
 }
+
+/** Voice effects the export can apply to a music, voiceover or sound FX track. */
+export type AudioEffectId = "none" | "helium" | "deep" | "robot" | "echo" | "radio";
 
 /**
  * Shared shape of everything the user places over the media. Positions are the
@@ -180,6 +192,8 @@ export interface EditorState {
   /** Width / height of the preview frame, so every screen lays items out in the same shape. */
   frameAspect: number | null;
   filter: EditorFilter | null;
+  /** Volume of the clips' own sound, 0..1. null = automatic (lowered when the camera's song is also on a track). */
+  originalVolume: number | null;
   currentTime: number;
   isPlaying: boolean;
   selectedItemId: string | null;

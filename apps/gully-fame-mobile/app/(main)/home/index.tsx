@@ -3,43 +3,29 @@ import { displayCaption } from "@api/services/reelsService";
 import { Bell, MessageCircle } from "lucide-react-native";
 import { Ionicons } from "@expo/vector-icons";
 import {
-  Dimensions,
-  ImageBackground,
+  Animated,
+  Alert,
+  AppState,
+  Image,
   ScrollView,
   StatusBar,
+  StyleSheet,
   Text,
   TouchableOpacity,
   View,
-  Animated,
-  Alert,
-  StyleSheet,
-  AppState,
 } from "react-native";
-import { homeScreenStyles as styles } from "@/styles/homeScreenStyles";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router, useFocusEffect } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import BottomNav from "@components/layout/BottomNav";
 import DrawerMenu from "@components/layout/DrawerMenu";
-import { hp, scale } from "@utils/responsive";
 import RoleBasedBanner from "@/components/home/RoleBasedBanner/RoleBasedBanner";
-import Svg, { Rect, Defs, RadialGradient, Stop } from "react-native-svg";
 import { getUnreadNotificationCount } from "@/api/services/notificationIntegrationService";
-import {
-  HomeIconSVG,
-  ReelIconSVG,
-  PeopleIcon,
-  SearchIconSVG,
-  TrophyIcon,
-  UserIconSVG,
-  ViewsEyeIcon,
-  CaretRightIcon,
-  LimitedTimeEventClockIcon,
-} from "@/icons";
+import { HomeIconSVG, ReelIconSVG, SearchIconSVG, UserIconSVG } from "@/icons";
 import SafeImage from "@/components/SafeImage";
 import HeroBannerCarousel from "@/components/home/HeroBannerCarousel/HeroBannerCarousel";
-import { Skeleton, SkeletonCaption, SkeletonCards, SkeletonList, SkeletonRoot } from "@/components/Skeleton/Skeleton";
+import { Skeleton, SkeletonList, SkeletonRoot } from "@/components/Skeleton/Skeleton";
 import CategoriesCarousel from "@/components/home/CategoriesCarousel/CategoriesCarousel";
 import { getAuthToken, getErrorMessage } from "@/api/client";
 import { getCachedHomeScreen, getHomeScreen, HomeScreenData } from "@/api/services/homeService";
@@ -51,7 +37,13 @@ import { convertToFormattedString } from "@/utils/convertToFormattedString";
 import { convertToFormattedPrize } from "@/utils/convertToFormattedPrize";
 import { convertDateToDaysLeft } from "@/utils/convertDateToDaysLeft";
 import { XP_AND_MISSIONS_ENABLED } from "@/config/features";
-import { colors, radius } from "@/theme/tokens";
+import { colors } from "@/theme/tokens";
+
+const PLACEHOLDER = require("@assets/images/media-placeholder.png");
+const LOGO = require("../../../assets/images/logo-trimmed.webp");
+const HEADER_HEIGHT = 52;
+const ACCENT = colors.accent;
+const LIVE_RED = "#FF3B30";
 
 /** "1 day left" / "5 days left"; non-numeric values pass through unchanged. */
 const daysLeftLabel = (endDate: unknown) => {
@@ -59,9 +51,14 @@ const daysLeftLabel = (endDate: unknown) => {
   return typeof days === "number" ? `${days} ${days === 1 ? "day" : "days"} left` : String(days ?? "");
 };
 
-const getDimensions = () => Dimensions.get("window");
-
 type FeedTab = "trending" | "for-you" | "popular" | "saved";
+
+const FEED_TABS: { id: FeedTab; label: string }[] = [
+  { id: "trending", label: "Trending" },
+  { id: "for-you", label: "For you" },
+  { id: "popular", label: "Popular" },
+  { id: "saved", label: "Saved" },
+];
 
 interface FeedCard {
   id: string;
@@ -78,11 +75,90 @@ const reelToCard = (reel: FeedReel): FeedCard => ({
   votes: reel.stats?.votes || 0,
 });
 
+/** Section title on the left, optional "See all" on the right. */
+function SectionHeader({
+  title,
+  live,
+  onSeeAll,
+  testID,
+}: {
+  title: string;
+  live?: boolean;
+  onSeeAll?: () => void;
+  testID?: string;
+}) {
+  return (
+    <View style={s.sectionHeader}>
+      <View style={s.sectionTitleRow}>
+        {live ? <View style={s.liveDot} /> : null}
+        <Text style={s.sectionTitle}>{title}</Text>
+      </View>
+      {onSeeAll ? (
+        <TouchableOpacity onPress={onSeeAll} hitSlop={10} style={s.seeAll} testID={testID}>
+          <Text style={s.seeAllText}>See all</Text>
+          <Ionicons name="chevron-forward" size={14} color={colors.textMuted} />
+        </TouchableOpacity>
+      ) : null}
+    </View>
+  );
+}
+
+/** Competition card: 16:9 image with a status tag, title, one meta line and an action word. */
+function CompetitionCard({
+  image,
+  title,
+  tag,
+  tagTone,
+  prize,
+  meta,
+  action,
+  onPress,
+}: {
+  image?: string;
+  title: string;
+  tag: string;
+  tagTone: "live" | "plain";
+  prize?: string;
+  meta: string;
+  action: string;
+  onPress: () => void;
+}) {
+  return (
+    <TouchableOpacity style={s.compCard} activeOpacity={0.85} onPress={onPress} accessibilityRole="button">
+      <View style={s.compImageWrap}>
+        <SafeImage
+          style={s.compImage}
+          imageUrl={resolveMediaUrl(image) || undefined}
+          defaultImage={PLACEHOLDER}
+          resizeMode="cover"
+        />
+        <View style={[s.tag, tagTone === "live" && s.tagLive]}>
+          {tagTone === "live" ? <View style={s.tagDot} /> : null}
+          <Text style={s.tagText}>{tag}</Text>
+        </View>
+        {prize ? (
+          <View style={s.prize}>
+            <Text style={s.prizeText}>{prize}</Text>
+          </View>
+        ) : null}
+      </View>
+      <Text style={s.compTitle} numberOfLines={1}>
+        {title}
+      </Text>
+      <View style={s.compFooter}>
+        <Text style={s.compMeta} numberOfLines={1}>
+          {meta}
+        </Text>
+        <Text style={s.compAction}>{action}</Text>
+      </View>
+    </TouchableOpacity>
+  );
+}
+
 export default function GullyFameHome() {
   const [activeTab, setActiveTab] = useState("Home");
   const [unreadCount, setUnreadCount] = useState(0);
   const [drawerVisible, setDrawerVisible] = useState(false);
-  const [dimensions, setDimensions] = useState(getDimensions());
   const insets = useSafeAreaInsets();
 
   const [feedTab, setFeedTab] = useState<FeedTab>("trending");
@@ -90,7 +166,6 @@ export default function GullyFameHome() {
   // Spinner only before the first feed load; later focuses refresh silently.
   const feedLoadedRef = useRef(false);
 
-  // null until the first home data (saved copy or server) arrives, so no placeholder slides flash.
   const [categories, setCategories] = useState<any[]>([]);
   const [trendingData, setTrendingData] = useState<FeedCard[]>([]);
   const [forYouData, setForYouData] = useState<FeedCard[]>([]);
@@ -98,17 +173,12 @@ export default function GullyFameHome() {
   const [savedData, setSavedData] = useState<FeedCard[]>([]);
   const [liveCompetitions, setLiveCompetitions] = useState<any[]>([]);
   const [pastCompetitions, setPastCompetitions] = useState<any[]>([]);
-  const [upcomingCompetitions, setUpcomingCompeitions] = useState<any[]>([]);
+  const [upcomingCompetitions, setUpcomingCompetitions] = useState<any[]>([]);
   const [topCompetitors, setTopCompetitors] = useState<any[]>([]);
 
-
-  const [fadeAnim] = useState(() => new Animated.Value(0));
-  const [liveDotBlink] = useState(() => new Animated.Value(1));
-  const [pulseAnim] = useState(() => new Animated.Value(1));
-  // True once the banner has scrolled away; only this flip re-renders, not every scroll frame.
-  // Drives the fixed header's gradient: hidden at the top, fully shown after ~120pt of scroll.
-  const scrollY = useRef(new Animated.Value(0)).current;
-  const headerFade = scrollY.interpolate({ inputRange: [40, 160], outputRange: [0, 1], extrapolate: "clamp" });
+  // The header gets a solid background once the page has scrolled a little.
+  const [scrollY] = useState(() => new Animated.Value(0));
+  const headerFade = scrollY.interpolate({ inputRange: [0, 40], outputRange: [0, 1], extrapolate: "clamp" });
 
   const [homeError, setHomeError] = useState("");
   // False until the first home data (saved copy or server) arrives; sections show skeletons meanwhile.
@@ -124,7 +194,7 @@ export default function GullyFameHome() {
     setTrendingData(data.trending.map((t) => ({ id: t.id, title: t.title, image: t.image, votes: t.views })));
     setLiveCompetitions(data.liveCompetitions);
     setPastCompetitions(data.pastCompetitions);
-    setUpcomingCompeitions(data.upcomingCompetitions);
+    setUpcomingCompetitions(data.upcomingCompetitions);
     setTopCompetitors(data.topCompetitors);
     // Level card and daily mission are hidden while XP and missions are switched off.
     setProgress(XP_AND_MISSIONS_ENABLED ? data.progress : null);
@@ -217,84 +287,17 @@ export default function GullyFameHome() {
   const openReel = (reelId: string) =>
     router.push({ pathname: "/(main)/reel", params: { startReelId: reelId } } as any);
 
-  const liveCompetitionsFull = useMemo(
+  const feedData = useMemo(
     () =>
-      liveCompetitions.map((comp) => ({
-        defaultThumbnailImage: require("@assets/images/media-placeholder.png"),
-        people: convertToFormattedString(Number(comp.participants ?? 0)),
-        endDate: comp.endDate ? String(comp.endDate) : "",
-        prize: convertToFormattedPrize(comp.prize),
-        ...comp,
-      })),
-    [liveCompetitions]
+      feedTab === "trending"
+        ? trendingData
+        : feedTab === "for-you"
+          ? forYouData
+          : feedTab === "popular"
+            ? popularData
+            : savedData,
+    [feedTab, trendingData, forYouData, popularData, savedData]
   );
-  
-  const pastCompetitionsFull = useMemo(
-    () =>
-      pastCompetitions.map((comp) => ({
-        defaultThumbnailImage: require("@assets/images/media-placeholder.png"),
-        ...comp,
-      })),
-    [pastCompetitions]
-  );
-  
-  const upcomingCompetitionsFull = useMemo(
-    () =>
-      upcomingCompetitions.map((comp) => ({
-        defaultThumbnailImage: require("@assets/images/media-placeholder.png"),
-        ...comp,
-      })),
-    [upcomingCompetitions]
-  );
-
-  useEffect(() => {
-    const subscription = Dimensions.addEventListener("change", ({ window }) =>
-      setDimensions(window)
-    );
-    return () => {
-      if (subscription) subscription.remove();
-    };
-  }, []);
-
-  useEffect(() => {
-    fadeAnim.setValue(1);
-    const blinkAnimation = Animated.loop(
-      Animated.sequence([
-        Animated.timing(liveDotBlink, {
-          toValue: 0.3,
-          duration: 800,
-          useNativeDriver: true,
-        }),
-        Animated.timing(liveDotBlink, {
-          toValue: 1,
-          duration: 800,
-          useNativeDriver: true,
-        }),
-      ])
-    );
-
-    const heartbeatAnimation = Animated.loop(
-      Animated.sequence([
-        Animated.timing(pulseAnim, {
-          toValue: 1.05,
-          duration: 600,
-          useNativeDriver: true,
-        }),
-        Animated.timing(pulseAnim, {
-          toValue: 1,
-          duration: 600,
-          useNativeDriver: true,
-         }),
-      ])
-    );
-
-    blinkAnimation.start();
-    heartbeatAnimation.start();
-    return () => {
-      blinkAnimation.stop();
-      heartbeatAnimation.stop();
-    };
-  }, [fadeAnim, liveDotBlink, pulseAnim]);
 
   const tabs = [
     { name: "Home", icon: HomeIconSVG, label: "" },
@@ -326,12 +329,11 @@ export default function GullyFameHome() {
     }
   };
 
-  // Removed 'user_progress' section since it contained hardcoded gamification dummy data
   const homeSections = [
     { id: "hero" },
     { id: "progress" },
     { id: "categories" },
-    { id: "trending" },
+    { id: "feed" },
     { id: "live" },
     { id: "upcoming" },
     { id: "past" },
@@ -339,19 +341,99 @@ export default function GullyFameHome() {
     { id: "role_banner" },
   ];
 
+  const renderFeed = () => {
+    if (feedLoading || !homeReady) {
+      return (
+        <SkeletonRoot style={s.hRow}>
+          {[0, 1, 2].map((i) => (
+            <View key={i} style={s.reelCard}>
+              <Skeleton width={REEL_W} height={REEL_H} radius={12} />
+              <Skeleton width="80%" height={12} radius={4} style={{ marginTop: 8 }} />
+            </View>
+          ))}
+        </SkeletonRoot>
+      );
+    }
+    if (feedTab !== "trending" && feedError) {
+      return (
+        <TouchableOpacity onPress={loadFeed} style={s.retry}>
+          <Text style={s.muted}>{feedError}</Text>
+          <Text style={s.accentText}>Tap to retry</Text>
+        </TouchableOpacity>
+      );
+    }
+    if (!feedData.length) {
+      const saved = feedTab === "saved";
+      return (
+        <View style={s.empty} testID="home-feed-empty">
+          <Text style={s.emptyTitle}>{saved ? "Nothing saved yet" : "No reels here yet"}</Text>
+          <Text style={s.emptyText}>
+            {saved ? "Tap the bookmark on any reel to keep it here." : "Post the first one and get your talent seen."}
+          </Text>
+          <TouchableOpacity
+            style={s.emptyButton}
+            onPress={() => (saved ? router.push("/(main)/reel" as any) : checkAuthAndNavigate("/(main)/camera"))}
+            activeOpacity={0.8}
+            testID="home-feed-empty-action"
+          >
+            <Text style={s.emptyButtonText}>{saved ? "Watch reels" : "Upload a reel"}</Text>
+          </TouchableOpacity>
+        </View>
+      );
+    }
+    return (
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.hRow} nestedScrollEnabled>
+        {feedData.map((reel, index) => (
+          <TouchableOpacity
+            key={reel.id || index}
+            style={s.reelCard}
+            onPress={() => openReel(reel.id)}
+            activeOpacity={0.85}
+            accessibilityRole="button"
+            accessibilityLabel={reel.title || "Open reel"}
+          >
+            <View style={s.reelThumb}>
+              <SafeImage
+                style={StyleSheet.absoluteFill}
+                imageUrl={resolveMediaUrl(reel.image) || undefined}
+                defaultImage={PLACEHOLDER}
+                resizeMode="cover"
+              />
+              {feedTab === "trending" ? <Text style={s.rank}>{index + 1}</Text> : null}
+            </View>
+            <Text style={s.reelTitle} numberOfLines={2}>
+              {reel.title}
+            </Text>
+          </TouchableOpacity>
+        ))}
+      </ScrollView>
+    );
+  };
+
+  const competitionSkeleton = (
+    <View style={s.section}>
+      <SkeletonRoot style={{ paddingHorizontal: 16, gap: 12 }}>
+        <Skeleton width={160} height={18} radius={5} />
+        <View style={{ flexDirection: "row", gap: 12 }}>
+          <Skeleton width={COMP_W} height={COMP_IMG_H} radius={12} />
+          <Skeleton width={COMP_W} height={COMP_IMG_H} radius={12} />
+        </View>
+      </SkeletonRoot>
+    </View>
+  );
+
   const renderSection = ({ item }: { item: { id: string } }) => {
-    // Skeletons for every data section until the first home data arrives.
     if (!homeReady) {
       switch (item.id) {
         case "categories":
           return (
-            <SkeletonRoot style={{ paddingHorizontal: 32, marginTop: 24, marginBottom: 24, gap: 18 }}>
-              <Skeleton width={170} height={22} radius={6} />
-              <View style={{ flexDirection: "row", gap: 28 }}>
-                {[0, 1, 2, 3].map((i) => (
-                  <View key={i} style={{ alignItems: "center", gap: 8 }}>
-                    <Skeleton width={58} height={58} radius={29} />
-                    <Skeleton width={56} height={12} radius={4} />
+            <SkeletonRoot style={{ paddingHorizontal: 16, marginBottom: 28, gap: 12 }}>
+              <Skeleton width={110} height={18} radius={5} />
+              <View style={{ flexDirection: "row", gap: 14 }}>
+                {[0, 1, 2, 3, 4].map((i) => (
+                  <View key={i} style={{ alignItems: "center", gap: 6 }}>
+                    <Skeleton width={60} height={60} radius={30} />
+                    <Skeleton width={48} height={10} radius={4} />
                   </View>
                 ))}
               </View>
@@ -360,16 +442,11 @@ export default function GullyFameHome() {
         case "live":
         case "upcoming":
         case "past":
-          return (
-            <View style={{ paddingHorizontal: 16, marginBottom: 24, gap: 12 }}>
-              <Skeleton width="55%" height={20} radius={6} />
-              <SkeletonCards count={1} height={170} />
-            </View>
-          );
+          return item.id === "live" ? competitionSkeleton : null;
         case "top_competitors":
           return (
-            <View style={{ paddingHorizontal: 16, marginBottom: 24 }}>
-              <Skeleton width="45%" height={20} radius={6} />
+            <View style={[s.section, { paddingHorizontal: 16 }]}>
+              <Skeleton width={130} height={18} radius={5} />
               <SkeletonList rows={3} />
             </View>
           );
@@ -377,459 +454,136 @@ export default function GullyFameHome() {
           break;
       }
     }
+
     switch (item.id) {
       case "hero":
-        return (
-          <View style={[styles.heroSection, { height: hp(45), marginBottom: 8 }]}>
-            <View style={styles.radialGradientContainer} pointerEvents="none">
-              <Svg width={dimensions.width} height={hp(45)} style={styles.radialGradientSvg}>
-                <Defs>
-                  <RadialGradient id="radialGradient" cx="50%" cy="0%" r="200%">
-                    <Stop offset="0%" stopColor="#EC9A15" stopOpacity="1" />
-                    <Stop offset="100%" stopColor="#1E1111" stopOpacity="1" />
-                  </RadialGradient>
-                </Defs>
-                <Rect width="100%" height="100%" fill="url(#radialGradient)" />
-              </Svg>
-            </View>
-            {homeReady ? (
-              <HeroBannerCarousel />
-            ) : (
-              <SkeletonRoot style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, alignItems: "center", justifyContent: "center", gap: 14, paddingHorizontal: 32 }}>
-                <Skeleton width={72} height={72} radius={36} />
-                <Skeleton width="45%" height={22} radius={6} />
-                <Skeleton width="30%" height={14} radius={4} />
-                <Skeleton width="80%" height={14} radius={4} />
-              </SkeletonRoot>
-            )}
-          </View>
+        return homeReady ? (
+          <HeroBannerCarousel categories={categories} />
+        ) : (
+          <SkeletonRoot style={{ paddingHorizontal: 16, marginBottom: 24 }}>
+            <Skeleton height={196} radius={16} />
+          </SkeletonRoot>
         );
 
       case "categories":
-        return <CategoriesCarousel categories={categories}></CategoriesCarousel>;
+        return <CategoriesCarousel categories={categories} />;
 
-      case "trending": {
-        const currentFeedData = 
-          feedTab === "trending" ? trendingData :
-          feedTab === "for-you" ? forYouData :
-          feedTab === "popular" ? popularData :
-          savedData;
-
+      case "feed":
         return (
-          <View style={styles.section}>
-            <View style={styles.sectionHeaderWithIcon}>
-              <View style={styles.sectionTitleRow}>
-                {homeReady ? (
-                  <Text style={styles.sectionTitle}>Feed</Text>
-                ) : (
-                  <SkeletonRoot>
-                    <Skeleton width={120} height={22} radius={6} />
-                  </SkeletonRoot>
-                )}
+          <View style={s.section}>
+            <View style={s.feedHeader}>
+              <Text style={s.sectionTitle}>Reels</Text>
+              <View style={s.tabs} accessibilityRole="tablist">
+                {FEED_TABS.map((tab) => {
+                  const selected = feedTab === tab.id;
+                  return (
+                    <TouchableOpacity
+                      key={tab.id}
+                      onPress={() => setFeedTab(tab.id)}
+                      testID={`home-feed-tab-${tab.id}`}
+                      accessibilityRole="tab"
+                      accessibilityState={{ selected }}
+                      hitSlop={{ top: 8, bottom: 8 }}
+                      style={s.tab}
+                    >
+                      <Text style={[s.tabText, selected && s.tabTextOn]}>{tab.label}</Text>
+                      <View style={[s.tabLine, selected && s.tabLineOn]} />
+                    </TouchableOpacity>
+                  );
+                })}
               </View>
             </View>
-
-            {!homeReady ? (
-              <SkeletonRoot style={{ flexDirection: "row", gap: 8, paddingHorizontal: 16, marginBottom: 12 }}>
-                {[96, 84, 90, 70].map((w, i) => (
-                  <Skeleton key={i} width={w} height={34} radius={20} />
-                ))}
-              </SkeletonRoot>
-            ) : (
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              style={styles.feedTabsScroll}
-              contentContainerStyle={styles.feedTabsContent}
-            >
-              {[
-                { id: "trending", label: "Trending" },
-                { id: "for-you", label: "For You" },
-                { id: "popular", label: "Popular" },
-                { id: "saved", label: "Saved" },
-              ].map((tab) => {
-                const selected = feedTab === tab.id;
-                return (
-                  <TouchableOpacity
-                    key={tab.id}
-                    onPress={() => setFeedTab(tab.id as FeedTab)}
-                    testID={`home-feed-tab-${tab.id}`}
-                    accessibilityRole="tab"
-                    accessibilityState={{ selected }}
-                    activeOpacity={0.8}
-                    style={[styles.feedTab, selected && styles.feedTabActive]}
-                  >
-                    <Text style={[styles.feedTabText, selected && styles.feedTabTextActive]}>{tab.label}</Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </ScrollView>
-            )}
-
-            {feedLoading || !homeReady ? (
-              <SkeletonRoot style={[styles.trendingScroll, { flexDirection: "row", overflow: "hidden" }]}>
-                {[0, 1, 2].map((i) => (
-                  <View key={i} style={styles.trendingReelCardWrapper}>
-                    <Skeleton style={styles.trendingReelCard} radius={scale(20)} />
-                    <SkeletonCaption />
-                  </View>
-                ))}
-              </SkeletonRoot>
-            ) : feedTab !== "trending" && feedError ? (
-              <TouchableOpacity onPress={loadFeed} style={{ paddingVertical: 40, alignItems: "center" }}>
-                <Text style={homeExtraStyles.muted}>{feedError}</Text>
-                <Text style={[homeExtraStyles.accent, { marginTop: 8 }]}>Tap to retry</Text>
-              </TouchableOpacity>
-            ) : currentFeedData && currentFeedData.length > 0 ? (
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={styles.trendingScroll}
-                nestedScrollEnabled={true}
-              >
-                {currentFeedData.map((reel, index) => (
-                  <View key={reel.id || index} style={styles.trendingReelCardWrapper}>
-                    <TouchableOpacity
-                      onPress={() => openReel(reel.id)}
-                      activeOpacity={0.9}
-                    >
-                     <View style={styles.trendingReelCard}>
-                      <ImageBackground
-                        source={require("@assets/images/badge.png")}
-                        style={styles.topBadge}
-                        resizeMode="contain"
-                      >
-                        <View style={styles.topBadgeContent}>
-                          <Text style={styles.topBadgeText}>TOP</Text>
-                          <Text style={styles.topBadgeNumber}>{index + 1}</Text>
-                        </View>
-                      </ImageBackground>
-
-                      <SafeImage
-                        style={styles.trendingReelImage}
-                        imageUrl={resolveMediaUrl(reel.image) || undefined}
-                        defaultImage={require("@assets/images/media-placeholder.png")}
-                        resizeMode="cover"
-                      />
-                     </View>
-                    </TouchableOpacity>
-                    <Text
-                      style={styles.trendingReelTitleBelow}
-                      numberOfLines={1}
-                      onPress={() => openReel(reel.id)}
-                    >
-                      {reel.title}
-                    </Text>
-                  </View>
-                ))}
-              </ScrollView>
-            ) : (
-              <View style={homeExtraStyles.emptyFeed} testID="home-feed-empty">
-                <View style={homeExtraStyles.emptyFeedIcon}>
-                  <Ionicons name={feedTab === "saved" ? "bookmark-outline" : "film-outline"} size={22} color="#EC9A15" />
-                </View>
-                <View style={homeExtraStyles.emptyFeedBody}>
-                  <Text style={homeExtraStyles.emptyFeedTitle}>
-                    {feedTab === "saved" ? "Nothing saved yet" : "No reels here yet"}
-                  </Text>
-                  <Text style={homeExtraStyles.emptyFeedText}>
-                    {feedTab === "saved"
-                      ? "Tap the bookmark on any reel to keep it here."
-                      : "Post the first one and get your talent seen."}
-                  </Text>
-                  <TouchableOpacity
-                    style={homeExtraStyles.emptyFeedButton}
-                    onPress={() =>
-                      feedTab === "saved" ? router.push("/(main)/reel" as any) : checkAuthAndNavigate("/(main)/camera")
-                    }
-                    activeOpacity={0.8}
-                    testID="home-feed-empty-action"
-                  >
-                    <Ionicons name={feedTab === "saved" ? "play" : "add"} size={16} color="#1A1A1A" />
-                    <Text style={homeExtraStyles.emptyFeedButtonText}>
-                      {feedTab === "saved" ? "Watch reels" : "Upload a reel"}
-                    </Text>
-                  </TouchableOpacity>
-                </View>
-              </View>
-            )}
+            {renderFeed()}
           </View>
         );
-      }
 
       case "live":
-        if (!liveCompetitionsFull.length) return null;
+        if (!liveCompetitions.length) return null;
         return (
-          <View style={styles.section}>
-            <View style={styles.sectionHeader}>
-              <View style={[styles.sectionTitleRow, { alignItems: "center" }]}>
-                <Animated.View style={[styles.liveTitleDot, { opacity: liveDotBlink }]} />
-                <Text style={styles.sectionTitle}>Live Competitions</Text>
-              </View>
-              <TouchableOpacity
-                style={styles.viewAllContainer}
-                onPress={() => checkAuthAndNavigate("/(main)/competitions/live")}
-                testID="home-live-view-all"
-              >
-                <Text style={styles.viewAllButton}>View all</Text>
-                <CaretRightIcon></CaretRightIcon>
-              </TouchableOpacity>
-            </View>
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.competitionsScroll}
-              nestedScrollEnabled={true}
-            >
-              {liveCompetitionsFull.map((comp) => (
-                <View key={`live-${comp.id}`} style={styles.upcomingCompCardWrapper}>
-                  <TouchableOpacity
-                    style={[styles.upcomingCompCard, styles.glowingCard]}
-                    activeOpacity={0.9}
-                    onPress={() => router.push(`/(main)/competition/live/${comp.id}` as any)}
-                  >
-                    <View style={styles.upcomingCompImageWrapper}>
-                      <SafeImage
-                        defaultImage={comp.defaultThumbnailImage}
-                        imageUrl={resolveMediaUrl(comp.image) || undefined}
-                        style={styles.upcomingCompImage}
-                        resizeMode="contain"
-                      />
-                      <View style={styles.livePill}>
-                        <View style={styles.livePillDot} />
-                        <Text style={styles.livePillText}>LIVE</Text>
-                      </View>
-
-                      <Animated.View
-                        style={[
-                          styles.joinButtonOverlay,
-                          {
-                            transform: [
-                              {
-                                scale: pulseAnim,
-                              },
-                            ],
-                          },
-                        ]}
-                      >
-                        <TouchableOpacity
-                          style={styles.joinButtonOnImage}
-                          onPress={(e) => {
-                            e.stopPropagation();
-                            router.push(`/(main)/competition/live/${comp.id}` as any);
-                          }}
-                        >
-                          <LinearGradient
-                            colors={["#FF3B30", "#D32F2F"]}
-                            start={{ x: 0, y: 0 }}
-                            end={{ x: 1, y: 0 }}
-                            style={styles.joinButtonGradientOnImage}
-                          >
-                            <Text style={styles.joinButtonTextOnImage}>Vote Now</Text>
-                            <Text style={styles.joinButtonPrizeText}>
-                              {convertToFormattedPrize(comp.prize)}
-                            </Text>
-                          </LinearGradient>
-                        </TouchableOpacity>
-                      </Animated.View>
-                    </View>
-                    <View style={styles.upcomingCompContent}>
-                      <Text style={styles.upcomingCompTitle} numberOfLines={2}>
-                        {comp.title}
-                      </Text>
-                      <View style={styles.compInfoRow}>
-                        <View style={styles.compInfoItem}>
-                          <LimitedTimeEventClockIcon size={14} strokeWidth={2} />
-                          <Text style={homeExtraStyles.metaText}>{daysLeftLabel(comp.endDate)}</Text>
-                        </View>
-                        <View style={styles.compInfoItem}>
-                          <PeopleIcon color="#EC9A15" size={14} />
-                          <Text style={homeExtraStyles.metaText}>{comp.people}</Text>
-                        </View>
-                      </View>
-                    </View>
-                  </TouchableOpacity>
-                </View>
+          <View style={s.section}>
+            <SectionHeader
+              title="Live now"
+              live
+              onSeeAll={() => checkAuthAndNavigate("/(main)/competitions/live")}
+              testID="home-live-view-all"
+            />
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.hRow} nestedScrollEnabled>
+              {liveCompetitions.map((comp) => (
+                <CompetitionCard
+                  key={`live-${comp.id}`}
+                  image={comp.image}
+                  title={comp.title}
+                  tag="LIVE"
+                  tagTone="live"
+                  prize={convertToFormattedPrize(comp.prize)}
+                  meta={`${daysLeftLabel(comp.endDate)} · ${convertToFormattedString(Number(comp.participants ?? 0))} joined`}
+                  action="Vote"
+                  onPress={() => router.push(`/(main)/competition/live/${comp.id}` as any)}
+                />
               ))}
             </ScrollView>
           </View>
         );
 
       case "upcoming":
-        // Always shown; with nothing scheduled it says "Coming soon" instead of disappearing.
+        // Always shown; with nothing scheduled it says so instead of disappearing.
         return (
-          <View style={styles.section}>
-            <View style={styles.sectionHeader}>
-              <View style={styles.sectionTitleRow}>
-                <TrophyIcon size={24} />
-                <Text style={styles.sectionTitle}>Upcoming Competitions</Text>
-              </View>
-              {upcomingCompetitionsFull.length ? (
-                <TouchableOpacity
-                  style={styles.viewAllContainer}
-                  onPress={() => checkAuthAndNavigate("/(main)/competitions/upcoming")}
-                  testID="home-upcoming-view-all"
-                >
-                  <Text style={styles.viewAllButton}>View all</Text>
-                  <CaretRightIcon></CaretRightIcon>
-                </TouchableOpacity>
-              ) : null}
-            </View>
-            {!upcomingCompetitionsFull.length ? (
-              <View style={homeExtraStyles.emptyFeed} testID="home-upcoming-coming-soon">
-                <View style={homeExtraStyles.emptyFeedIcon}>
-                  <Ionicons name="trophy-outline" size={22} color="#EC9A15" />
-                </View>
-                <View style={homeExtraStyles.emptyFeedBody}>
-                  <Text style={homeExtraStyles.emptyFeedTitle}>No upcoming competitions</Text>
-                  <Text style={homeExtraStyles.emptyFeedText}>
-                    New ones are announced here first. Check back soon.
-                  </Text>
-                </View>
+          <View style={s.section}>
+            <SectionHeader
+              title="Coming up"
+              onSeeAll={upcomingCompetitions.length ? () => checkAuthAndNavigate("/(main)/competitions/upcoming") : undefined}
+              testID="home-upcoming-view-all"
+            />
+            {!upcomingCompetitions.length ? (
+              <View style={s.empty} testID="home-upcoming-coming-soon">
+                <Text style={s.emptyTitle}>No upcoming competitions</Text>
+                <Text style={s.emptyText}>New ones are announced here first. Check back soon.</Text>
               </View>
             ) : (
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.competitionsScroll}
-              nestedScrollEnabled={true}
-            >
-              {upcomingCompetitionsFull.map((comp) => (
-                <View key={`upcoming-${comp.id}`} style={styles.upcomingCompCardWrapper}>
-                  <TouchableOpacity
-                    style={styles.upcomingCompCard}
-                    activeOpacity={0.9}
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.hRow} nestedScrollEnabled>
+                {upcomingCompetitions.map((comp) => (
+                  <CompetitionCard
+                    key={`upcoming-${comp.id}`}
+                    image={comp.image}
+                    title={comp.title}
+                    tag="Soon"
+                    tagTone="plain"
+                    prize={comp.prize ? convertToFormattedPrize(comp.prize) : undefined}
+                    meta={`${daysLeftLabel(comp.endDate)} · ${convertToFormattedString(Number(comp.participants ?? 0))} joined`}
+                    action="Join"
                     onPress={() => router.push(`/(main)/competition/upcoming/${comp.id}` as any)}
-                  >
-                    <View style={styles.upcomingCompImageWrapper}>
-                      <SafeImage
-                        defaultImage={comp.defaultThumbnailImage}
-                        imageUrl={resolveMediaUrl(comp.image) || undefined}
-                        style={styles.upcomingCompImage}
-                        resizeMode="cover"
-                      ></SafeImage>
-                      <View style={styles.joinButtonOverlay}>
-                        <TouchableOpacity
-                          style={homeExtraStyles.joinPill}
-                          activeOpacity={0.85}
-                          onPress={(e) => {
-                            e.stopPropagation();
-                            router.push(`/(main)/competition/upcoming/${comp.id}` as any);
-                          }}
-                        >
-                          <Text style={homeExtraStyles.joinPillText}>Join Now</Text>
-                          {typeof comp.prize === "number" ? (
-                            <Text style={homeExtraStyles.joinPillPrize}>
-                              ₹{new Intl.NumberFormat("en-IN").format(comp.prize)}/-
-                            </Text>
-                          ) : null}
-                        </TouchableOpacity>
-                      </View>
-                    </View>
-                    <View style={styles.upcomingCompContent}>
-                      <Text style={styles.upcomingCompTitle} numberOfLines={2}>
-                        {comp.title}
-                      </Text>
-                      <View style={styles.compInfoRow}>
-                        <View style={styles.compInfoItem}>
-                          <LimitedTimeEventClockIcon size={14} strokeWidth={2} />
-                          <Text style={homeExtraStyles.metaText}>{daysLeftLabel(comp.endDate)}</Text>
-                        </View>
-                        <View style={styles.compInfoItem}>
-                          <PeopleIcon color="#EC9A15" size={14} />
-                          <Text style={homeExtraStyles.metaText}>
-                            {convertToFormattedString(Number(comp.participants ?? 0))}
-                          </Text>
-                        </View>
-                      </View>
-                    </View>
-                  </TouchableOpacity>
-                </View>
-              ))}
-            </ScrollView>
+                  />
+                ))}
+              </ScrollView>
             )}
           </View>
         );
 
       case "past":
-        if (!pastCompetitionsFull.length) return null;
+        if (!pastCompetitions.length) return null;
         return (
-          <View style={styles.section}>
-            <View style={styles.sectionHeader}>
-              <View style={styles.sectionTitleRow}>
-                <TrophyIcon size={24} />
-                <Text style={styles.sectionTitle}>Past Competitions</Text>
-              </View>
-              <TouchableOpacity
-                style={styles.viewAllContainer}
-                onPress={() => checkAuthAndNavigate("/(main)/competitions/past")}
-                testID="home-past-view-all"
-              >
-                <Text style={styles.viewAllButton}>View all</Text>
-                <CaretRightIcon></CaretRightIcon>
-              </TouchableOpacity>
-            </View>
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.pastCompScroll}
-              nestedScrollEnabled={true}
-            >
-              {pastCompetitionsFull.map((comp) => (
-                <TouchableOpacity
-                  key={comp.id}
-                  style={styles.pastCompCard}
+          <View style={s.section}>
+            <SectionHeader
+              title="Results"
+              onSeeAll={() => checkAuthAndNavigate("/(main)/competitions/past")}
+              testID="home-past-view-all"
+            />
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.hRow} nestedScrollEnabled>
+              {pastCompetitions.map((comp) => (
+                <CompetitionCard
+                  key={`past-${comp.id}`}
+                  image={comp.image}
+                  title={comp.title}
+                  tag="Ended"
+                  tagTone="plain"
+                  meta={
+                    comp.winner
+                      ? `Won by ${comp.winner}`
+                      : `${convertToFormattedString(Number(comp.views ?? 0))} views`
+                  }
+                  action="Results"
                   onPress={() => router.push(`/(main)/competition/past/${comp.id}` as any)}
-                  activeOpacity={0.9}
-                >
-                  <View style={styles.pastCompImageWrapper}>
-                    <SafeImage
-                      style={styles.pastCompImage}
-                      resizeMode="contain"
-                      imageUrl={resolveMediaUrl(comp.image) || undefined}
-                      defaultImage={comp.defaultThumbnailImage}
-                    ></SafeImage>
-                    <View style={styles.pastCompBadge}>
-                      <Text style={styles.pastCompBadgeText}>Ended</Text>
-                    </View>
-                    <View style={styles.viewResultsButtonOverlay}>
-                      <TouchableOpacity
-                        style={styles.viewResultsButton}
-                        onPress={(e) => {
-                          e.stopPropagation();
-                          router.push(`/(main)/competition/past/${comp.id}` as any);
-                        }}
-                      >
-                        <LinearGradient
-                          colors={["#EBA229", "#EBA229"]}
-                          start={{ x: 0, y: 0 }}
-                          end={{ x: 1, y: 0 }}
-                          style={styles.viewResultsButtonGradient}
-                        >
-                          <Text style={styles.viewResultsButtonText}>View Results</Text>
-                        </LinearGradient>
-                      </TouchableOpacity>
-                    </View>
-                  </View>
-                  <View style={styles.pastCompContent}>
-                    <Text style={styles.pastCompTitle} numberOfLines={1}>
-                      {comp.title}
-                    </Text>
-                    <View style={styles.winnerViewsRow}>
-                      <View style={styles.winnerRow}>
-                        <TrophyIcon size={10} />
-                        <Text style={styles.pastCompWinnerLabel}>Winner: </Text>
-                        <Text style={styles.pastCompWinner} numberOfLines={1}>{comp.winner}</Text>
-                      </View>
-                      <View style={styles.viewsRow}>
-                        <ViewsEyeIcon size={15}></ViewsEyeIcon>
-                        <Text style={styles.pastCompViews}>
-                          {convertToFormattedString(Number(comp.views ?? 0))} Views
-                        </Text>
-                      </View>
-                    </View>
-                  </View>
-                </TouchableOpacity>
+                />
               ))}
             </ScrollView>
           </View>
@@ -838,118 +592,82 @@ export default function GullyFameHome() {
       case "progress":
         if (homeError) {
           return (
-            <TouchableOpacity onPress={loadHome} style={homeExtraStyles.card}>
-              <Text style={homeExtraStyles.muted}>{homeError}</Text>
-              <Text style={homeExtraStyles.accent}>Tap to retry</Text>
+            <TouchableOpacity onPress={loadHome} style={[s.card, s.retry]}>
+              <Text style={s.muted}>{homeError}</Text>
+              <Text style={s.accentText}>Tap to retry</Text>
             </TouchableOpacity>
           );
         }
         if (!progress && !dailyMission) return null;
         return (
-          <View style={homeExtraStyles.card}>
+          <View style={s.card}>
             {progress ? (
               <>
-                <View style={homeExtraStyles.row}>
-                  <Text style={homeExtraStyles.title}>
+                <View style={s.cardRow}>
+                  <Text style={s.cardTitle}>
                     {progress.levelTitle} · Level {progress.level}
                   </Text>
-                  <Text style={homeExtraStyles.accent}>{progress.streakCount}-day streak</Text>
+                  <Text style={s.accentText}>{progress.streakCount}-day streak</Text>
                 </View>
-                <View style={homeExtraStyles.track}>
+                <View style={s.track}>
                   <View
                     style={[
-                      homeExtraStyles.fill,
+                      s.fill,
                       { width: `${Math.min(100, Math.round((progress.xpIntoLevel / progress.xpPerLevel) * 100))}%` },
                     ]}
                   />
                 </View>
-                <Text style={homeExtraStyles.muted}>
+                <Text style={s.muted}>
                   {progress.xpToNextLevel} XP to Level {progress.level + 1}
                 </Text>
               </>
             ) : null}
-            {dailyMission ? (() => {
-              const done = Math.min(dailyMission.current, dailyMission.target);
-              const pct = dailyMission.target > 0 ? Math.round((done / dailyMission.target) * 100) : 0;
-              return (
-                <View style={homeExtraStyles.missionCard} testID="home-daily-mission">
-                  <View style={homeExtraStyles.missionHeader}>
-                    <Text style={homeExtraStyles.missionLabel}>DAILY MISSION</Text>
-                    <Text style={homeExtraStyles.missionCount}>
-                      {dailyMission.completed ? "Completed ✓" : `${done}/${dailyMission.target}`}
-                    </Text>
-                  </View>
-                  <Text style={homeExtraStyles.missionTitle}>
-                    Vote on {dailyMission.target} videos
-                  </Text>
-                  <View style={homeExtraStyles.missionTrack}>
-                    <LinearGradient
-                      colors={["#FFE066", "#EC9A15"]}
-                      start={{ x: 0, y: 0 }}
-                      end={{ x: 1, y: 0 }}
-                      style={[homeExtraStyles.missionFill, { width: `${pct}%` }]}
-                    />
-                  </View>
-                </View>
-              );
-            })() : null}
+            {dailyMission
+              ? (() => {
+                  const done = Math.min(dailyMission.current, dailyMission.target);
+                  const pct = dailyMission.target > 0 ? Math.round((done / dailyMission.target) * 100) : 0;
+                  return (
+                    <View style={progress ? s.missionSplit : undefined} testID="home-daily-mission">
+                      <View style={s.cardRow}>
+                        <Text style={s.cardTitle}>Vote on {dailyMission.target} videos today</Text>
+                        <Text style={s.muted}>
+                          {dailyMission.completed ? "Done" : `${done}/${dailyMission.target}`}
+                        </Text>
+                      </View>
+                      <View style={s.track}>
+                        <View style={[s.fill, { width: `${pct}%` }]} />
+                      </View>
+                    </View>
+                  );
+                })()
+              : null}
           </View>
         );
 
       case "top_competitors":
         if (!topCompetitors.length) return null;
         return (
-          <View style={[styles.section, styles.hallOfFameSection]}>
-            <View style={styles.sectionHeader}>
-              <View style={styles.sectionTitleRow}>
-                <TrophyIcon size={24} color="#EAB04B" />
-                <Text style={styles.sectionTitle}>Hall of Fame</Text>
-              </View>
-            </View>
-            <Text style={styles.hallOfFameSubtitle}>
-              Overall point leaders across all Gully Fame events.
-            </Text>
-
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.competitionsScroll}
-              nestedScrollEnabled={true}
-            >
-              {topCompetitors.map((competitor) => (
-                <View
-                  key={`top-${competitor.rank}`}
-                  style={[
-                    styles.hallOfFameCard,
-                    {
-                      borderColor: competitor.rank === 1 ? "#EAB04B" : colors.line,
-                    },
-                  ]}
-                >
-                  <Text
-                    style={[
-                      styles.hallOfFameRank,
-                      {
-                        color: competitor.rank === 1 ? "#EAB04B" : "#aaa",
-                      },
-                    ]}
-                  >
-                    #{competitor.rank}
-                  </Text>
+          <View style={s.section}>
+            <SectionHeader title="Hall of Fame" />
+            <Text style={s.sectionSub}>Most points across all Gully Fame competitions.</Text>
+            <View style={s.board}>
+              {topCompetitors.slice(0, 5).map((competitor, i) => (
+                <View key={`top-${competitor.rank}`} style={[s.boardRow, i > 0 && s.boardRowLine]}>
+                  <Text style={[s.boardRank, competitor.rank === 1 && { color: ACCENT }]}>{competitor.rank}</Text>
                   <SafeImage
-                    style={styles.hallOfFameImage}
+                    style={s.boardAvatar}
                     imageUrl={resolveMediaUrl(competitor.image) || undefined}
-                    defaultImage={require("@assets/images/media-placeholder.png")}
+                    defaultImage={PLACEHOLDER}
                   />
-                  <Text style={styles.hallOfFameName} numberOfLines={1}>
+                  <Text style={s.boardName} numberOfLines={1}>
                     {competitor.name}
                   </Text>
-                  <Text style={styles.hallOfFamePoints}>
+                  <Text style={s.boardPoints}>
                     {convertToFormattedString(Number(competitor.points ?? 0))} pts
                   </Text>
                 </View>
               ))}
-            </ScrollView>
+            </View>
           </View>
         );
 
@@ -960,7 +678,7 @@ export default function GullyFameHome() {
               <RoleBasedBanner />
             ) : (
               <SkeletonRoot style={{ paddingHorizontal: 16 }}>
-                <Skeleton height={76} radius={16} />
+                <Skeleton height={76} radius={14} />
               </SkeletonRoot>
             )}
           </View>
@@ -971,49 +689,42 @@ export default function GullyFameHome() {
     }
   };
 
-  //if (typeof BottomNav !== "function" || typeof DrawerMenu !== "function") return null;
   return (
-    <View style={styles.container}>
+    <View style={s.container}>
       <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
-      {/* One fixed header that never moves. Its gradient is invisible over the banner and fades in
-          as the page scrolls, so content slides softly underneath the icons. */}
-      <View
-        style={[styles.stickyHeader, { paddingTop: insets.top + 10 }]}
-        pointerEvents="box-none"
-      >
-          <Animated.View
-            style={[homeExtraStyles.stickyFade, { opacity: headerFade }]}
-            pointerEvents="none"
+
+      <View style={[s.header, { paddingTop: insets.top, height: insets.top + HEADER_HEIGHT }]} pointerEvents="box-none">
+        <Animated.View style={[StyleSheet.absoluteFill, { opacity: headerFade }]} pointerEvents="none">
+          <LinearGradient
+            colors={[colors.page, colors.page, "rgba(60, 38, 16, 0)"]}
+            locations={[0, 0.85, 1]}
+            style={[StyleSheet.absoluteFill, { bottom: -12 }]}
+          />
+        </Animated.View>
+        <Image source={LOGO} style={s.logo} resizeMode="contain" accessibilityLabel="Gully Fame" />
+        <View style={s.headerIcons}>
+          <TouchableOpacity
+            style={s.headerIcon}
+            onPress={() => checkAuthAndNavigate("/(main)/settings/notifications")}
+            testID="home-sticky-notifications"
+            accessibilityRole="button"
+            accessibilityLabel={unreadCount > 0 ? "Notifications, unread" : "Notifications"}
+            hitSlop={4}
           >
-            <LinearGradient
-              colors={["#3C2610", "rgba(60, 38, 16, 0.95)", "rgba(60, 38, 16, 0)"]}
-              locations={[0, 0.7, 1]}
-              style={StyleSheet.absoluteFill}
-            />
-          </Animated.View>
-          <View style={styles.stickyHeaderContent}>
-            <TouchableOpacity
-              style={styles.stickyHeaderIconButton}
-              onPress={() => checkAuthAndNavigate("/(main)/settings/notifications")}
-              testID="home-sticky-notifications"
-                accessibilityRole="button"
-                accessibilityLabel={unreadCount > 0 ? "Notifications, unread" : "Notifications"}
-                hitSlop={4}
-            >
-              <Bell size={24} color="#FFFFFF" strokeWidth={1.8} />
-              {unreadCount > 0 && <View style={styles.notificationDot} />}
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={styles.stickyHeaderIconButton}
-              onPress={() => checkAuthAndNavigate("/(main)/inbox")}
-              testID="home-sticky-inbox"
-                accessibilityRole="button"
-                accessibilityLabel="Messages"
-                hitSlop={4}
-            >
-              <MessageCircle size={24} color="#FFFFFF" strokeWidth={1.8} />
-            </TouchableOpacity>
-          </View>
+            <Bell size={23} color="#FFFFFF" strokeWidth={1.8} />
+            {unreadCount > 0 && <View style={s.unreadDot} />}
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={s.headerIcon}
+            onPress={() => checkAuthAndNavigate("/(main)/inbox")}
+            testID="home-sticky-inbox"
+            accessibilityRole="button"
+            accessibilityLabel="Messages"
+            hitSlop={4}
+          >
+            <MessageCircle size={23} color="#FFFFFF" strokeWidth={1.8} />
+          </TouchableOpacity>
+        </View>
       </View>
 
       <Animated.FlatList
@@ -1021,7 +732,7 @@ export default function GullyFameHome() {
         keyExtractor={(item) => item.id}
         renderItem={renderSection}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={[styles.scrollContent, { opacity: fadeAnim }]}
+        contentContainerStyle={{ paddingTop: insets.top + HEADER_HEIGHT + 4, paddingBottom: 36 }}
         scrollEventThrottle={16}
         onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], {
           useNativeDriver: true,
@@ -1039,150 +750,166 @@ export default function GullyFameHome() {
   );
 }
 
-const homeExtraStyles = StyleSheet.create({
-  stickyFade: { position: "absolute", top: 0, left: 0, right: 0, bottom: -28 },
-  emptyFeed: {
+const REEL_W = 120;
+const REEL_H = 213;
+const COMP_W = 264;
+const COMP_IMG_H = 148;
+
+const s = StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.page },
+
+  header: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    zIndex: 10,
     flexDirection: "row",
-    gap: 12,
-    padding: 14,
-    borderRadius: radius.md,
-    backgroundColor: colors.card,
-    borderWidth: 1,
-    borderColor: "rgba(236, 154, 21, 0.25)",
-  },
-  emptyFeedIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: 10,
-    backgroundColor: "rgba(236, 154, 21, 0.15)",
-    justifyContent: "center",
     alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 16,
   },
-  emptyFeedBody: { flex: 1 },
-  emptyFeedTitle: { color: "#FFFFFF", fontSize: 15, fontFamily: "Inter_600SemiBold" },
-  emptyFeedText: { color: "#CAD7D8", fontSize: 13, lineHeight: 18, marginTop: 2, fontFamily: "Inter_400Regular" },
-  emptyFeedButton: {
-    alignSelf: "flex-start",
+  logo: { width: 58, height: 34 },
+  headerIcons: { flexDirection: "row", alignItems: "center", gap: 4 },
+  headerIcon: { width: 40, height: 40, alignItems: "center", justifyContent: "center" },
+  unreadDot: {
+    position: "absolute",
+    top: 8,
+    right: 9,
+    width: 9,
+    height: 9,
+    borderRadius: 4.5,
+    backgroundColor: LIVE_RED,
+    borderWidth: 1.5,
+    borderColor: colors.page,
+  },
+
+  section: { marginBottom: 28 },
+  sectionHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 16,
+    marginBottom: 12,
+  },
+  sectionTitleRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+  sectionTitle: { color: colors.text, fontSize: 17, fontFamily: "Inter_600SemiBold" },
+  sectionSub: {
+    color: colors.textMuted,
+    fontSize: 13,
+    fontFamily: "Inter_400Regular",
+    paddingHorizontal: 16,
+    marginTop: -6,
+    marginBottom: 12,
+  },
+  liveDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: LIVE_RED },
+  seeAll: { flexDirection: "row", alignItems: "center", gap: 2 },
+  seeAllText: { color: colors.textMuted, fontSize: 13, fontFamily: "Inter_500Medium" },
+  hRow: { paddingHorizontal: 16, gap: 12, flexDirection: "row" },
+
+  feedHeader: { paddingHorizontal: 16, marginBottom: 12 },
+  tabs: { flexDirection: "row", gap: 20, marginTop: 10 },
+  tab: { alignItems: "center" },
+  tabText: { color: colors.textMuted, fontSize: 14, fontFamily: "Inter_500Medium", paddingBottom: 6 },
+  tabTextOn: { color: colors.text, fontFamily: "Inter_600SemiBold" },
+  tabLine: { height: 2, borderRadius: 1, alignSelf: "stretch", backgroundColor: "transparent" },
+  tabLineOn: { backgroundColor: ACCENT },
+
+  reelCard: { width: REEL_W },
+  reelThumb: {
+    width: REEL_W,
+    height: REEL_H,
+    borderRadius: 12,
+    overflow: "hidden",
+    backgroundColor: colors.card,
+  },
+  rank: {
+    position: "absolute",
+    left: 8,
+    bottom: 2,
+    color: "#FFFFFF",
+    fontSize: 34,
+    fontFamily: "Inter_700Bold",
+    textShadowColor: "rgba(0,0,0,0.6)",
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 6,
+  },
+  reelTitle: { color: colors.textBody, fontSize: 12, lineHeight: 16, fontFamily: "Inter_500Medium", marginTop: 6 },
+
+  compCard: { width: COMP_W },
+  compImageWrap: {
+    width: COMP_W,
+    height: COMP_IMG_H,
+    borderRadius: 12,
+    overflow: "hidden",
+    backgroundColor: colors.card,
+  },
+  compImage: { width: "100%", height: "100%" },
+  tag: {
+    position: "absolute",
+    top: 8,
+    left: 8,
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
-    marginTop: 10,
-    paddingHorizontal: 12,
-    height: 32,
-    borderRadius: 8,
-    backgroundColor: "#EC9A15",
-  },
-  emptyFeedButtonText: { color: "#1A1A1A", fontSize: 13, fontFamily: "Inter_600SemiBold" },
-  card: {
-    marginHorizontal: 16,
-    marginTop: 0,
-    marginBottom: 16,
-    padding: 16,
-    borderRadius: radius.lg,
-    backgroundColor: "rgba(255,255,255,0.06)",
-    borderWidth: 1,
-    borderColor: "rgba(236,154,21,0.35)",
-  },
-  row: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 10,
-  },
-  title: {
-    color: "#fff",
-    fontSize: 15,
-    fontFamily: "Inter_600SemiBold",
-  },
-  accent: {
-    color: "#EC9A15",
-    fontSize: 13,
-    fontFamily: "Inter_500Medium",
-  },
-  muted: {
-    color: "#bbb",
-    fontSize: 13,
-    fontFamily: "Inter_400Regular",
-  },
-  track: {
-    height: 8,
+    paddingHorizontal: 7,
+    height: 20,
     borderRadius: 4,
-    backgroundColor: "rgba(255,255,255,0.12)",
-    overflow: "hidden",
-    marginBottom: 6,
+    backgroundColor: "rgba(0,0,0,0.6)",
   },
-  fill: {
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: "#EC9A15",
+  tagLive: { backgroundColor: LIVE_RED },
+  tagDot: { width: 5, height: 5, borderRadius: 3, backgroundColor: "#FFFFFF" },
+  tagText: { color: "#FFFFFF", fontSize: 10, fontFamily: "Inter_700Bold", letterSpacing: 0.4 },
+  prize: {
+    position: "absolute",
+    right: 8,
+    bottom: 8,
+    paddingHorizontal: 8,
+    height: 22,
+    borderRadius: 11,
+    justifyContent: "center",
+    backgroundColor: "rgba(0,0,0,0.65)",
   },
-  // Daily mission card: gold accent, progress bar matches the profile's Gully Star bar.
-  missionCard: {
+  prizeText: { color: ACCENT, fontSize: 12, fontFamily: "Inter_600SemiBold" },
+  compTitle: { color: colors.text, fontSize: 14, fontFamily: "Inter_600SemiBold", marginTop: 8 },
+  compFooter: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, marginTop: 2 },
+  compMeta: { flex: 1, color: colors.textMuted, fontSize: 12, fontFamily: "Inter_400Regular" },
+  compAction: { color: ACCENT, fontSize: 13, fontFamily: "Inter_600SemiBold" },
+
+  board: { marginHorizontal: 16, borderRadius: 14, backgroundColor: colors.card, paddingHorizontal: 14 },
+  boardRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10 },
+  boardRowLine: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "rgba(255,255,255,0.08)" },
+  boardRank: { width: 18, color: colors.textMuted, fontSize: 14, fontFamily: "Inter_700Bold", textAlign: "center" },
+  boardAvatar: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.field },
+  boardName: { flex: 1, color: colors.text, fontSize: 14, fontFamily: "Inter_500Medium" },
+  boardPoints: { color: colors.textBody, fontSize: 13, fontFamily: "Inter_600SemiBold" },
+
+  empty: { marginHorizontal: 16, padding: 16, borderRadius: 14, backgroundColor: colors.card },
+  emptyTitle: { color: colors.text, fontSize: 15, fontFamily: "Inter_600SemiBold" },
+  emptyText: { color: colors.textMuted, fontSize: 13, lineHeight: 18, marginTop: 2, fontFamily: "Inter_400Regular" },
+  emptyButton: {
+    alignSelf: "flex-start",
     marginTop: 12,
-    padding: 12,
-    borderRadius: 12,
-    backgroundColor: "rgba(236,154,21,0.12)",
-    borderWidth: 1,
-    borderColor: "rgba(236,154,21,0.45)",
+    paddingHorizontal: 14,
+    height: 32,
+    borderRadius: 16,
+    justifyContent: "center",
+    backgroundColor: ACCENT,
   },
-  missionHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 4,
+  emptyButtonText: { color: "#1A1A1A", fontSize: 13, fontFamily: "Inter_600SemiBold" },
+
+  card: { marginHorizontal: 16, marginBottom: 24, padding: 16, borderRadius: 14, backgroundColor: colors.card },
+  cardRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 8 },
+  cardTitle: { color: colors.text, fontSize: 14, fontFamily: "Inter_600SemiBold" },
+  track: { height: 6, borderRadius: 3, backgroundColor: "rgba(255,255,255,0.1)", overflow: "hidden", marginBottom: 6 },
+  fill: { height: 6, borderRadius: 3, backgroundColor: ACCENT },
+  missionSplit: {
+    marginTop: 12,
+    paddingTop: 12,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: "rgba(255,255,255,0.08)",
   },
-  missionLabel: {
-    color: "#EC9A15",
-    fontSize: 11,
-    fontFamily: "Inter_700Bold",
-    letterSpacing: 0.8,
-  },
-  missionCount: {
-    color: "#fff",
-    fontSize: 12,
-    fontFamily: "Inter_600SemiBold",
-  },
-  missionTitle: {
-    color: "#fff",
-    fontSize: 15,
-    fontFamily: "Inter_600SemiBold",
-    marginBottom: 8,
-  },
-  missionTrack: {
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: "rgba(255,255,255,0.12)",
-    overflow: "hidden",
-  },
-  missionFill: {
-    height: 8,
-    borderRadius: 4,
-  },
-  // Upcoming Competitions: gold "Join Now ₹1,00,000/-" pill and grey meta line, per the design.
-  joinPill: {
-    minWidth: "70%",
-    maxWidth: "92%",
-    paddingHorizontal: 12,
-    paddingVertical: 5,
-    borderRadius: 20,
-    backgroundColor: "#E9A83A",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.6)",
-    alignItems: "center",
-  },
-  joinPillText: {
-    color: "#fff",
-    fontSize: 11,
-    fontFamily: "Inter_600SemiBold",
-  },
-  joinPillPrize: {
-    color: "#fff",
-    fontSize: 11,
-    fontFamily: "Inter_700Bold",
-  },
-  metaText: {
-    color: "#CAD7D8",
-    fontSize: 11,
-    fontFamily: "Inter_500Medium",
-  },
+  retry: { alignItems: "center", paddingVertical: 24, gap: 6 },
+  muted: { color: colors.textMuted, fontSize: 13, fontFamily: "Inter_400Regular" },
+  accentText: { color: ACCENT, fontSize: 13, fontFamily: "Inter_500Medium" },
 });

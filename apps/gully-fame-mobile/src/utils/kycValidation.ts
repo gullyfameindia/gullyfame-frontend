@@ -1,7 +1,7 @@
 import { Alert } from "react-native";
 import { router } from "expo-router";
 import { getMyKyc, KycRecord } from "@api/services/kycService";
-import { ONBOARDING_FACE_SCAN_STEP_ENABLED } from "@/config/features";
+import { KYC_BEFORE_COMPETITION_ENABLED, ONBOARDING_FACE_SCAN_STEP_ENABLED } from "@/config/features";
 
 /** Onboarding step routes (profile details collected after sign-up). */
 export async function navigateToNextKycStep(step: string): Promise<void> {
@@ -35,8 +35,11 @@ const hasSubmittedKyc = (kyc: KycRecord | null) => kyc?.status === "PENDING" || 
 /**
  * Gate before joining a competition: the user must have submitted a KYC
  * document (pending review or approved). Returns true when they may continue.
+ * Always true while KYC_BEFORE_COMPETITION_ENABLED is off.
  */
 export async function validateKycBeforeCompetition(): Promise<boolean> {
+  // Switched off for now (see KYC_BEFORE_COMPETITION_ENABLED in src/config/features.ts).
+  if (!KYC_BEFORE_COMPETITION_ENABLED) return true;
   let kyc: KycRecord | null = null;
   try {
     kyc = await getMyKyc();

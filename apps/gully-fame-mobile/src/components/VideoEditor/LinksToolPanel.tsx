@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
 
-import { EDITOR_ACCENT } from "./editorTheme";
+import PanelSheet, { panel } from "./PanelSheet";
 import { usePopupError } from "@/components/ui/AppPopup";
 
 interface LinksToolPanelProps {
@@ -48,15 +47,12 @@ export default function LinksToolPanel({ current, onSave, onRemove, onClose }: L
   };
 
   return (
-    <View style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.title}>Add a link</Text>
-        <TouchableOpacity onPress={onClose} hitSlop={10} accessibilityRole="button" accessibilityLabel="Close">
-          <Ionicons name="close" size={24} color="#fff" />
-        </TouchableOpacity>
-      </View>
-      <Text style={styles.subtitle}>Viewers see a button under your video that opens this link.</Text>
-
+    <PanelSheet
+      title={current ? "Edit link" : "Add a link"}
+      subtitle="Viewers see a button under your video that opens this link."
+      onClose={onClose}
+      height="auto"
+    >
       <Text style={styles.label}>Web address</Text>
       <TextInput
         style={[styles.input, !!error && styles.inputError]}
@@ -76,45 +72,34 @@ export default function LinksToolPanel({ current, onSave, onRemove, onClose }: L
       <Text style={styles.label}>Button text</Text>
       <View style={styles.chips}>
         {LABELS.map((l) => (
-          <TouchableOpacity key={l} style={[styles.chip, label === l && styles.chipOn]} onPress={() => setLabel(l)}>
-            <Text style={[styles.chipText, label === l && styles.chipTextOn]}>{l}</Text>
+          <TouchableOpacity
+            key={l}
+            style={[panel.chip, label === l && panel.chipOn]}
+            onPress={() => setLabel(l)}
+            accessibilityRole="button"
+            accessibilityState={{ selected: label === l }}
+          >
+            <Text style={[panel.chipText, label === l && panel.chipTextOn]}>{l}</Text>
           </TouchableOpacity>
         ))}
       </View>
 
       <View style={styles.actions}>
         {current ? (
-          <TouchableOpacity style={styles.removeBtn} onPress={onRemove} accessibilityRole="button">
-            <Text style={styles.removeText}>Remove link</Text>
+          <TouchableOpacity style={[panel.secondaryButton, styles.flex]} onPress={onRemove} accessibilityRole="button">
+            <Text style={[panel.secondaryButtonText, styles.removeText]}>Remove link</Text>
           </TouchableOpacity>
         ) : null}
-        <TouchableOpacity style={styles.saveBtn} onPress={save} accessibilityRole="button">
-          <Text style={styles.saveText}>{current ? "Update link" : "Add link"}</Text>
+        <TouchableOpacity style={[panel.primaryButton, styles.flex]} onPress={save} accessibilityRole="button">
+          <Text style={panel.primaryButtonText}>{current ? "Update link" : "Add link"}</Text>
         </TouchableOpacity>
       </View>
-    </View>
+    </PanelSheet>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    position: "absolute",
-    bottom: 0,
-    left: 0,
-    right: 0,
-    backgroundColor: "#1A1A1A",
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-    borderWidth: 1,
-    borderBottomWidth: 0,
-    borderColor: "rgba(236,154,21,0.35)",
-    padding: 16,
-    paddingBottom: 32,
-  },
-  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  title: { color: "#fff", fontSize: 18, fontFamily: "Inter_700Bold" },
-  subtitle: { color: "#8A8F90", fontSize: 13, fontFamily: "Inter_400Regular", marginTop: 4, marginBottom: 12 },
-  label: { color: "#CAD7D8", fontSize: 13, fontFamily: "Inter_600SemiBold", marginTop: 12, marginBottom: 8 },
+  label: { color: "#8A8F90", fontSize: 12, fontFamily: "Inter_600SemiBold", marginTop: 4, marginBottom: 8 },
   input: {
     backgroundColor: "#252525",
     borderRadius: 12,
@@ -125,17 +110,11 @@ const styles = StyleSheet.create({
     color: "#fff",
     fontSize: 14,
     fontFamily: "Inter_400Regular",
+    marginBottom: 12,
   },
   inputError: { borderColor: "#F87171" },
-  error: { color: "#F87171", fontSize: 12, marginTop: 6 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  chip: { paddingHorizontal: 12, height: 34, borderRadius: 17, justifyContent: "center", backgroundColor: "#252525", borderWidth: 1, borderColor: "#3A3A3A" },
-  chipOn: { borderColor: EDITOR_ACCENT, backgroundColor: "rgba(236,154,21,0.15)" },
-  chipText: { color: "#fff", fontSize: 13, fontFamily: "Inter_500Medium" },
-  chipTextOn: { color: EDITOR_ACCENT, fontFamily: "Inter_600SemiBold" },
   actions: { flexDirection: "row", gap: 10, marginTop: 20 },
-  removeBtn: { flex: 1, height: 48, borderRadius: 12, borderWidth: 1, borderColor: "#3A3A3A", alignItems: "center", justifyContent: "center" },
-  removeText: { color: "#F87171", fontSize: 15, fontFamily: "Inter_600SemiBold" },
-  saveBtn: { flex: 1, height: 48, borderRadius: 12, backgroundColor: EDITOR_ACCENT, alignItems: "center", justifyContent: "center" },
-  saveText: { color: "#fff", fontSize: 15, fontFamily: "Inter_700Bold" },
+  flex: { flex: 1 },
+  removeText: { color: "#F87171" },
 });

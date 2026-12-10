@@ -1,27 +1,32 @@
-import { Dimensions, StyleSheet } from "react-native";
-const getDimensions = () => Dimensions.get("window");
-const { width } = getDimensions();
+import { StyleSheet } from "react-native";
+
 export const styles = StyleSheet.create({
-  categoriesScroll: {
-    paddingRight: width * 0.06,
-    paddingBottom: 0,
-    paddingTop: 0,
-    paddingLeft: width * 0.02,
-  },
-  section: {
-    paddingHorizontal: width * 0.05,
-    marginBottom: 20,
-  },
-  sectionHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 10,
-  },
+  section: { marginBottom: 28 },
   sectionTitle: {
-    fontSize: width * 0.044,
-    color: "#fff",
-    letterSpacing: 0.2,
+    color: "#FFFFFF",
+    fontSize: 17,
     fontFamily: "Inter_600SemiBold",
+    paddingHorizontal: 16,
+    marginBottom: 12,
+  },
+  row: { paddingHorizontal: 16, gap: 14 },
+  item: { width: 64, alignItems: "center" },
+  circle: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    backgroundColor: "#1A1A1A",
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: "rgba(255,255,255,0.12)",
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 6,
+  },
+  label: {
+    color: "#CAD7D8",
+    fontSize: 11,
+    lineHeight: 14,
+    textAlign: "center",
+    fontFamily: "Inter_500Medium",
   },
 });

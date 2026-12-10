@@ -14,6 +14,8 @@ interface BottomTabsProps {
   onGallery: () => void;
 }
 
+const TABS: CaptureTab[] = ["camera"];
+
 const BottomTabs: React.FC<BottomTabsProps> = ({
   bottomInset,
   activeTab,
@@ -22,32 +24,32 @@ const BottomTabs: React.FC<BottomTabsProps> = ({
   onGallery,
 }) => (
   <View style={[styles.row, { paddingBottom: bottomInset + 8 }]}>
-    <TouchableOpacity style={styles.side} onPress={onGallery} accessibilityLabel="Open gallery">
+    <TouchableOpacity style={styles.side} onPress={onGallery} accessibilityRole="button" accessibilityLabel="Upload from gallery">
       <View style={styles.thumb}>
         {galleryThumbUri ? (
           <Image source={{ uri: galleryThumbUri }} style={styles.thumbImage} />
         ) : (
           <MaterialCommunityIcons name="image-multiple-outline" size={22} color="#fff" />
         )}
-        <View style={styles.badge}>
-          <MaterialCommunityIcons name="plus" size={12} color="#000" />
-        </View>
       </View>
-      <Text style={styles.sideLabel}>Gallery</Text>
+      <Text style={styles.sideLabel}>Upload</Text>
     </TouchableOpacity>
 
-    <View style={styles.tabs}>
-      {/* "Live" is hidden: live streaming needs a streaming server, which the backend doesn't have yet. */}
-      {(["camera"] as CaptureTab[]).map(tab => {
-        const active = activeTab === tab;
-        return (
-          <TouchableOpacity key={tab} style={styles.tab} onPress={() => onTabChange(tab)} accessibilityState={{ selected: active }}>
-            <Text style={[styles.tabText, active && styles.tabTextActive]}>{tab === "live" ? "Live" : "Camera"}</Text>
-            <View style={[styles.underline, active && styles.underlineActive]} />
-          </TouchableOpacity>
-        );
-      })}
-    </View>
+    {/* Mode tabs only appear when there is more than one mode. "Live" is hidden until the backend
+        has a streaming server, so today there is nothing to switch to. */}
+    {TABS.length > 1 ? (
+      <View style={styles.tabs}>
+        {TABS.map((tab) => {
+          const active = activeTab === tab;
+          return (
+            <TouchableOpacity key={tab} style={styles.tab} onPress={() => onTabChange(tab)} accessibilityState={{ selected: active }}>
+              <Text style={[styles.tabText, active && styles.tabTextActive]}>{tab === "live" ? "Live" : "Camera"}</Text>
+              <View style={[styles.underline, active && styles.underlineActive]} />
+            </TouchableOpacity>
+          );
+        })}
+      </View>
+    ) : null}
 
     {/* Mirrors the Gallery slot so the tabs stay centred. */}
     <View style={styles.side} />
@@ -57,18 +59,19 @@ const BottomTabs: React.FC<BottomTabsProps> = ({
 const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", paddingHorizontal: 16, paddingTop: 10 },
   side: { minWidth: 72, alignItems: "center" },
-  sideLabel: { alignSelf: "stretch", textAlign: "center", color: "#fff", fontSize: 12, marginTop: 4, ...iconShadow },
+  sideLabel: { alignSelf: "stretch", textAlign: "center", color: "#fff", fontSize: 11, fontFamily: "Inter_500Medium", marginTop: 4, ...iconShadow },
   thumb: {
-    width: 44,
-    height: 44,
-    borderRadius: 8,
-    borderWidth: 2,
+    width: 40,
+    height: 40,
+    borderRadius: 10,
+    borderWidth: 1.5,
     borderColor: "#fff",
-    backgroundColor: "rgba(255,255,255,0.15)",
+    backgroundColor: "rgba(0,0,0,0.35)",
+    overflow: "hidden",
     alignItems: "center",
     justifyContent: "center",
   },
-  thumbImage: { width: "100%", height: "100%", borderRadius: 6 },
+  thumbImage: { width: "100%", height: "100%" },
   badge: {
     position: "absolute",
     right: -6,
@@ -82,7 +85,7 @@ const styles = StyleSheet.create({
   },
   tabs: { flexDirection: "row", gap: 28, paddingBottom: 6 },
   tab: { alignItems: "center" },
-  tabText: { color: "rgba(255,255,255,0.55)", fontSize: 16, fontWeight: "700" },
+  tabText: { color: "rgba(255,255,255,0.55)", fontSize: 15, fontFamily: "Inter_600SemiBold" },
   tabTextActive: { color: "#fff" },
   underline: { marginTop: 6, width: 44, height: 3, borderRadius: 2, backgroundColor: "transparent" },
   underlineActive: { backgroundColor: CAPTURE_YELLOW },

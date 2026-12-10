@@ -14,7 +14,7 @@ interface PreviewToolRailProps {
 }
 
 const ACCENT = "#EC9A15";
-const ICON_SIZE = 24;
+const ICON_SIZE = 26;
 
 const TOOLS: { id: PreviewRailTool; label: string; icon: (color: string) => React.ReactNode; videoOnly?: boolean }[] = [
   { id: "stickers", label: "Stickers", icon: (c) => <MaterialCommunityIcons name="sticker-emoji" size={ICON_SIZE} color={c} /> },
@@ -23,7 +23,10 @@ const TOOLS: { id: PreviewRailTool; label: string; icon: (color: string) => Reac
   { id: "voiceover", label: "Voiceover", icon: (c) => <Ionicons name="mic-outline" size={ICON_SIZE} color={c} />, videoOnly: true },
 ];
 
-/** Right-hand tool rail: round icon buttons with a label underneath, in the app's dark + orange theme. */
+/**
+ * Right-hand tool rail, top-aligned under the sound button: plain icons with a soft shadow so they
+ * read on any video. A tool that is already used turns orange and shows a small dot.
+ */
 const PreviewToolRail: React.FC<PreviewToolRailProps> = ({ mediaType, active = {}, onPress }) => (
   <View style={styles.rail} pointerEvents="box-none">
     {TOOLS.filter((t) => !t.videoOnly || mediaType === "video").map((tool) => {
@@ -34,62 +37,41 @@ const PreviewToolRail: React.FC<PreviewToolRailProps> = ({ mediaType, active = {
           style={styles.item}
           onPress={() => onPress(tool.id)}
           accessibilityRole="button"
-          accessibilityLabel={tool.label}
-          accessibilityState={{ selected: on }}
+          accessibilityLabel={`${tool.label}${on ? ", in use" : ""}`}
           hitSlop={6}
+          activeOpacity={0.6}
         >
-          <View style={[styles.iconCircle, on && styles.iconCircleOn]}>
-            {tool.icon(on ? ACCENT : "#fff")}
-            {on && <View style={styles.dot} />}
-          </View>
+          <View style={styles.icon}>{tool.icon(on ? ACCENT : "#fff")}</View>
           <Text style={[styles.label, on && styles.labelOn]}>{tool.label}</Text>
+          <View style={[styles.dot, !on && styles.dotHidden]} />
         </TouchableOpacity>
       );
     })}
   </View>
 );
 
+const shadow = {
+  textShadowColor: "rgba(0,0,0,0.55)",
+  textShadowRadius: 4,
+  textShadowOffset: { width: 0, height: 1 },
+};
+
 const styles = StyleSheet.create({
   rail: {
     position: "absolute",
-    right: 12,
-    top: 0,
-    bottom: 0,
-    justifyContent: "center",
+    // Centred under the sound button (right 16, 40 wide).
+    right: 4,
+    top: 72,
     alignItems: "center",
-    gap: 18,
+    gap: 10,
   },
   item: { alignItems: "center", width: 64 },
-  iconCircle: {
-    width: 46,
-    height: 46,
-    borderRadius: 23,
-    backgroundColor: "rgba(26,26,26,0.7)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.15)",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  iconCircleOn: { borderColor: ACCENT, backgroundColor: "rgba(236,154,21,0.18)" },
-  dot: {
-    position: "absolute",
-    top: 3,
-    right: 3,
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: ACCENT,
-  },
-  label: {
-    color: "#fff",
-    fontSize: 11,
-    fontFamily: "Inter_600SemiBold",
-    marginTop: 4,
-    textShadowColor: "rgba(0,0,0,0.6)",
-    textShadowRadius: 3,
-    textShadowOffset: { width: 0, height: 1 },
-  },
-  labelOn: { color: ACCENT },
+  // Icons draw as text, so a text shadow keeps them readable on bright video.
+  icon: { height: 30, justifyContent: "center", ...shadow },
+  label: { color: "#fff", fontSize: 11, fontFamily: "Inter_500Medium", marginTop: 2, ...shadow },
+  labelOn: { color: ACCENT, fontFamily: "Inter_600SemiBold" },
+  dot: { width: 4, height: 4, borderRadius: 2, marginTop: 3, backgroundColor: ACCENT },
+  dotHidden: { backgroundColor: "transparent" },
 });
 
 export default PreviewToolRail;

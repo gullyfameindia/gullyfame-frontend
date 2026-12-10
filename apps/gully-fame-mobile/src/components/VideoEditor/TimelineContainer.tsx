@@ -15,7 +15,7 @@ import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import ControlsRow from "./ControlsRow";
 import ClipItem from "./ClipItem";
 import { clipLength } from "./useClipSequence";
-import { EDITOR_ACCENT, TIMELINE_HEIGHT } from "./editorTheme";
+import { TIMELINE_HEIGHT } from "./editorTheme";
 import type { AudioTrack, Clip, Overlay } from "@/types/editor.types";
 
 export type LayerKind = "text" | "sticker" | "doodle" | "caption";
@@ -38,12 +38,25 @@ const LAYER_ICON: Record<LayerKind, string> = {
 
 /** Timeline scale: one second of media is this many dp wide (one thumbnail tile). */
 export const PX_PER_SECOND = 48;
+const RULER_ROW = 18;
 const OVERLAY_ROW = 32;
 const VIDEO_ROW = 60;
 const AUDIO_ROW = 32;
 const ROW_GAP = 6;
 
-const AUDIO_COLORS = { music: EDITOR_ACCENT, voice: "#2E7D6B", sfx: "#B5532D" };
+/** Block colours: a tinted fill, a stronger edge and a light label colour per kind. */
+const tone = (rgb: string, fg: string) => ({ fill: `rgba(${rgb},0.22)`, edge: `rgba(${rgb},0.6)`, fg });
+const LAYER_TONE: Record<LayerKind, ReturnType<typeof tone>> = {
+  text: tone("236,154,21", "#F5C26B"),
+  sticker: tone("191,90,242", "#DDA8FA"),
+  doodle: tone("0,199,190", "#7FE3DC"),
+  caption: tone("94,92,230", "#B4B3FF"),
+};
+const AUDIO_TONE = {
+  music: tone("48,209,88", "#8BE7A4"),
+  voice: tone("100,210,255", "#A6E4FF"),
+  sfx: tone("255,55,95", "#FF9AB0"),
+};
 
 interface TimelineContainerProps {
   clips: Clip[];
@@ -71,9 +84,12 @@ interface TimelineContainerProps {
   onTimeChange: (time: number) => void;
   /** The user started dragging the timeline (playback should pause). */
   onScrubStart?: () => void;
+  /** Shortcuts shown in an empty text / audio row. */
+  onAddText?: () => void;
+  onAddAudio?: () => void;
 }
 
-const audioKind = (track: AudioTrack): keyof typeof AUDIO_COLORS =>
+const audioKind = (track: AudioTrack): keyof typeof AUDIO_TONE =>
   track.id.startsWith("voice-") ? "voice" : track.id.startsWith("soundfx-") ? "sfx" : "music";
 
 const audioLength = (track: AudioTrack) => {
@@ -82,7 +98,7 @@ const audioLength = (track: AudioTrack) => {
 };
 
 /**
- * Edits-style timeline: ONE horizontal scroll view holds every track, so all blocks share
+ * Timeline: ONE horizontal scroll view holds every track, so all blocks share
  * the same time axis. Time 0 sits under the centre playhead; scrolling the content by x
  * means time x / PX_PER_SECOND.
  */
@@ -110,6 +126,8 @@ const TimelineContainer: React.FC<TimelineContainerProps> = ({
   onRedoPress,
   onTimeChange,
   onScrubStart,
+  onAddText,
+  onAddAudio,
 }) => {
   const { width: screenWidth } = useWindowDimensions();
   const half = screenWidth / 2;
@@ -127,6 +145,10 @@ const TimelineContainer: React.FC<TimelineContainerProps> = ({
   }, [clips]);
   const totalDuration = clips.reduce((sum, clip) => sum + clipLength(clip), 0);
   const tracksWidth = totalDuration * PX_PER_SECOND;
+  // A label every second (every 2 s / 5 s on longer videos so they don't crowd).
+  const rulerStep = totalDuration > 60 ? 5 : totalDuration > 20 ? 2 : 1;
+  const rulerMarks = Array.from({ length: Math.floor(totalDuration / rulerStep) + 1 }, (_, i) => i * rulerStep);
+  const placeholderWidth = Math.max(110, Math.min(tracksWidth, 150));
 
   // Follow playback (and seeks from elsewhere) unless the user is dragging.
   useEffect(() => {
@@ -178,8 +200,24 @@ const TimelineContainer: React.FC<TimelineContainerProps> = ({
           onMomentumScrollEnd={endScrub}
         >
           <View style={{ width: tracksWidth + screenWidth + 64, paddingLeft: half }}>
+            {/* Time ruler */}
+            <View style={{ height: RULER_ROW }}>
+              {rulerMarks.map((t) => (
+                <View key={t} style={[styles.mark, { left: t * PX_PER_SECOND }]}>
+                  <View style={styles.tick} />
+                  <Text style={styles.markText}>{t < 60 ? `${t}s` : `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`}</Text>
+                </View>
+              ))}
+            </View>
+
             {/* Overlay track: overlays, stickers and text blocks */}
             <View style={[styles.row, { height: OVERLAY_ROW }]}>
+              {overlays.length === 0 && layers.length === 0 && onAddText && (
+                <TouchableOpacity style={[styles.placeholder, { width: placeholderWidth }]} onPress={onAddText} accessibilityRole="button">
+                  <Ionicons name="add" size={14} color="#8A8F90" />
+                  <Text style={styles.placeholderText}>Add text</Text>
+                </TouchableOpacity>
+              )}
               {overlays.map((o) => (
                 <TouchableOpacity accessibilityRole="button" accessibilityLabel="Overlay. Long press to delete"
                   key={o.id}
@@ -195,26 +233,33 @@ const TimelineContainer: React.FC<TimelineContainerProps> = ({
                   <MaterialCommunityIcons name="layers-outline" size={14} color="#fff" />
                 </TouchableOpacity>
               ))}
-              {layers.map((layer) => (
-                <TouchableOpacity
-                  key={layer.id}
-                  style={[
-                    styles.textBlock,
-                    {
-                      left: layer.startTime * PX_PER_SECOND,
-                      width: Math.max(24, (layer.endTime - layer.startTime) * PX_PER_SECOND),
-                    },
-                    selectedItemId === layer.id && styles.blockSelected,
-                  ]}
-                  onPress={() => onSelectLayer(layer.id)}
-                  onLongPress={() => onDeleteLayer(layer.id, layer.kind)}
-                >
-                  <MaterialCommunityIcons name={LAYER_ICON[layer.kind] as any} size={14} color="#000" />
-                  <Text style={styles.textLabel} numberOfLines={1}>
-                    {layer.label}
-                  </Text>
-                </TouchableOpacity>
-              ))}
+              {layers.map((layer) => {
+                const t = LAYER_TONE[layer.kind];
+                return (
+                  <TouchableOpacity
+                    key={layer.id}
+                    style={[
+                      styles.block,
+                      {
+                        left: layer.startTime * PX_PER_SECOND,
+                        width: Math.max(24, (layer.endTime - layer.startTime) * PX_PER_SECOND),
+                        backgroundColor: t.fill,
+                        borderColor: t.edge,
+                      },
+                      selectedItemId === layer.id && styles.blockSelected,
+                    ]}
+                    onPress={() => onSelectLayer(layer.id)}
+                    onLongPress={() => onDeleteLayer(layer.id, layer.kind)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${layer.kind} ${layer.label}. Long press to delete`}
+                  >
+                    <MaterialCommunityIcons name={LAYER_ICON[layer.kind] as any} size={13} color={t.fg} />
+                    <Text style={[styles.blockLabel, { color: t.fg }]} numberOfLines={1}>
+                      {layer.label?.trim() || layer.kind}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
             </View>
 
             {/* Main video track */}
@@ -230,39 +275,49 @@ const TimelineContainer: React.FC<TimelineContainerProps> = ({
                     onPress={onSelectClip}
                     onDelete={onDeleteClip}
                   />
-                  {i < clipLayout.length - 1 && <View style={styles.transition} pointerEvents="none" />}
+                  {i < clipLayout.length - 1 && <View style={styles.clipJoin} pointerEvents="none" />}
                 </View>
               ))}
               <TouchableOpacity style={[styles.addButton, { left: tracksWidth + 8 }]} onPress={onAddClip} accessibilityLabel="Add clip">
-                <Ionicons name="add" size={26} color="#000" />
+                <Ionicons name="add" size={24} color="#fff" />
               </TouchableOpacity>
             </View>
 
             {/* Audio track: music, voiceover and sound FX */}
             <View style={[styles.row, { height: AUDIO_ROW }]}>
+              {audioTracks.length === 0 && onAddAudio && (
+                <TouchableOpacity style={[styles.placeholder, { width: placeholderWidth }]} onPress={onAddAudio} accessibilityRole="button">
+                  <Ionicons name="add" size={14} color="#8A8F90" />
+                  <Text style={styles.placeholderText}>Add music</Text>
+                </TouchableOpacity>
+              )}
               {audioTracks.map((track) => {
                 const kind = audioKind(track);
+                const t = AUDIO_TONE[kind];
                 return (
                   <TouchableOpacity
                     key={track.id}
                     style={[
-                      styles.audioBlock,
+                      styles.block,
                       {
                         left: track.startTime * PX_PER_SECOND,
                         width: Math.max(24, audioLength(track) * PX_PER_SECOND),
-                        backgroundColor: AUDIO_COLORS[kind],
+                        backgroundColor: t.fill,
+                        borderColor: t.edge,
                       },
                       selectedItemId === track.id && styles.blockSelected,
                     ]}
                     onPress={() => onSelectAudio(track.id)}
                     onLongPress={() => onDeleteAudio(track.id)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${track.title}. Long press to delete`}
                   >
                     <MaterialCommunityIcons
                       name={kind === "voice" ? "microphone" : kind === "sfx" ? "volume-high" : "music-note"}
                       size={13}
-                      color="#fff"
+                      color={t.fg}
                     />
-                    <Text style={styles.audioLabel} numberOfLines={1}>
+                    <Text style={[styles.blockLabel, { color: t.fg }]} numberOfLines={1}>
                       {track.title}
                     </Text>
                   </TouchableOpacity>
@@ -282,16 +337,34 @@ const styles = StyleSheet.create({
   // Fixed height (never flex): the toolbar below must always stay on screen.
   timelineArea: {
     height: TIMELINE_HEIGHT,
-    backgroundColor: "#0a0a0a",
-    paddingTop: 8,
+    backgroundColor: "#0A0A0A",
+    paddingTop: 4,
   },
   row: { marginBottom: ROW_GAP },
+  mark: { position: "absolute", top: 0, flexDirection: "row", alignItems: "flex-start" },
+  tick: { width: 1, height: 6, backgroundColor: "#3A3A3A" },
+  markText: { color: "#5E6466", fontSize: 10, fontFamily: "Inter_500Medium", marginLeft: 3, marginTop: -1, fontVariant: ["tabular-nums"] },
+  block: {
+    position: "absolute",
+    top: 2,
+    bottom: 2,
+    borderRadius: 6,
+    borderWidth: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 6,
+    gap: 4,
+    overflow: "hidden",
+  },
+  blockLabel: { fontSize: 11, fontFamily: "Inter_600SemiBold", flexShrink: 1 },
   overlayBlock: {
     position: "absolute",
     top: 2,
     bottom: 2,
     borderRadius: 6,
-    backgroundColor: "#3a3a3a",
+    borderWidth: 1,
+    borderColor: "#4A4A4A",
+    backgroundColor: "#2A2A2A",
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: 6,
@@ -299,40 +372,30 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   overlayThumb: { ...StyleSheet.absoluteFill, opacity: 0.6 },
-  textBlock: {
+  blockSelected: { borderWidth: 2, borderColor: "#fff" },
+  placeholder: {
     position: "absolute",
+    left: 0,
     top: 2,
     bottom: 2,
     borderRadius: 6,
-    backgroundColor: "#FFD54F",
+    borderWidth: 1,
+    borderStyle: "dashed",
+    borderColor: "#3A3A3A",
     flexDirection: "row",
     alignItems: "center",
-    paddingHorizontal: 6,
+    paddingHorizontal: 8,
     gap: 4,
-    overflow: "hidden",
   },
-  textLabel: { color: "#000", fontSize: 11, fontWeight: "600", flexShrink: 1 },
-  audioBlock: {
+  placeholderText: { color: "#8A8F90", fontSize: 11, fontFamily: "Inter_500Medium" },
+  // A thin dark line where one clip ends and the next starts.
+  clipJoin: {
     position: "absolute",
-    top: 2,
-    bottom: 2,
-    borderRadius: 6,
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: 6,
-    gap: 4,
-    overflow: "hidden",
-  },
-  audioLabel: { color: "#fff", fontSize: 11, fontWeight: "600", flexShrink: 1 },
-  blockSelected: { borderWidth: 2, borderColor: EDITOR_ACCENT },
-  transition: {
-    position: "absolute",
-    right: -5,
-    top: 14,
-    width: 10,
-    height: VIDEO_ROW - 28,
-    borderRadius: 5,
-    backgroundColor: "#fff",
+    right: -1,
+    top: 0,
+    bottom: 0,
+    width: 2,
+    backgroundColor: "#0A0A0A",
     zIndex: 2,
   },
   addButton: {
@@ -341,7 +404,9 @@ const styles = StyleSheet.create({
     width: 44,
     height: VIDEO_ROW - 16,
     borderRadius: 8,
-    backgroundColor: "#fff",
+    backgroundColor: "#1F1F1F",
+    borderWidth: 1,
+    borderColor: "#3A3A3A",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -352,6 +417,7 @@ const styles = StyleSheet.create({
     left: "50%",
     width: 2,
     marginLeft: -1,
+    borderRadius: 1,
     // Drawn after the scroll view, so it needs no zIndex (a zIndex here drew it over tool panels).
     backgroundColor: "#fff",
   },

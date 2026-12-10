@@ -1,6 +1,6 @@
 import React from "react";
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 
 import type { PreviewMediaType } from "./PreviewMedia";
 
@@ -20,9 +20,7 @@ const ACCENT = "#EC9A15";
 
 const BarButton: React.FC<{ icon: string; label: string; on?: boolean; onPress: () => void }> = ({ icon, label, on, onPress }) => (
   <TouchableOpacity style={styles.button} onPress={onPress} accessibilityRole="button" accessibilityLabel={label} hitSlop={4}>
-    <View style={[styles.iconCircle, on && styles.iconCircleOn]}>
-      <MaterialCommunityIcons name={icon as any} size={24} color={on ? ACCENT : "#fff"} />
-    </View>
+    <MaterialCommunityIcons name={icon as any} size={26} color={on ? ACCENT : "#fff"} />
     <Text style={[styles.label, on && styles.labelOn]}>{label}</Text>
   </TouchableOpacity>
 );
@@ -49,12 +47,9 @@ const PreviewBottomBar: React.FC<PreviewBottomBarProps> = ({ mediaType, bottomIn
       accessibilityLabel="Next"
     >
       {busy ? (
-        <ActivityIndicator color="#fff" />
+        <ActivityIndicator color="#000" />
       ) : (
-        <>
-          <Text style={styles.nextText}>Next</Text>
-          <Ionicons name="arrow-forward" size={18} color="#fff" />
-        </>
+        <Text style={styles.nextText}>Next</Text>
       )}
     </TouchableOpacity>
   </View>
@@ -64,40 +59,26 @@ const styles = StyleSheet.create({
   bar: {
     flexDirection: "row",
     alignItems: "center",
-    paddingHorizontal: 16,
-    paddingTop: 14,
-    gap: 16,
-    backgroundColor: "#0B0B0B",
-    borderTopWidth: 1,
-    borderTopColor: "#1F1F1F",
+    paddingHorizontal: 12,
+    paddingTop: 10,
+    gap: 4,
+    backgroundColor: "#000",
   },
-  button: { alignItems: "center", minWidth: 48 },
-  iconCircle: {
-    width: 44,
-    height: 44,
-    borderRadius: 12,
-    backgroundColor: "#1A1A1A",
-    borderWidth: 1,
-    borderColor: "#2A2A2A",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  iconCircleOn: { borderColor: ACCENT, backgroundColor: "rgba(236,154,21,0.15)" },
-  label: { color: "#CAD7D8", fontSize: 11, fontFamily: "Inter_600SemiBold", marginTop: 5 },
-  labelOn: { color: ACCENT },
+  button: { alignItems: "center", width: 60, paddingVertical: 2 },
+  label: { color: "#B8C0C1", fontSize: 11, fontFamily: "Inter_500Medium", marginTop: 4 },
+  labelOn: { color: ACCENT, fontFamily: "Inter_600SemiBold" },
   spacer: { flex: 1 },
   next: {
-    flexDirection: "row",
-    gap: 6,
-    paddingHorizontal: 22,
-    height: 48,
-    borderRadius: 24,
+    paddingHorizontal: 28,
+    height: 44,
+    borderRadius: 22,
     backgroundColor: ACCENT,
     alignItems: "center",
     justifyContent: "center",
+    minWidth: 96,
   },
   nextBusy: { opacity: 0.7 },
-  nextText: { color: "#fff", fontSize: 16, fontFamily: "Inter_700Bold" },
+  nextText: { color: "#000", fontSize: 15, fontFamily: "Inter_700Bold" },
 });
 
 export default PreviewBottomBar;

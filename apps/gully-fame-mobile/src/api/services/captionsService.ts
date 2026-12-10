@@ -18,7 +18,7 @@ export interface AutoCaptionResponse {
   caption: string;
   /**
    * Timed lines from the transcription. Not sent by the server yet (see
-   * EDITOR_BACKEND_REQUIREMENTS.md); without them the app spreads the text over the video.
+   * BACKEND_CHANGES.md, part C); without them the app spreads the text over the video.
    */
   segments?: AutoCaptionSegment[];
 }

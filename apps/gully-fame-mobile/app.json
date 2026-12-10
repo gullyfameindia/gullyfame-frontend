@@ -7,7 +7,7 @@
     "orientation": "portrait",
     "icon": "./assets/images/appicon.png",
     "scheme": "gullyfamemobile",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "dark",
     "ios": {
       "backgroundColor": "#3C2610",
       "supportsTablet": false,
@@ -16,10 +16,7 @@
       "icon": "./assets/images/appicon.png",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
-        "NSLocationAlwaysAndWhenInUseUsageDescription": "Gully Fame uses your location to show contests and creators near you. It is only used while you are using the app.",
-        "NSLocationAlwaysUsageDescription": "Gully Fame uses your location to show contests and creators near you. It is only used while you are using the app.",
-        "NSMotionUsageDescription": "Gully Fame uses device motion to keep the camera steady and oriented while you record videos.",
-        "NSFaceIDUsageDescription": "Gully Fame uses Face ID to keep your account and wallet secure."
+        "NSMotionUsageDescription": "Gully Fame uses device motion to keep the camera steady and oriented while you record videos."
       },
       "privacyManifests": {
         "NSPrivacyAccessedAPITypes": [
@@ -97,7 +94,9 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Allow Gully Fame to use your location to show contests and creators near you."
+          "locationWhenInUsePermission": "Allow Gully Fame to use your location to show contests and creators near you.",
+          "locationAlwaysAndWhenInUsePermission": false,
+          "locationAlwaysPermission": false
         }
       ],
       [
@@ -125,11 +124,15 @@
           "cameraPermission": "Allow Gully Fame to access your camera."
         }
       ],
-      "@sentry/react-native",
       "expo-asset",
       "expo-font",
       "expo-image",
-      "expo-secure-store",
+      [
+        "expo-secure-store",
+        {
+          "faceIDPermission": false
+        }
+      ],
       [
         "expo-splash-screen",
         {
@@ -143,10 +146,17 @@
           }
         }
       ],
+      [
+        "expo-notifications",
+        {
+          "color": "#EC9A15"
+        }
+      ],
       "expo-status-bar",
       "expo-video",
       "expo-web-browser",
       "./plugins/withFFMPEGResolution",
+      "./plugins/withFFmpegIOS",
       [
         "@sentry/react-native/expo",
         {

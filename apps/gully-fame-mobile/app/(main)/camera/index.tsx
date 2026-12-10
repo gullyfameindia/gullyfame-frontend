@@ -1,4 +1,5 @@
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useRef, useEffect, useCallback, useMemo } from "react";
+import { Ionicons } from "@expo/vector-icons";
 import { toastError } from "@/components/ui/Toast";
 import { validatePickedAsset } from "@/utils/fileValidation";
 import { AppState, View, Text, TouchableOpacity, StyleSheet, StatusBar, Platform, Animated, Modal, ScrollView, Alert, Linking, PanResponder,  InteractionManager } from "react-native";
@@ -28,12 +29,25 @@ import { LENSES_ENABLED } from "@/config/features";
 import { clearCameraSession, loadCameraSession, saveCameraSession } from "@/utils/cameraSession";
 import * as Haptics from "expo-haptics";
 import { importGalleryAsset } from "@modules/video-editor/camera-module/utils/clipImport";
+import {
+  DEFAULT_QUALITY,
+  FRAME_RATES,
+  QUALITY_OPTIONS,
+  deviceSupportsQuality,
+  qualityById,
+  type FrameRate,
+  type QualityId,
+} from "@modules/video-editor/camera-module/utils/videoQuality";
+
 import MusicLibraryModal from "@/components/MusicLibraryModal";
 import { listFilters } from "@api/services/filterLibraryService";
 import { getLatestDraft, type PublishedReel } from "@api/services/videoUploadService";
 import { matchPresetByName } from "@modules/video-editor/camera-module/components/preview/filterPresets";
 import { CloseIcon } from "@/icons";
 import { Skeleton, SkeletonGrid, SkeletonList } from "@/components/Skeleton/Skeleton";
+
+/** Remembers the last quality the user picked. */
+const QUALITY_STORAGE_KEY = "camera.videoQuality";
 
 // ============================================================================
 // CAMERA IMPLEMENTATION CHOICE: Set CAMERA_USE_EXPO_CAMERA to true to use expo-camera,
@@ -47,7 +61,11 @@ const musicUrlOf = (track: any): string => (track ? String(track.url || track.ur
 type RecordingMode = "video" | "photo";
 type CameraFacing = "front" | "back";
 type FlashMode = "off" | "on" | "auto";
-type SpeedOption = 0.5 | 1 | 1.5 | 2;
+type SpeedOption = 0.5 | 1 | 1.5 | 2 | 3 | 5;
+/** Speed button order: each tap moves to the next one. */
+const SPEED_STEPS: SpeedOption[] = [0.5, 1, 1.5, 2, 3, 5];
+/** Zoom buttons; only the levels the current lens supports are shown. */
+const ZOOM_STEPS = [1, 2, 3, 4];
 type TimerOption = 15 | 30 | 60 | 0;
 
 interface VideoClip {
@@ -74,9 +92,8 @@ interface VideoClip {
 }
 
 interface CameraFormat {
-  resolution: string;
-  frameRate: number;
-  color: "SDR" | "HDR";
+  resolution: QualityId;
+  frameRate: FrameRate;
 }
 
 export default function TikTokCameraScreen() {
@@ -141,8 +158,6 @@ export default function TikTokCameraScreen() {
   }, [params.reset]);
   const entryFee = params.entryFee ? String(params.entryFee) : null;
 
-  const supportedResolutions = ["HD", "FHD", "2K", "4K"];
-  const supportedFrameRates = [24, 30, 60];
 
 
   // Declare facing state BEFORE using it in useCameraDevice
@@ -155,11 +170,64 @@ export default function TikTokCameraScreen() {
   
   // Device hook - now facing is defined
   const device = useCameraDevice(facing);
+  // 1x-4x like the old editor, limited to what this lens can do.
+  const zoomLevels = ZOOM_STEPS.filter((level) => level <= (device?.maxZoom ?? 1) && level >= (device?.minZoom ?? 1));
   
-  // Video output for vision-camera recording (v5 API)
+  // What the user picked; the camera uses the closest quality this lens supports (cameraFormat below).
+  const [selectedCameraFormat, setSelectedCameraFormat] = useState<CameraFormat>(DEFAULT_QUALITY);
+  useEffect(() => {
+    AsyncStorage.getItem(QUALITY_STORAGE_KEY)
+      .then((raw) => {
+        const saved = raw ? JSON.parse(raw) : null;
+        if (saved && QUALITY_OPTIONS.some((q) => q.id === saved.resolution) && FRAME_RATES.includes(saved.frameRate)) {
+          setSelectedCameraFormat({ resolution: saved.resolution, frameRate: saved.frameRate });
+        }
+      })
+      .catch(() => undefined);
+  }, []);
+  const chooseCameraFormat = (next: CameraFormat) => {
+    setSelectedCameraFormat(next);
+    AsyncStorage.setItem(QUALITY_STORAGE_KEY, JSON.stringify(next)).catch(() => undefined);
+  };
+  // Qualities and frame rates this lens can record.
+  const { supportedQualities, supportedFrameRates } = useMemo(() => {
+    if (!device) return { supportedQualities: [QUALITY_OPTIONS[0]], supportedFrameRates: [30] as FrameRate[] };
+    let sizes: { width: number; height: number }[] = [];
+    try {
+      sizes = device.getSupportedResolutions("video");
+    } catch {
+      sizes = [];
+    }
+    const qualities = QUALITY_OPTIONS.filter((q, i) => i === 0 || deviceSupportsQuality(sizes, q));
+    const rates = FRAME_RATES.filter((fps) => {
+      try {
+        return device.supportsFPS(fps);
+      } catch {
+        return fps === 30;
+      }
+    });
+    return { supportedQualities: qualities, supportedFrameRates: rates.length ? rates : ([30] as FrameRate[]) };
+  }, [device]);
+  // The user's pick, lowered to what this lens can do (e.g. 4K back camera, 1080p front camera).
+  const cameraFormat = useMemo<CameraFormat>(() => {
+    const wanted = QUALITY_OPTIONS.findIndex((q) => q.id === selectedCameraFormat.resolution);
+    const quality = [...supportedQualities].reverse().find((q) => QUALITY_OPTIONS.indexOf(q) <= wanted) ?? supportedQualities[0];
+    const frameRate = supportedFrameRates.includes(selectedCameraFormat.frameRate)
+      ? selectedCameraFormat.frameRate
+      : supportedFrameRates.filter((f) => f <= selectedCameraFormat.frameRate).pop() ?? supportedFrameRates[0];
+    return { resolution: quality.id, frameRate };
+  }, [selectedCameraFormat, supportedQualities, supportedFrameRates]);
+
+  // Video output for vision-camera recording (v5 API), at the chosen resolution.
   const videoOutput = useVideoOutput({
     enableAudio: true,
+    targetResolution: qualityById(cameraFormat.resolution).record,
   });
+  // Resolution first, then frame rate: when a lens can't do both, it keeps the resolution.
+  const cameraConstraints = useMemo(
+    () => [{ resolutionBias: videoOutput }, { fps: cameraFormat.frameRate }],
+    [videoOutput, cameraFormat.frameRate]
+  );
 
   // Video only: photo capture is not allowed, so the mode never changes.
   const [recordingMode] = useState<RecordingMode>("video");
@@ -270,14 +338,8 @@ export default function TikTokCameraScreen() {
   const [loadingFilters, setLoadingFilters] = useState(false);
   const [showFilterPopup, setShowFilterPopup] = useState(false);
 
-  const [currentZoom] = useState<number>(1);
+  const [currentZoom, setCurrentZoom] = useState<number>(1);
   const [showHDPopup, setShowHDPopup] = useState(false);
-  const [hdPopupPos] = useState({ x: 0, y: 0 });
-  const [selectedCameraFormat, setSelectedCameraFormat] = useState<CameraFormat>({
-    resolution: "HD",
-    frameRate: 30,
-    color: "SDR",
-  });
 
   const [selectedSpeed, setSelectedSpeed] = useState<SpeedOption>(1);
   const [maxRecordingDuration, setMaxRecordingDuration] = useState<TimerOption>(30);
@@ -484,8 +546,8 @@ export default function TikTokCameraScreen() {
                     overlayRect: selectedLens.overlayRect,
                   }
                 : null,
-              resolution: selectedCameraFormat.resolution,
-              frameRate: selectedCameraFormat.frameRate,
+              resolution: cameraFormat.resolution,
+              frameRate: cameraFormat.frameRate,
           });
 
           if (isCameraFlipping.current) {
@@ -710,6 +772,8 @@ export default function TikTokCameraScreen() {
     
     // Flip the camera - recording will auto-resume in handleCameraReady
     setCameraReady(false);
+    // The other lens has its own zoom range: start it at 1x.
+    setCurrentZoom(1);
     setFacing((prev) => (prev === "back" ? "front" : "back"));
   };
 
@@ -775,8 +839,8 @@ export default function TikTokCameraScreen() {
         speed: 1,
         musicTrack: selectedMusicTrack,
         filter: selectedFilter,
-        resolution: selectedCameraFormat.resolution,
-        frameRate: selectedCameraFormat.frameRate,
+        resolution: cameraFormat.resolution,
+        frameRate: cameraFormat.frameRate,
       };
 
       setRecordedClips((prev) => [...prev, clip]);
@@ -792,7 +856,7 @@ export default function TikTokCameraScreen() {
       return;
     }
 
-    // Each clip keeps the speed it was recorded at; apply it to the file now (0.5x, 1.5x, 2x).
+    // Each clip keeps the speed it was recorded at; apply it to the file now (0.5x to 5x).
     setPreparingClips(true);
     let clipsWithMetadata: VideoClip[];
     try {
@@ -807,8 +871,9 @@ export default function TikTokCameraScreen() {
           speed: 1,
           musicTrack: selectedMusicTrack,
           filter: selectedFilter,
-          resolution: selectedCameraFormat.resolution,
-          frameRate: selectedCameraFormat.frameRate,
+          // The quality each clip was recorded at (it may have changed between clips).
+          resolution: clip.resolution ?? cameraFormat.resolution,
+          frameRate: clip.frameRate ?? cameraFormat.frameRate,
         });
       }
     } catch {
@@ -1071,8 +1136,9 @@ export default function TikTokCameraScreen() {
             device={device}
             isActive={true}
             outputs={[videoOutput]}
+            constraints={cameraConstraints}
             torchMode={facing === "back" && flashEnabled === "on" ? "on" : "off"}
-            zoom={currentZoom}
+            zoom={Math.min(Math.max(currentZoom, device.minZoom ?? 1), device.maxZoom ?? 1)}
             implementationMode="compatible"
             onStarted={handleCameraReady}
             onError={(error: Error) => {
@@ -1100,13 +1166,16 @@ export default function TikTokCameraScreen() {
 
       {activeTab === "camera" && (
         <ToolRail
-          top={insets.top + 140}
+          top={insets.top + 96}
           maxDuration={maxRecordingDuration}
           countdown={countdownSetting}
           speed={selectedSpeed}
           flash={flashEnabled}
           hasSound={!!selectedMusicTrack}
           hasEffect={!!selectedFilter}
+          quality={cameraFormat.resolution}
+          frameRate={cameraFormat.frameRate}
+          onQuality={() => setShowHDPopup(true)}
           showFlash={facing === "back"}
           disabled={isRecording || countdownLeft !== null || preparingClips}
           onSound={() => setShowMusicPickerModal(true)}
@@ -1114,10 +1183,7 @@ export default function TikTokCameraScreen() {
           onTimer={() => setCountdownSetting((prev) => (prev === 0 ? 3 : prev === 3 ? 10 : 0))}
           onEffects={() => setShowFilterGrid(true)}
           onSpeed={() =>
-            setSelectedSpeed((prev) => {
-              const speeds: SpeedOption[] = [0.5, 1, 1.5, 2];
-              return speeds[(speeds.indexOf(prev) + 1) % speeds.length];
-            })
+            setSelectedSpeed((prev) => SPEED_STEPS[(SPEED_STEPS.indexOf(prev) + 1) % SPEED_STEPS.length])
           }
           onFlash={toggleFlash}
         />
@@ -1138,6 +1204,26 @@ export default function TikTokCameraScreen() {
       )}
 
       <View style={styles.captureBottom} pointerEvents="box-none">
+        {activeTab === "camera" && !lensCarouselOpen && zoomLevels.length > 1 && (
+          <View style={[styles.curvedZoomDial, styles.zoomDialRow]}>
+            {zoomLevels.map((level) => {
+              const active = currentZoom === level;
+              return (
+                <TouchableOpacity
+                  key={level}
+                  style={[styles.zoomPill, active && styles.zoomPillActive]}
+                  onPress={() => setCurrentZoom(level)}
+                  hitSlop={6}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Zoom ${level}x`}
+                  accessibilityState={{ selected: active }}
+                >
+                  <Text style={[styles.zoomPillText, active && styles.zoomPillTextActive]}>{level}x</Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+        )}
         {activeTab === "camera" && (
           <CaptureControls
             mode={recordingMode}
@@ -1212,88 +1298,94 @@ export default function TikTokCameraScreen() {
             <Text style={{ color: "#fff", fontSize: 13, fontWeight: "600" }}>Continue your draft</Text>
           </TouchableOpacity>
         ) : null}
+        {/* Video quality: a bottom sheet like the Music and Effects sheets. */}
         <Modal
           visible={showHDPopup}
           transparent
-          animationType="fade"
+          animationType="slide"
           onRequestClose={() => setShowHDPopup(false)}
         >
-          <TouchableOpacity
-            style={styles.popupOverlay}
-            activeOpacity={1}
-            onPress={() => setShowHDPopup(false)}
-          >
+          <TouchableOpacity style={styles.sheetOverlay} activeOpacity={1} onPress={() => setShowHDPopup(false)}>
             <View
-              style={[
-                styles.hdPopup,
-                {
-                  left: hdPopupPos.x,
-                  top: hdPopupPos.y,
-                },
-              ]}
+              style={[styles.qualitySheet, { paddingBottom: Math.max(insets.bottom, 16) }]}
               onStartShouldSetResponder={() => true}
             >
-              <View style={styles.hdPopupArrow} />
-              <View style={styles.hdPopupSection}>
-                <Text style={styles.hdPopupLabel}>Resolution</Text>
-                <View style={styles.hdPopupOptionsRow}>
-                  {supportedResolutions.map((res) => (
-                    <TouchableOpacity
-                      key={res}
-                      style={[
-                        styles.hdPopupOption,
-                        selectedCameraFormat.resolution === res && styles.hdPopupOptionActive,
-                      ]}
-                      onPress={() => {
-                        setSelectedCameraFormat((prev) => ({
-                          ...prev,
-                          resolution: res,
-                        }));
-                        setShowHDPopup(false);
-                      }}
-                    >
-                      <Text
-                        style={[
-                          styles.hdPopupOptionText,
-                          selectedCameraFormat.resolution === res && styles.hdPopupOptionTextActive,
-                        ]}
-                      >
-                        {res}
-                      </Text>
-                    </TouchableOpacity>
-                  ))}
+              <View style={styles.sheetHandle} />
+              <View style={styles.sheetHeader}>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.sheetTitle}>Video quality</Text>
+                  <Text style={styles.sheetSubtitle}>Used for the clips you record next.</Text>
                 </View>
+                <TouchableOpacity
+                  style={styles.sheetClose}
+                  onPress={() => setShowHDPopup(false)}
+                  hitSlop={10}
+                  accessibilityRole="button"
+                  accessibilityLabel="Close"
+                >
+                  <Ionicons name="close" size={20} color="#fff" />
+                </TouchableOpacity>
               </View>
-              <View style={styles.hdPopupSection}>
-                <Text style={styles.hdPopupLabel}>Frame Rate</Text>
-                <View style={styles.hdPopupOptionsRow}>
-                  {supportedFrameRates.map((fps) => (
+
+              <Text style={styles.sheetLabel}>Resolution</Text>
+              <View style={styles.qualityList}>
+                {QUALITY_OPTIONS.map((quality) => {
+                  const supported = supportedQualities.includes(quality);
+                  const active = cameraFormat.resolution === quality.id;
+                  const mbPerMinute = Math.round((quality.bitRate * 60) / 8 / 1_000_000);
+                  return (
+                    <TouchableOpacity
+                      key={quality.id}
+                      style={[styles.qualityRow, active && styles.qualityRowOn, !supported && styles.qualityRowOff]}
+                      disabled={!supported}
+                      onPress={() => chooseCameraFormat({ ...selectedCameraFormat, resolution: quality.id })}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${quality.label}${supported ? "" : ", not available on this camera"}`}
+                      accessibilityState={{ selected: active, disabled: !supported }}
+                    >
+                      <View style={[styles.qualityBadge, active && styles.qualityBadgeOn]}>
+                        <Text style={[styles.qualityBadgeText, active && styles.qualityBadgeTextOn]}>{quality.id}</Text>
+                      </View>
+                      <View style={{ flex: 1 }}>
+                        <Text style={styles.qualityName}>{quality.label}</Text>
+                        <Text style={styles.qualityMeta}>
+                          {supported ? `About ${mbPerMinute} MB per minute` : "This camera can’t record it"}
+                        </Text>
+                      </View>
+                      <Ionicons
+                        name={active ? "radio-button-on" : "radio-button-off"}
+                        size={22}
+                        color={active ? "#EC9A15" : "#4A4A4A"}
+                      />
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+
+              <Text style={styles.sheetLabel}>Frame rate</Text>
+              <View style={styles.fpsRow}>
+                {FRAME_RATES.map((fps) => {
+                  const supported = supportedFrameRates.includes(fps);
+                  const active = cameraFormat.frameRate === fps;
+                  return (
                     <TouchableOpacity
                       key={fps}
-                      style={[
-                        styles.hdPopupOption,
-                        selectedCameraFormat.frameRate === fps && styles.hdPopupOptionActive,
-                      ]}
-                      onPress={() => {
-                        setSelectedCameraFormat((prev) => ({
-                          ...prev,
-                          frameRate: fps,
-                        }));
-                        setShowHDPopup(false);
-                      }}
+                      style={[styles.fpsChip, active && styles.fpsChipOn, !supported && styles.qualityRowOff]}
+                      disabled={!supported}
+                      onPress={() => chooseCameraFormat({ ...selectedCameraFormat, frameRate: fps })}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${fps} frames per second${supported ? "" : ", not available on this camera"}`}
+                      accessibilityState={{ selected: active, disabled: !supported }}
                     >
-                      <Text
-                        style={[
-                          styles.hdPopupOptionText,
-                          selectedCameraFormat.frameRate === fps && styles.hdPopupOptionTextActive,
-                        ]}
-                      >
-                        {fps}
-                      </Text>
+                      <Text style={[styles.fpsText, active && styles.fpsTextOn]}>{fps} fps</Text>
                     </TouchableOpacity>
-                  ))}
-                </View>
+                  );
+                })}
               </View>
+              <Text style={styles.sheetHint}>
+                {cameraFormat.frameRate === 60 ? "60 fps is smoothest for sport and dance." : "30 fps suits most videos."}
+                {cameraFormat.resolution === "4K" || cameraFormat.resolution === "2K" ? " 2K and 4K files take longer to upload." : ""}
+              </Text>
             </View>
           </TouchableOpacity>
         </Modal>
@@ -1322,8 +1414,8 @@ export default function TikTokCameraScreen() {
               >
                 <View style={styles.popupArrow} />
                 <View style={styles.smallPopupContent}>
-                  {([0.3, 0.5, 1, 1.5, 2, 3] as any[]).map((speed, index, array) => {
-                    const isSupported = [0.5, 1, 1.5, 2].includes(speed);
+                  {([0.3, ...SPEED_STEPS] as any[]).map((speed, index, array) => {
+                    const isSupported = SPEED_STEPS.includes(speed);
                     const isLast = index === array.length - 1;
                     return (
                       <TouchableOpacity
@@ -1859,6 +1951,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
     marginBottom: 15,
   },
+  zoomDialRow: { alignSelf: "center", gap: 4 },
   zoomPill: {
     paddingVertical: 4,
     paddingHorizontal: 12,
@@ -2003,65 +2096,58 @@ const styles = StyleSheet.create({
         ...StyleSheet.absoluteFill,
     zIndex: 1000,
   },
-  hdPopup: {
-    position: "absolute",
-    backgroundColor: "#2a2a2a",
-    borderRadius: 8,
-    padding: 12,
-    width: 180,
+  // Video quality sheet (matches the Music sheet: MusicLibraryModal).
+  sheetOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.75)", justifyContent: "flex-end" },
+  qualitySheet: {
+    backgroundColor: "#1A1A1A",
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
     borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.15)",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.4,
-    shadowRadius: 4,
-    elevation: 8,
-    zIndex: 1001,
+    borderBottomWidth: 0,
+    borderColor: "rgba(236,154,21,0.35)",
+    paddingHorizontal: 16,
+    paddingTop: 8,
   },
-  hdPopupArrow: {
-    position: "absolute",
-    left: -6,
-    top: 20,
-    width: 0,
-    height: 0,
-    borderTopWidth: 6,
-    borderBottomWidth: 6,
-    borderRightWidth: 6,
-    borderTopColor: "transparent",
-    borderBottomColor: "transparent",
-    borderRightColor: "#2a2a2a",
-  },
-  hdPopupSection: {
-    marginBottom: 12,
-  },
-  hdPopupLabel: {
-    color: "#fff",
-    fontSize: 12,
-    fontWeight: "600",
-    marginBottom: 8,
-  },
-  hdPopupOptionsRow: {
+  sheetHandle: { alignSelf: "center", width: 36, height: 4, borderRadius: 2, backgroundColor: "#3A3A3A", marginBottom: 10 },
+  sheetHeader: { flexDirection: "row", alignItems: "flex-start", gap: 10, marginBottom: 14 },
+  sheetTitle: { color: "#fff", fontSize: 18, fontFamily: "Inter_700Bold" },
+  sheetSubtitle: { color: "#8A8F90", fontSize: 13, fontFamily: "Inter_400Regular", marginTop: 2 },
+  sheetClose: { width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: "#2A2A2A" },
+  sheetLabel: { color: "#8A8F90", fontSize: 12, fontFamily: "Inter_600SemiBold", marginBottom: 8 },
+  sheetHint: { color: "#7C8283", fontSize: 12, fontFamily: "Inter_400Regular", marginTop: 10 },
+  qualityList: { gap: 8, marginBottom: 16 },
+  qualityRow: {
     flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 6,
+    alignItems: "center",
+    gap: 12,
+    padding: 10,
+    borderRadius: 12,
+    backgroundColor: "#222",
+    borderWidth: 1,
+    borderColor: "#2E2E2E",
   },
-  hdPopupOption: {
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 6,
-    backgroundColor: "rgba(255, 255, 255, 0.1)",
+  qualityRowOn: { borderColor: "#EC9A15", backgroundColor: "rgba(236,154,21,0.1)" },
+  qualityRowOff: { opacity: 0.4 },
+  qualityBadge: { width: 44, height: 44, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: "#333" },
+  qualityBadgeOn: { backgroundColor: "#EC9A15" },
+  qualityBadgeText: { color: "#fff", fontSize: 13, fontFamily: "Inter_700Bold" },
+  qualityBadgeTextOn: { color: "#000" },
+  qualityName: { color: "#fff", fontSize: 15, fontFamily: "Inter_600SemiBold" },
+  qualityMeta: { color: "#8A8F90", fontSize: 12, fontFamily: "Inter_400Regular", marginTop: 2 },
+  fpsRow: { flexDirection: "row", gap: 8 },
+  fpsChip: {
+    flex: 1,
+    height: 40,
+    borderRadius: 20,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#252525",
+    borderWidth: 1,
+    borderColor: "#3A3A3A",
   },
-  hdPopupOptionActive: {
-    backgroundColor: "#EC9A15",
-  },
-  hdPopupOptionText: {
-    color: "#fff",
-    fontSize: 14,
-    fontWeight: "600",
-  },
-  hdPopupOptionTextActive: {
-    fontWeight: "700",
-  },
+  fpsChipOn: { borderColor: "#EC9A15", backgroundColor: "rgba(236,154,21,0.15)" },
+  fpsText: { color: "#CAD7D8", fontSize: 14, fontFamily: "Inter_600SemiBold" },
+  fpsTextOn: { color: "#EC9A15" },
   smallPopup: {
     position: "absolute",
     zIndex: 1001,

@@ -5,6 +5,7 @@ import { View, Text, ScrollView, Image, TouchableOpacity, StatusBar, LayoutAnima
 import { router, useLocalSearchParams } from "expo-router";
 import { safeBack } from "@/utils/safeBack";
 import { LinearGradient } from "expo-linear-gradient";
+import { Swords } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BackIcon } from "@/icons";
 import { getCompetitionDetails, joinCompetition } from "@/api/services/competitionService";
@@ -12,10 +13,18 @@ import { getErrorMessage } from "@/api/client";
 import { resolveMediaUrl } from "@/utils/mediaUrl";
 import { openCompetition } from "@/utils/openCompetition";
 import { validateKycBeforeCompetition } from "@/utils/kycValidation";
-import { toastError, toastSuccess } from "@/components/ui/Toast";
+import { toastSuccess } from "@/components/ui/Toast";
 import { upcomingCompetitionStyles as styles } from "@/styles/upcomingCompetitionStyles";
 import { SkeletonDetail } from "@/components/Skeleton/Skeleton";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import CompetitionEntrySheet from "@/components/competition/CompetitionEntrySheet";
+import {
+  classificationOf,
+  getCompetitionEntry,
+  saveCompetitionEntry,
+  selectionLabel,
+  type CompetitionEntrySelection,
+} from "@/utils/competitionEntry";
 
 const formatCurrency = (amount: number): string => {
   if (!amount) return "₹0";
@@ -116,21 +125,34 @@ export default function UpcomingCompetitionScreen() {
     setIsRulesExpanded(!isRulesExpanded);
   };
 
-  // POST /competitions/:id/join registers the user (no payment is taken by the backend).
+  // Joining needs a Category and Sub-category (both mandatory), picked in the entry sheet.
+  const [entrySheetVisible, setEntrySheetVisible] = useState(false);
+  const [entry, setEntry] = useState<CompetitionEntrySelection | null>(null);
+  useEffect(() => {
+    if (competitionIdFromParams) getCompetitionEntry(competitionIdFromParams).then(setEntry);
+  }, [competitionIdFromParams]);
+
   const handleJoinNow = async () => {
     if (joining) return;
     if (!(await validateKycBeforeCompetition())) return;
+    setEntrySheetVisible(true);
+  };
+
+  // POST /competitions/:id/join registers the user (no payment is taken by the backend).
+  // Runs after the sheet has validated the category and sub-category; errors show in the sheet.
+  const joinWithEntry = async ({ selection }: { selection: CompetitionEntrySelection }) => {
     setJoining(true);
     try {
       const result = await joinCompetition(competitionIdFromParams);
+      await saveCompetitionEntry(competitionIdFromParams, selection);
+      setEntry(selection);
       setCompetitionData((prev: any) => ({
         ...prev,
         is_current_user_joined: true,
         totalParticipantsJoined: result.participantsCount,
       }));
+      setEntrySheetVisible(false);
       toastSuccess("You're registered! We'll remind you when it goes live.");
-    } catch (err) {
-      toastError(getErrorMessage(err));
     } finally {
       setJoining(false);
     }
@@ -160,7 +182,9 @@ export default function UpcomingCompetitionScreen() {
       <View style={[styles.stickyBottomCTA, { paddingBottom: Math.max(insets.bottom, 20) }]}>
         {competitionData.is_current_user_joined ? (
           <View style={[styles.fullWidthButton, styles.disabledButton]}>
-            <Text style={styles.disabledText}>You're registered</Text>
+            <Text style={styles.disabledText} numberOfLines={1}>
+              {entry ? `You're registered · ${selectionLabel(entry)}` : "You're registered"}
+            </Text>
           </View>
         ) : isFan ? (
           <View style={[styles.fullWidthButton, styles.disabledButton]}>
@@ -169,11 +193,26 @@ export default function UpcomingCompetitionScreen() {
         ) : (
           <TouchableOpacity style={styles.fullWidthButton} onPress={handleJoinNow} activeOpacity={0.8} disabled={joining}>
             <LinearGradient colors={["#FF0055", "#FF8C00"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.gradientFill}>
-              <Text style={styles.ctaText}>{joining ? "Joining…" : "⚔️ Enter the Battle"}</Text>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                {joining ? null : <Swords size={18} color="#fff" strokeWidth={2.2} />}
+                <Text style={styles.ctaText}>{joining ? "Joining…" : "Enter the Battle"}</Text>
+              </View>
             </LinearGradient>
           </TouchableOpacity>
         )}
       </View>
+
+      <CompetitionEntrySheet
+        visible={entrySheetVisible}
+        onClose={() => setEntrySheetVisible(false)}
+        competition={{
+          id: competitionIdFromParams,
+          title: competitionData.title,
+          classification: classificationOf(competitionData),
+        }}
+        initialSelection={entry}
+        onConfirm={joinWithEntry}
+      />
 
       <View style={styles.header}>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" hitSlop={10} onPress={() => safeBack("/(main)/home")} style={styles.headerButton}><BackIcon /></TouchableOpacity>

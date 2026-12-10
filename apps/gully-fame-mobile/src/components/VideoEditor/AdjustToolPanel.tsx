@@ -1,13 +1,10 @@
 import { useState } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-} from "react-native";
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import Slider from "@react-native-community/slider";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { panel } from "./PanelSheet";
+import { EDITOR_ACCENT } from "./editorTheme";
 
 export interface VideoAdjustments {
   brightness: number; // -100 to 100
@@ -94,276 +91,124 @@ const ADJUSTMENT_CONFIGS = [
   },
 ];
 
+type AdjustKey = keyof VideoAdjustments;
+
+/**
+ * A short strip, so the video above stays visible while you drag: pick a setting from the
+ * icon row, then drag its one slider. Changes show on the preview straight away.
+ */
 export default function AdjustToolPanel({
   onClose,
   onAdjustmentsChange,
   initialAdjustments = DEFAULT_ADJUSTMENTS,
 }: AdjustToolPanelProps) {
+  const insets = useSafeAreaInsets();
   const [adjustments, setAdjustments] = useState<VideoAdjustments>(initialAdjustments);
+  const [activeKey, setActiveKey] = useState<AdjustKey>("brightness");
 
-  const handleAdjustmentChange = (key: keyof VideoAdjustments, value: number) => {
-    const newAdjustments = { ...adjustments, [key]: Math.round(value) };
-    setAdjustments(newAdjustments);
-    onAdjustmentsChange(newAdjustments);
+  const apply = (next: VideoAdjustments) => {
+    setAdjustments(next);
+    onAdjustmentsChange(next);
   };
-
-  const resetAdjustment = (key: keyof VideoAdjustments) => {
-    const newAdjustments = { ...adjustments, [key]: DEFAULT_ADJUSTMENTS[key] };
-    setAdjustments(newAdjustments);
-    onAdjustmentsChange(newAdjustments);
-  };
-
-  const resetAll = () => {
-    setAdjustments(DEFAULT_ADJUSTMENTS);
-    onAdjustmentsChange(DEFAULT_ADJUSTMENTS);
-  };
-
-  const hasChanges = Object.entries(adjustments).some(
-    ([key, value]) => value !== DEFAULT_ADJUSTMENTS[key as keyof VideoAdjustments]
-  );
+  const config = ADJUSTMENT_CONFIGS.find((c) => c.key === activeKey) ?? ADJUSTMENT_CONFIGS[0];
+  const value = adjustments[config.key];
+  const changed = (key: AdjustKey) => adjustments[key] !== DEFAULT_ADJUSTMENTS[key];
+  const anyChanged = ADJUSTMENT_CONFIGS.some((c) => changed(c.key));
+  const signed = (v: number, min: number) => `${v > 0 && min < 0 ? "+" : ""}${v}`;
 
   return (
-    <View style={styles.container}>
-      {/* Header */}
-      <View style={styles.header}>
-        <Text style={styles.title}>ADJUST</Text>
-        <View style={styles.headerButtons}>
-          {hasChanges && (
-            <TouchableOpacity style={styles.resetButton} onPress={resetAll}>
-              <Text style={styles.resetButtonText}>Reset All</Text>
-            </TouchableOpacity>
-          )}
-          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" hitSlop={10} onPress={onClose}>
-            <Ionicons name="close" size={24} color="#fff" />
+    <View style={[panel.container, styles.sheet, { paddingBottom: Math.max(insets.bottom, 10) }]}>
+      {/* Selected setting, its value, reset, and Done */}
+      <View style={styles.topRow}>
+        <Text style={styles.name}>{config.label}</Text>
+        <Text style={[styles.value, changed(config.key) && styles.valueChanged]}>{signed(value, config.min)}</Text>
+        {changed(config.key) && (
+          <TouchableOpacity
+            onPress={() => apply({ ...adjustments, [config.key]: DEFAULT_ADJUSTMENTS[config.key] })}
+            hitSlop={10}
+            accessibilityRole="button"
+            accessibilityLabel={`Reset ${config.label}`}
+          >
+            <Ionicons name="refresh" size={16} color={EDITOR_ACCENT} />
           </TouchableOpacity>
-        </View>
+        )}
+        <View style={styles.flex} />
+        {anyChanged && (
+          <TouchableOpacity onPress={() => apply(DEFAULT_ADJUSTMENTS)} hitSlop={8} accessibilityRole="button" style={styles.resetAll}>
+            <Text style={styles.resetAllText}>Reset all</Text>
+          </TouchableOpacity>
+        )}
+        <TouchableOpacity style={panel.headerAction} onPress={onClose} accessibilityRole="button">
+          <Text style={panel.headerActionText}>Done</Text>
+        </TouchableOpacity>
       </View>
 
-      <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
-        {ADJUSTMENT_CONFIGS.map((config) => {
-          const value = adjustments[config.key];
-          const isDefault = value === DEFAULT_ADJUSTMENTS[config.key];
-          const normalizedValue = ((value - config.min) / (config.max - config.min)) * 100;
+      <Slider
+        key={config.key}
+        style={styles.slider}
+        minimumValue={config.min}
+        maximumValue={config.max}
+        step={config.step}
+        value={value}
+        onValueChange={(v) => apply({ ...adjustments, [config.key]: Math.round(v) })}
+        minimumTrackTintColor={EDITOR_ACCENT}
+        maximumTrackTintColor="#3A3A3A"
+        thumbTintColor={EDITOR_ACCENT}
+        accessibilityLabel={config.label}
+      />
 
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tools} style={styles.toolsScroll}>
+        {ADJUSTMENT_CONFIGS.map((c) => {
+          const on = c.key === activeKey;
+          const has = changed(c.key);
           return (
-            <View key={config.key} style={styles.adjustmentRow}>
-              <View style={styles.adjustmentHeader}>
-                <View style={styles.adjustmentLabel}>
-                  <Ionicons
-                    name={config.icon as any}
-                    size={20}
-                    color={isDefault ? "#888" : "#EC9A15"}
-                  />
-                  <Text
-                    style={[
-                      styles.adjustmentName,
-                      !isDefault && styles.adjustmentNameActive,
-                    ]}
-                  >
-                    {config.label}
-                  </Text>
-                </View>
-                <View style={styles.adjustmentValue}>
-                  <Text
-                    style={[
-                      styles.valueText,
-                      !isDefault && styles.valueTextActive,
-                    ]}
-                  >
-                    {value > 0 ? "+" : ""}
-                    {value}
-                  </Text>
-                  {!isDefault && (
-                    <TouchableOpacity accessibilityRole="button" accessibilityLabel="Reset"
-                      style={styles.resetIconButton}
-                      onPress={() => resetAdjustment(config.key)}
-                    >
-                      <Ionicons name="refresh" size={16} color="#EC9A15" />
-                    </TouchableOpacity>
-                  )}
-                </View>
+            <TouchableOpacity
+              key={c.key}
+              style={styles.tool}
+              onPress={() => setActiveKey(c.key)}
+              accessibilityRole="button"
+              accessibilityLabel={`${c.label}${has ? `, ${signed(adjustments[c.key], c.min)}` : ""}`}
+              accessibilityState={{ selected: on }}
+            >
+              <View style={[styles.toolIcon, on && styles.toolIconOn]}>
+                <Ionicons name={c.icon as any} size={18} color={on ? "#000" : has ? EDITOR_ACCENT : "#fff"} />
               </View>
-
-              <View style={styles.sliderContainer}>
-                <Slider
-                  style={styles.slider}
-                  minimumValue={config.min}
-                  maximumValue={config.max}
-                  step={config.step}
-                  value={value}
-                  onValueChange={(val) => handleAdjustmentChange(config.key, val)}
-                  minimumTrackTintColor="#EC9A15"
-                  maximumTrackTintColor="#2a2a2a"
-                  thumbTintColor="#EC9A15"
-                />
-              </View>
-
-              {/* Visual indicator bar */}
-              <View style={styles.indicatorContainer}>
-                <View style={styles.indicatorTrack}>
-                  {/* Center line */}
-                  <View style={styles.centerLine} />
-                  {/* Fill indicator */}
-                  <View
-                    style={[
-                      styles.indicatorFill,
-                      {
-                        left: value >= 0 ? "50%" : `${normalizedValue}%`,
-                        width:
-                          value >= 0
-                            ? `${normalizedValue - 50}%`
-                            : `${50 - normalizedValue}%`,
-                      },
-                    ]}
-                  />
-                </View>
-              </View>
-            </View>
+              <Text style={[styles.toolLabel, on && styles.toolLabelOn]} numberOfLines={1}>
+                {c.label}
+              </Text>
+              <View style={[styles.dot, !has && styles.dotHidden]} />
+            </TouchableOpacity>
           );
         })}
-
-        {/* Info */}
-        <View style={styles.infoContainer}>
-          <Ionicons name="information-circle" size={20} color="#888" />
-          <Text style={styles.infoText}>
-            Adjustments are applied in real-time. Tap Reset to undo changes.
-          </Text>
-        </View>
       </ScrollView>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    position: "absolute",
-    bottom: 0,
-    left: 0,
-    right: 0,
-    height: "70%",
-    backgroundColor: "#1a1a1a",
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-    paddingTop: 20,
-  },
-  header: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingHorizontal: 20,
-    marginBottom: 16,
-  },
-  title: {
-    color: "#fff",
-    fontSize: 18,
-    fontWeight: "600",
-  },
-  headerButtons: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-  },
-  resetButton: {
-    backgroundColor: "#2a2a2a",
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 6,
-  },
-  resetButtonText: {
-    color: "#EC9A15",
-    fontSize: 13,
-    fontWeight: "600",
-  },
-  content: {
-    flex: 1,
-    paddingHorizontal: 20,
-  },
-  adjustmentRow: {
-    marginBottom: 24,
-  },
-  adjustmentHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 8,
-  },
-  adjustmentLabel: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-  },
-  adjustmentName: {
-    color: "#888",
-    fontSize: 15,
-    fontWeight: "600",
-  },
-  adjustmentNameActive: {
-    color: "#fff",
-  },
-  adjustmentValue: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-  },
-  valueText: {
-    color: "#888",
-    fontSize: 15,
-    fontWeight: "600",
-    minWidth: 40,
-    textAlign: "right",
-  },
-  valueTextActive: {
-    color: "#EC9A15",
-  },
-  resetIconButton: {
-    padding: 4,
-  },
-  sliderContainer: {
-    marginBottom: 4,
-  },
-  slider: {
-    width: "100%",
+  sheet: { paddingTop: 12 },
+  topRow: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 16 },
+  name: { color: "#fff", fontSize: 15, fontFamily: "Inter_600SemiBold" },
+  value: { color: "#8A8F90", fontSize: 15, fontFamily: "Inter_600SemiBold", fontVariant: ["tabular-nums"], minWidth: 36 },
+  valueChanged: { color: EDITOR_ACCENT },
+  flex: { flex: 1 },
+  resetAll: { paddingHorizontal: 6 },
+  resetAllText: { color: "#CAD7D8", fontSize: 13, fontFamily: "Inter_500Medium" },
+  slider: { marginHorizontal: 8, height: 36 },
+  toolsScroll: { flexGrow: 0 },
+  tools: { paddingHorizontal: 10, gap: 2 },
+  tool: { width: 66, alignItems: "center" },
+  toolIcon: {
+    width: 40,
     height: 40,
+    borderRadius: 20,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#252525",
   },
-  indicatorContainer: {
-    paddingHorizontal: 4,
-  },
-  indicatorTrack: {
-    height: 4,
-    backgroundColor: "#2a2a2a",
-    borderRadius: 2,
-    position: "relative",
-    overflow: "hidden",
-  },
-  centerLine: {
-    position: "absolute",
-    left: "50%",
-    top: 0,
-    bottom: 0,
-    width: 2,
-    backgroundColor: "#444",
-    marginLeft: -1,
-  },
-  indicatorFill: {
-    position: "absolute",
-    top: 0,
-    bottom: 0,
-    backgroundColor: "#EC9A15",
-  },
-  infoContainer: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: 8,
-    backgroundColor: "#2a2a2a",
-    borderRadius: 10,
-    padding: 16,
-    marginTop: 8,
-    marginBottom: 24,
-  },
-  infoText: {
-    flex: 1,
-    color: "#888",
-    fontSize: 13,
-    lineHeight: 18,
-  },
+  toolIconOn: { backgroundColor: EDITOR_ACCENT },
+  toolLabel: { color: "#B8C0C1", fontSize: 11, fontFamily: "Inter_500Medium", marginTop: 4 },
+  toolLabelOn: { color: EDITOR_ACCENT, fontFamily: "Inter_600SemiBold" },
+  dot: { width: 4, height: 4, borderRadius: 2, marginTop: 3, backgroundColor: EDITOR_ACCENT },
+  dotHidden: { backgroundColor: "transparent" },
 });

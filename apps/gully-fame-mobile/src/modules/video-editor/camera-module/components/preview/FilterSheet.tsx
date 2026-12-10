@@ -2,25 +2,27 @@ import React, { useEffect, useState } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Image } from "expo-image";
 import Slider from "@react-native-community/slider";
-import { Ionicons } from "@expo/vector-icons";
 import * as FileSystem from "expo-file-system/legacy";
 
 import type { EditorFilter } from "@/types/editor.types";
 import { runFFmpeg, toFFmpegPath } from "../../utils/ffmpeg";
 import { DEFAULT_FILTER_INTENSITY, FILTERS } from "./filterPresets";
 import { FilteredMedia, type PreviewMediaType } from "./PreviewMedia";
+import PanelSheet from "@/components/VideoEditor/PanelSheet";
+import { EDITOR_ACCENT } from "@/components/VideoEditor/editorTheme";
 
 interface FilterSheetProps {
   mediaType: PreviewMediaType;
   /** First clip (video) or the photo, used for the preset thumbnails. */
   sourceUri: string;
   filter: EditorFilter | null;
-  bottomInset: number;
+  /** Unused: the sheet handles the safe area itself. Kept so callers needn't change. */
+  bottomInset?: number;
   onChange: (filter: EditorFilter | null) => void;
   onDone: () => void;
 }
 
-const YELLOW = "#FFD000";
+const ACCENT = EDITOR_ACCENT;
 
 /** One small frame of a video for the preset thumbnails. */
 async function videoThumbnail(uri: string): Promise<string> {
@@ -30,7 +32,7 @@ async function videoThumbnail(uri: string): Promise<string> {
 }
 
 /** Bottom sheet: preset strip with live thumbnails and an intensity slider. Changes apply instantly. */
-const FilterSheet: React.FC<FilterSheetProps> = ({ mediaType, sourceUri, filter, bottomInset, onChange, onDone }) => {
+const FilterSheet: React.FC<FilterSheetProps> = ({ mediaType, sourceUri, filter, onChange, onDone }) => {
   const [thumb, setThumb] = useState<string | null>(mediaType === "photo" ? sourceUri : null);
   const selectedId = filter?.id ?? "normal";
   const active = !!filter && filter.id !== "normal";
@@ -52,14 +54,14 @@ const FilterSheet: React.FC<FilterSheetProps> = ({ mediaType, sourceUri, filter,
   };
 
   return (
-    <View style={[styles.sheet, { paddingBottom: bottomInset + 12 }]}>
-      <View style={styles.header}>
-        <Text style={styles.title}>Filters</Text>
-        <TouchableOpacity style={styles.doneBtn} onPress={onDone} accessibilityLabel="Done">
-          <Ionicons name="checkmark" size={24} color="#000" />
-        </TouchableOpacity>
-      </View>
-
+    <PanelSheet
+      title="Filters"
+      subtitle={active ? "Drag to make the look stronger or softer." : "Pick a look. It applies straight away."}
+      onClose={onDone}
+      height="auto"
+      padded={false}
+      headerAction={{ label: "Done", onPress: onDone }}
+    >
       <View style={[styles.sliderRow, !active && styles.disabled]} pointerEvents={active ? "auto" : "none"}>
         <Text style={styles.sliderLabel}>Intensity</Text>
         <Slider
@@ -68,9 +70,9 @@ const FilterSheet: React.FC<FilterSheetProps> = ({ mediaType, sourceUri, filter,
           maximumValue={1}
           value={filter?.intensity ?? DEFAULT_FILTER_INTENSITY}
           onValueChange={(intensity) => filter && onChange({ id: filter.id, intensity })}
-          minimumTrackTintColor={YELLOW}
-          maximumTrackTintColor="rgba(255,255,255,0.3)"
-          thumbTintColor={YELLOW}
+          minimumTrackTintColor={ACCENT}
+          maximumTrackTintColor="#3A3A3A"
+          thumbTintColor={ACCENT}
           accessibilityLabel="Filter intensity"
         />
         <Text style={styles.sliderValue}>{Math.round((filter?.intensity ?? DEFAULT_FILTER_INTENSITY) * 100)}</Text>
@@ -95,30 +97,17 @@ const FilterSheet: React.FC<FilterSheetProps> = ({ mediaType, sourceUri, filter,
           );
         })}
       </ScrollView>
-    </View>
+    </PanelSheet>
   );
 };
 
 const styles = StyleSheet.create({
-  sheet: {
-    position: "absolute",
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: "#111",
-    borderTopLeftRadius: 18,
-    borderTopRightRadius: 18,
-    paddingTop: 12,
-  },
-  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16 },
-  title: { color: "#fff", fontSize: 16, fontWeight: "700" },
-  doneBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: YELLOW, alignItems: "center", justifyContent: "center" },
-  sliderRow: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, marginTop: 6 },
+  sliderRow: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16 },
   disabled: { opacity: 0.35 },
-  sliderLabel: { color: "#fff", fontSize: 13, fontWeight: "600", width: 64 },
+  sliderLabel: { color: "#CAD7D8", fontSize: 13, fontFamily: "Inter_600SemiBold", width: 64 },
   slider: { flex: 1, height: 36 },
-  sliderValue: { color: "#fff", fontSize: 13, fontWeight: "600", width: 32, textAlign: "right" },
-  strip: { paddingHorizontal: 12, gap: 10, paddingTop: 8 },
+  sliderValue: { color: "#fff", fontSize: 13, fontFamily: "Inter_600SemiBold", width: 32, textAlign: "right", fontVariant: ["tabular-nums"] },
+  strip: { paddingHorizontal: 16, gap: 10, paddingTop: 8 },
   item: { alignItems: "center", width: 64 },
   thumb: {
     width: 62,
@@ -131,9 +120,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  thumbSelected: { borderColor: YELLOW },
-  label: { color: "rgba(255,255,255,0.75)", fontSize: 12, fontWeight: "600", marginTop: 6 },
-  labelSelected: { color: YELLOW },
+  thumbSelected: { borderColor: ACCENT },
+  label: { color: "#CAD7D8", fontSize: 12, fontFamily: "Inter_500Medium", marginTop: 6 },
+  labelSelected: { color: ACCENT, fontFamily: "Inter_700Bold" },
 });
 
 export default FilterSheet;

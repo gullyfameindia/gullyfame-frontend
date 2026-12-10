@@ -55,11 +55,12 @@ import CutoutToolPanel, {
 import VideoPreviewWithOverlays from "@/components/VideoEditor/VideoPreviewWithOverlays";
 import DoodleCanvas from "@/components/VideoEditor/DoodleCanvas";
 import LinksToolPanel from "@/components/VideoEditor/LinksToolPanel";
+import SelectionPanel from "@/components/VideoEditor/SelectionPanel";
 import * as Clipboard from "expo-clipboard";
 import * as FileSystem from "expo-file-system/legacy";
-import { isMusicTrack } from "@/store/slices/editorSlice";
+import { effectiveOriginalVolume, isMusicTrack } from "@/store/slices/editorSlice";
 import { useClipSequence } from "@/components/VideoEditor/useClipSequence";
-import { PREVIEW_RADIUS } from "@/components/VideoEditor/editorTheme";
+import { EDITOR_ACCENT, PREVIEW_RADIUS } from "@/components/VideoEditor/editorTheme";
 import TrashZone from "@modules/video-editor/camera-module/components/preview/TrashZone";
 import TextEditorOverlay from "@modules/video-editor/camera-module/components/preview/TextEditorOverlay";
 import FilterSheet from "@modules/video-editor/camera-module/components/preview/FilterSheet";
@@ -68,6 +69,9 @@ import type { LayerKind } from "@/components/VideoEditor/TimelineContainer";
 import * as ImagePicker from "expo-image-picker";
 import { importGalleryAsset } from "@modules/video-editor/camera-module/utils/clipImport";
 
+
+/** 0:07, 1:24 */
+const formatLength = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
 
 export default function EditScreen() {
   const params = useLocalSearchParams();
@@ -88,10 +92,10 @@ export default function EditScreen() {
   const selectedItemId = useAppSelector((state: any) => state.editor.selectedItemId);
   const undoStack = useAppSelector((state: any) => state.editor.undoStack);
   const redoStack = useAppSelector((state: any) => state.editor.redoStack);
+  const chosenOriginalVolume = useAppSelector((state: any) => state.editor.originalVolume);
 
   // Local state
   const [selectedTool, setSelectedTool] = useState<ToolId | null>(null);
-  const [hdEnabled, setHdEnabled] = useState(true);
 
   // Cutout is not built yet (no segmentation model); its settings stay local.
   const [cutoutSettings, setCutoutSettings] = useState<CutoutSettings>({
@@ -110,7 +114,8 @@ export default function EditScreen() {
   const [drag, setDrag] = useState({ dragging: false, overTrash: false });
 
   // All clips play back to back on one player; photo clips are drawn over it.
-  const sequence = useClipSequence(clips);
+  // Their own sound plays at the volume the export will use ("Video sound" in the clip panel).
+  const sequence = useClipSequence(clips, effectiveOriginalVolume(chosenOriginalVolume, audioTracks));
   const currentTime = sequence.time;
   const isPlaying = sequence.isPlaying;
   const currentVideoUri = clips.find((c: any) => c.type !== "photo")?.uri ?? "";
@@ -272,9 +277,10 @@ export default function EditScreen() {
   // Handle adding voice recording
   const handleAddVoice = useCallback(
     (voiceRecording: { uri: string; duration: number; title: string }) => {
+      const id = `voice-${Date.now()}`;
       dispatch(
         addAudioTrack({
-          id: `voice-${Date.now()}`,
+          id,
           title: voiceRecording.title,
           artist: "Voice Recording",
           url: voiceRecording.uri,
@@ -286,6 +292,9 @@ export default function EditScreen() {
           originalDuration: voiceRecording.duration,
         })
       );
+      // Close the panel and select the new track so its volume/effect settings open.
+      setSelectedTool(null);
+      dispatch(setSelectedItemId(id));
     },
     [currentTime, dispatch]
   );
@@ -313,19 +322,21 @@ export default function EditScreen() {
           color: stroke.color,
           width: stroke.width,
           startTime: currentTime,
-          endTime: currentTime + doodleDuration,
+          endTime: doodleDuration > 0 ? currentTime + doodleDuration : null, // 0 = until the end
         })
       );
     },
     [currentTime, doodleDuration, dispatch]
   );
 
-  // Handle adding sound FX
+  // Adds a sound effect at the playhead, closes the library and opens its settings
+  // (volume, fades, voice effect) so the user sees where it went.
   const handleAddSoundFX = useCallback(
     (soundFX: { id: string; name: string; url: string; duration: number }) => {
+      const id = `soundfx-${Date.now()}`;
       dispatch(
         addAudioTrack({
-          id: `soundfx-${Date.now()}`,
+          id,
           trackId: soundFX.id,
           title: soundFX.name,
           artist: "Sound FX",
@@ -338,6 +349,8 @@ export default function EditScreen() {
           originalDuration: soundFX.duration,
         })
       );
+      setSelectedTool(null);
+      dispatch(setSelectedItemId(id));
     },
     [currentTime, dispatch]
   );
@@ -345,9 +358,10 @@ export default function EditScreen() {
   // Handle adding sticker
   const handleAddSticker = useCallback(
     (sticker: Omit<PanelSticker, "id">) => {
+      const id = `sticker-${Date.now()}`;
       dispatch(
         addSticker({
-          id: `sticker-${Date.now()}`,
+          id,
           type: "sticker",
           name: sticker.name,
           imageUrl: sticker.imageUrl,
@@ -361,6 +375,9 @@ export default function EditScreen() {
           endTime: null,
         })
       );
+      // Close the panel so the sticker is visible; it stays selected for timing/delete.
+      setSelectedTool(null);
+      dispatch(setSelectedItemId(id));
     },
     [currentTime, dispatch]
   );
@@ -452,33 +469,25 @@ export default function EditScreen() {
           style={styles.closeButton}
           onPress={() => safeBack("/(main)/home")}
         >
-          <Ionicons name="close" size={28} color="#fff" />
+          <Ionicons name="close" size={26} color="#fff" />
         </TouchableOpacity>
 
-        <View style={styles.titleContainer}>
-          <Text style={styles.titleText}>Welcome to Edits</Text>
-          <Ionicons name="chevron-down" size={16} color="#fff" style={styles.titleIcon} />
+        <View style={styles.titleContainer} pointerEvents="none">
+          <Text style={styles.titleText}>Edit</Text>
+          {clips.length > 0 && (
+            <Text style={styles.titleMeta}>
+              {clips.length} {clips.length === 1 ? "clip" : "clips"} · {formatLength(totalLength)}
+            </Text>
+          )}
         </View>
 
         <View style={styles.topBarRight}>
-          <TouchableOpacity
-            style={styles.hdButton}
-            onPress={() => setHdEnabled(!hdEnabled)}
-          >
-            <Text
-              style={[styles.hdButtonText, hdEnabled && styles.hdButtonTextActive]}
-            >
-              HD
-            </Text>
-          </TouchableOpacity>
-
           <TouchableOpacity
             style={styles.nextButton}
             onPress={handleDone}
             disabled={clips.length === 0}
           >
             <Text style={styles.nextButtonText}>Done</Text>
-            <Ionicons name="chevron-forward" size={16} color="#000" />
           </TouchableOpacity>
         </View>
       </SafeAreaView>
@@ -536,6 +545,8 @@ export default function EditScreen() {
             onRedoPress={performRedo}
             onTimeChange={sequence.seek}
             onScrubStart={sequence.pause}
+            onAddText={() => handleToolSelect("text")}
+            onAddAudio={() => handleToolSelect("audio")}
           />
 
           <BottomToolbar
@@ -619,6 +630,7 @@ export default function EditScreen() {
             0
           )}
           initialDoodles={doodles}
+          duration={doodleDuration}
           onDurationChange={setDoodleDuration}
           isDrawingMode={isDrawingMode}
           onDrawingModeChange={setIsDrawingMode}
@@ -692,7 +704,7 @@ export default function EditScreen() {
         />
       )}
 
-      {/* Cutout is hidden from the toolbar until background removal exists (EDITOR_BACKEND_REQUIREMENTS.md). */}
+      {/* Cutout is hidden from the toolbar until background removal exists (BACKEND_CHANGES.md, part C). */}
       {selectedTool === "cutout" && (
         <CutoutToolPanel
           onClose={() => setSelectedTool(null)}
@@ -700,6 +712,9 @@ export default function EditScreen() {
           currentSettings={cutoutSettings}
         />
       )}
+
+      {/* Settings for the clip, audio track or layer tapped on the timeline. */}
+      {!selectedTool && !textEditor && <SelectionPanel totalLength={totalLength} />}
 
       {drag.dragging && <TrashZone bottomInset={insets.bottom} active={drag.overTrash} />}
 
@@ -739,58 +754,46 @@ const styles = StyleSheet.create({
     backgroundColor: "#000",
   },
   closeButton: {
-    padding: 4,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: "center",
+    justifyContent: "center",
   },
   titleContainer: {
-    flexDirection: "row",
-    alignItems: "center",
     flex: 1,
-    justifyContent: "center",
-    marginHorizontal: 16,
+    alignItems: "center",
+    marginHorizontal: 12,
   },
   titleText: {
     color: "#fff",
     fontSize: 16,
-    fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
   },
-  titleIcon: {
-    marginLeft: 4,
+  titleMeta: {
+    color: "#7C8283",
+    fontSize: 12,
+    fontFamily: "Inter_400Regular",
+    marginTop: 1,
+    fontVariant: ["tabular-nums"],
   },
   topBarRight: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 12,
-  },
-  hdButton: {
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 4,
-    borderWidth: 1,
-    borderColor: "#666",
-  },
-  hdButtonText: {
-    color: "#999",
-    fontSize: 14,
-    fontWeight: "600",
-  },
-  hdButtonTextActive: {
-    color: "#fff",
   },
   nextButton: {
-    flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#fff",
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 20,
-    gap: 4,
-    minWidth: 80,
     justifyContent: "center",
+    backgroundColor: EDITOR_ACCENT,
+    height: 36,
+    paddingHorizontal: 18,
+    borderRadius: 18,
+    minWidth: 72,
   },
   nextButtonText: {
     color: "#000",
     fontSize: 14,
-    fontWeight: "600",
+    fontFamily: "Inter_700Bold",
   },
 
   // Video Preview

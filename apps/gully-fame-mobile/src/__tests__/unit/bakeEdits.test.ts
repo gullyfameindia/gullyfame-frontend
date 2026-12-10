@@ -103,4 +103,72 @@ describe("bakeEdits", () => {
     expect(result.uri).toBe("file:///clip.mp4");
     expect(mockRunFFmpeg).not.toHaveBeenCalled();
   });
+
+  it("keeps a 4K-quality export at full size with a higher bit rate, 720p otherwise", async () => {
+    const base = {
+      mediaType: "video" as const,
+      clips: [{ id: "a", uri: "file:///clip.mp4", duration: 10, type: "video" as const, source: "camera" as const }],
+      texts: [],
+      filter: { id: "warm", intensity: 1 },
+      frame: { width: 360, height: 640 },
+    };
+    const probe = jest.requireMock("@/modules/video-editor/camera-module/utils/ffmpeg");
+    const original = probe.probeMedia;
+    probe.probeMedia = async () => ({ width: 2160, height: 3840, hasAudio: true, audioCodec: "aac", duration: 10, rotation: 0 });
+    try {
+      await bakeEdits({ ...base, maxHeight: 3840 });
+      let args = (mockRunFFmpeg.mock.calls[0] as any)[0] as string[];
+      expect(args[args.indexOf("-filter_complex") + 1]).toContain("scale=2160:3840");
+      expect(args).toEqual(expect.arrayContaining(["-b:v", "35M"]));
+
+      mockRunFFmpeg.mockClear();
+      await bakeEdits(base);
+      args = (mockRunFFmpeg.mock.calls[0] as any)[0] as string[];
+      expect(args[args.indexOf("-filter_complex") + 1]).toContain("scale=720:1280");
+      expect(args).not.toContain("35M");
+    } finally {
+      probe.probeMedia = original;
+    }
+  });
+
+  it("re-mixes only the clip's own sound when its volume changed", async () => {
+    const result = await bakeEdits({
+      mediaType: "video",
+      clips: [{ id: "a", uri: "file:///clip.mp4", duration: 10, type: "video", source: "camera" }],
+      texts: [],
+      filter: null,
+      originalVolume: 0,
+      frame: { width: 360, height: 640 },
+    });
+    expect(result.baked).toEqual(["audio"]);
+    const args = (mockRunFFmpeg.mock.calls[0] as any)[0] as string[];
+    const graph = args[args.indexOf("-filter_complex") + 1];
+    expect(graph).toContain("[0:a]volume=0.00[abase]");
+    expect(graph).toContain("[abase]amix=inputs=1:duration=longest:normalize=0,atrim=end=10.000[amix]");
+  });
+
+  it("applies a track's voice effect, volume and fades, ending the fade-out with the video", async () => {
+    await bakeEdits({
+      mediaType: "video",
+      clips: [{ id: "a", uri: "file:///clip.mp4", duration: 10, type: "video", source: "camera", trimStart: 2 }],
+      texts: [],
+      filter: null,
+      audioTracks: [
+        {
+          id: "voice-1", title: "Voice", artist: "", url: "file:///voice.m4a", startTime: 3, duration: 20, volume: 0.5,
+          trimStart: 0, trimEnd: 0, originalDuration: 20, fadeIn: 1, fadeOut: 2, effect: "helium",
+        },
+      ],
+      frame: { width: 360, height: 640 },
+    });
+    const args = (mockRunFFmpeg.mock.calls[0] as any)[0] as string[];
+    const graph = args[args.indexOf("-filter_complex") + 1];
+    // Video is 8 s after the trim; the voice starts at 3 s, so it is heard for 5 s and fades out from 3 s.
+    expect(graph).toContain(
+      "[1:a]atrim=start=0.000,asetpts=PTS-STARTPTS,aresample=44100," +
+        "asetrate=44100*1.45,aresample=44100,atempo=0.6897," +
+        "volume=0.50,afade=t=in:st=0:d=1.00,afade=t=out:st=3.000:d=2.00,adelay=3000|3000[at0]"
+    );
+    expect(graph).toContain("atrim=end=8.000[amix]");
+  });
 });

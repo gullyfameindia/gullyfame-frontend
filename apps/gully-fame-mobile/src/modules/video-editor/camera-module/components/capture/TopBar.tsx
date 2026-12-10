@@ -40,10 +40,10 @@ const TopBar: React.FC<TopBarProps> = ({
 
       <View style={styles.row} pointerEvents="box-none">
         <TouchableOpacity style={styles.iconBtn} onPress={onClose} hitSlop={10} accessibilityLabel="Close camera">
-          <Ionicons name="close" size={32} color="#fff" style={iconShadow} />
+          <Ionicons name="close" size={28} color="#fff" style={iconShadow} />
         </TouchableOpacity>
         <TouchableOpacity style={styles.iconBtn} onPress={onFlip} hitSlop={10} accessibilityLabel="Flip camera">
-          <Ionicons name="sync-outline" size={30} color="#fff" style={iconShadow} />
+          <Ionicons name="camera-reverse-outline" size={28} color="#fff" style={iconShadow} />
         </TouchableOpacity>
       </View>
     </View>
@@ -53,9 +53,9 @@ const TopBar: React.FC<TopBarProps> = ({
 const styles = StyleSheet.create({
   container: { position: "absolute", top: 0, left: 0, right: 0, paddingHorizontal: 12, zIndex: 50 },
   progressTrack: {
-    height: 4,
+    height: 3,
     borderRadius: 2,
-    backgroundColor: "rgba(255,255,255,0.3)",
+    backgroundColor: "rgba(255,255,255,0.28)",
     flexDirection: "row",
     overflow: "hidden",
   },
@@ -63,11 +63,13 @@ const styles = StyleSheet.create({
   segment: {
     height: "100%",
     backgroundColor: CAPTURE_ORANGE,
+    // A small dark gap between clips.
     borderRightWidth: 2,
-    borderRightColor: "#fff",
+    borderRightColor: "rgba(0,0,0,0.6)",
   },
-  minMarker: { position: "absolute", top: 0, bottom: 0, width: 3, backgroundColor: "#FF2D2D" },
-  row: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 14 },
+  // The shortest allowed video: a thin white tick.
+  minMarker: { position: "absolute", top: 0, bottom: 0, width: 2, backgroundColor: "rgba(255,255,255,0.85)" },
+  row: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 10 },
   iconBtn: { width: 44, height: 44, justifyContent: "center", alignItems: "center" },
 });
 

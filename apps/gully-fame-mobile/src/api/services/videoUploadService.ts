@@ -20,6 +20,9 @@ export interface VideoUploadRequest {
   fps: number;
   tags?: string[];
   competitionId?: string;
+  /** Competition entries: category name ("Music") and sub-category key ("rap-hip-hop") chosen when joining. */
+  category?: string;
+  subCategory?: string;
   /** From the music picker: the audio library id and its display title. */
   music?: { trackId: string; title: string; artist?: string; startOffset?: number; duration?: number };
   ctaLink?: { label: string; url: string };
@@ -27,6 +30,20 @@ export interface VideoUploadRequest {
   draftReelId?: string;
   /** Place tagged on the post. */
   location?: { name: string; latitude?: number; longitude?: number };
+  /** Share-screen settings. Sent ahead of backend support (BACKEND_CHANGES.md, part G "Post settings"). */
+  settings?: ReelSettings;
+}
+
+export interface ReelSettings {
+  visibility: "everyone" | "followers" | "private";
+  allowComments: boolean;
+  allowShare: boolean;
+  allowSave: boolean;
+  allowRemix: boolean;
+  hideLikeCount: boolean;
+  hideCommentCount: boolean;
+  hideShareCount: boolean;
+  hideSaveCount: boolean;
 }
 
 export interface PublishedReel {
@@ -94,12 +111,17 @@ const reelBody = (videoUrl: string, request: VideoUploadRequest) => ({
   thumbnail_url: request.thumbnail || "",
   caption: captionWithTags(request.description || request.title || "", request.tags),
   ...(request.competitionId ? { competitionId: request.competitionId } : {}),
+  // Sent with competition entries ahead of backend support (unknown fields are ignored, as for location).
+  ...(request.competitionId && request.category ? { category: request.category } : {}),
+  ...(request.competitionId && request.subCategory ? { subCategory: request.subCategory } : {}),
   music: request.music?.trackId ? { id: request.music.trackId, name: request.music.title } : { id: "", name: "" },
   ...(request.ctaLink?.url ? { ctaLink: request.ctaLink } : {}),
   ...(request.draftReelId ? { reelId: request.draftReelId } : {}),
   // NOTE: the backend does not store this yet (Reel has no location field and /reels/publish
   // ignores unknown fields), so it is sent ahead of that change and is harmless until then.
   ...(request.location?.name ? { location: request.location } : {}),
+  // Same as location: ignored until the server stores it.
+  ...(request.settings ? { settings: request.settings } : {}),
 });
 
 /** POST /reels/publish */

@@ -13,7 +13,7 @@ import { applyPresence, resetPresence, type PresencePayload } from "./presenceSt
  * It emits `new_message` (the receiver gets the same payload POST /chat/sendChat
  * returns). Sending, reading, reacting and deleting all stay on REST.
  *
- * Presence (backend spec: chat-presence-backend.md at the repo root):
+ * Presence (backend spec: BACKEND_CHANGES.md part F, in root-files):
  * the app sends `presence_subscribe` { userIds } for the people on screen and gets
  * `presence_update` { userId, online, lastSeenAt } (one report or an array) back, first
  * as the current state and then on every change. Servers without presence simply never

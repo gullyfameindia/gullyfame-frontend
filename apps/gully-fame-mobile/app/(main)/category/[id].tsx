@@ -280,7 +280,15 @@ export default function CategoryDetailScreen() {
   }, [categoryId, listsKey]);
 
   const [isFollowing, setIsFollowing] = useState(false);
-  const talentKey = matchTalent(category.name)?.key;
+  const talent = matchTalent(category.name);
+  const talentKey = talent?.key;
+  const subCategories = talent?.subCategories ?? [];
+  // Tapping a sub-category shows what belongs in it; tapping it again closes it.
+  // Remembers which category the pick belongs to, so switching category clears it.
+  const [subPick, setSubPick] = useState<{ category?: string; key: string } | null>(null);
+  const selectedSubKey = subPick && subPick.category === talentKey ? subPick.key : null;
+  const setSelectedSubKey = (key: string | null) => setSubPick(key ? { category: talentKey, key } : null);
+  const selectedSub = subCategories.find((s) => s.key === selectedSubKey);
   useEffect(() => {
     if (!talentKey) return;
     getFollowedCategories().then((list) => setIsFollowing(list.includes(talentKey)));
@@ -384,6 +392,54 @@ export default function CategoryDetailScreen() {
             </View>
           </LinearGradient>
         </ImageBackground>
+
+        {subCategories.length > 0 && (
+          <View style={styles.subSection} testID="category-subcategories">
+            <Text style={styles.subTitle}>Sub-categories</Text>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              style={styles.subScroll}
+              contentContainerStyle={styles.subScrollContent}
+            >
+              {subCategories.map((s) => {
+                const selected = s.key === selectedSubKey;
+                return (
+                  <TouchableOpacity
+                    key={s.key}
+                    style={[styles.subChip, selected && styles.filterChipActive]}
+                    onPress={() => setSelectedSubKey(selected ? null : s.key)}
+                    activeOpacity={0.7}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected }}
+                    accessibilityLabel={s.competition ? `${s.name}, has competitions` : s.name}
+                    testID={`category-sub-${s.key}`}
+                  >
+                    {s.competition && (
+                      <Trophy size={13} color={selected ? "#1A1A1A" : colors.accent} strokeWidth={2.2} />
+                    )}
+                    <Text style={[styles.filterChipText, selected && styles.filterChipTextActive]} numberOfLines={1}>
+                      {s.name}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+            {selectedSub ? (
+              <View style={styles.subInfo}>
+                <Text style={styles.subInfoText}>{selectedSub.examples}</Text>
+                <Text style={[styles.subInfoTag, !selectedSub.competition && styles.subInfoTagMuted]}>
+                  {selectedSub.competition ? "Competitions run here" : "Feed only, no competitions"}
+                </Text>
+              </View>
+            ) : (
+              <View style={styles.subHintRow}>
+                <Trophy size={12} color={colors.accent} strokeWidth={2.2} />
+                <Text style={styles.subHint}>marks sub-categories with competitions</Text>
+              </View>
+            )}
+          </View>
+        )}
 
         {}
         <View style={styles.tabButtons}>
@@ -1354,6 +1410,17 @@ const styles = StyleSheet.create({
   filterChipActive: { backgroundColor: colors.accent },
   filterChipText: { fontSize: 13, color: colors.textBody, fontFamily: font.semibold, includeFontPadding: false },
   filterChipTextActive: { color: "#1A1A1A" },
+  subSection: { paddingTop: space.sm, paddingBottom: space.lg },
+  subTitle: { fontSize: 16, color: colors.text, fontFamily: font.semibold, marginBottom: space.md, paddingHorizontal: space.lg },
+  subScroll: { flexGrow: 0 },
+  subScrollContent: { paddingHorizontal: space.lg, gap: space.sm },
+  subChip: { flexDirection: "row", alignItems: "center", gap: 6, height: 34, paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: "rgba(255, 255, 255, 0.08)", borderWidth: 1, borderColor: "rgba(255, 255, 255, 0.06)" },
+  subInfo: { marginTop: space.md, marginHorizontal: space.lg, padding: space.md, borderRadius: radius.md, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.cardBorder, gap: space.xs },
+  subInfoText: { fontSize: 13, lineHeight: 18, color: colors.textBody, fontFamily: font.regular },
+  subInfoTag: { fontSize: 12, color: colors.accent, fontFamily: font.semibold },
+  subInfoTagMuted: { color: colors.textMuted },
+  subHintRow: { flexDirection: "row", alignItems: "center", gap: space.xs, marginTop: space.sm, paddingHorizontal: space.lg },
+  subHint: { fontSize: 12, color: colors.textMuted, fontFamily: font.regular },
   liveIndicator: { width: 6, height: 6, borderRadius: 3, backgroundColor: "#FF3B30" },
   emptyState: { flexDirection: "row", gap: space.md, marginHorizontal: space.lg, padding: 14, borderRadius: radius.md, backgroundColor: colors.card, borderWidth: 1, borderColor: "rgba(236, 154, 21, 0.25)" },
   emptyStateText: { fontSize: 15, color: colors.text, fontFamily: font.semibold },

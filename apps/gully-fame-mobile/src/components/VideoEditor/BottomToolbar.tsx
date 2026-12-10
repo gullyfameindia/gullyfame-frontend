@@ -36,7 +36,7 @@ interface BottomToolbarProps {
 /**
  * Grouped so related tools sit together: sound, things placed on the video, then the look.
  * "Cutout" (background removal) is hidden until a segmentation service exists; see
- * EDITOR_BACKEND_REQUIREMENTS.md in the project root.
+ * BACKEND_CHANGES.md (part C) in root-files.
  */
 const GROUPS: { title: string; tools: Tool[] }[] = [
   {
@@ -79,34 +79,30 @@ const BottomToolbar: React.FC<BottomToolbarProps> = ({ selectedTool, onSelectToo
         contentContainerStyle={styles.content}
       >
         {GROUPS.map((group, gi) => (
-          <View key={group.title} style={[styles.group, gi > 0 && styles.groupDivider]}>
-            <Text style={styles.groupTitle}>{group.title}</Text>
-            <View style={styles.groupRow}>
-              {group.tools.map((tool) => {
-                const isSelected = selectedTool === tool.id;
-                const isActive = !!active[tool.id];
-                const tint = isSelected || isActive ? EDITOR_ACCENT : "#fff";
-                return (
-                  <TouchableOpacity
-                    key={tool.id}
-                    style={styles.toolButton}
-                    onPress={() => onSelectTool(tool.id)}
-                    activeOpacity={0.7}
-                    accessibilityRole="button"
-                    accessibilityLabel={tool.label}
-                    accessibilityState={{ selected: isSelected }}
-                  >
-                    <View style={[styles.tile, isSelected && styles.tileSelected, isActive && !isSelected && styles.tileActive]}>
-                      <MaterialCommunityIcons name={tool.icon as any} size={ICON_TOOLBAR} color={tint} />
-                      {isActive && <View style={styles.dot} />}
-                    </View>
-                    <Text style={[styles.toolLabel, (isSelected || isActive) && styles.toolLabelActive]} numberOfLines={1}>
-                      {tool.label}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
+          <View key={group.title} style={styles.group}>
+            {gi > 0 && <View style={styles.separator} />}
+            {group.tools.map((tool) => {
+              const isSelected = selectedTool === tool.id;
+              const isActive = !!active[tool.id];
+              return (
+                <TouchableOpacity
+                  key={tool.id}
+                  style={styles.toolButton}
+                  onPress={() => onSelectTool(tool.id)}
+                  activeOpacity={0.6}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${tool.label}${isActive ? ", in use" : ""}`}
+                  accessibilityState={{ selected: isSelected }}
+                >
+                  <MaterialCommunityIcons name={tool.icon as any} size={ICON_TOOLBAR} color={isSelected ? EDITOR_ACCENT : "#fff"} />
+                  <Text style={[styles.toolLabel, isSelected && styles.toolLabelSelected]} numberOfLines={1}>
+                    {tool.label}
+                  </Text>
+                  {/* Small dot: this tool already has something in the video. */}
+                  <View style={[styles.dot, !isActive && styles.dotHidden]} />
+                </TouchableOpacity>
+              );
+            })}
           </View>
         ))}
       </ScrollView>
@@ -116,55 +112,26 @@ const BottomToolbar: React.FC<BottomToolbarProps> = ({ selectedTool, onSelectToo
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: "#0B0B0B",
-    borderTopWidth: 1,
-    borderTopColor: "#1F1F1F",
+    backgroundColor: "#000",
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: "#2A2A2A",
     paddingTop: 10,
   },
   // No flex here: a flexed horizontal ScrollView collapsed to zero height.
   scrollView: { flexGrow: 0 },
-  content: { paddingHorizontal: 12 },
-  group: { paddingRight: 12 },
-  groupDivider: { paddingLeft: 12, borderLeftWidth: 1, borderLeftColor: "#1F1F1F" },
-  groupTitle: {
-    color: "#8A8F90",
-    fontSize: 10,
-    fontFamily: "Inter_600SemiBold",
-    letterSpacing: 0.8,
-    textTransform: "uppercase",
-    marginBottom: 6,
-    marginLeft: 4,
-  },
-  groupRow: { flexDirection: "row", gap: 6 },
-  toolButton: { alignItems: "center", width: 60 },
-  tile: {
-    width: 46,
-    height: 46,
-    borderRadius: 14,
-    backgroundColor: "#1A1A1A",
-    borderWidth: 1,
-    borderColor: "#2A2A2A",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  tileSelected: { borderColor: EDITOR_ACCENT, backgroundColor: "rgba(236,154,21,0.18)" },
-  tileActive: { borderColor: "rgba(236,154,21,0.5)" },
-  dot: {
-    position: "absolute",
-    top: 4,
-    right: 4,
-    width: 7,
-    height: 7,
-    borderRadius: 4,
-    backgroundColor: EDITOR_ACCENT,
-  },
+  content: { paddingHorizontal: 6 },
+  group: { flexDirection: "row", alignItems: "flex-start" },
+  separator: { width: StyleSheet.hairlineWidth, height: 36, backgroundColor: "#333", marginHorizontal: 6, marginTop: 6 },
+  toolButton: { alignItems: "center", width: 62, paddingTop: 2 },
   toolLabel: {
-    color: "#CAD7D8",
+    color: "#B8C0C1",
     fontSize: LABEL_TOOLBAR,
-    marginTop: 5,
+    marginTop: 6,
     fontFamily: "Inter_500Medium",
   },
-  toolLabelActive: { color: EDITOR_ACCENT, fontFamily: "Inter_600SemiBold" },
+  toolLabelSelected: { color: EDITOR_ACCENT, fontFamily: "Inter_600SemiBold" },
+  dot: { width: 4, height: 4, borderRadius: 2, marginTop: 4, backgroundColor: EDITOR_ACCENT },
+  dotHidden: { backgroundColor: "transparent" },
 });
 
 export default BottomToolbar;

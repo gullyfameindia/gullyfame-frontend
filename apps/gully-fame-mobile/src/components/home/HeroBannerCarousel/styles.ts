@@ -1,101 +1,26 @@
-import { getFontSize, hp, scale, scaleVertical, wp } from "@/utils/responsive";
 import { StyleSheet } from "react-native";
 
+const FILL = { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 } as const;
+
+export const HERO_SIDE = 16;
+export const HERO_GAP = 10;
+
 export const styles = StyleSheet.create({
-  heroSlideWrapper: {
-    height: hp(45),
-    position: "relative",
+  wrap: { marginBottom: 24 },
+  card: {
+    height: 196,
+    borderRadius: 16,
+    overflow: "hidden",
+    backgroundColor: "#1A1A1A",
+    justifyContent: "flex-end",
   },
-  heroBackgroundImage: {
-    position: "absolute",
-    width: "100%",
-    height: "100%",
-    resizeMode: "cover",
-  },
-  heroFadeTop: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    height: "30%",
-  },
-  heroFadeBottom: {
-    position: "absolute",
-    left: 0,
-    right: 0,
-    bottom: 0,
-    height: "45%",
-  },
-  heroContent: {
-    width: "100%",
-    height: hp(45),
-    justifyContent: "center",
-    alignItems: "center",
-    paddingHorizontal: wp(8),
-    paddingTop: scaleVertical(60),
-    paddingBottom: scaleVertical(20),
-  },
-  gfiLogoImage: {
-    width: wp(25),
-    height: wp(25),
-    maxWidth: 120,
-    maxHeight: 120,
-    marginBottom: scaleVertical(20),
-  },
-  heroIcon: {
-    marginBottom: scaleVertical(10),
-  },
-  heroTagline: {
-    fontSize: getFontSize(15),
-    color: "#F2EDE4",
-    textAlign: "center",
-    marginBottom: scaleVertical(10),
-    fontFamily: "Inter_600SemiBold",
-  },
-  heroTitle: {
-    fontSize: getFontSize(20),
-    color: "#fff",
-    textAlign: "center",
-    marginBottom: scaleVertical(12),
-    textShadowColor: "rgba(0, 0, 0, 0.7)",
-    textShadowOffset: { width: 0, height: 2 },
-    textShadowRadius: 4,
-    letterSpacing: 0,
-    fontFamily: "Inter_700Bold",
-  },
-  heroSubtitle: {
-    fontSize: getFontSize(13),
-    color: "#F2EDE4",
-    textAlign: "center",
-    lineHeight: scale(22),
-    textShadowColor: "rgba(0, 0, 0, 0.5)",
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 3,
-    fontFamily: "Inter_500Medium",
-  },
-  carouselDots: {
-    flexDirection: "row",
-    justifyContent: "center",
-    alignItems: "center",
-    position: "absolute",
-    bottom: scaleVertical(18),
-    alignSelf: "center",
-    backgroundColor: "#F0F0F5",
-    paddingHorizontal: scale(12),
-    paddingVertical: scaleVertical(6),
-    borderRadius: scale(20),
-    gap: scale(8),
-  },
-  heroDotActive: {
-    backgroundColor: "#EC9A15",
-  },
-  heroDotInactive: {
-    backgroundColor: "#9C9AAC",
-  },
-  heroDot: {
-    width: scale(8),
-    height: scale(8),
-    borderRadius: scale(2),
-    transform: [{ rotate: "45deg" }],
-  },
+  image: { ...FILL, width: "100%", height: "100%", resizeMode: "cover" },
+  shade: FILL,
+  text: { padding: 16 },
+  kicker: { color: "#EC9A15", fontSize: 12, fontFamily: "Inter_600SemiBold", marginBottom: 2 },
+  title: { color: "#FFFFFF", fontSize: 22, fontFamily: "Inter_700Bold", marginBottom: 4 },
+  body: { color: "rgba(255,255,255,0.8)", fontSize: 13, lineHeight: 18, fontFamily: "Inter_400Regular" },
+  dots: { flexDirection: "row", justifyContent: "center", gap: 4, marginTop: 10 },
+  dot: { width: 5, height: 5, borderRadius: 3, backgroundColor: "rgba(255,255,255,0.25)" },
+  dotOn: { width: 14, backgroundColor: "#FFFFFF" },
 });

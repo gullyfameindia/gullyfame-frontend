@@ -17,6 +17,13 @@ const ASKED_KEY = "@gullyfame_notification_prompt_shown";
 export async function getNativePushToken({ prompt = false }: { prompt?: boolean } = {}): Promise<string> {
   if (Platform.OS !== "android" && Platform.OS !== "ios") return "";
   try {
+    // Android 13+ shows no permission dialog and returns no token until a channel exists.
+    if (Platform.OS === "android") {
+      await Notifications.setNotificationChannelAsync("default", {
+        name: "General",
+        importance: Notifications.AndroidImportance.HIGH,
+      });
+    }
     const existing = await Notifications.getPermissionsAsync();
     let granted = existing.granted;
     if (!granted && prompt && existing.canAskAgain) {

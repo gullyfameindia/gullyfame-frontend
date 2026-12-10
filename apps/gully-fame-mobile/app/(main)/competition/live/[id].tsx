@@ -18,14 +18,23 @@ import {
 } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
+import { Swords } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BackIcon, ShareIcon, ClockIcon, MedalIcon, FacebookIcon } from "@/icons";
 import TopPerformer from "@/components/home/TopDancers/TopPerformer";
 import TopTenLeaderboard from "@/components/TopTenLeaderboard/TopTenLeaderboard";
 import { liveCompetitionStyles as styles } from "@/styles/liveCompetitionStyles";
 import { useUserRole } from "@/contexts/UserRoleContext";
-import { getCompetitionDetails, getLeaderboard } from "@/api/services/competitionService";
-import { getErrorMessage } from "@/api/client";
+import { getCompetitionDetails, getLeaderboard, joinCompetition } from "@/api/services/competitionService";
+import { getErrorMessage, type ApiError } from "@/api/client";
+import CompetitionEntrySheet from "@/components/competition/CompetitionEntrySheet";
+import { validateKycBeforeCompetition } from "@/utils/kycValidation";
+import {
+  classificationOf,
+  getCompetitionEntry,
+  saveCompetitionEntry,
+  type CompetitionEntrySelection,
+} from "@/utils/competitionEntry";
 import { resolveMediaUrl } from "@/utils/mediaUrl";
 import { openCompetition } from "@/utils/openCompetition";
 import { SkeletonDetail } from "@/components/Skeleton/Skeleton";
@@ -76,6 +85,8 @@ export default function LiveCompetitionScreen() {
   const [loading, setLoading] = useState(true);
   const [liveDotOpacity] = useState(() => new Animated.Value(1));
   const competitionIdFromParams = safeIdParam(params.id);
+  const [entrySheetVisible, setEntrySheetVisible] = useState(false);
+  const [entry, setEntry] = useState<CompetitionEntrySelection | null>(null);
   const [competitionData, setCompetitionData] = useState<any>(null);
   
   useEffect(() => {
@@ -199,8 +210,26 @@ export default function LiveCompetitionScreen() {
   // Entries of this competition: GET /competitions/:id/reels in the reel player.
   const pushToVoting = () =>
     router.push({ pathname: "/(main)/reel", params: { competitionId: competitionIdFromParams } } as any);
-  const startEntry = () =>
-    router.push({ pathname: "/(main)/camera", params: { competitionId: competitionIdFromParams } } as any);
+  // Entering needs a Category and Sub-category (both mandatory): the sheet validates them,
+  // joins, and remembers them so the reel posted from the camera is linked automatically.
+  const startEntry = async () => {
+    if (!(await validateKycBeforeCompetition())) return;
+    setEntry(await getCompetitionEntry(competitionIdFromParams));
+    setEntrySheetVisible(true);
+  };
+  const joinAndRecord = async ({ selection }: { selection: CompetitionEntrySelection }) => {
+    try {
+      await joinCompetition(competitionIdFromParams);
+    } catch (error) {
+      if ((error as ApiError)?.key !== "already_joined") throw error;
+    }
+    await saveCompetitionEntry(competitionIdFromParams, selection);
+    setEntrySheetVisible(false);
+    router.push({
+      pathname: "/(main)/camera",
+      params: { competitionId: competitionIdFromParams, competitionName: competitionData.title || "" },
+    } as any);
+  };
   const startMs = competitionData.startDate ? new Date(competitionData.startDate).getTime() : 0;
   const endMs = competitionData.endDate ? new Date(competitionData.endDate).getTime() : 0;
   const elapsedPercent =
@@ -211,6 +240,17 @@ export default function LiveCompetitionScreen() {
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="#3C2610" />
+      <CompetitionEntrySheet
+        visible={entrySheetVisible}
+        onClose={() => setEntrySheetVisible(false)}
+        competition={{
+          id: competitionIdFromParams,
+          title: competitionData.title || "",
+          classification: classificationOf(competitionData),
+        }}
+        initialSelection={entry}
+        onConfirm={joinAndRecord}
+      />
       {!isLoading && (
         <View style={[styles.stickyBottomCTA, { paddingBottom: Math.max(insets.bottom, 20) }]}>
           {role === "fan" ? (
@@ -241,7 +281,10 @@ export default function LiveCompetitionScreen() {
                   </TouchableOpacity>
                   <TouchableOpacity style={styles.halfButton} onPress={startEntry} activeOpacity={0.8}>
                     <LinearGradient colors={["#FF0055", "#FF8C00"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.gradientFill}>
-                      <Text style={styles.ctaText}>⚔️ Enter</Text>
+                      <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                        <Swords size={18} color="#fff" strokeWidth={2.2} />
+                        <Text style={styles.ctaText}>Enter</Text>
+                      </View>
                     </LinearGradient>
                   </TouchableOpacity>
                 </>
