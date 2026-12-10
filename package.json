@@ -4,8 +4,7 @@
   "private": true,
   "workspaces": [
     "apps/gully-fame-admin",
-    "apps/gully-fame-mobile",
-    "apps/videoeditor"
+    "apps/gully-fame-mobile"
   ],
   "scripts": {
     "dev": "npm run dev --workspace=apps/gully-fame-admin",

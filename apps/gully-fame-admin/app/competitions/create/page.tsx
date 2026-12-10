@@ -3,10 +3,11 @@
 import { useState, useEffect } from 'react';
 import DashboardLayout from '@/components/DashboardLayout';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Save, Upload, Image as ImageIcon, Calendar, DollarSign, Trophy, Tag, FileText, Building2, X } from 'lucide-react';
+import { ArrowLeft, Save, Upload, Image as ImageIcon, Calendar, DollarSign, Trophy, FileText, Building2, X } from 'lucide-react';
 import { getUserRole } from '@/lib/auth';
 import { getStoredAdmin } from '@/lib/authApi';
 import { createCompetition } from '@/lib/competitionApi';
+import CompetitionCategoryFields from '@/components/CompetitionCategoryFields';
 
 export default function CreateCompetitionPage() {
   const router = useRouter();
@@ -21,6 +22,7 @@ export default function CreateCompetitionPage() {
     prizeAmount: '0',
     entryFee: '0',
     category: '',
+    subCategory: '',
     winnerSlots: 3,
     bannerImage: null as File | null,
     bannerPreview: '',
@@ -110,6 +112,8 @@ export default function CreateCompetitionPage() {
         category: formData.category,
         winnerSlots: formData.winnerSlots,
       };
+      // Sent only when chosen, so competitions without one post exactly as before.
+      if (formData.subCategory) competitionData.subCategory = formData.subCategory;
 
       
       if (userRole === 'sponsor') {
@@ -189,7 +193,7 @@ export default function CreateCompetitionPage() {
                   value={formData.title}
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                   className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20 transition-all"
-                  placeholder="e.g., Delhi Dance-Off 2024"
+                  placeholder="e.g., Delhi Bollywood Dance-Off"
                   required
                 />
               </div>
@@ -210,30 +214,14 @@ export default function CreateCompetitionPage() {
             </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                  <label className="block text-xs md:text-sm font-semibold text-gray-700 mb-1.5">
-                    Category <span className="text-red-500">*</span>
-                  </label>
-                  <div className="relative">
-                    <Tag className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
-                <select
-                  value={formData.category}
-                  onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                      className="w-full rounded-lg border border-gray-300 px-3 py-2 pl-9 text-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20 transition-all appearance-none bg-white"
-                  required
-                >
-                  <option value="">Select category...</option>
-                  <option value="Dance">Dance</option>
-                  <option value="Music">Music</option>
-                  <option value="Comedy">Comedy</option>
-                  <option value="Cooking">Cooking</option>
-                  <option value="Fashion">Fashion</option>
-                  <option value="Sports">Sports</option>
-                      <option value="Art">Art</option>
-                      <option value="Photography">Photography</option>
-                </select>
-                  </div>
-                </div>
+              <CompetitionCategoryFields
+                category={formData.category}
+                subCategory={formData.subCategory}
+                onChange={(next) => setFormData({ ...formData, ...next })}
+                withIcons
+                labelClassName="block text-xs md:text-sm font-semibold text-gray-700 mb-1.5"
+                selectClassName="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20 transition-all appearance-none bg-white"
+              />
 
                 <div>
                   <label className="block text-xs md:text-sm font-semibold text-gray-700 mb-1.5">

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import type { Category } from '@/lib/categoryApi';
 import { createCategory, getCategories, deleteCategory } from '@/lib/categoryApi';
+import { TALENT_CATEGORIES } from '@/lib/talentCategories';
 
 export default function Categories() {
   const [categories, setCategories] = useState<Category[]>([]);
@@ -195,6 +196,70 @@ export default function Categories() {
             ))}
           </div>
         )}
+      </div>
+
+      {/* The app's fixed talent categories. Sub-categories live in the app code
+          (lib/talentCategories.ts here, src/constants/talentCategories.ts in the app). */}
+      <div className="space-y-3">
+        <div>
+          <h2 className="text-lg font-semibold text-gray-900">App categories &amp; sub-categories</h2>
+          <p className="text-xs text-gray-500 mt-0.5">
+            What the mobile app shows. 🏆 marks sub-categories you can pick when creating a competition.
+          </p>
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+          {TALENT_CATEGORIES.map((tc) => {
+            const inBackend =
+              isLoadingList || categories.some((c) => c.name?.trim().toLowerCase() === tc.name.toLowerCase());
+            return (
+              <div key={tc.key} className="rounded-lg border border-gray-200 bg-white shadow-sm p-4 space-y-3">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-gray-900">{tc.name}</p>
+                    <p className="text-xs text-gray-500">{tc.tagline}</p>
+                  </div>
+                  {inBackend ? (
+                    !isLoadingList && (
+                      <span className="text-[11px] font-medium text-green-700 bg-green-50 border border-green-200 rounded-full px-2 py-0.5">
+                        In backend
+                      </span>
+                    )
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        setError(null);
+                        const result = await createCategory(tc.name, null);
+                        if (!result.success) setError(result.message || result.error || 'Failed to create category.');
+                        loadCategories();
+                      }}
+                      className="text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-full px-2.5 py-0.5 hover:bg-amber-100"
+                      title="This app category is missing from the backend list, so onboarding can't offer it. Click to add it."
+                    >
+                      Missing · Add
+                    </button>
+                  )}
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {tc.subCategories.map((s) => (
+                    <span
+                      key={s.key}
+                      title={s.examples}
+                      className={`text-xs rounded-full px-2.5 py-1 border ${
+                        s.competition
+                          ? 'bg-primary-50 border-primary-200 text-primary-800'
+                          : 'bg-gray-50 border-gray-200 text-gray-600'
+                      }`}
+                    >
+                      {s.competition ? '🏆 ' : ''}
+                      {s.name}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </div>
       </div>
     </div>
   );

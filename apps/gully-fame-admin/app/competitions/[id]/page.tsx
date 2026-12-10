@@ -8,6 +8,7 @@ import { ArrowLeft, Edit, Calendar, Trophy, Users, DollarSign, FileText, Refresh
 import { formatCurrency } from '@/lib/utils';
 import { getUserRole } from '@/lib/auth';
 import { getCompetitionById, approveCompetition, rejectCompetition, declareWinners, type Competition } from '@/lib/competitionApi';
+import { subCategoryLabel } from '@/lib/talentCategories';
 
 export default function CompetitionDetailPage() {
   const params = useParams();
@@ -214,6 +215,11 @@ export default function CompetitionDetailPage() {
                 {competition.category && (
                   <span className="px-3 py-1 rounded-full text-sm font-medium bg-purple-100 text-purple-800">
                     {competition.category}
+                  </span>
+                )}
+                {competition.subCategory && (
+                  <span className="px-3 py-1 rounded-full text-sm font-medium bg-indigo-100 text-indigo-800">
+                    {subCategoryLabel(competition.subCategory)}
                   </span>
                 )}
               </div>

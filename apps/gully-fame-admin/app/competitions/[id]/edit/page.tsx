@@ -7,6 +7,7 @@ import DashboardLayout from '@/components/DashboardLayout';
 import { ArrowLeft, Save, Upload } from 'lucide-react';
 import { getUserRole } from '@/lib/auth';
 import { getCompetitionById, updateCompetition, type Competition } from '@/lib/competitionApi';
+import CompetitionCategoryFields from '@/components/CompetitionCategoryFields';
 
 export default function EditCompetitionPage() {
   const params = useParams();
@@ -29,6 +30,7 @@ export default function EditCompetitionPage() {
     endDate: '',
     prizeAmount: 0,
     category: '',
+    subCategory: '',
     status: 'draft',
     winnerSlots: 3,
     bannerImage: '',
@@ -51,6 +53,7 @@ export default function EditCompetitionPage() {
           endDate: c.endDate ? c.endDate.slice(0, 10) : '',
           prizeAmount: c.prizeAmount || 0,
           category: c.category || '',
+          subCategory: c.subCategory || '',
           status: c.status || 'draft',
           winnerSlots: c.winnerSlots || 3,
           bannerImage: c.bannerImage || '',
@@ -102,6 +105,9 @@ export default function EditCompetitionPage() {
       endDate: formData.endDate,
       prizeAmount: formData.prizeAmount,
       winnerSlots: formData.winnerSlots,
+      category: formData.category,
+      // Sent when set, or when clearing one the competition already had.
+      ...(formData.subCategory || competition?.subCategory ? { subCategory: formData.subCategory } : {}),
     } as any, bannerFile);
     setSaving(false);
     if (res.success) {
@@ -201,23 +207,13 @@ export default function EditCompetitionPage() {
                   required
                 />
               </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Category *</label>
-                <select
-                  value={formData.category}
-                  onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500"
-                  required
-                >
-                  <option value="">Select category...</option>
-                  <option value="Dance">Dance</option>
-                  <option value="Music">Music</option>
-                  <option value="Comedy">Comedy</option>
-                  <option value="Cooking">Cooking</option>
-                  <option value="Fashion">Fashion</option>
-                  <option value="Sports">Sports</option>
-                </select>
-              </div>
+              <CompetitionCategoryFields
+                category={formData.category}
+                subCategory={formData.subCategory}
+                onChange={(next) => setFormData({ ...formData, ...next })}
+                labelClassName="block text-sm font-medium text-gray-700 mb-2"
+                selectClassName="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 bg-white"
+              />
             </div>
 
             <div className="grid grid-cols-2 gap-4">
