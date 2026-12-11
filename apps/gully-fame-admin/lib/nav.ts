@@ -11,6 +11,7 @@ import {
   Gift,
   Megaphone,
   Banknote,
+  Settings,
   type LucideIcon,
 } from 'lucide-react';
 import type { UserRole } from './types';
@@ -65,6 +66,12 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { name: 'Broadcasts', href: '/broadcasts', icon: Megaphone, roles: ['admin'], description: 'Push notifications to users' },
       { name: 'App Content', href: '/app-content', icon: FileText, roles: ['admin'], description: 'Banners, categories, media, legal pages' },
+    ],
+  },
+  {
+    label: 'Platform',
+    items: [
+      { name: 'Settings', href: '/settings', icon: Settings, roles: ['admin'], description: 'Maintenance, app versions, feature switches and limits' },
     ],
   },
 ];

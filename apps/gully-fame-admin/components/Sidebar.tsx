@@ -48,9 +48,9 @@ export default function Sidebar({ userRole }: { userRole: UserRole }) {
               <div className="absolute inset-0 rounded-xl bg-primary-500/30 blur-md transition-opacity group-hover:opacity-100 opacity-60" />
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/gfi-logo.png"
+                src="/brand/icon-192.png"
                 alt=""
-                className="relative h-9 w-9 rounded-xl border border-white/10 bg-[#14110b] object-contain p-1"
+                className="relative h-9 w-9 rounded-xl object-cover"
               />
             </div>
             <div className="leading-tight">

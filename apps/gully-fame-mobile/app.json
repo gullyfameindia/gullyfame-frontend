@@ -5,7 +5,7 @@
     "version": "1.0.0",
     "backgroundColor": "#000000",
     "orientation": "portrait",
-    "icon": "./assets/images/appicon.png",
+    "icon": "./assets/images/brand/app-icon.png",
     "scheme": "gullyfamemobile",
     "userInterfaceStyle": "dark",
     "ios": {
@@ -13,7 +13,7 @@
       "supportsTablet": false,
       "bundleIdentifier": "com.gullyfame.mobile",
       "buildNumber": "1",
-      "icon": "./assets/images/appicon.png",
+      "icon": "./assets/images/brand/app-icon.png",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "NSMotionUsageDescription": "Gully Fame uses device motion to keep the camera steady and oriented while you record videos."
@@ -57,10 +57,11 @@
       "versionCode": 1,
       "package": "com.gullyfame.mobile",
       "googleServicesFile": "./google-services.json",
-      "icon": "./assets/images/appicon.png",
+      "icon": "./assets/images/brand/app-icon.png",
       "adaptiveIcon": {
-        "foregroundImage": "./assets/images/app-icon-adaptive-foreground.png",
-        "backgroundColor": "#2E0E00"
+        "foregroundImage": "./assets/images/brand/adaptive-foreground.png",
+        "monochromeImage": "./assets/images/brand/adaptive-monochrome.png",
+        "backgroundColor": "#EC9A15"
       },
       "predictiveBackGestureEnabled": false,
       "permissions": [
@@ -85,7 +86,7 @@
     },
     "web": {
       "output": "static",
-      "favicon": "./assets/images/favicon.png"
+      "favicon": "./assets/images/brand/favicon.png"
     },
     "plugins": [
       "expo-router",
@@ -136,20 +137,21 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/images/splash-icon.png",
+          "image": "./assets/images/brand/logo.png",
           "imageWidth": 240,
           "resizeMode": "contain",
-          "backgroundColor": "#000000",
+          "backgroundColor": "#3C2610",
           "dark": {
-            "image": "./assets/images/splash-icon.png",
-            "backgroundColor": "#000000"
+            "image": "./assets/images/brand/logo.png",
+            "backgroundColor": "#3C2610"
           }
         }
       ],
       [
         "expo-notifications",
         {
-          "color": "#EC9A15"
+          "color": "#EC9A15",
+          "icon": "./assets/images/brand/notification-icon.png"
         }
       ],
       "expo-status-bar",

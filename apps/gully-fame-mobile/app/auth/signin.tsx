@@ -16,6 +16,7 @@ import { useUserRole } from "@/contexts/UserRoleContext";
 import AuthCenteredLayout from "@/components/AuthCenteredLayout";
 import ConfirmPopup from "@/components/ui/ConfirmPopup";
 import { usePopupError } from "@/components/ui/AppPopup";
+import { BRAND_LOGO, BRAND_LOGO_RATIO } from "@/constants/brand";
 
 const { width } = Dimensions.get("window");
 
@@ -107,7 +108,7 @@ export default function SignIn() {
       <AuthCenteredLayout
         header={
           <View style={styles.logoContainer}>
-            <Image source={require("../../assets/images/logo-trimmed.webp")} style={styles.logo} resizeMode="contain" />
+            <Image source={BRAND_LOGO} style={styles.logo} resizeMode="contain" />
             <Text style={styles.tagline}>Show your talent. Find your fame.</Text>
           </View>
         }
@@ -262,8 +263,8 @@ const C = {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: C.brown },
   logoContainer: { alignItems: "center" },
-  // Box matches the trimmed logo's aspect ratio (1319x775) so the visible logo fills it exactly and sits centered.
-  logo: { width: width * 0.32, height: (width * 0.32 * 775) / 1319, alignSelf: "center" },
+  // Box matches the wordmark's aspect ratio so the logo fills it exactly and sits centered.
+  logo: { width: width * 0.44, height: (width * 0.44) / BRAND_LOGO_RATIO, alignSelf: "center" },
   tagline: { marginTop: 8, color: "#F3D9B1", fontSize: 13, fontFamily: "Inter_500Medium", letterSpacing: 0.3 },
   formContainer: {
     width: "100%",

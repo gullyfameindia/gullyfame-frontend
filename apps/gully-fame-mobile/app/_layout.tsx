@@ -31,6 +31,7 @@ import { Provider as ReduxProvider } from "react-redux";
 import { store } from "@/store";
 import PostingBanner from "@/components/PostingBanner";
 import OfflineBanner from "@/components/OfflineBanner";
+import AppGate from "@/components/AppGate";
 import ToastHost, { toastError } from "@/components/ui/Toast";
 import AppPopupHost, { installAppPopup } from "@/components/ui/AppPopup";
 import { installGlobalErrorHandlers } from "@/utils/globalErrorHandler";
@@ -114,6 +115,8 @@ export default function RootLayout() {
                             </Stack>
                             <PostingBanner />
                             <OfflineBanner />
+                            {/* Maintenance / forced update from the admin panel's Settings; covers every screen. */}
+                            <AppGate />
                             <ToastHost />
                             <AppPopupHost />
                             <StatusBar style="light" />

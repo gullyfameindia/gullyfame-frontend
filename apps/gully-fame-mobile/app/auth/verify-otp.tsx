@@ -23,6 +23,7 @@ import { registerPushTokenWithBackend } from "@utils/pushToken";
 import { useUserRole } from "@/contexts/UserRoleContext";
 import { saveUserSession } from "@utils/userSession";
 import { usePopupError } from "@/components/ui/AppPopup";
+import { BRAND_LOGO, BRAND_LOGO_RATIO } from "@/constants/brand";
 
 const { width } = Dimensions.get("window");
 
@@ -161,7 +162,7 @@ export default function VerifyOtp() {
               />
             </Svg>
           </TouchableOpacity>
-          <Image source={require("../../assets/images/logo-trimmed.webp")} style={styles.logo} resizeMode="contain" />
+          <Image source={BRAND_LOGO} style={styles.logo} resizeMode="contain" />
           <View style={styles.headerSide} />
         </View>
         }
@@ -240,8 +241,8 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#3C2610" },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   headerSide: { width: 44, height: 44, justifyContent: "center", alignItems: "center" },
-  // Box matches the trimmed logo's aspect ratio (1319x775) so the visible logo fills it exactly.
-  logo: { width: width * 0.32, height: (width * 0.32 * 775) / 1319 },
+  // Box matches the wordmark's aspect ratio so the logo fills it exactly.
+  logo: { width: width * 0.44, height: (width * 0.44) / BRAND_LOGO_RATIO },
   card: {
     width: "100%",
     backgroundColor: "#1A1A1A",

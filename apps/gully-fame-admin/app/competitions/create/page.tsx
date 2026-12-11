@@ -81,7 +81,17 @@ export default function CreateCompetitionPage() {
 
   const handleBannerUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
+    if (file && !file.type.startsWith('image/')) {
+      setSubmitError('The banner must be an image (PNG or JPG).');
+      return;
+    }
+    if (file && file.size > 10 * 1024 * 1024) {
+      setSubmitError('The banner image must be 10 MB or smaller.');
+      return;
+    }
     if (file) {
+      setSubmitError(null);
       setFormData({
         ...formData,
         bannerImage: file,
@@ -96,6 +106,11 @@ export default function CreateCompetitionPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    // The app shows this image on every competition card and page, so it is required.
+    if (!formData.bannerImage) {
+      setSubmitError('Add a banner image. The app shows it on every competition card and page.');
+      return;
+    }
     setIsSubmitting(true);
     setSubmitError(null);
 
@@ -362,7 +377,7 @@ export default function CreateCompetitionPage() {
             <div className="p-4 md:p-5 space-y-4">
             <div>
                 <label className="block text-xs md:text-sm font-semibold text-gray-700 mb-1.5">
-                  Banner Image
+                  Banner Image <span className="text-red-600">*</span>
                 </label>
                 {formData.bannerPreview ? (
                   <div className="relative">
@@ -385,7 +400,7 @@ export default function CreateCompetitionPage() {
                     <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-primary-400 hover:bg-primary-50/50 transition-all cursor-pointer">
                       <Upload className="h-10 w-10 mx-auto text-gray-400 mb-2" />
                       <p className="text-sm font-medium text-gray-700 mb-1">Click to upload or drag and drop</p>
-                      <p className="text-xs text-gray-500">PNG, JPG up to 10MB • Recommended: 1200x400px</p>
+                      <p className="text-xs text-gray-500">PNG or JPG up to 10 MB • Best at 1280×720 (16:9), keep text away from the edges</p>
                     </div>
                     <input
                       type="file"

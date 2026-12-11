@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs>
+  <radialGradient id="bg" cx="0.5" cy="0.42" r="0.75">
+    <stop offset="0" stop-color="#3A2A05"/><stop offset="0.55" stop-color="#1A1204"/><stop offset="1" stop-color="#0B0802"/>
+  </radialGradient>
+  <linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="170" x2="0" y2="857.8">
+    <stop offset="0" stop-color="#FFF1A6"/><stop offset="0.4" stop-color="#FFD23F"/>
+    <stop offset="0.75" stop-color="#F2A900"/><stop offset="1" stop-color="#C47F00"/>
+  </linearGradient>
+  <radialGradient id="glow" cx="0.5" cy="0.55" r="0.55">
+    <stop offset="0" stop-color="#FFFFFF"/><stop offset="0.6" stop-color="#FFF8DC"/><stop offset="1" stop-color="#FFE7A0"/>
+  </radialGradient>
+</defs>
+<rect width="1024" height="1024" fill="url(#bg)"/>
+<path d="M512.0,291.8 L577.3,460.2 L757.6,470.2 L617.6,584.3 L663.8,758.9 L512.0,661.0 L360.2,758.9 L406.4,584.3 L266.4,470.2 L446.7,460.2Z" fill="url(#glow)"/>
+<path d="M512.0,170.0 L608.0,417.8 L873.4,432.6 L667.4,600.5 L735.4,857.4 L512.0,713.4 L288.6,857.4 L356.6,600.5 L150.6,432.6 L416.0,417.8ZM446.7,460.2 L266.4,470.2 L406.4,584.3 L360.2,758.9 L512.0,661.0 L663.8,758.9 L617.6,584.3 L757.6,470.2 L577.3,460.2 L512.0,291.8Z" fill="url(#g)" fill-rule="evenodd" stroke="#4A2E00" stroke-width="8" stroke-linejoin="round" paint-order="stroke"/>
+</svg>

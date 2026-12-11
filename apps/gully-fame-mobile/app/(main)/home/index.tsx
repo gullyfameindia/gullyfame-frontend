@@ -38,9 +38,10 @@ import { convertToFormattedPrize } from "@/utils/convertToFormattedPrize";
 import { convertDateToDaysLeft } from "@/utils/convertDateToDaysLeft";
 import { XP_AND_MISSIONS_ENABLED } from "@/config/features";
 import { colors } from "@/theme/tokens";
+import { BRAND_LOGO, BRAND_LOGO_RATIO } from "@/constants/brand";
 
 const PLACEHOLDER = require("@assets/images/media-placeholder.png");
-const LOGO = require("../../../assets/images/logo-trimmed.webp");
+const LOGO = BRAND_LOGO;
 const HEADER_HEIGHT = 52;
 const ACCENT = colors.accent;
 const LIVE_RED = "#FF3B30";
@@ -167,6 +168,7 @@ export default function GullyFameHome() {
   const feedLoadedRef = useRef(false);
 
   const [categories, setCategories] = useState<any[]>([]);
+  const [banners, setBanners] = useState<any[]>([]);
   const [trendingData, setTrendingData] = useState<FeedCard[]>([]);
   const [forYouData, setForYouData] = useState<FeedCard[]>([]);
   const [popularData, setPopularData] = useState<FeedCard[]>([]);
@@ -191,6 +193,7 @@ export default function GullyFameHome() {
     setCategories(
       data.categories.map((c) => ({ id: c.id, name: c.name, imageUrl: c.icon, icon: categoryIconKey(c.name) }))
     );
+    setBanners(Array.isArray(data.banners) ? data.banners : []);
     setTrendingData(data.trending.map((t) => ({ id: t.id, title: t.title, image: t.image, votes: t.views })));
     setLiveCompetitions(data.liveCompetitions);
     setPastCompetitions(data.pastCompetitions);
@@ -458,7 +461,7 @@ export default function GullyFameHome() {
     switch (item.id) {
       case "hero":
         return homeReady ? (
-          <HeroBannerCarousel categories={categories} />
+          <HeroBannerCarousel categories={categories} banners={banners} />
         ) : (
           <SkeletonRoot style={{ paddingHorizontal: 16, marginBottom: 24 }}>
             <Skeleton height={196} radius={16} />
@@ -769,7 +772,7 @@ const s = StyleSheet.create({
     justifyContent: "space-between",
     paddingHorizontal: 16,
   },
-  logo: { width: 58, height: 34 },
+  logo: { width: 30 * BRAND_LOGO_RATIO, height: 30 },
   headerIcons: { flexDirection: "row", alignItems: "center", gap: 4 },
   headerIcon: { width: 40, height: 40, alignItems: "center", justifyContent: "center" },
   unreadDot: {

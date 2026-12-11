@@ -15,6 +15,7 @@ import { getProfileShareMessage } from "@/api/services/profileExtrasService";
 import { formatCount, resolveMediaUrl } from "@/utils/mediaUrl";
 import SupportModal from "@/components/modals/SupportModal/SupportModal";
 import { TIPPING_ENABLED } from "@/config/features";
+import { useFeature } from "@/hooks/useRemoteConfig";
 import { useUserReels } from "@/hooks/useUserReels";
 import { useProfileExtras } from "@/hooks/useProfileExtras";
 import { userService } from "@/api/services/userService";
@@ -55,6 +56,8 @@ const otherStyles = StyleSheet.create({
 
 export default function OtherProfileScreen() {
   const params = useLocalSearchParams();
+  // Tipping can be paused from the admin panel (Settings).
+  const tippingOn = useFeature("tippingEnabled", TIPPING_ENABLED);
   const { profileData, setProfileData, isLoading } = useOtherUserProfile();
   // Someone else's profile: no bottom-nav tab is highlighted (MyFame is your own profile).
   const [activeTab, setActiveTab] = useState("");
@@ -235,7 +238,7 @@ export default function OtherProfileScreen() {
             onToggleFollow={userId ? toggleFollow : undefined}
             onMessage={userId ? openMessage : undefined}
             // Tips go to a competition entry (POST reels/:id/tip), so Support needs at least one entry.
-            onSupport={TIPPING_ENABLED && latestReelId ? () => setSupportVisible(true) : undefined}
+            onSupport={tippingOn && latestReelId ? () => setSupportVisible(true) : undefined}
           />
         </View>
       ) : null}

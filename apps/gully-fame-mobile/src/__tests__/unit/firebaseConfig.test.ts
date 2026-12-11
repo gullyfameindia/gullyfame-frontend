@@ -1,3 +1,4 @@
+/// <reference types="node" />
 /**
  * F5: the Firebase file must be for this app's package, or the Android build fails
  * ("No matching client found for package name") and push notifications never work.

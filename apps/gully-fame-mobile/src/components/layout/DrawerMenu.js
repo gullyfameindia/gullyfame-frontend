@@ -24,6 +24,7 @@ import {
 import { router } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { performLogout } from "@utils/logout";
+import { BRAND_LOGO, BRAND_LOGO_RATIO } from "@/constants/brand";
 
 const { width, height } = Dimensions.get("window");
 
@@ -120,7 +121,7 @@ function DrawerMenu({ visible, onClose }) {
 
             <View style={styles.drawerHeader}>
               <Image
-                source={require("../../../assets/images/logo.webp")}
+                source={BRAND_LOGO}
                 style={styles.drawerLogo}
                 resizeMode="contain"
               />
@@ -334,8 +335,8 @@ const styles = StyleSheet.create({
     paddingBottom: 30,
   },
   drawerLogo: {
-    width: width * 0.275,
-    height: height * 0.088,
+    width: width * 0.42,
+    height: (width * 0.42) / BRAND_LOGO_RATIO,
   },
   drawerSignupText: {
     color: "white",

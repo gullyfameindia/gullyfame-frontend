@@ -1,284 +1,208 @@
 import { useState, useEffect, useCallback } from "react";
-import { Ionicons } from "@expo/vector-icons";
+import { View, Text, ScrollView, StatusBar, StyleSheet } from "react-native";
+import { useLocalSearchParams } from "expo-router";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { safeIdParam } from "@/utils/routeParams";
-import { View, Text, ScrollView, Image, TouchableOpacity, StatusBar, LayoutAnimation } from "react-native";
-import { router, useLocalSearchParams } from "expo-router";
-import { safeBack } from "@/utils/safeBack";
-import { LinearGradient } from "expo-linear-gradient";
-import { Swords } from "lucide-react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { BackIcon } from "@/icons";
-import { getCompetitionDetails, joinCompetition } from "@/api/services/competitionService";
+import { getCompetitionDetails, joinCompetition, type UpcomingCompetitionDetails } from "@/api/services/competitionService";
 import { getErrorMessage } from "@/api/client";
-import { resolveMediaUrl } from "@/utils/mediaUrl";
 import { openCompetition } from "@/utils/openCompetition";
 import { validateKycBeforeCompetition } from "@/utils/kycValidation";
 import { toastSuccess } from "@/components/ui/Toast";
-import { upcomingCompetitionStyles as styles } from "@/styles/upcomingCompetitionStyles";
-import { SkeletonDetail } from "@/components/Skeleton/Skeleton";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import CompetitionEntrySheet from "@/components/competition/CompetitionEntrySheet";
 import {
-  classificationOf,
-  getCompetitionEntry,
-  saveCompetitionEntry,
-  selectionLabel,
-  type CompetitionEntrySelection,
+    classificationOf,
+    getCompetitionEntry,
+    saveCompetitionEntry,
+    selectionLabel,
+    type CompetitionEntrySelection,
 } from "@/utils/competitionEntry";
+import {
+    AboutRules,
+    ActionButton,
+    Banner,
+    BOTTOM_BAR_SPACE,
+    BottomBar,
+    DetailHeader,
+    LoadState,
+    Screen,
+    Stats,
+    TitleBlock,
+    compact,
+    dateRange,
+    entryLabel,
+    rupees,
+    shareCompetition,
+} from "@/components/competition/CompetitionKit";
+import { colors, radius } from "@/theme/tokens";
 
-const formatCurrency = (amount: number): string => {
-  if (!amount) return "₹0";
-  return `₹${amount.toLocaleString("en-IN")}`;
-};
+/**
+ * An upcoming competition (GET /competitions/:id, UPCOMING shape): countdown to the start,
+ * key numbers, rules, and Register at the bottom (POST /competitions/:id/join).
+ */
 
-const CountdownTimer = ({ targetDate }: { targetDate: string }) => {
-  const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+type Upcoming = UpcomingCompetitionDetails & { image?: string; rules?: string; category?: string };
 
-  useEffect(() => {
-    const calculateTimeLeft = () => {
-      if (!targetDate) return;
-      const target = new Date(targetDate);
-      const now = new Date();
-      const difference = target.getTime() - now.getTime();
-
-      if (difference > 0) {
-        setTimeLeft({
-          days: Math.floor(difference / (1000 * 60 * 60 * 24)),
-          hours: Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)),
-          minutes: Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60)),
-          seconds: Math.floor((difference % (1000 * 60)) / 1000),
-        });
-      }
-    };
-
-    calculateTimeLeft();
-    const interval = setInterval(calculateTimeLeft, 1000);
-    return () => clearInterval(interval);
-  }, [targetDate]);
-
-  return (
-    <View style={styles.countdownBox}>
-      <Text style={styles.countdownTitle}>BATTLE BEGINS IN</Text>
-      <View style={styles.countdownRow}>
-        <View style={styles.timeBlock}><Text style={styles.timeValue}>{String(timeLeft.days).padStart(2, "0")}</Text><Text style={styles.timeLabel}>DAYS</Text></View>
-        <Text style={styles.timeColon}>:</Text>
-        <View style={styles.timeBlock}><Text style={styles.timeValue}>{String(timeLeft.hours).padStart(2, "0")}</Text><Text style={styles.timeLabel}>HRS</Text></View>
-        <Text style={styles.timeColon}>:</Text>
-        <View style={styles.timeBlock}><Text style={styles.timeValue}>{String(timeLeft.minutes).padStart(2, "0")}</Text><Text style={styles.timeLabel}>MIN</Text></View>
-        <Text style={styles.timeColon}>:</Text>
-        <View style={styles.timeBlock}><Text style={styles.timeValue}>{String(timeLeft.seconds).padStart(2, "0")}</Text><Text style={styles.timeLabel}>SEC</Text></View>
-      </View>
-    </View>
-  );
-};
-
-const formatDateShort = (dateString: string): string => {
-  if (!dateString) return "";
-  const date = new Date(dateString);
-  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  return `${months[date.getMonth()]} ${date.getDate()}`;
-};
+function Countdown({ target }: { target: string }) {
+    const [now, setNow] = useState(() => Date.now());
+    useEffect(() => {
+        const t = setInterval(() => setNow(Date.now()), 1000);
+        return () => clearInterval(t);
+    }, []);
+    const diff = Math.max(0, new Date(target).getTime() - now);
+    const parts = [
+        { v: Math.floor(diff / 86_400_000), l: "days" },
+        { v: Math.floor((diff % 86_400_000) / 3_600_000), l: "hours" },
+        { v: Math.floor((diff % 3_600_000) / 60_000), l: "min" },
+        { v: Math.floor((diff % 60_000) / 1000), l: "sec" },
+    ];
+    return (
+        <View style={styles.countCard}>
+            <Text style={styles.countTitle}>Starts in</Text>
+            <View style={styles.countRow}>
+                {parts.map((p) => (
+                    <View key={p.l} style={styles.countCell}>
+                        <Text style={styles.countValue}>{String(p.v).padStart(2, "0")}</Text>
+                        <Text style={styles.countLabel}>{p.l}</Text>
+                    </View>
+                ))}
+            </View>
+        </View>
+    );
+}
 
 export default function UpcomingCompetitionScreen() {
-  const params = useLocalSearchParams();
-  const insets = useSafeAreaInsets();
-  const competitionIdFromParams = safeIdParam(params.id);
+    const params = useLocalSearchParams();
+    const competitionId = safeIdParam(params.id);
 
-  const [competitionData, setCompetitionData] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
-  const [isRulesExpanded, setIsRulesExpanded] = useState(false);
+    const [data, setData] = useState<Upcoming | null>(null);
+    const [loading, setLoading] = useState(true);
+    const [loadError, setLoadError] = useState("");
+    const [joining, setJoining] = useState(false);
+    const [entrySheetVisible, setEntrySheetVisible] = useState(false);
+    const [entry, setEntry] = useState<CompetitionEntrySelection | null>(null);
+    // Competitions are for Participant accounts only; fans see a notice instead of Register.
+    const [isFan, setIsFan] = useState(false);
 
-  const [loadError, setLoadError] = useState("");
-  const [joining, setJoining] = useState(false);
-  // Competitions are for Participant accounts only; Fans see a notice instead of "Enter the Battle".
-  const [isFan, setIsFan] = useState(false);
-  useEffect(() => {
-    AsyncStorage.getItem("userRole")
-      .then((role) => setIsFan(role === "fan"))
-      .catch(() => undefined);
-  }, []);
+    useEffect(() => {
+        AsyncStorage.getItem("userRole")
+            .then((role) => setIsFan(role === "fan"))
+            .catch(() => undefined);
+    }, []);
 
-  const fetchComp = useCallback(async () => {
-    if (!competitionIdFromParams) return;
-    setLoading(true);
-    setLoadError("");
-    try {
-      const details = await getCompetitionDetails(competitionIdFromParams);
-      if (details.status !== "UPCOMING") {
-        openCompetition(competitionIdFromParams, details.status);
-        return;
-      }
-      setCompetitionData(details);
-    } catch (err) {
-      setLoadError(getErrorMessage(err));
-    } finally {
-      setLoading(false);
+    useEffect(() => {
+        if (competitionId) getCompetitionEntry(competitionId).then(setEntry);
+    }, [competitionId]);
+
+    const fetchData = useCallback(async () => {
+        if (!competitionId) return;
+        setLoading(true);
+        setLoadError("");
+        try {
+            const details = await getCompetitionDetails(competitionId);
+            if (details.status !== "UPCOMING") {
+                openCompetition(competitionId, details.status);
+                return;
+            }
+            setData(details as Upcoming);
+        } catch (err) {
+            setLoadError(getErrorMessage(err));
+        } finally {
+            setLoading(false);
+        }
+    }, [competitionId]);
+
+    useEffect(() => {
+        fetchData();
+    }, [fetchData]);
+
+    const register = async () => {
+        if (joining) return;
+        if (!(await validateKycBeforeCompetition())) return;
+        setEntrySheetVisible(true);
+    };
+
+    // POST /competitions/:id/join registers the user (no payment is taken by the backend).
+    // Runs after the sheet has checked the category and sub-category; errors show in the sheet.
+    const joinWithEntry = async ({ selection }: { selection: CompetitionEntrySelection }) => {
+        setJoining(true);
+        try {
+            const result = await joinCompetition(competitionId);
+            await saveCompetitionEntry(competitionId, selection);
+            setEntry(selection);
+            setData((prev) =>
+                prev ? { ...prev, is_current_user_joined: true, totalParticipantsJoined: result.participantsCount } : prev
+            );
+            setEntrySheetVisible(false);
+            toastSuccess("You're registered! We'll remind you when it goes live.");
+        } finally {
+            setJoining(false);
+        }
+    };
+
+    if (loading || !data) {
+        return (
+            <Screen>
+                <StatusBar barStyle="light-content" backgroundColor={colors.page} />
+                <DetailHeader title="Upcoming" />
+                <LoadState loading={loading} error={loadError} onRetry={fetchData} />
+            </Screen>
+        );
     }
-  }, [competitionIdFromParams]);
 
-  useEffect(() => {
-    fetchComp();
-  }, [fetchComp]);
+    const meta = [data.category || data.subtitle, dateRange(data.startDate, data.endDate)].filter(Boolean).join(" · ");
 
-  const toggleRules = () => {
-    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-    setIsRulesExpanded(!isRulesExpanded);
-  };
-
-  // Joining needs a Category and Sub-category (both mandatory), picked in the entry sheet.
-  const [entrySheetVisible, setEntrySheetVisible] = useState(false);
-  const [entry, setEntry] = useState<CompetitionEntrySelection | null>(null);
-  useEffect(() => {
-    if (competitionIdFromParams) getCompetitionEntry(competitionIdFromParams).then(setEntry);
-  }, [competitionIdFromParams]);
-
-  const handleJoinNow = async () => {
-    if (joining) return;
-    if (!(await validateKycBeforeCompetition())) return;
-    setEntrySheetVisible(true);
-  };
-
-  // POST /competitions/:id/join registers the user (no payment is taken by the backend).
-  // Runs after the sheet has validated the category and sub-category; errors show in the sheet.
-  const joinWithEntry = async ({ selection }: { selection: CompetitionEntrySelection }) => {
-    setJoining(true);
-    try {
-      const result = await joinCompetition(competitionIdFromParams);
-      await saveCompetitionEntry(competitionIdFromParams, selection);
-      setEntry(selection);
-      setCompetitionData((prev: any) => ({
-        ...prev,
-        is_current_user_joined: true,
-        totalParticipantsJoined: result.participantsCount,
-      }));
-      setEntrySheetVisible(false);
-      toastSuccess("You're registered! We'll remind you when it goes live.");
-    } finally {
-      setJoining(false);
-    }
-  };
-
-  if (loading || !competitionData) {
     return (
-      <View style={[styles.container, { justifyContent: "center", alignItems: "center", padding: 24 }]}>
-        {loading ? (
-          <SkeletonDetail style={{ alignSelf: "stretch" }} />
-        ) : (
-          <>
-            <Text style={{ color: "#ccc", textAlign: "center" }}>{loadError || "Competition not found."}</Text>
-            <TouchableOpacity onPress={fetchComp} style={{ marginTop: 16 }}>
-              <Text style={{ color: "#EC9A15", fontSize: 16 }}>Retry</Text>
-            </TouchableOpacity>
-          </>
-        )}
-      </View>
+        <Screen>
+            <StatusBar barStyle="light-content" backgroundColor={colors.page} />
+            <DetailHeader title="Upcoming" onShare={() => shareCompetition(competitionId, data.title, "Join me in")} />
+
+            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: BOTTOM_BAR_SPACE + 24 }}>
+                <Banner image={data.image} tone="upcoming" />
+                <TitleBlock title={data.title} meta={meta} />
+
+                {!!data.startDate && <Countdown target={data.startDate} />}
+
+                <Stats
+                    items={[
+                        { value: rupees(data.prizePool), label: "Prize pool", accent: true },
+                        { value: entryLabel(data.entryFee), label: "Entry" },
+                        { value: compact(data.totalParticipantsJoined), label: "Registered" },
+                    ]}
+                />
+
+                <AboutRules description={data.description} rules={data.rules} />
+            </ScrollView>
+
+            <BottomBar>
+                {data.is_current_user_joined ? (
+                    <ActionButton
+                        label={entry ? `Registered · ${selectionLabel(entry)}` : "You're registered"}
+                        kind="disabled"
+                        icon="checkmark-circle"
+                    />
+                ) : isFan ? (
+                    <ActionButton label="Participant accounts only" kind="disabled" icon="lock-closed-outline" />
+                ) : (
+                    <ActionButton label="Register" icon="add-circle-outline" onPress={register} busy={joining} />
+                )}
+            </BottomBar>
+
+            <CompetitionEntrySheet
+                visible={entrySheetVisible}
+                onClose={() => setEntrySheetVisible(false)}
+                competition={{ id: competitionId, title: data.title, classification: classificationOf(data) }}
+                initialSelection={entry}
+                onConfirm={joinWithEntry}
+            />
+        </Screen>
     );
-  }
-
-  return (
-    <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor="#3C2610" />
-
-      <View style={[styles.stickyBottomCTA, { paddingBottom: Math.max(insets.bottom, 20) }]}>
-        {competitionData.is_current_user_joined ? (
-          <View style={[styles.fullWidthButton, styles.disabledButton]}>
-            <Text style={styles.disabledText} numberOfLines={1}>
-              {entry ? `You're registered · ${selectionLabel(entry)}` : "You're registered"}
-            </Text>
-          </View>
-        ) : isFan ? (
-          <View style={[styles.fullWidthButton, styles.disabledButton]}>
-            <Text style={styles.disabledText}>Participant accounts only</Text>
-          </View>
-        ) : (
-          <TouchableOpacity style={styles.fullWidthButton} onPress={handleJoinNow} activeOpacity={0.8} disabled={joining}>
-            <LinearGradient colors={["#FF0055", "#FF8C00"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.gradientFill}>
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-                {joining ? null : <Swords size={18} color="#fff" strokeWidth={2.2} />}
-                <Text style={styles.ctaText}>{joining ? "Joining…" : "Enter the Battle"}</Text>
-              </View>
-            </LinearGradient>
-          </TouchableOpacity>
-        )}
-      </View>
-
-      <CompetitionEntrySheet
-        visible={entrySheetVisible}
-        onClose={() => setEntrySheetVisible(false)}
-        competition={{
-          id: competitionIdFromParams,
-          title: competitionData.title,
-          classification: classificationOf(competitionData),
-        }}
-        initialSelection={entry}
-        onConfirm={joinWithEntry}
-      />
-
-      <View style={styles.header}>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" hitSlop={10} onPress={() => safeBack("/(main)/home")} style={styles.headerButton}><BackIcon /></TouchableOpacity>
-        <Text style={styles.headerTitle} numberOfLines={1}>{competitionData.title}</Text>
-        <View style={{ width: 40 }} />
-      </View>
-
-      <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 140 }}>
-        <View style={styles.compCardContainer}>
-          <View style={styles.titleCard}>
-            <View style={styles.compCardImageWrapper}>
-              <Image source={resolveMediaUrl(competitionData.image) ? { uri: resolveMediaUrl(competitionData.image)! } : require("@assets/images/media-placeholder.png")} style={styles.titleCardImage} resizeMode="cover" />
-              <LinearGradient colors={["transparent", "rgba(0,0,0,0.6)"]} style={styles.bannerGradient} />
-              <View style={styles.upcomingBadge}><Text style={styles.upcomingBadgeText}>Upcoming</Text></View>
-            </View>
-
-            <View style={styles.titleCardContent}>
-              <View style={styles.titleCardHeader}>
-                <Text style={styles.compCardTitleNew}>{competitionData.title}</Text>
-                <Text style={styles.compCardSubtitle}>{competitionData.totalParticipantsJoined || 0} registered</Text>
-              </View>
-
-              <View style={styles.heroPrizeContainer}>
-                <Text style={styles.heroPrizeLabel}>TOTAL PRIZE POOL</Text>
-                <Text style={styles.heroPrizeAmount}>{formatCurrency(competitionData.prizePool || 0)}</Text>
-              </View>
-
-              <View style={styles.specsRow}>
-                <View style={styles.specBox}>
-                  <View style={styles.specHeader}><Ionicons name="ticket-outline" size={16} color="#EC9A15" /><Text style={styles.specLabel}>Entry</Text></View>
-                  {competitionData.entryFee ? (
-                    <Text style={styles.specValue}>{formatCurrency(competitionData.entryFee)}</Text>
-                  ) : (
-                    <View style={styles.freeBadge}><Text style={styles.freeBadgeText}>FREE</Text></View>
-                  )}
-                </View>
-                <View style={styles.specVerticalDivider} />
-                <View style={styles.specBox}>
-                  <View style={styles.specHeader}><Ionicons name="calendar-outline" size={16} color="#EC9A15" /><Text style={styles.specLabel}>Starts On</Text></View>
-                  <Text style={styles.specValue}>{formatDateShort(competitionData.startDate)}</Text>
-                </View>
-              </View>
-
-              <CountdownTimer targetDate={competitionData.startDate} />
-
-              {(competitionData.description || competitionData.rules) && (
-                <TouchableOpacity style={styles.missionBriefingCard} activeOpacity={0.8} onPress={toggleRules}>
-                  <View style={styles.missionHeader}>
-                    <View style={styles.missionTitleRow}><Ionicons name="document-text-outline" size={16} color="#EC9A15" /><Text style={styles.missionTitle}>Event Details</Text></View>
-                    <Text style={styles.chevron}>{isRulesExpanded ? "▲" : "▼"}</Text>
-                  </View>
-                  {isRulesExpanded && (
-                    <View style={styles.missionContent}>
-                      <Text style={styles.missionSectionTitle}>About</Text>
-                      <Text style={styles.missionText}>{competitionData.description}</Text>
-                      <TouchableOpacity onPress={() => router.push("/(main)/competition-rules" as any)} accessibilityLabel="Read the competition rules">
-                        <Text style={[styles.missionText, { color: "#EC9A15", fontWeight: "600", marginTop: 10 }]}>Read the competition rules</Text>
-                      </TouchableOpacity>
-                    </View>
-                  )}
-                </TouchableOpacity>
-              )}
-            </View>
-          </View>
-        </View>
-      </ScrollView>
-    </View>
-  );
 }
+
+const styles = StyleSheet.create({
+    countCard: { marginHorizontal: 16, marginTop: 16, padding: 14, borderRadius: radius.md, backgroundColor: colors.card },
+    countTitle: { color: colors.textBody, fontSize: 14, fontFamily: "Inter_400Regular" },
+    countRow: { flexDirection: "row", marginTop: 8 },
+    countCell: { flex: 1, alignItems: "center" },
+    countValue: { color: colors.text, fontSize: 24, fontFamily: "Inter_700Bold", fontVariant: ["tabular-nums"] },
+    countLabel: { color: colors.textMuted, fontSize: 12, marginTop: 2, fontFamily: "Inter_400Regular" },
+});

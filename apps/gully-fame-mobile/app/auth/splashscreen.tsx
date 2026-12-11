@@ -4,9 +4,10 @@ import { router } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { wp, hp } from "@/utils/responsive";
 import { getAuthToken } from "@/api/client";
+import { BRAND_LOGO } from "@/constants/brand";
 
-// Points directly to apps/gully-fame-mobile/assets/images/logo.webp
-const DEFAULT_LOGO = require("../../assets/images/logo.webp");
+// The brand wordmark (assets/images/brand/logo.png); admin splash images replace it when set.
+const DEFAULT_LOGO = BRAND_LOGO;
 const DEFAULT_BACKGROUND = "#3C2610";
 
 export default function SplashScreen() {

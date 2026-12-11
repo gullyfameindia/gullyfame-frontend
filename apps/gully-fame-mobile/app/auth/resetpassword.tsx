@@ -18,6 +18,7 @@ import Svg, { Path } from "react-native-svg";
 import { authService, validateNewPassword, PASSWORD_RULE_HINT } from "@api/services/authService";
 import { EyeIcon, EyeOffIcon } from "@/icons";
 import { usePopupError } from "@/components/ui/AppPopup";
+import { BRAND_LOGO, BRAND_LOGO_RATIO } from "@/constants/brand";
 
 const { width } = Dimensions.get("window");
 
@@ -126,7 +127,7 @@ export default function ResetPassword() {
             </Svg>
           </TouchableOpacity>
           <Image
-            source={require("../../assets/images/logo-trimmed.webp")}
+            source={BRAND_LOGO}
             style={styles.logo}
             resizeMode="contain"
           />
@@ -266,8 +267,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
   },
-  // Box matches the trimmed logo's aspect ratio (1319x775) so the visible logo fills it exactly.
-  logo: { width: width * 0.32, height: (width * 0.32 * 775) / 1319 },
+  // Box matches the wordmark's aspect ratio so the logo fills it exactly.
+  logo: { width: width * 0.44, height: (width * 0.44) / BRAND_LOGO_RATIO },
   title: {
     color: "#FFFFFF",
     fontSize: 24,

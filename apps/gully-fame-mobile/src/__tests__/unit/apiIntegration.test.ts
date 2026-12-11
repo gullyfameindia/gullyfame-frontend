@@ -7,6 +7,8 @@ import axios, { type AxiosAdapter, type AxiosResponse, type InternalAxiosRequest
 
 // babel-preset-expo turns `process.env.EXPO_PUBLIC_*` into a read from this module; in tests it is process.env.
 jest.mock("expo/virtual/env", () => ({ env: process.env }));
+// The client reads Platform (via src/config/features.ts); the real react-native entry is Flow source.
+jest.mock("react-native", () => ({ Platform: { OS: "android" } }));
 jest.mock("expo-secure-store", () => {
   const store = new Map<string, string>();
   return {

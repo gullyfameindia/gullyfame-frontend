@@ -12,7 +12,13 @@ import { apiGet, apiPost } from "../client";
 
 export type WithdrawalStatus = "PENDING" | "APPROVED" | "PAID" | "REJECTED" | "CANCELLED";
 export type WithdrawalMethod = "UPI" | "BANK";
-export type WithdrawalBlocker = "KYC_REQUIRED" | "ACCOUNT_TOO_NEW" | "REQUEST_OPEN" | "NOT_ENOUGH_COINS" | "MONTHLY_LIMIT";
+export type WithdrawalBlocker =
+  | "WITHDRAWALS_PAUSED"
+  | "KYC_REQUIRED"
+  | "ACCOUNT_TOO_NEW"
+  | "REQUEST_OPEN"
+  | "NOT_ENOUGH_COINS"
+  | "MONTHLY_LIMIT";
 
 export interface Withdrawal {
   id: string;

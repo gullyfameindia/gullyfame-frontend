@@ -32,6 +32,7 @@ import { getNativePushToken, getDeviceType, registerPushTokenWithBackend } from 
 import { saveUserSession } from "@utils/userSession";
 import { cleanUsername, usernameRuleProblem, useUsernameCheck, USERNAME_MAX } from "@/hooks/useUsernameCheck";
 import { usePopupError } from "@/components/ui/AppPopup";
+import { BRAND_LOGO, BRAND_LOGO_RATIO } from "@/constants/brand";
 
 let GoogleSignin: any = null;
 try {
@@ -148,6 +149,9 @@ export default function CreateAccount() {
       setErrorMessage("Please fill all required fields.");
       return;
     }
+    // At least one Latin or Devanagari letter. The Devanagari block includes vowel signs, which the rule
+    // below flags; matching any single character of the block is intended here.
+    // eslint-disable-next-line no-misleading-character-class
     if (name.length < 2 || !/[a-zA-Z\u0900-\u097F]/.test(name)) {
       setErrorMessage("Enter your full name.");
       return;
@@ -319,7 +323,7 @@ export default function CreateAccount() {
   return (
     <KeyboardAvoidingScreen style={styles.container} statusBarColor="#3C2610">
       <AuthCenteredLayout
-        header={<Image source={require("../../assets/images/logo-trimmed.webp")} style={styles.logo} />}
+        header={<Image source={BRAND_LOGO} style={styles.logo} />}
       >
 
         <View style={styles.card}>
@@ -678,10 +682,10 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "#3C2610",
   },
-  // Box matches the trimmed logo's aspect ratio (1319x775) so the visible logo fills it exactly.
+  // Box matches the wordmark's aspect ratio so the logo fills it exactly.
   logo: {
-    width: width * 0.32,
-    height: (width * 0.32 * 775) / 1319,
+    width: width * 0.44,
+    height: (width * 0.44) / BRAND_LOGO_RATIO,
     resizeMode: "contain",
     alignSelf: "center",
   },

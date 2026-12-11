@@ -16,11 +16,45 @@ import { TALENT_CATEGORIES } from "@/constants/talentCategories";
 import { useScreenActive } from "@/hooks/useScreenActive";
 import type { categoriesDataFromAPI } from "@/types/categories";
 import { categoryRouteId } from "../CategoriesCarousel/CategoriesCarousel";
+import { resolveMediaUrl } from "@/utils/mediaUrl";
 
 const HERO_IMAGE = require("@assets/images/carousel1.png");
 
-/** One swipeable card per talent category; tapping a card opens that category. */
-const HeroBannerCarousel = ({ categories = [] }: { categories?: Pick<categoriesDataFromAPI, "id" | "name">[] }) => {
+/** A banner from the admin panel (App Content > Home banners), as user/homeScreen returns it. */
+export interface AdminBanner {
+  id?: string | number;
+  _id?: string;
+  title?: string;
+  subtitle?: string;
+  image?: string;
+  /** The admin panel stores the picture under `banner`. */
+  banner?: string;
+  isActive?: boolean;
+}
+
+type Slide =
+  | { kind: "banner"; key: string; title: string; subtitle: string; image: string }
+  | { kind: "category"; key: string; category: (typeof TALENT_CATEGORIES)[number] };
+
+/**
+ * Admin banners first (newest content the team wants seen), then one card per talent category.
+ * Category cards open that category; banners have no link yet (BACKEND_CHANGES.md G).
+ */
+const HeroBannerCarousel = ({
+  categories = [],
+  banners = [],
+}: {
+  categories?: Pick<categoriesDataFromAPI, "id" | "name">[];
+  banners?: AdminBanner[];
+}) => {
+  const slides: Slide[] = [
+    ...banners.flatMap((b, i): Slide[] => {
+      const image = resolveMediaUrl(b.image || b.banner || "");
+      if (!image || b.isActive === false) return [];
+      return [{ kind: "banner", key: `banner-${b.id ?? b._id ?? i}`, title: b.title || "", subtitle: b.subtitle || "", image }];
+    }),
+    ...TALENT_CATEGORIES.map((c): Slide => ({ kind: "category", key: c.key, category: c })),
+  ];
   const { width } = useWindowDimensions();
   const cardWidth = width - HERO_SIDE * 2;
   const step = cardWidth + HERO_GAP;
@@ -30,7 +64,7 @@ const HeroBannerCarousel = ({ categories = [] }: { categories?: Pick<categoriesD
   const touching = useRef(false);
 
   const onScrollEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const i = Math.max(0, Math.min(TALENT_CATEGORIES.length - 1, Math.round(e.nativeEvent.contentOffset.x / step)));
+    const i = Math.max(0, Math.min(slides.length - 1, Math.round(e.nativeEvent.contentOffset.x / step)));
     indexRef.current = i;
     setIndex(i);
   };
@@ -41,13 +75,13 @@ const HeroBannerCarousel = ({ categories = [] }: { categories?: Pick<categoriesD
     if (!active) return;
     const id = setInterval(() => {
       if (touching.current) return;
-      const next = (indexRef.current + 1) % TALENT_CATEGORIES.length;
+      const next = (indexRef.current + 1) % slides.length;
       indexRef.current = next;
       setIndex(next);
       scrollRef.current?.scrollTo({ x: next * step, animated: next !== 0 });
     }, 5000);
     return () => clearInterval(id);
-  }, [active, step]);
+  }, [active, step, slides.length]);
 
   return (
     <View style={styles.wrap}>
@@ -63,34 +97,58 @@ const HeroBannerCarousel = ({ categories = [] }: { categories?: Pick<categoriesD
         onScrollEndDrag={() => (touching.current = false)}
         onMomentumScrollEnd={onScrollEnd}
       >
-        {TALENT_CATEGORIES.map((c) => (
-          <Pressable
-            key={c.key}
-            style={[styles.card, { width: cardWidth }]}
-            onPress={() => router.push(`/(main)/category/${categoryRouteId(categories, c)}` as any)}
-            accessibilityRole="button"
-            accessibilityLabel={`${c.name}. ${c.tagline}`}
-          >
-            <Image source={HERO_IMAGE} style={styles.image} />
-            <LinearGradient
-              colors={["rgba(0,0,0,0)", "rgba(0,0,0,0.55)", "rgba(0,0,0,0.85)"]}
-              locations={[0.2, 0.6, 1]}
-              style={styles.shade}
-              pointerEvents="none"
-            />
-            <View style={styles.text}>
-              <Text style={styles.kicker}>{c.tagline}</Text>
-              <Text style={styles.title}>{c.name}</Text>
-              <Text style={styles.body} numberOfLines={2}>
-                {c.description}
-              </Text>
+        {slides.map((slide) =>
+          slide.kind === "banner" ? (
+            <View key={slide.key} style={[styles.card, { width: cardWidth }]} accessibilityLabel={slide.title || "Banner"}>
+              <Image source={{ uri: slide.image }} style={styles.image} />
+              {slide.title || slide.subtitle ? (
+                <>
+                  <LinearGradient
+                    colors={["rgba(0,0,0,0)", "rgba(0,0,0,0.75)"]}
+                    locations={[0.45, 1]}
+                    style={styles.shade}
+                    pointerEvents="none"
+                  />
+                  <View style={styles.text}>
+                    {slide.title ? <Text style={styles.title}>{slide.title}</Text> : null}
+                    {slide.subtitle ? (
+                      <Text style={styles.body} numberOfLines={2}>
+                        {slide.subtitle}
+                      </Text>
+                    ) : null}
+                  </View>
+                </>
+              ) : null}
             </View>
-          </Pressable>
-        ))}
+          ) : (
+            <Pressable
+              key={slide.key}
+              style={[styles.card, { width: cardWidth }]}
+              onPress={() => router.push(`/(main)/category/${categoryRouteId(categories, slide.category)}` as any)}
+              accessibilityRole="button"
+              accessibilityLabel={`${slide.category.name}. ${slide.category.tagline}`}
+            >
+              <Image source={HERO_IMAGE} style={styles.image} />
+              <LinearGradient
+                colors={["rgba(0,0,0,0)", "rgba(0,0,0,0.55)", "rgba(0,0,0,0.85)"]}
+                locations={[0.2, 0.6, 1]}
+                style={styles.shade}
+                pointerEvents="none"
+              />
+              <View style={styles.text}>
+                <Text style={styles.kicker}>{slide.category.tagline}</Text>
+                <Text style={styles.title}>{slide.category.name}</Text>
+                <Text style={styles.body} numberOfLines={2}>
+                  {slide.category.description}
+                </Text>
+              </View>
+            </Pressable>
+          )
+        )}
       </ScrollView>
       <View style={styles.dots}>
-        {TALENT_CATEGORIES.map((c, i) => (
-          <View key={c.key} style={[styles.dot, i === index && styles.dotOn]} />
+        {slides.map((slide, i) => (
+          <View key={slide.key} style={[styles.dot, i === index && styles.dotOn]} />
         ))}
       </View>
     </View>

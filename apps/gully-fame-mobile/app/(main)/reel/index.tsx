@@ -37,6 +37,7 @@ import BottomNav from "@components/layout/BottomNav";
 import DrawerMenu from "@components/layout/DrawerMenu";
 import SupportModal from "@/components/modals/SupportModal/SupportModal";
 import { TIPPING_ENABLED, XP_AND_MISSIONS_ENABLED } from "@/config/features";
+import { useFeature } from "@/hooks/useRemoteConfig";
 import ReportReelModal from "@/components/modals/ReportReelModal/ReportReelModal";
 import { scale, getFontSize, wp, spacing } from "@utils/responsive";
 import { toggleFollow } from "@api/services/userService";
@@ -246,6 +247,8 @@ const OWN_REEL_VOTE_POPUP: VoteBlockedPopup = {
 
 export default function GullyReelScreen() {
   const params = useLocalSearchParams();
+  // Tipping can be paused from the admin panel (Settings).
+  const tippingOn = useFeature("tippingEnabled", TIPPING_ENABLED);
   const [isFocused, setIsFocused] = useState(false);
   const [activeTab, setActiveTab] = useState("Reel");
   const [drawerVisible, setDrawerVisible] = useState(false);
@@ -596,13 +599,14 @@ export default function GullyReelScreen() {
       videoUri = `${FileSystem.cacheDirectory}gully_reel_${Date.now()}.mp4`;
       await FileSystem.downloadAsync(remoteUri, videoUri);
 
-      const watermarkAsset = Asset.fromModule(require("../../../assets/images/logo-watermark.png"));
+      const watermarkAsset = Asset.fromModule(require("../../../assets/images/brand/watermark.png"));
       await watermarkAsset.downloadAsync();
       const watermarkUri = watermarkAsset.localUri || watermarkAsset.uri;
 
       outputUri = `${FileSystem.cacheDirectory}gully_watermarked_${Date.now()}.mp4`;
 
-      const ffmpegCommand = `-i ${videoUri} -i ${watermarkUri} -filter_complex "[1:v]scale=120:-1,format=rgba,colorchannelmixer=aa=0.6[wm];[0:v][wm]overlay=W-w-20:H-h-20" ${H264_ENCODE} -c:a copy ${outputUri}`;
+      // Icon-only watermark, bottom right. Audio is re-encoded to AAC: some phones record AMR, which MP4 cannot hold.
+      const ffmpegCommand = `-i ${videoUri} -i ${watermarkUri} -filter_complex "[1:v]scale=88:-1,format=rgba,colorchannelmixer=aa=0.6[wm];[0:v][wm]overlay=W-w-20:H-h-20" ${H264_ENCODE} -c:a aac -b:a 128k ${outputUri}`;
 
       await runFFmpeg(ffmpegCommand, "watermark reel");
       const asset = await MediaLibrary.createAssetAsync(outputUri);
@@ -1277,7 +1281,7 @@ export default function GullyReelScreen() {
                       <Text style={styles.actionIconCount}>{reel.votes}</Text>
                     </TouchableOpacity>
                   </View>
-                  {TIPPING_ENABLED && !(myUserId && reel.userId === myUserId) ? (
+                  {tippingOn && !(myUserId && reel.userId === myUserId) ? (
                     <TouchableOpacity
                       style={styles.rightActionButton}
                       onPress={() => handleSupportPress(reel.id, reel.userId)}
@@ -1502,6 +1506,7 @@ export default function GullyReelScreen() {
       isEntry,
       handleSave,
       handleSupportPress,
+      tippingOn,
       myUserId,
       myAvatar,
       myName,

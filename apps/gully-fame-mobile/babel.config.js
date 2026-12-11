@@ -1,8 +1,8 @@
 module.exports = function (api) {
   api.cache(true);
   return {
-    // Resolve the preset that ships with this app's Expo (57). A bare "babel-preset-expo"
-    // picks up the hoisted Expo 54 copy from apps/videoeditor, which breaks RN 0.86 codegen.
+    // Resolve the preset that ships with this app's Expo (57), so a different hoisted copy in the
+    // monorepo can never be used by mistake (an Expo 54 copy once broke RN 0.86 codegen).
     presets: [
       require.resolve("babel-preset-expo", {
         paths: [require.resolve("expo/package.json")],

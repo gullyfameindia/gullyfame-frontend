@@ -672,7 +672,6 @@ export default function SearchScreen() {
                   ))}
                 </View>
                 */}
-                <Skeleton width={110} height={18} radius={5} />
                 <View style={{ flexDirection: "row", gap: GRID_GAP, marginHorizontal: -16 }}>
                   {[0, 1, 2].map((i) => (
                     <Skeleton key={i} width={gridTile} height={gridTile * 1.6} radius={0} />
@@ -704,7 +703,6 @@ export default function SearchScreen() {
 
                 {(home?.trending?.length ?? 0) > 0 && (
                   <View style={styles.section}>
-                    {sectionHeader("Trending")}
                     <View style={styles.grid}>
                       {home!.trending.map((reel) => renderTile(reel.id, reel.image, reel.views))}
                     </View>

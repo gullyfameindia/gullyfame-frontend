@@ -21,6 +21,7 @@ import { GoogleIcon, InstagramIcon, AppleIcon } from "@/icons";
 import { authService, AUTH_RULES } from "@api/services/authService";
 import { friendlyMessage } from "@api/client";
 import { usePopupError } from "@/components/ui/AppPopup";
+import { BRAND_LOGO, BRAND_LOGO_RATIO } from "@/constants/brand";
 
 const { width } = Dimensions.get("window");
 
@@ -72,7 +73,7 @@ export default function LoginViaOTP() {
         header={
           <View style={styles.logoContainer}>
             <Image
-              source={require("../../assets/images/logo-trimmed.webp")}
+              source={BRAND_LOGO}
               style={styles.logo}
               resizeMode="contain"
             />
@@ -194,8 +195,8 @@ export default function LoginViaOTP() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#3C2610" },
   logoContainer: { alignItems: "center" },
-  // Box matches the trimmed logo's aspect ratio (1319x775) so the visible logo fills it exactly.
-  logo: { width: width * 0.32, height: (width * 0.32 * 775) / 1319 },
+  // Box matches the wordmark's aspect ratio so the logo fills it exactly.
+  logo: { width: width * 0.44, height: (width * 0.44) / BRAND_LOGO_RATIO },
   formContainer: {
     width: "100%",
     backgroundColor: "#1A1A1A",

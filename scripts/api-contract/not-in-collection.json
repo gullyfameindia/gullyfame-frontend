@@ -10,5 +10,23 @@
     "path": "admin/competitions/:id",
     "usedBy": "apps/gully-fame-admin/lib/competitionApi.ts (getCompetitionById: competition detail, edit, participants and leaderboard pages)",
     "reason": "The collection only has PUT and DELETE on this path. Backend team: add the GET to the collection or point the admin to another detail endpoint."
+  },
+  {
+    "method": "GET",
+    "path": "public/app-config",
+    "usedBy": "apps/gully-fame-mobile/src/api/services/appConfigService.ts (maintenance, forced update, feature switches)",
+    "reason": "New endpoint, specified in root-files/BACKEND_CHANGES.md A.3. The app ignores a 404 until the backend ships it."
+  },
+  {
+    "method": "GET",
+    "path": "admin/settings",
+    "usedBy": "apps/gully-fame-admin/lib/settingsApi.ts (Settings page)",
+    "reason": "New endpoint, specified in root-files/BACKEND_CHANGES.md A.3. The page explains it is not on the server yet on a 404."
+  },
+  {
+    "method": "PUT",
+    "path": "admin/settings",
+    "usedBy": "apps/gully-fame-admin/lib/settingsApi.ts (Settings page save)",
+    "reason": "New endpoint, specified in root-files/BACKEND_CHANGES.md A.3."
   }
 ]

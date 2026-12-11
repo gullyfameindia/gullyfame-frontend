@@ -30,6 +30,7 @@ import {
   type WithdrawalSummary,
 } from "@/api/services/withdrawalService";
 import { SkeletonDetail } from "@/components/Skeleton/Skeleton";
+import { useFeature } from "@/hooks/useRemoteConfig";
 
 const STATUS_COLOR: Record<string, string> = {
   PENDING: "#EC9A15",
@@ -41,6 +42,8 @@ const STATUS_COLOR: Record<string, string> = {
 
 /** Withdraw earned coins to UPI or a bank account (paid by Gully Fame within 24-48 hours). */
 export default function WithdrawScreen() {
+  // Withdrawals can be paused from the admin panel (Settings); the server also refuses new requests then.
+  const withdrawalsOn = useFeature("withdrawalsEnabled");
   const [summary, setSummary] = useState<WithdrawalSummary | null>(null);
   const [history, setHistory] = useState<Withdrawal[]>([]);
   const [loading, setLoading] = useState(true);
@@ -136,6 +139,8 @@ export default function WithdrawScreen() {
   };
 
   const blockerText = (s: WithdrawalSummary): string | null => {
+    // Paused from the admin panel (Settings), or paused there since this screen opened.
+    if (s.blockers.includes("WITHDRAWALS_PAUSED") || !withdrawalsOn) return "Withdrawals are paused right now. Your coins are safe; please check back later.";
     if (s.blockers.includes("KYC_REQUIRED"))
       return s.kycStatus === "PENDING"
         ? "Your KYC is being reviewed. You can withdraw once it's approved."
@@ -200,7 +205,7 @@ export default function WithdrawScreen() {
             </View>
           )}
 
-          {!summary.canWithdraw && !summary.openRequest && (
+          {!(summary.canWithdraw && withdrawalsOn) && !summary.openRequest && (
             <View style={styles.notice}>
               <Text style={styles.noticeText}>{blockerText(summary)}</Text>
               {summary.blockers.includes("KYC_REQUIRED") && summary.kycStatus !== "PENDING" && (
@@ -211,7 +216,7 @@ export default function WithdrawScreen() {
             </View>
           )}
 
-          {summary.canWithdraw && (
+          {summary.canWithdraw && withdrawalsOn && (
             <View style={styles.card}>
               <Text style={styles.sectionTitle}>New withdrawal</Text>
 

@@ -82,7 +82,7 @@ export default function LoginPage() {
 
         <div className="relative flex items-center gap-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/gfi-logo.png" alt="" className="h-11 w-11 rounded-xl border border-white/10 bg-black/30 object-contain p-1" />
+          <img src="/brand/icon-192.png" alt="" className="h-11 w-11 rounded-xl object-cover" />
           <div className="leading-tight">
             <p className="text-lg font-semibold tracking-tight text-gray-900">
               Gully<span className="text-primary-500">Fame</span>
@@ -123,7 +123,7 @@ export default function LoginPage() {
       <div className="relative w-full max-w-[400px] animate-fade-in">
         <div className="mb-7 text-center lg:text-left">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/gfi-logo.png" alt="Gully Fame India" className="mx-auto mb-4 h-16 w-auto drop-shadow-[0_8px_24px_rgba(236,154,21,0.35)] lg:hidden" />
+          <img src="/brand/logo.png" alt="Gully Fame India" className="mx-auto mb-5 h-14 w-auto lg:hidden" />
           <h1 className="text-2xl font-semibold tracking-tight text-gray-900">
             {txnId ? 'Check your email' : 'Welcome back'}
           </h1>

@@ -1,585 +1,216 @@
-import { useState, useEffect,  useCallback } from "react";
-import { safeIdParam } from "@/utils/routeParams";
-import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
-import {
-    View,
-    Text,
-    ScrollView,
-    Image,
-    TouchableOpacity,
-    Dimensions,
-    StatusBar,
-    Alert,
-    Modal,
-    Animated,
-    Platform,
-    Linking,
-    LayoutAnimation,
-} from "react-native";
+import { useState, useEffect, useCallback } from "react";
+import { View, Text, ScrollView, Pressable, StatusBar, StyleSheet, useWindowDimensions } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
-import { safeBack } from "@/utils/safeBack";
-import { LinearGradient } from "expo-linear-gradient";
-import Svg, { Path } from "react-native-svg";
-import {
-    BackIcon,
-    ShareIcon,
-    FacebookIcon,
-    TrophyIcon,
-    EyeIcon,
-} from "@/icons";
-import { pastCompetitionStyles as styles } from "@/styles/pastCompetitionStyles";
-import TopPerformer from "@/components/home/TopDancers/TopPerformer";
-import { SkeletonDetail } from "@/components/Skeleton/Skeleton";
-import TopTenLeaderboard from "@/components/TopTenLeaderboard/TopTenLeaderboard";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { safeIdParam } from "@/utils/routeParams";
 import SafeImage from "@/components/SafeImage";
-import { getCompetitionDetails } from "@/api/services/competitionService";
+import { getCompetitionDetails, type EndedCompetitionDetails } from "@/api/services/competitionService";
 import { getErrorMessage } from "@/api/client";
 import { resolveMediaUrl } from "@/utils/mediaUrl";
 import { openCompetition } from "@/utils/openCompetition";
+import {
+    AboutRules,
+    Avatar,
+    Banner,
+    DetailHeader,
+    EmptyCard,
+    LoadState,
+    MEDAL,
+    PLACEHOLDER,
+    RankList,
+    Screen,
+    Section,
+    Stats,
+    TitleBlock,
+    compact,
+    dateRange,
+    kit,
+    openProfile,
+    rupees,
+    shareCompetition,
+    votesLabel,
+} from "@/components/competition/CompetitionKit";
+import { colors, radius } from "@/theme/tokens";
 
-const { height } = Dimensions.get("window");
+/**
+ * Results of an ended competition (GET /competitions/:id, ENDED shape):
+ * banner, key numbers, the winner, the final ranking, rules, and more past events.
+ */
 
-const formatDateShort = (dateString: string): string => {
-    if (!dateString) return "";
-    const date = new Date(dateString);
-    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-    return `${months[date.getMonth()]} ${date.getDate()}`;
-};
-
-const formatNumber = (num: number): string => {
-    if (num >= 1000000) return `${(num / 1000000).toFixed(1)}M`;
-    if (num >= 1000) return `${(num / 1000).toFixed(1)}K`;
-    return num.toString();
-};
-
-const formatCurrency = (amount: number): string => {
-    if (!amount) return "₹0";
-    return `₹${amount.toLocaleString("en-IN")}`;
-};
+type Ended = EndedCompetitionDetails & { image?: string; rules?: string };
 
 export default function PastCompetitionScreen() {
     const params = useLocalSearchParams();
-    const competitionIdFromParams = safeIdParam(params.id);
+    const competitionId = safeIdParam(params.id);
+    const insets = useSafeAreaInsets();
+    const { width } = useWindowDimensions();
 
-    const [competitionData, setCompetitionData] = useState<any>(null);
-    const [morePastComps, setMorePastComps] = useState<any[]>([]);
+    const [data, setData] = useState<Ended | null>(null);
     const [loading, setLoading] = useState(true);
-    const [shareModalVisible, setShareModalVisible] = useState(false);
-    const [isRulesExpanded, setIsRulesExpanded] = useState(false);
-    const [shareSlideAnim] = useState(() => new Animated.Value(height));
-
-    const toggleRules = () => {
-        LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-        setIsRulesExpanded(!isRulesExpanded);
-    };
-
     const [loadError, setLoadError] = useState("");
 
-    // GET /competitions/:id returns the ENDED shape: top-10 results and recommended past events.
     const fetchData = useCallback(async () => {
-        if (!competitionIdFromParams) return;
+        if (!competitionId) return;
         setLoading(true);
         setLoadError("");
         try {
-            const details = await getCompetitionDetails(competitionIdFromParams);
+            const details = await getCompetitionDetails(competitionId);
             if (details.status !== "ENDED") {
-                openCompetition(competitionIdFromParams, details.status);
+                openCompetition(competitionId, details.status);
                 return;
             }
-            const leaderboard = details.results.map((entry) => ({
-                rank: entry.rank,
-                name: entry.name || "Participant",
-                id: entry.id,
-                userId: entry.id,
-                votes: entry.votes || 0,
-                prizeMoneyWon: entry.prizeMoneyWon || 0,
-                defaultProfilePicture: entry.profilePictureUrl
-                    ? { uri: entry.profilePictureUrl }
-                    : require("@assets/images/default-avatar.png"),
-                isCurrentUser: false,
-                role: "participants",
-                badge: entry.rank === 1 ? "🥇" : entry.rank === 2 ? "🥈" : entry.rank === 3 ? "🥉" : "⭐",
-            }));
-            setCompetitionData({ ...details, leaderboard });
-            setMorePastComps(details.recommendedPastCompetitions);
+            setData(details as Ended);
         } catch (err) {
             setLoadError(getErrorMessage(err));
         } finally {
             setLoading(false);
         }
-    }, [competitionIdFromParams]);
+    }, [competitionId]);
 
     useEffect(() => {
         fetchData();
     }, [fetchData]);
 
-    const handleShare = async (platform: string) => {
-        const competitionLink = `https://gullyfame.com/competition/${competitionData?._id || competitionIdFromParams}`;
-        const competitionText = `Check out "${competitionData?.title || 'this competition'}" on Gully Fame! ${competitionLink}`;
-
-        try {
-            switch (platform) {
-                case "copy":
-                    if (Platform.OS === "web") {
-                        await navigator.clipboard.writeText(competitionLink);
-                        Alert.alert("Copied!", "Link copied to clipboard");
-                    } else {
-                        Alert.alert("Copy Link", competitionLink, [{ text: "OK" }]);
-                    }
-                    break;
-                case "whatsapp":
-                case "whatsapp-status": {
-                    const whatsappUrl = `whatsapp://send?text=${encodeURIComponent(competitionText)}`;
-                    if (await Linking.canOpenURL(whatsappUrl)) {
-                        await Linking.openURL(whatsappUrl);
-                    } else {
-                        Alert.alert("Error", "Please install WhatsApp to share");
-                    }
-                    break;
-                  }
-                case "twitter": {
-                    const twitterUrl = `twitter://post?message=${encodeURIComponent(competitionText)}`;
-                    if (await Linking.canOpenURL(twitterUrl)) {
-                        await Linking.openURL(twitterUrl);
-                    } else {
-                        const twitterWebUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(competitionText)}`;
-                        await Linking.openURL(twitterWebUrl);
-                    }
-                    break;
-                  }
-            }
-            Animated.timing(shareSlideAnim, {
-                toValue: height,
-                duration: 300,
-                useNativeDriver: true,
-            }).start(() => setShareModalVisible(false));
-        } catch {
-            Alert.alert("Error", "Unable to share. Please try again.");
-        }
-    };
-
-    if (loading || !competitionData) {
+    if (loading || !data) {
         return (
-            <View style={[styles.container, { justifyContent: "center", alignItems: "center", padding: 24 }]}>
-                {loading ? (
-                    <SkeletonDetail style={{ alignSelf: "stretch" }} />
-                ) : (
-                    <>
-                        <Text style={{ color: "#ccc", textAlign: "center" }}>{loadError || "Competition not found."}</Text>
-                        <TouchableOpacity onPress={fetchData} style={{ marginTop: 16 }}>
-                            <Text style={{ color: "#EC9A15", fontSize: 16 }}>Retry</Text>
-                        </TouchableOpacity>
-                    </>
-                )}
-            </View>
+            <Screen>
+                <StatusBar barStyle="light-content" backgroundColor={colors.page} />
+                <DetailHeader title="Results" />
+                <LoadState loading={loading} error={loadError} onRetry={fetchData} />
+            </Screen>
         );
     }
 
-    const topThreePerformers = competitionData.leaderboard?.filter((p: any) => p.rank <= 3) || [];
-    const leaderboardPerformers = competitionData.leaderboard?.filter((p: any) => p.rank > 3) || [];
+    const results = [...(data.results || [])].sort((a, b) => a.rank - b.rank);
+    const winner = results.find((r) => r.rank === 1);
+    const more = data.recommendedPastCompetitions || [];
+    const moreCardWidth = Math.min(260, width * 0.66);
 
     return (
-        <View style={styles.container}>
-            <StatusBar barStyle="light-content" backgroundColor="#3C2610" />
+        <Screen>
+            <StatusBar barStyle="light-content" backgroundColor={colors.page} />
+            <DetailHeader title="Results" onShare={() => shareCompetition(competitionId, data.title, "See the results of")} />
 
-            <View style={styles.header}>
-                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" hitSlop={10} onPress={() => safeBack("/(main)/home")} style={styles.headerButton}>
-                    <BackIcon />
-                </TouchableOpacity>
-                <Text style={styles.headerTitle} numberOfLines={1}>
-                    {competitionData.title}
-                </Text>
-                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Share"
-                    onPress={() => {
-                        shareSlideAnim.setValue(height);
-                        setShareModalVisible(true);
-                        Animated.spring(shareSlideAnim, {
-                            toValue: 0,
-                            useNativeDriver: true,
-                            tension: 50,
-                            friction: 8,
-                        }).start();
-                    }}
-                    style={styles.headerButton}
-                >
-                    <ShareIcon color="#fff" size={20} />
-                </TouchableOpacity>
-            </View>
+            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}>
+                <Banner image={data.image} tone="ended" />
+                <TitleBlock
+                    title={data.title}
+                    meta={[data.subtitle, dateRange(data.startDate, data.endDate)].filter(Boolean).join(" · ")}
+                />
 
-            <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
-                <View style={styles.compCardContainer}>
-                    <View style={styles.titleCard}>
-                        <View style={styles.compCardImageWrapper}>
-                            <Image
-                                source={resolveMediaUrl(competitionData.image) ? { uri: resolveMediaUrl(competitionData.image)! } : require("@assets/images/media-placeholder.png")}
-                                style={styles.titleCardImage}
-                                resizeMode="cover"
-                            />
-                            <LinearGradient colors={["transparent", "rgba(0,0,0,0.6)"]} style={styles.bannerGradient} />
-                            <View style={styles.endedBadge}>
-                                <Text style={styles.endedBadgeText}>Ended</Text>
-                            </View>
-                            <View style={styles.statsOverlay}>
-                                <View style={styles.statItemOverlay}>
-                                    <EyeIcon color="#fff" size={18} />
-                                    <Text style={styles.statTextOverlay}>
-                                        {formatNumber(competitionData.totalViews || 0)}
-                                    </Text>
-                                </View>
-                            </View>
+                <Stats
+                    items={[
+                        { value: rupees(data.prizePool), label: "Prize pool", accent: true },
+                        { value: compact(data.totalParticipants), label: "Participants" },
+                        { value: compact(data.totalViews), label: "Views" },
+                    ]}
+                />
+
+                {winner && (
+                    <Pressable
+                        onPress={() => openProfile(winner.id)}
+                        style={({ pressed }) => [styles.winner, pressed && kit.pressed]}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Winner ${winner.name}`}
+                    >
+                        <View style={styles.winnerRing}>
+                            <Avatar uri={resolveMediaUrl(winner.profilePictureUrl) || undefined} size={56} />
                         </View>
-
-                        <View style={styles.titleCardContent}>
-                            <View style={styles.titleCardHeader}>
-                                <Text style={styles.compCardTitleNew}>{competitionData.title}</Text>
-                                <Text style={styles.compCardSubtitle}>{competitionData.subtitle || "Competition"}</Text>
+                        <View style={kit.rowBody}>
+                            <View style={styles.winnerTag}>
+                                <Ionicons name="trophy" size={12} color={MEDAL[0]} />
+                                <Text style={styles.winnerTagText}>Winner</Text>
                             </View>
-
-                            <View style={styles.heroPrizeContainer}>
-                                <Text style={styles.heroPrizeLabel}>PRIZE POOL DISTRIBUTED</Text>
-                                <Text style={styles.heroPrizeAmount}>{formatCurrency(competitionData.prizePool || 0)}</Text>
-                            </View>
-
-                            <View style={styles.specsRow}>
-                                <View style={styles.specBoxCenter}>
-                                    <View style={styles.specHeaderCenter}>
-                                        <Ionicons name="people-outline" size={16} color="#EC9A15" />
-                                        <Text style={styles.specLabel}>Participants</Text>
-                                    </View>
-                                    <Text style={styles.specValueLarge}>
-                                        {competitionData.totalParticipants || 0}
-                                    </Text>
-                                </View>
-                                <View style={styles.specVerticalDivider} />
-                                <View style={styles.specBoxCenter}>
-                                    <View style={styles.specHeaderCenter}>
-                                        <Ionicons name="calendar-outline" size={16} color="#EC9A15" />
-                                        <Text style={styles.specLabel}>Timeline</Text>
-                                    </View>
-                                    <Text style={styles.specValue}>
-                                        {formatDateShort(competitionData.startDate)} - {formatDateShort(competitionData.endDate)}
-                                    </Text>
-                                </View>
-                            </View>
-
-                            {(competitionData.description || competitionData.rules) && (
-                                <TouchableOpacity style={styles.missionBriefingCard} activeOpacity={0.8} onPress={toggleRules}>
-                                    <View style={styles.missionHeader}>
-                                        <View style={styles.missionTitleRow}>
-                                            <Ionicons name="document-text-outline" size={16} color="#EC9A15" />
-                                            <Text style={styles.missionTitle}>Event Details & Rules</Text>
-                                        </View>
-                                        <Text style={styles.chevron}>{isRulesExpanded ? "▲" : "▼"}</Text>
-                                    </View>
-                                    {isRulesExpanded && (
-                                        <View style={styles.missionContent}>
-                                            {competitionData.description && (
-                                                <>
-                                                    <Text style={styles.missionSectionTitle}>About</Text>
-                                                    <Text style={styles.missionText}>{competitionData.description}</Text>
-                                                </>
-                                            )}
-                                            {competitionData.rules && (
-                                                <>
-                                                    {competitionData.description && <View style={styles.missionDivider} />}
-                                                    <Text style={styles.missionSectionTitle}>Rules</Text>
-                                                    <View style={styles.rulesList}>
-                                                        {competitionData.rules.split("\n").map((rule: string, index: number) => (
-                                                            <View key={index} style={styles.ruleBulletRow}>
-                                                                <View style={styles.ruleBullet} />
-                                                                <Text style={styles.missionText}>{rule.trim()}</Text>
-                                                            </View>
-                                                        ))}
-                                                    </View>
-                                                </>
-                                            )}
-                                        </View>
-                                    )}
-                                </TouchableOpacity>
-                            )}
+                            <Text style={styles.winnerName} numberOfLines={1}>
+                                {winner.name || "Participant"}
+                            </Text>
+                            <Text style={kit.rowMeta}>
+                                {votesLabel(winner.votes)}
+                                {winner.prizeMoneyWon ? ` · won ${rupees(winner.prizeMoneyWon)}` : ""}
+                            </Text>
                         </View>
-                    </View>
-                </View>
-
-                {topThreePerformers.length > 0 && (
-                    <View style={styles.section}>
-                        <View style={styles.finalResultsSection}>
-                            <View style={styles.leaderboardTitleContainer}>
-                                <Text style={styles.leaderboardMainTitle}>Final standings</Text>
-                                <Text style={styles.leaderboardSubTitle}>Top 10 Champions</Text>
-                            </View>
-                            <View style={styles.finalResultsContainer}>
-                                {topThreePerformers.filter((p: any) => p.rank === 2).map((p: any) => (
-                                    <TopPerformer performer={p} key={p.userId} />
-                                ))}
-                                {topThreePerformers.filter((p: any) => p.rank === 1).map((p: any) => (
-                                    <TopPerformer performer={p} key={p.userId} />
-                                ))}
-                                {topThreePerformers.filter((p: any) => p.rank === 3).map((p: any) => (
-                                    <TopPerformer performer={p} key={p.userId} />
-                                ))}
-                            </View>
-                        </View>
-                        <TopTenLeaderboard performers={leaderboardPerformers} />
-                    </View>
+                        <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+                    </Pressable>
                 )}
 
-                {morePastComps.length > 0 && (
-                    <View style={styles.section}>
-                        <Text style={styles.morePastCompTitle}>More Past Competitions</Text>
-                        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.pastCompScroll}>
-                            {morePastComps.map((comp: any) => (
-                                <TouchableOpacity
-                                    key={comp._id}
-                                    style={styles.compCardNew}
-                                    activeOpacity={0.9}
-                                    onPress={() => router.push(`/(main)/competition/past/${comp._id}` as any)}
+                <Section title="Final ranking" hint={results.length ? `Top ${results.length}` : undefined}>
+                    {results.length ? (
+                        <RankList
+                            rows={results.map((r) => ({
+                                id: r.id,
+                                rank: r.rank,
+                                name: r.name,
+                                photo: r.profilePictureUrl,
+                                votes: r.votes,
+                                prize: r.prizeMoneyWon,
+                            }))}
+                        />
+                    ) : (
+                        <EmptyCard text="Results haven't been published yet." />
+                    )}
+                </Section>
+
+                <AboutRules description={data.description} rules={data.rules} />
+
+                {more.length > 0 && (
+                    <Section title="More results">
+                        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.moreList}>
+                            {more.map((c) => (
+                                <Pressable
+                                    key={c._id}
+                                    onPress={() => router.push(`/(main)/competition/past/${c._id}` as any)}
+                                    style={({ pressed }) => [styles.moreCard, { width: moreCardWidth }, pressed && kit.pressed]}
+                                    accessibilityRole="button"
+                                    accessibilityLabel={c.title}
                                 >
                                     <SafeImage
-                                        defaultImage={require("@assets/images/media-placeholder.png")}
-                                        imageUrl={resolveMediaUrl(comp.image) || undefined}
-                                        style={styles.compCardImageNew}
+                                        defaultImage={PLACEHOLDER}
+                                        imageUrl={resolveMediaUrl((c as any).image) || undefined}
+                                        style={styles.moreImage}
                                         resizeMode="cover"
                                     />
-                                    <View style={styles.compCardContentNew}>
-                                        <Text style={styles.compCardTitleNew} numberOfLines={2}>{comp.title}</Text>
-                                        <View style={styles.compCardDetailsNew}>
-                                            <View style={styles.compDetailItemNew}>
-                                                <Svg width={16} height={16} viewBox="0 0 24 24" fill="none">
-                                                    <Path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" fill="#FFD700" />
-                                                </Svg>
-                                                <Text style={styles.compDetailTextNew}>
-                                                    Winner: {comp.winnerName || "Not announced"}
-                                                </Text>
-                                            </View>
-                                        </View>
-                                        <View style={styles.compCardFooterNew}>
-                                            <View style={styles.prizeRowNew}>
-                                                <TrophyIcon size={18} />
-                                                <Text style={styles.compPrizeTextNew}>{formatCurrency(comp.prizePool || 0)}</Text>
-                                            </View>
-                                            <TouchableOpacity
-                                                style={styles.resultsBtnNew}
-                                                onPress={(e) => {
-                                                    e.stopPropagation();
-                                                    router.push(`/(main)/competition/past/${comp._id}` as any);
-                                                }}
-                                            >
-                                                <Text style={styles.resultsBtnTextNew}>View Results</Text>
-                                            </TouchableOpacity>
-                                        </View>
+                                    <View style={styles.moreBody}>
+                                        <Text style={styles.moreTitle} numberOfLines={1}>
+                                            {c.title}
+                                        </Text>
+                                        <Text style={kit.rowMeta} numberOfLines={1}>
+                                            {c.winnerName ? `Won by ${c.winnerName}` : "Winner not announced"}
+                                        </Text>
+                                        <Text style={styles.morePrize}>{rupees(c.prizePool)}</Text>
                                     </View>
-                                </TouchableOpacity>
+                                </Pressable>
                             ))}
                         </ScrollView>
-                    </View>
+                    </Section>
                 )}
-                <View style={{ height: 20 }} />
             </ScrollView>
-
- 
-
-            {}
-            <Modal
-                visible={shareModalVisible}
-                transparent={true}
-                animationType="none"
-                onRequestClose={() => {
-                    Animated.timing(shareSlideAnim, {
-                        toValue: height,
-                        duration: 300,
-                        useNativeDriver: true,
-                    }).start(() => setShareModalVisible(false));
-                }}
-            >
-                <TouchableOpacity
-                    style={styles.modalOverlay}
-                    activeOpacity={1}
-                    onPress={() => {
-                        Animated.timing(shareSlideAnim, {
-                            toValue: height,
-                            duration: 300,
-                            useNativeDriver: true,
-                        }).start(() => setShareModalVisible(false));
-                    }}
-                >
-                    <Animated.View
-                        style={[
-                            styles.shareModal,
-                            { transform: [{ translateY: shareSlideAnim }] },
-                        ]}
-                    >
-                        <TouchableOpacity
-                            activeOpacity={1}
-                            onPress={(e) => e.stopPropagation()}
-                        >
-                            <View style={styles.handleBar} />
-                            <View style={styles.shareHeader}>
-                                <Text style={styles.shareHeaderTitle}>
-                                    Share Competition
-                                </Text>
-                                <TouchableOpacity
-                                    onPress={() => {
-                                        Animated.timing(shareSlideAnim, {
-                                            toValue: height,
-                                            duration: 300,
-                                            useNativeDriver: true,
-                                        }).start(() =>
-                                            setShareModalVisible(false),
-                                        );
-                                    }}
-                                >
-                                    <Text style={styles.closeButton}>✕</Text>
-                                </TouchableOpacity>
-                            </View>
-                            <ScrollView
-                                horizontal
-                                showsHorizontalScrollIndicator={false}
-                                style={styles.shareOptionsList}
-                                contentContainerStyle={
-                                    styles.shareOptionsContent
-                                }
-                            >
-                                <TouchableOpacity
-                                    style={styles.shareOption}
-                                    onPress={() => handleShare("copy")}
-                                >
-                                    <View
-                                        style={[
-                                            styles.shareOptionIconCircle,
-                                            { backgroundColor: "#fff" },
-                                        ]}
-                                    >
-                                        <MaterialCommunityIcons name="link-variant" size={26} color="#fff" />
-                                    </View>
-                                    <Text
-                                        style={styles.shareOptionName}
-                                        numberOfLines={1}
-                                    >
-                                        Copy Link
-                                    </Text>
-                                </TouchableOpacity>
-                                <TouchableOpacity
-                                    style={styles.shareOption}
-                                    onPress={() => handleShare("whatsapp")}
-                                >
-                                    <View
-                                        style={[
-                                            styles.shareOptionIconCircle,
-                                            { backgroundColor: "#25D36620" },
-                                        ]}
-                                    >
-                                        <MaterialCommunityIcons name="whatsapp" size={26} color="#25D366" />
-                                    </View>
-                                    <Text
-                                        style={styles.shareOptionName}
-                                        numberOfLines={1}
-                                    >
-                                        WhatsApp
-                                    </Text>
-                                </TouchableOpacity>
-                                <TouchableOpacity
-                                    style={styles.shareOption}
-                                    onPress={() =>
-                                        handleShare("whatsapp-status")
-                                    }
-                                >
-                                    <View
-                                        style={[
-                                            styles.shareOptionIconCircle,
-                                            { backgroundColor: "#25D36620" },
-                                        ]}
-                                    >
-                                        <MaterialCommunityIcons name="progress-clock" size={26} color="#25D366" />
-                                    </View>
-                                    <Text
-                                        style={styles.shareOptionName}
-                                        numberOfLines={1}
-                                    >
-                                        Status
-                                    </Text>
-                                </TouchableOpacity>
-                                <TouchableOpacity
-                                    style={styles.shareOption}
-                                    onPress={() => handleShare("instagram")}
-                                >
-                                    <View
-                                        style={[
-                                            styles.shareOptionIconCircle,
-                                            { backgroundColor: "#E4405F20" },
-                                        ]}
-                                    >
-                                        <MaterialCommunityIcons name="instagram" size={26} color="#E4405F" />
-                                    </View>
-                                    <Text
-                                        style={styles.shareOptionName}
-                                        numberOfLines={1}
-                                    >
-                                        Instagram
-                                    </Text>
-                                </TouchableOpacity>
-                                <TouchableOpacity
-                                    style={styles.shareOption}
-                                    onPress={() => handleShare("facebook")}
-                                >
-                                    <View
-                                        style={[
-                                            styles.shareOptionIconCircle,
-                                            { backgroundColor: "#1877F2" },
-                                        ]}
-                                    >
-                                        <FacebookIcon size={24} />
-                                    </View>
-                                    <Text
-                                        style={styles.shareOptionName}
-                                        numberOfLines={1}
-                                    >
-                                        Facebook
-                                    </Text>
-                                </TouchableOpacity>
-                                <TouchableOpacity
-                                    style={styles.shareOption}
-                                    onPress={() => handleShare("twitter")}
-                                >
-                                    <View
-                                        style={[
-                                            styles.shareOptionIconCircle,
-                                            { backgroundColor: "#1DA1F220" },
-                                        ]}
-                                    >
-                                        <MaterialCommunityIcons name="twitter" size={26} color="#1DA1F2" />
-                                    </View>
-                                    <Text
-                                        style={styles.shareOptionName}
-                                        numberOfLines={1}
-                                    >
-                                        Twitter
-                                    </Text>
-                                </TouchableOpacity>
-                                <TouchableOpacity
-                                    style={styles.shareOption}
-                                    onPress={() => handleShare("snapchat")}
-                                >
-                                    <View
-                                        style={[
-                                            styles.shareOptionIconCircle,
-                                            { backgroundColor: "#FFEC0620" },
-                                        ]}
-                                    >
-                                        <MaterialCommunityIcons name="snapchat" size={26} color="#FFFC00" />
-                                    </View>
-                                    <Text
-                                        style={styles.shareOptionName}
-                                        numberOfLines={1}
-                                    >
-                                        Snapchat
-                                    </Text>
-                                </TouchableOpacity>
-                            </ScrollView>
-                        </TouchableOpacity>
-                    </Animated.View>
-                </TouchableOpacity>
-            </Modal>
-        </View>
+        </Screen>
     );
 }
+
+const styles = StyleSheet.create({
+    winner: {
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 14,
+        marginHorizontal: 16,
+        marginTop: 12,
+        padding: 14,
+        borderRadius: radius.md,
+        backgroundColor: colors.card,
+        borderWidth: 1,
+        borderColor: colors.cardBorder,
+    },
+    winnerRing: { padding: 2, borderRadius: 32, borderWidth: 2, borderColor: MEDAL[0] },
+    winnerTag: { flexDirection: "row", alignItems: "center", gap: 4 },
+    winnerTagText: { color: MEDAL[0], fontSize: 12, fontFamily: "Inter_600SemiBold" },
+    winnerName: { color: colors.text, fontSize: 17, marginTop: 2, fontFamily: "Inter_600SemiBold" },
+
+    moreList: { paddingHorizontal: 16, gap: 12 },
+    moreCard: { borderRadius: radius.md, backgroundColor: colors.card, overflow: "hidden" },
+    moreImage: { width: "100%", aspectRatio: 16 / 9 },
+    moreBody: { padding: 12 },
+    moreTitle: { color: colors.text, fontSize: 15, fontFamily: "Inter_600SemiBold" },
+    morePrize: { color: colors.accent, fontSize: 14, marginTop: 6, fontFamily: "Inter_600SemiBold" },
+});

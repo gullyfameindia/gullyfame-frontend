@@ -11,6 +11,7 @@ import * as SecureStore from "expo-secure-store";
 import NetInfo from "@react-native-community/netinfo";
 import { API_BASE_URL, SOCKET_URL as CONFIG_SOCKET_URL } from "@/config/env";
 import { COIN_PURCHASE_ENABLED, EARN_COINS_MESSAGE } from "@/config/features";
+import { enterMaintenance } from "@/config/remoteConfig";
 import {
   MAX_GET_RETRIES,
   RETRYABLE_STATUS,
@@ -575,6 +576,17 @@ apiClient.interceptors.response.use(
     const status = error.response.status;
     // 429 rate limits and 400 "wait before requesting another code" both send Retry-After.
     const retryAfterMs = parseRetryAfterMs((error.response.headers as any)?.["retry-after"]);
+
+    // Maintenance switched on in the admin panel: show the maintenance screen instead of retrying.
+    const maintenanceData = (error.response.data as { data?: { maintenance?: boolean; message?: string } } | undefined)?.data;
+    if (status === 503 && maintenanceData && typeof maintenanceData === "object" && maintenanceData.maintenance === true) {
+      enterMaintenance(String(maintenanceData.message ?? ""));
+      throw new ApiError(String(maintenanceData.message || "Gully Fame is down for maintenance. Please try again soon."), {
+        status,
+        code: 6,
+        key: "maintenance",
+      });
+    }
 
     // Rate limited / temporarily unavailable: GETs wait (honouring Retry-After for 429) and try again.
     if (canRetry && RETRYABLE_STATUS.has(status)) {
