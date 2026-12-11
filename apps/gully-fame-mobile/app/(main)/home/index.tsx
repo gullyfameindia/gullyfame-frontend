@@ -772,7 +772,7 @@ const s = StyleSheet.create({
     justifyContent: "space-between",
     paddingHorizontal: 16,
   },
-  logo: { width: 30 * BRAND_LOGO_RATIO, height: 30 },
+  logo: { width: 36 * BRAND_LOGO_RATIO, height: 36 },
   headerIcons: { flexDirection: "row", alignItems: "center", gap: 4 },
   headerIcon: { width: 40, height: 40, alignItems: "center", justifyContent: "center" },
   unreadDot: {

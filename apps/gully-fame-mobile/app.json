@@ -61,7 +61,7 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/brand/adaptive-foreground.png",
         "monochromeImage": "./assets/images/brand/adaptive-monochrome.png",
-        "backgroundColor": "#EC9A15"
+        "backgroundColor": "#2E0E00"
       },
       "predictiveBackGestureEnabled": false,
       "permissions": [

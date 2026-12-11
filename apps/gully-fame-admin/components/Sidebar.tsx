@@ -44,23 +44,17 @@ export default function Sidebar({ userRole }: { userRole: UserRole }) {
         {/* Brand */}
         <div className="flex h-16 items-center justify-between border-b border-app-border/70 px-4">
           <Link href="/" className="group flex items-center gap-3 rounded-lg px-1 py-1">
-            <div className="relative">
-              <div className="absolute inset-0 rounded-xl bg-primary-500/30 blur-md transition-opacity group-hover:opacity-100 opacity-60" />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/brand/icon-192.png"
-                alt=""
-                className="relative h-9 w-9 rounded-xl object-cover"
-              />
-            </div>
-            <div className="leading-tight">
-              <p className="text-[15px] font-semibold tracking-tight text-gray-900">
-                Gully<span className="text-primary-500">Fame</span>
-              </p>
-              <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-gray-400">
-                {userRole === 'admin' ? 'Admin console' : 'Sponsor console'}
-              </p>
-            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/brand/logo.png"
+              alt="Gully Fame India"
+              className="h-12 w-auto drop-shadow-[0_0_10px_rgba(242,169,0,0.25)] transition-[filter] group-hover:drop-shadow-[0_0_14px_rgba(242,169,0,0.45)]"
+            />
+            <span className="border-l border-app-border/70 pl-3 text-[10px] font-medium uppercase leading-tight tracking-[0.16em] text-gray-400">
+              {userRole === 'admin' ? 'Admin' : 'Sponsor'}
+              <br />
+              console
+            </span>
           </Link>
           <button
             aria-label="Close menu"

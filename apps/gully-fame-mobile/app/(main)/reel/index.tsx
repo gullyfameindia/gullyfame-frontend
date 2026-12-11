@@ -605,8 +605,8 @@ export default function GullyReelScreen() {
 
       outputUri = `${FileSystem.cacheDirectory}gully_watermarked_${Date.now()}.mp4`;
 
-      // Icon-only watermark, bottom right. Audio is re-encoded to AAC: some phones record AMR, which MP4 cannot hold.
-      const ffmpegCommand = `-i ${videoUri} -i ${watermarkUri} -filter_complex "[1:v]scale=88:-1,format=rgba,colorchannelmixer=aa=0.6[wm];[0:v][wm]overlay=W-w-20:H-h-20" ${H264_ENCODE} -c:a aac -b:a 128k ${outputUri}`;
+      // Gully Fame wordmark watermark, bottom right. Audio is re-encoded to AAC: some phones record AMR, which MP4 cannot hold.
+      const ffmpegCommand = `-i ${videoUri} -i ${watermarkUri} -filter_complex "[1:v]scale=120:-1,format=rgba,colorchannelmixer=aa=0.6[wm];[0:v][wm]overlay=W-w-20:H-h-20" ${H264_ENCODE} -c:a aac -b:a 128k ${outputUri}`;
 
       await runFFmpeg(ffmpegCommand, "watermark reel");
       const asset = await MediaLibrary.createAssetAsync(outputUri);
