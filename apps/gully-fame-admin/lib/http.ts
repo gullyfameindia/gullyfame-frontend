@@ -31,6 +31,8 @@ export interface RequestOptions {
   formData?: FormData;
   query?: Record<string, QueryValue>;
   auth?: AuthMode;
+  /** Sent as `Authorization: Bearer ...` (one-off tokens, e.g. the password-reset token). */
+  bearerToken?: string;
   timeoutMs?: number;
   signal?: AbortSignal;
 }
@@ -167,7 +169,10 @@ export async function apiRequest<T = any>(
     try {
       response = await fetch(url, {
         method,
-        headers: buildHeaders(auth, hasJsonBody),
+        headers: {
+          ...buildHeaders(auth, hasJsonBody),
+          ...(options.bearerToken ? { Authorization: `Bearer ${options.bearerToken}` } : {}),
+        },
         // Sends and receives the httpOnly session cookie (login sets it, logout clears it).
         credentials: 'include',
         body: options.formData ?? (hasJsonBody ? JSON.stringify(options.body) : undefined),

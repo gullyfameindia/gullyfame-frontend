@@ -80,3 +80,44 @@ export async function logoutAdmin(): Promise<void> {
   await apiRequest('POST', 'admin/logout', { timeoutMs: 5000 }).catch(() => undefined);
   goToLogin();
 }
+
+/* ---------- Forgot password: email a code, verify it, then set a new password ---------- */
+
+/** POST admin/forgotPassword { email }: emails a 6-digit reset code. */
+export async function requestAdminPasswordReset(email: string): Promise<ApiResponse<void>> {
+  const result = await apiRequest('POST', 'admin/forgotPassword', { auth: 'none', body: { email: email.trim() } });
+  return { success: result.success, message: result.message, error: result.error };
+}
+
+/** PUT admin/resendOtp { email }: sends a fresh reset code (the old one stops working). */
+export async function resendAdminPasswordReset(email: string): Promise<ApiResponse<void>> {
+  const result = await apiRequest('PUT', 'admin/resendOtp', { auth: 'none', body: { email: email.trim() } });
+  return { success: result.success, message: result.message, error: result.error };
+}
+
+/** POST admin/verifyOtp { email, otp }: a correct code returns a short-lived reset token. */
+export async function verifyAdminResetCode(email: string, otp: string): Promise<ApiResponse<{ token: string }>> {
+  const result = await apiRequest<any>('POST', 'admin/verifyOtp', {
+    auth: 'none',
+    body: { email: email.trim(), otp: otp.trim() },
+  });
+  const token = result.data?.token;
+  if (!result.success || typeof token !== 'string' || !token) {
+    return { success: false, message: result.success ? 'The server did not return a reset token' : result.message, error: result.error };
+  }
+  return { success: true, message: result.message, data: { token } };
+}
+
+/** PATCH admin/resetPassword with the reset token. Ends every other session of that account. */
+export async function resetAdminPassword(
+  token: string,
+  newPassword: string,
+  confirmPassword: string
+): Promise<ApiResponse<void>> {
+  const result = await apiRequest('PATCH', 'admin/resetPassword', {
+    auth: 'none',
+    bearerToken: token,
+    body: { newPassword, confirmPassword },
+  });
+  return { success: result.success, message: result.message, error: result.error };
+}

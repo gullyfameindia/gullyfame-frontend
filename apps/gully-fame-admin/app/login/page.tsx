@@ -6,6 +6,7 @@ import { LogIn, Mail, Lock, KeyRound, Trophy, ShieldCheck, Banknote } from 'luci
 import { loginAdmin, verifyAdminLogin } from '@/lib/authApi';
 import PasswordVisibilityButton from '@/components/PasswordVisibilityButton';
 import { notify } from '@/components/Feedback';
+import ForgotPasswordForm from '@/components/ForgotPasswordForm';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -17,6 +18,7 @@ export default function LoginPage() {
   const [txnId, setTxnId] = useState<string | null>(null);
   const [sentTo, setSentTo] = useState('');
   const [code, setCode] = useState('');
+  const [forgotOpen, setForgotOpen] = useState(false);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -125,15 +127,30 @@ export default function LoginPage() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/brand/logo.png" alt="Gully Fame India" className="mx-auto mb-5 h-20 w-auto lg:hidden" />
           <h1 className="text-2xl font-semibold tracking-tight text-gray-900">
-            {txnId ? 'Check your email' : 'Welcome back'}
+            {forgotOpen ? 'Reset your password' : txnId ? 'Check your email' : 'Welcome back'}
           </h1>
           <p className="mt-1.5 text-sm text-gray-500">
-            {txnId ? 'One more step to keep your account safe.' : 'Sign in to the Gully Fame admin and sponsor console.'}
+            {forgotOpen
+              ? 'We will email you a code to confirm it is you.'
+              : txnId
+                ? 'One more step to keep your account safe.'
+                : 'Sign in to the Gully Fame admin and sponsor console.'}
           </p>
         </div>
       <div className="rounded-2xl border border-app-border bg-app-surface/90 bg-gradient-to-b from-white/[0.03] to-transparent p-7 shadow-pop backdrop-blur">
 
-        {txnId ? (
+        {forgotOpen ? (
+          <ForgotPasswordForm
+            initialEmail={email}
+            onDone={(resetEmail) => {
+              setForgotOpen(false);
+              if (resetEmail) {
+                setEmail(resetEmail);
+                setPassword('');
+              }
+            }}
+          />
+        ) : txnId ? (
           <form onSubmit={handleVerify} className="space-y-5">
             <p className="text-sm text-gray-500">
               We emailed a 6-digit login code to <span className="font-medium text-gray-700">{sentTo}</span>. It expires in 10 minutes.
@@ -186,7 +203,16 @@ export default function LoginPage() {
           </div>
 
           <div>
-            <label className="label">Password</label>
+            <div className="flex items-center justify-between">
+              <label className="label">Password</label>
+              <button
+                type="button"
+                onClick={() => setForgotOpen(true)}
+                className="mb-1.5 text-xs font-medium text-primary-500 hover:text-primary-400"
+              >
+                Forgot password?
+              </button>
+            </div>
             <div className="relative">
               <Lock className="absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-400" />
               <input
