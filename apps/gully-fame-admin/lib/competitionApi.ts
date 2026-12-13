@@ -18,8 +18,6 @@ export interface Competition {
   entryFee?: number;
   category?: string;
   categoryId?: string;
-  /** Sub-category key from lib/talentCategories.ts, e.g. "bollywood-dance". */
-  subCategory?: string;
   winnerSlots?: number;
   bannerImage?: string;
   sponsorId?: string | { _id?: string; [key: string]: any };
@@ -99,8 +97,6 @@ export interface CreateCompetitionRequest {
   entryFee?: number;
   category?: string;
   categoryId?: string;
-  /** Sub-category key from lib/talentCategories.ts, e.g. "bollywood-dance". */
-  subCategory?: string;
   winnerSlots?: number;
   bannerImage?: string;
   sponsorId?: string;

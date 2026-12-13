@@ -122,7 +122,7 @@ export default function UpcomingCompetitionScreen() {
     };
 
     // POST /competitions/:id/join registers the user (no payment is taken by the backend).
-    // Runs after the sheet has checked the category and sub-category; errors show in the sheet.
+    // Runs after the sheet has checked the category; errors show in the sheet.
     const joinWithEntry = async ({ selection }: { selection: CompetitionEntrySelection }) => {
         setJoining(true);
         try {

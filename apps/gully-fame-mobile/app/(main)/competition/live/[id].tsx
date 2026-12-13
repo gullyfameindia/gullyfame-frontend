@@ -103,8 +103,8 @@ export default function LiveCompetitionScreen() {
     // The entries of this competition, in the reel player.
     const watchAndVote = () => router.push({ pathname: "/(main)/reel", params: { competitionId } } as any);
 
-    // Entering needs a Category and Sub-category (both required): the sheet checks them,
-    // joins, and remembers them so the reel posted from the camera is linked automatically.
+    // Entering needs a Category (required): the sheet checks it,
+    // joins, and remembers it so the reel posted from the camera is linked automatically.
     const startEntry = async () => {
         if (!(await validateKycBeforeCompetition())) return;
         setEntry(await getCompetitionEntry(competitionId));

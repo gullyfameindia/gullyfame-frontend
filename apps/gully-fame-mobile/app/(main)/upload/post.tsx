@@ -216,7 +216,7 @@ export default function PostReelScreen() {
   const competitionId = isParticipant ? routeCompetitionId || pickedCompetition?.id || null : null;
   const competitionTitle = routeCompetitionId ? routeCompetitionName : pickedCompetition?.title || "";
 
-  // A competition entry needs the Category and Sub-category chosen when joining (both mandatory).
+  // A competition entry needs the Category chosen when joining (mandatory).
   // They are saved per competition, so an entry started from a competition page already has them.
   const [savedEntry, setSavedEntry] = useState<{ id: string; selection: CompetitionEntrySelection | null } | null>(null);
   React.useEffect(() => {
@@ -361,9 +361,9 @@ export default function PostReelScreen() {
       tags: hashtags,
       music: musicForUpload ?? undefined,
       competitionId: competitionId || undefined,
-      // The reel is linked to the competition's category and sub-category chosen when joining.
+      // The reel is linked to the competition's category chosen when joining.
       ...(competitionId && entry
-        ? { category: findEntryCategory(entry.category)?.name, subCategory: entry.subCategory }
+        ? { category: findEntryCategory(entry.category)?.name }
         : {}),
       ...(ctaLink?.url ? { ctaLink: { label: ctaLink.label, url: ctaLink.url } } : {}),
       // Sent with the post; the server stores it once it has a location field (see note in videoUploadService).
@@ -391,7 +391,7 @@ export default function PostReelScreen() {
       return;
     }
 
-    // A competition entry can't be posted without its category and sub-category.
+    // A competition entry can't be posted without its category.
     if (needsEntryChoice) {
       setEntrySheet("current");
       return;
@@ -652,7 +652,7 @@ export default function PostReelScreen() {
               <View style={styles.rowText}>
                 <Text style={styles.rowTitle} numberOfLines={1}>{competitionTitle || "Competition entry"}</Text>
                 <Text style={[styles.entryMeta, needsEntryChoice && styles.entryMetaRequired]} numberOfLines={1}>
-                  {entry ? selectionLabel(entry) : "Choose category & sub-category (required)"}
+                  {entry ? selectionLabel(entry) : "Choose category (required)"}
                 </Text>
               </View>
               <ChevronRight size={18} color="#5E6466" />

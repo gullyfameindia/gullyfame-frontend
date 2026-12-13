@@ -198,13 +198,13 @@ export default function Categories() {
         )}
       </div>
 
-      {/* The app's fixed talent categories. Sub-categories live in the app code
+      {/* The app's fixed talent categories, defined in the app code
           (lib/talentCategories.ts here, src/constants/talentCategories.ts in the app). */}
       <div className="space-y-3">
         <div>
-          <h2 className="text-lg font-semibold text-gray-900">App categories &amp; sub-categories</h2>
+          <h2 className="text-lg font-semibold text-gray-900">App categories</h2>
           <p className="text-xs text-gray-500 mt-0.5">
-            What the mobile app shows. 🏆 marks sub-categories you can pick when creating a competition.
+            The 5 categories the mobile app shows.
           </p>
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
@@ -239,22 +239,6 @@ export default function Categories() {
                       Missing · Add
                     </button>
                   )}
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {tc.subCategories.map((s) => (
-                    <span
-                      key={s.key}
-                      title={s.examples}
-                      className={`text-xs rounded-full px-2.5 py-1 border ${
-                        s.competition
-                          ? 'bg-primary-50 border-primary-200 text-primary-800'
-                          : 'bg-gray-50 border-gray-200 text-gray-600'
-                      }`}
-                    >
-                      {s.competition ? '🏆 ' : ''}
-                      {s.name}
-                    </span>
-                  ))}
                 </div>
               </div>
             );

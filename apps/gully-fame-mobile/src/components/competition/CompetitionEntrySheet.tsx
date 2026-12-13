@@ -17,7 +17,6 @@ import { listCompetitionsByCategory } from "@/api/services/competitionService";
 import { getErrorMessage } from "@/api/client";
 import {
   classificationOf,
-  entrySubCategories,
   findEntryCategory,
   isCompleteSelection,
   resolveCompetitionClassification,
@@ -35,7 +34,7 @@ export interface EntryCompetition {
 type Props = {
   visible: boolean;
   onClose: () => void;
-  /** The competition being joined. Leave out to let the user pick a live one in the chosen sub-category. */
+  /** The competition being joined. Leave out to let the user pick a live one in the chosen category. */
   competition?: EntryCompetition;
   initialSelection?: CompetitionEntrySelection | null;
   confirmLabel?: string;
@@ -47,12 +46,11 @@ type Props = {
 };
 
 /**
- * Category -> Sub-category (-> Competition) -> Join. Both selections are mandatory: the join
- * button stays disabled until they (and a competition, in picker mode) are chosen.
+ * Category (-> Competition) -> Join. The category is mandatory: the join button stays disabled
+ * until it (and a competition, in picker mode) is chosen.
  *
- * Opened from a competition, it offers only that competition's category, and only its
- * sub-category once the backend sends one (until then, that category's competition sub-categories).
- * Whatever the competition defines (set in the admin panel) is pre-selected, so the user just taps Join.
+ * Opened from a competition, it offers only that competition's category, pre-selected when known,
+ * so the user just taps Join.
  */
 export default function CompetitionEntrySheet(props: Props) {
   // The body mounts on each opening, so it always starts from the saved pick (or nothing).
@@ -71,14 +69,13 @@ function EntrySheetBody({
   onConfirm,
 }: Props) {
   const [rawCategory, setCategory] = useState(initialSelection?.category ?? "");
-  const [rawSubCategory, setSubCategory] = useState(initialSelection?.subCategory ?? "");
   const [picked, setPicked] = useState<EntryCompetition | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
   const pickerMode = !competition;
 
-  // Competition mode: find the competition's own category / sub-category (one lookup per opening).
+  // Competition mode: find the competition's own category (one lookup per opening).
   const [resolved, setResolved] = useState<
     | { state: "loading" }
     | { state: "ready"; classification: CompetitionClassification }
@@ -87,14 +84,10 @@ function EntrySheetBody({
   const [resolveAttempt, setResolveAttempt] = useState(0);
   const competitionId = competition?.id;
   const knownCategory = competition?.classification?.category;
-  const knownSubCategory = competition?.classification?.subCategory;
   useEffect(() => {
     if (!competitionId) return;
     let cancelled = false;
-    resolveCompetitionClassification(competitionId, {
-      category: knownCategory,
-      subCategory: knownSubCategory,
-    })
+    resolveCompetitionClassification(competitionId, { category: knownCategory })
       .then((classification) => {
         if (!cancelled) setResolved({ state: "ready", classification });
       })
@@ -104,7 +97,7 @@ function EntrySheetBody({
     return () => {
       cancelled = true;
     };
-  }, [competitionId, knownCategory, knownSubCategory, resolveAttempt]);
+  }, [competitionId, knownCategory, resolveAttempt]);
   const classification = resolved.state === "ready" ? resolved.classification : undefined;
 
   // Only the competition's category when it is known; every category in picker mode or when unknown.
@@ -117,25 +110,15 @@ function EntrySheetBody({
       : categoryOptions.some((c) => c.key === rawCategory)
         ? rawCategory
         : "";
-  const allSubs = entrySubCategories(category);
-  const ownSub = allSubs.find((s) => s.key === classification?.subCategory);
-  const subOptions = !pickerMode && ownSub ? [ownSub] : allSubs;
-  const subCategory =
-    !pickerMode && ownSub
-      ? ownSub.key
-      : subOptions.some((s) => s.key === rawSubCategory)
-        ? rawSubCategory
-        : "";
 
   const chosenCategory = TALENT_CATEGORIES.find((c) => c.key === category);
-  const selection = { category, subCategory };
+  const selection = { category };
   const complete = isCompleteSelection(selection);
   const target = competition ? { ...competition, classification } : picked;
 
-  // Picker mode: live competitions in the chosen category; ones tagged with another sub-category
-  // are hidden. Results are kept per category + sub-category, so a stale list is never shown.
-  const optionsFor =
-    pickerMode && chosenCategory && complete ? `${chosenCategory.key}:${subCategory}` : null;
+  // Picker mode: live competitions in the chosen category. Results are kept per category, so a
+  // stale list is never shown.
+  const optionsFor = pickerMode && chosenCategory && complete ? chosenCategory.key : null;
   const [loaded, setLoaded] = useState<{
     key: string;
     list: EntryCompetition[];
@@ -149,10 +132,7 @@ function EntrySheetBody({
         if (cancelled) return;
         const live = list
           .filter((c) => c.normalizedStatus === "LIVE")
-          .map((c) => ({ id: String(c._id), title: c.title, classification: classificationOf(c) }))
-          .filter(
-            (c) => !c.classification.subCategory || c.classification.subCategory === subCategory
-          );
+          .map((c) => ({ id: String(c._id), title: c.title, classification: classificationOf(c) }));
         setLoaded({ key: optionsFor, list: live, error: "" });
       })
       .catch((e) => {
@@ -161,7 +141,7 @@ function EntrySheetBody({
     return () => {
       cancelled = true;
     };
-  }, [optionsFor, chosenCategory, subCategory]);
+  }, [optionsFor, chosenCategory]);
   const options = loaded && loaded.key === optionsFor ? loaded.list : null;
   const optionsError = loaded && loaded.key === optionsFor ? loaded.error : "";
 
@@ -177,7 +157,7 @@ function EntrySheetBody({
         setError(check.message);
         return;
       }
-      await onConfirm({ selection: { category, subCategory }, competition: target });
+      await onConfirm({ selection: { category }, competition: target });
     } catch (e) {
       setError(getErrorMessage(e, "Couldn't join this competition. Try again."));
     } finally {
@@ -195,11 +175,9 @@ function EntrySheetBody({
         <View style={styles.handle} />
         <Text style={styles.title}>{competition ? competition.title : "Enter a competition"}</Text>
         <Text style={styles.subtitle}>
-          {!pickerMode && ownCategory && ownSub
-            ? `This competition is in ${ownCategory.name} · ${ownSub.name}. Tap Join to enter.`
-            : !pickerMode && ownCategory
-              ? `This competition is in ${ownCategory.name}. Choose a sub-category to join.`
-              : "Choose your category and sub-category to join."}
+          {!pickerMode && ownCategory
+            ? `This competition is in ${ownCategory.name}. Tap Join to enter.`
+            : "Choose your category to join."}
         </Text>
 
         {resolved.state === "loading" ? (
@@ -231,7 +209,6 @@ function EntrySheetBody({
                     onPress={() => {
                       if (selected) return;
                       setCategory(c.key);
-                      setSubCategory("");
                       setPicked(null);
                       setError("");
                     }}
@@ -252,45 +229,14 @@ function EntrySheetBody({
               })}
             </View>
 
-            <Text style={[styles.stepLabel, !category && styles.stepLabelMuted]}>
-              2. Sub-category <Text style={styles.required}>*</Text>
-            </Text>
-            {category ? (
-              <View style={styles.wrap}>
-                {subOptions.map((s) => {
-                  const selected = s.key === subCategory;
-                  return (
-                    <TouchableOpacity
-                      key={s.key}
-                      style={[styles.chip, selected && styles.chipActive]}
-                      onPress={() => {
-                        setSubCategory(s.key);
-                        setPicked(null);
-                        setError("");
-                      }}
-                      accessibilityRole="button"
-                      accessibilityState={{ selected }}
-                      testID={`entry-sub-${s.key}`}
-                    >
-                      <Text style={[styles.chipText, selected && styles.chipTextActive]}>
-                        {s.name}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-            ) : (
-              <Text style={styles.hint}>Choose a category first.</Text>
-            )}
-
             {pickerMode && (
               <>
                 <Text style={[styles.stepLabel, !complete && styles.stepLabelMuted]}>
-                  3. Competition <Text style={styles.required}>*</Text>
+                  2. Competition <Text style={styles.required}>*</Text>
                 </Text>
                 {!complete ? (
                   <Text style={styles.hint}>
-                    Choose a sub-category to see its live competitions.
+                    Choose a category to see its live competitions.
                   </Text>
                 ) : options === null ? (
                   <ActivityIndicator color={colors.accent} style={{ marginVertical: space.md }} />

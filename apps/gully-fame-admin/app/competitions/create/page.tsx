@@ -22,7 +22,6 @@ export default function CreateCompetitionPage() {
     prizeAmount: '0',
     entryFee: '0',
     category: '',
-    subCategory: '',
     winnerSlots: 3,
     bannerImage: null as File | null,
     bannerPreview: '',
@@ -127,8 +126,6 @@ export default function CreateCompetitionPage() {
         category: formData.category,
         winnerSlots: formData.winnerSlots,
       };
-      // Sent only when chosen, so competitions without one post exactly as before.
-      if (formData.subCategory) competitionData.subCategory = formData.subCategory;
 
       
       if (userRole === 'sponsor') {
@@ -231,7 +228,6 @@ export default function CreateCompetitionPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <CompetitionCategoryFields
                 category={formData.category}
-                subCategory={formData.subCategory}
                 onChange={(next) => setFormData({ ...formData, ...next })}
                 withIcons
                 labelClassName="block text-xs md:text-sm font-semibold text-gray-700 mb-1.5"
