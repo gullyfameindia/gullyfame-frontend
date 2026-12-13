@@ -1,6 +1,7 @@
 {
   "build": {
     "development": {
+      "node": "22.24.0",
       "developmentClient": true,
       "distribution": "internal",
       "android": {
@@ -22,6 +23,7 @@
       }
     },
     "preview": {
+      "node": "22.24.0",
       "android": {
         "buildType": "apk",
         "env": {
@@ -44,6 +46,7 @@
       }
     },
     "production": {
+      "node": "22.24.0",
       "android": {
         "buildType": "app-bundle",
         "env": {
