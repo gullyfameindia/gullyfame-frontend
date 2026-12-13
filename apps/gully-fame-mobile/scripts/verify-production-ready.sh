@@ -1,189 +1,79 @@
 #!/bin/bash
+# Release check for the Gully Fame mobile app: run before an App Store / Play Store build.
+#   bash scripts/verify-production-ready.sh            (from apps/gully-fame-mobile)
+#   SKIP_SLOW=1 bash scripts/verify-production-ready.sh   skips typecheck, lint and tests
+# Exit code 0 = no failures (warnings are allowed), 1 = at least one failure.
 
-# Production Readiness Verification Script
-# Verifies that the app is ready for App Store/Play Store submission
+cd "$(dirname "$0")/.." || exit 1
 
-set -e
+GREEN='\033[0;32m'; RED='\033[0;31m'; YELLOW='\033[1;33m'; NC='\033[0m'
+PASSED=0; FAILED=0; WARNINGS=0
+pass() { echo -e "${GREEN}✓ PASS${NC}  $1"; PASSED=$((PASSED + 1)); }
+fail() { echo -e "${RED}✗ FAIL${NC}  $1"; FAILED=$((FAILED + 1)); }
+warn() { echo -e "${YELLOW}⚠ WARN${NC}  $1"; WARNINGS=$((WARNINGS + 1)); }
+json() { node -e "const v=(function(){return $1})();process.stdout.write(v===undefined?'':String(v))" 2>/dev/null; }
 
-echo "🔍 Gully Fame Mobile - Production Readiness Check"
-echo "=================================================="
-echo ""
+echo "Gully Fame mobile: release check"
+echo "================================"
 
-# Colors
-GREEN='\033[0;32m'
-RED='\033[0;31m'
-YELLOW='\033[1;33m'
-NC='\033[0m' # No Color
-
-# Counters
-PASSED=0
-FAILED=0
-WARNINGS=0
-
-# Function to print results
-check_result() {
-    if [ $? -eq 0 ]; then
-        echo -e "${GREEN}✓ PASS${NC}: $1"
-        ((PASSED++))
-    else
-        echo -e "${RED}✗ FAIL${NC}: $1"
-        ((FAILED++))
-    fi
-}
-
-check_warning() {
-    echo -e "${YELLOW}⚠ WARNING${NC}: $1"
-    ((WARNINGS++))
-}
-
-# 1. Check for hardcoded secrets (advanced filtering)
-echo "1️⃣  Checking for hardcoded secrets..."
-# Look for actual hardcoded values like: password = "abc123" or apiKey: "sk-"
-SECRETS_COUNT=$(grep -r "password\s*=\s*['\"]" src app --include="*.ts" --include="*.tsx" 2>/dev/null | grep -v "// " | wc -l)
-SECRETS_COUNT=$((SECRETS_COUNT + $(grep -r "apiKey\s*=\s*['\"]" src app --include="*.ts" --include="*.tsx" 2>/dev/null | grep -v "// " | wc -l)))
-SECRETS_COUNT=$((SECRETS_COUNT + $(grep -r "Bearer\s\+[a-zA-Z0-9]" src app --include="*.ts" --include="*.tsx" 2>/dev/null | grep -v "// " | grep -v "Bearer \$" | wc -l)))
-
-if [ $SECRETS_COUNT -eq 0 ]; then
-    check_result "No hardcoded secrets found"
+echo; echo "1. Local files EAS builds need (not in git)"
+if [ -f google-services.json ]; then
+  pkg=$(json "require('./google-services.json').client.map(c=>c.client_info.android_client_info.package_name).join(',')")
+  app_pkg=$(json "require('./app.json').expo.android.package")
+  case ",$pkg," in *",$app_pkg,"*) pass "google-services.json has a client for $app_pkg" ;;
+    *) fail "google-services.json has no client for $app_pkg (found: $pkg)" ;; esac
 else
-    check_warning "Found $SECRETS_COUNT potential hardcoded secrets"
+  fail "google-services.json missing (download it from Firebase for the Android app)"
+fi
+XCF=$(ls -d vendor/ffmpeg-kit-ios-https/*.xcframework 2>/dev/null | wc -l | tr -d ' ')
+if [ "$XCF" -ge 8 ]; then pass "FFmpeg iOS xcframeworks present ($XCF)"
+else fail "FFmpeg iOS xcframeworks missing in vendor/ffmpeg-kit-ios-https ($XCF of 8): iOS builds fail at pod install"; fi
+if [ -f .env ]; then pass ".env present (local development)"
+else warn ".env missing: copy .env.example to .env for local development (EAS builds use eas.json)"; fi
+
+echo; echo "2. Nothing secret is tracked in git"
+TRACKED=$(git ls-files -- . | grep -E '(^|/)(\.env(\.local)?|google-services\.json|GoogleService-Info\.plist|sentry\.properties)$|\.(keystore|jks|p8|p12|pem|key|mobileprovision)$')
+if [ -z "$TRACKED" ]; then pass "no env files, keys or store credentials tracked"
+else fail "tracked files that must stay local:"; echo "$TRACKED" | sed 's/^/         /'; fi
+
+echo; echo "3. app.json"
+VERSION=$(json "require('./app.json').expo.version")
+[ -n "$VERSION" ] && pass "app version $VERSION (bump it for every store release)" || fail "expo.version missing"
+[ "$(json "require('./app.json').expo.ios.infoPlist.ITSAppUsesNonExemptEncryption")" = "false" ] \
+  && pass "export compliance declared (ITSAppUsesNonExemptEncryption=false)" \
+  || warn "ITSAppUsesNonExemptEncryption not set: App Store Connect asks on every upload"
+CAM=$(json "(require('./app.json').expo.plugins.find(p=>Array.isArray(p)&&p[0]==='expo-camera')||[])[1]?.cameraPermission")
+MIC=$(json "(require('./app.json').expo.plugins.find(p=>Array.isArray(p)&&p[0]==='expo-camera')||[])[1]?.microphonePermission")
+[ -n "$CAM" ] && [ -n "$MIC" ] && pass "camera and microphone permission texts set" || fail "camera/microphone permission text missing (expo-camera plugin)"
+grep -q '"android.permission.CAMERA"' app.json && grep -q '"android.permission.RECORD_AUDIO"' app.json \
+  && pass "Android camera and microphone permissions declared" || fail "Android CAMERA/RECORD_AUDIO permission missing"
+
+echo; echo "4. eas.json"
+[ -n "$(json "require('./eas.json').build.production")" ] && pass "production build profile exists" || fail "no production build profile"
+API=$(json "require('./eas.json').build.production.android.env.EXPO_PUBLIC_API_BASE_URL")
+case "$API" in https://*) pass "production API is HTTPS ($API)" ;; *) fail "production EXPO_PUBLIC_API_BASE_URL is not https: '$API'" ;; esac
+TRACK=$(json "require('./eas.json').submit.production.android.track")
+[ "$TRACK" = "production" ] && pass "Play submit track: production" || warn "Play submit track is '$TRACK' (not production)"
+[ -n "$(json "require('./eas.json').submit.production.ios")" ] && pass "iOS submit settings present" \
+  || warn "no submit.production.ios in eas.json: eas submit will ask for the App Store Connect app"
+if [ -n "$(json "require('./eas.json').build.production.android.env.SENTRY_DISABLE_AUTO_UPLOAD")" ]; then
+  warn "Sentry source-map upload is off for production: crash reports show minified code"
+else
+  warn "Sentry source-map upload is on: the production build needs the SENTRY_AUTH_TOKEN EAS secret (check: eas env:list)"
 fi
 
-# 2. Check for console logs (should be wrapped in __DEV__)
-echo ""
-echo "2️⃣  Checking for production console logs..."
-CONSOLE_COUNT=$(grep -r "console\\.log" src app --include="*.ts" --include="*.tsx" 2>/dev/null | grep -v "if (__DEV__)" | grep -v "// " | wc -l)
-if [ $CONSOLE_COUNT -eq 0 ]; then
-    check_result "All console.log statements properly wrapped in __DEV__ guards"
+echo; echo "5. Code"
+grep -q "transform-remove-console" babel.config.js && pass "console.log stripped from production bundles" || warn "transform-remove-console not configured"
+[ -f src/components/ErrorBoundary.tsx ] && pass "ErrorBoundary component present" || fail "src/components/ErrorBoundary.tsx missing"
+if [ -n "$SKIP_SLOW" ]; then
+  warn "typecheck, lint and tests skipped (SKIP_SLOW set)"
 else
-    check_warning "Found $CONSOLE_COUNT console.log statements not wrapped in __DEV__"
+  npx tsc --noEmit -p tsconfig.typecheck.json >/dev/null 2>&1 && pass "TypeScript: no errors" || fail "TypeScript errors (run: npm run typecheck)"
+  LINT=$(npx expo lint 2>&1); echo "$LINT" | grep -qE "\([1-9][0-9]* errors?," && fail "lint errors (run: npm run lint)" || pass "lint: no errors"
+  npx jest --ci --silent >/dev/null 2>&1 && pass "unit tests pass" || fail "unit tests fail (run: npm test)"
 fi
 
-# 3. Check error logs are preserved
-echo ""
-echo "3️⃣  Checking error logging is preserved..."
-ERROR_LOG_COUNT=$(grep -r "console\\.error" src app --include="*.ts" --include="*.tsx" 2>/dev/null | wc -l)
-if [ $ERROR_LOG_COUNT -gt 0 ]; then
-    check_result "Found $ERROR_LOG_COUNT console.error statements (preserved for production)"
-else
-    check_warning "No console.error statements found - error tracking may not work"
-fi
-
-# 4. Check warn logs are preserved
-WARN_LOG_COUNT=$(grep -r "console\\.warn" src app --include="*.ts" --include="*.tsx" 2>/dev/null | wc -l)
-if [ $WARN_LOG_COUNT -gt 0 ]; then
-    check_result "Found $WARN_LOG_COUNT console.warn statements (preserved for production)"
-else
-    check_warning "No console.warn statements found"
-fi
-
-# 5. Check for TODO/FIXME comments
-echo ""
-echo "4️⃣  Checking for unresolved TODOs/FIXMEs..."
-TODO_COUNT=$(grep -r "TODO\|FIXME" src app --include="*.ts" --include="*.tsx" 2>/dev/null | grep -v "node_modules" | wc -l)
-if [ $TODO_COUNT -eq 0 ]; then
-    check_result "No TODO/FIXME comments found"
-else
-    check_warning "Found $TODO_COUNT TODO/FIXME comments"
-fi
-
-# 6. Check for test files in production
-echo ""
-echo "5️⃣  Checking test files are not included..."
-if [ ! -f "src/__tests__/integration/criticalFlows.test.ts" ]; then
-    check_result "Test files properly located in src/__tests__"
-else
-    check_result "Test files found in correct location (__tests__ directory)"
-fi
-
-# 7. Check for error boundaries
-echo ""
-echo "6️⃣  Checking error boundaries exist..."
-if [ -f "src/components/ErrorBoundary.tsx" ]; then
-    check_result "ErrorBoundary component found"
-else
-    check_result "ErrorBoundary component missing"
-fi
-
-# 8. Check babel config has production settings
-echo ""
-echo "7️⃣  Checking babel.config.js has production settings..."
-if grep -q "transform-remove-console" babel.config.js; then
-    check_result "Babel configured to remove console logs in production"
-else
-    check_warning "transform-remove-console not configured in babel.config.js"
-fi
-
-# 9. Check app.json has required fields
-echo ""
-echo "8️⃣  Checking app.json configuration..."
-if grep -q "\"name\"" app.json && grep -q "\"slug\"" app.json && grep -q "\"version\"" app.json; then
-    check_result "app.json has required metadata"
-else
-    check_warning "app.json missing some required fields"
-fi
-
-# 10. Check permissions are configured
-echo ""
-echo "9️⃣  Checking permissions configuration..."
-if grep -q "NSCameraUsageDescription" app.json && grep -q "NSMicrophoneUsageDescription" app.json; then
-    check_result "iOS permissions configured"
-else
-    check_warning "iOS permissions may not be fully configured"
-fi
-
-if grep -q "android.permission.CAMERA" app.json && grep -q "android.permission.RECORD_AUDIO" app.json; then
-    check_result "Android permissions configured"
-else
-    check_warning "Android permissions may not be fully configured"
-fi
-
-# 11. Check for mock data in production
-echo ""
-echo "🔟 Checking for mock data in production..."
-MOCK_COUNT=$(grep -r "mockData\|__MOCK__\|TEST_" src app --include="*.ts" --include="*.tsx" 2>/dev/null | grep -v "__MOCK_DATA__" | wc -l)
-if [ $MOCK_COUNT -eq 0 ]; then
-    check_result "No mock data found in production code"
-else
-    check_warning "Found $MOCK_COUNT potential mock data references"
-fi
-
-# 12. Run tests
-echo ""
-echo "1️⃣1️⃣  Running integration tests..."
-if npm run test 2>&1 | grep -q "passed"; then
-    check_result "Integration tests passing"
-else
-    check_warning "Could not verify test results"
-fi
-
-# 13. Check package.json version
-echo ""
-echo "1️⃣2️⃣  Checking version configuration..."
-if grep -q "\"version\"" package.json; then
-    VERSION=$(grep "\"version\"" package.json | head -1 | sed 's/.*"version": "\([^"]*\)".*/\1/')
-    check_result "Package version: $VERSION"
-else
-    check_warning "Version not found in package.json"
-fi
-
-# Summary
-echo ""
-echo "=================================================="
-echo "📊 RESULTS SUMMARY"
-echo "=================================================="
-echo -e "${GREEN}✓ Passed: $PASSED${NC}"
-echo -e "${YELLOW}⚠ Warnings: $WARNINGS${NC}"
-echo -e "${RED}✗ Failed: $FAILED${NC}"
-echo ""
-
-if [ $FAILED -eq 0 ] && [ $WARNINGS -le 3 ]; then
-    echo -e "${GREEN}✅ APP IS READY FOR PRODUCTION${NC}"
-    exit 0
-elif [ $FAILED -eq 0 ]; then
-    echo -e "${YELLOW}⚠️  APP HAS WARNINGS - REVIEW BEFORE SUBMISSION${NC}"
-    exit 0
-else
-    echo -e "${RED}❌ APP HAS FAILURES - FIX BEFORE SUBMISSION${NC}"
-    exit 1
-fi
+echo; echo "================================"
+echo -e "${GREEN}Passed: $PASSED${NC}   ${YELLOW}Warnings: $WARNINGS${NC}   ${RED}Failed: $FAILED${NC}"
+if [ "$FAILED" -eq 0 ]; then echo -e "${GREEN}No blocking problems.${NC} Review the warnings before submitting."; exit 0; fi
+echo -e "${RED}Fix the failures before building for the stores.${NC}"; exit 1

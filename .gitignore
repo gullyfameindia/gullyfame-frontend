@@ -1,10 +1,16 @@
-# Created by Kiro - Production Configuration
-# Global gitignore for GFM Mobile Source monorepo
+# Gully Fame frontend monorepo (apps/gully-fame-admin, apps/gully-fame-mobile)
 
 # Dependencies
-# NOTE: lockfiles (yarn.lock, package-lock.json) are intentionally tracked
-# so installs are reproducible.
+# NOTE: package-lock.json is intentionally tracked so installs are reproducible (npm only).
 node_modules/
+yarn.lock
+.yarn/
+.pnp.*
+
+# AI assistant / tool working folders
+.claude/
+.agents/
+.kiro/
 
 # Environment variables (keep *.example templates tracked)
 .env
@@ -66,6 +72,14 @@ android/app/debug.keystore
 android/app/release.keystore
 ios/Pods/
 ios/Podfile.lock
+xcuserdata/
+*.xcuserstate
+expo-env.d.ts
+*.p8
+*.mobileprovision
+google-services.json
+GoogleService-Info.plist
+**/sentry.properties
 
 # Temporary files
 *.tmp

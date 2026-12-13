@@ -58,7 +58,7 @@ export async function getFollowList(
 ): Promise<FollowPage> {
   const page = options.page ?? 1;
   const limit = options.limit ?? 20;
-  // Spelled out per endpoint so the contract check (yarn check:api) can match each path to the collection.
+  // Spelled out per endpoint so the contract check (npm run check:api) can match each path to the collection.
   const id = options.userId ? encodeURIComponent(options.userId) : null;
   let path: string;
   if (kind === "followers") path = id ? `user/${id}/followers` : "user/followers";
