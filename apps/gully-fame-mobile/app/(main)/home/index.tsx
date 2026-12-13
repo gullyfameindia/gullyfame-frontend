@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useMemo, useCallback } from "react";
 import { displayCaption } from "@api/services/reelsService";
-import { Bell, MessageCircle } from "lucide-react-native";
+import { Bell, MessageCircle, Trophy } from "lucide-react-native";
 import { Ionicons } from "@expo/vector-icons";
 import {
   Animated,
@@ -126,15 +126,29 @@ function CompetitionCard({
   action: string;
   onPress: () => void;
 }) {
+  const imageUrl = resolveMediaUrl(image) || undefined;
+  // Remember which URL failed, so a new banner URL is tried again.
+  const [failedUrl, setFailedUrl] = useState<string>();
+  const showImage = Boolean(imageUrl) && failedUrl !== imageUrl;
+
   return (
     <TouchableOpacity style={s.compCard} activeOpacity={0.85} onPress={onPress} accessibilityRole="button">
       <View style={s.compImageWrap}>
-        <SafeImage
-          style={s.compImage}
-          imageUrl={resolveMediaUrl(image) || undefined}
-          defaultImage={PLACEHOLDER}
-          resizeMode="cover"
-        />
+        {showImage ? (
+          <SafeImage
+            style={s.compImage}
+            imageUrl={imageUrl}
+            defaultImage={PLACEHOLDER}
+            resizeMode="cover"
+            onError={() => setFailedUrl(imageUrl)}
+          />
+        ) : (
+          // No banner (or it failed to load): a branded fallback instead of the brown placeholder,
+          // which is the same colour as the page and made the card disappear.
+          <View style={s.compFallback}>
+            <Trophy size={34} color={ACCENT} strokeWidth={1.6} />
+          </View>
+        )}
         <View style={[s.tag, tagTone === "live" && s.tagLive]}>
           {tagTone === "live" ? <View style={s.tagDot} /> : null}
           <Text style={s.tagText}>{tag}</Text>
@@ -145,14 +159,16 @@ function CompetitionCard({
           </View>
         ) : null}
       </View>
-      <Text style={s.compTitle} numberOfLines={1}>
-        {title}
-      </Text>
-      <View style={s.compFooter}>
-        <Text style={s.compMeta} numberOfLines={1}>
-          {meta}
+      <View style={s.compBody}>
+        <Text style={s.compTitle} numberOfLines={1}>
+          {title}
         </Text>
-        <Text style={s.compAction}>{action}</Text>
+        <View style={s.compFooter}>
+          <Text style={s.compMeta} numberOfLines={1}>
+            {meta}
+          </Text>
+          <Text style={s.compAction}>{action}</Text>
+        </View>
       </View>
     </TouchableOpacity>
   );
@@ -855,15 +871,29 @@ const s = StyleSheet.create({
   rankTextPodium: { color: "#1A1205" },
   reelTitle: { color: colors.textBody, fontSize: 12, lineHeight: 16, fontFamily: "Inter_500Medium", marginTop: 6 },
 
-  compCard: { width: COMP_W },
-  compImageWrap: {
+  // Framed card (near-black with a faint gold edge) so it stands out from the brown page.
+  compCard: {
     width: COMP_W,
-    height: COMP_IMG_H,
-    borderRadius: 12,
+    borderRadius: 14,
     overflow: "hidden",
     backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.cardBorder,
+  },
+  compImageWrap: {
+    width: "100%",
+    height: COMP_IMG_H,
+    overflow: "hidden",
+    backgroundColor: colors.field,
   },
   compImage: { width: "100%", height: "100%" },
+  compFallback: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.field,
+  },
+  compBody: { paddingHorizontal: 12, paddingTop: 10, paddingBottom: 12 },
   tag: {
     position: "absolute",
     top: 8,
@@ -890,8 +920,8 @@ const s = StyleSheet.create({
     backgroundColor: "rgba(0,0,0,0.65)",
   },
   prizeText: { color: ACCENT, fontSize: 12, fontFamily: "Inter_600SemiBold" },
-  compTitle: { color: colors.text, fontSize: 14, fontFamily: "Inter_600SemiBold", marginTop: 8 },
-  compFooter: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, marginTop: 2 },
+  compTitle: { color: colors.text, fontSize: 14, fontFamily: "Inter_600SemiBold" },
+  compFooter: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, marginTop: 4 },
   compMeta: { flex: 1, color: colors.textMuted, fontSize: 12, fontFamily: "Inter_400Regular" },
   compAction: { color: ACCENT, fontSize: 13, fontFamily: "Inter_600SemiBold" },
 
