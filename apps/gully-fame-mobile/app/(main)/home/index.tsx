@@ -45,6 +45,8 @@ const LOGO = BRAND_LOGO;
 const HEADER_HEIGHT = 52;
 const ACCENT = colors.accent;
 const LIVE_RED = "#FF3B30";
+/** Trending badge colours for ranks 1, 2 and 3 (gold, silver, bronze). */
+const PODIUM = ["#FFC83D", "#D9DDE3", "#D9915A"];
 
 /** "1 day left" / "5 days left"; non-numeric values pass through unchanged. */
 const daysLeftLabel = (endDate: unknown) => {
@@ -347,7 +349,7 @@ export default function GullyFameHome() {
   const renderFeed = () => {
     if (feedLoading || !homeReady) {
       return (
-        <SkeletonRoot style={s.hRow}>
+        <SkeletonRoot style={s.reelRow}>
           {[0, 1, 2].map((i) => (
             <View key={i} style={s.reelCard}>
               <Skeleton width={REEL_W} height={REEL_H} radius={12} />
@@ -385,7 +387,7 @@ export default function GullyFameHome() {
       );
     }
     return (
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.hRow} nestedScrollEnabled>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.reelRow} nestedScrollEnabled>
         {feedData.map((reel, index) => (
           <TouchableOpacity
             key={reel.id || index}
@@ -393,7 +395,9 @@ export default function GullyFameHome() {
             onPress={() => openReel(reel.id)}
             activeOpacity={0.85}
             accessibilityRole="button"
-            accessibilityLabel={reel.title || "Open reel"}
+            accessibilityLabel={
+              feedTab === "trending" ? `Trending number ${index + 1}: ${reel.title || "reel"}` : reel.title || "Open reel"
+            }
           >
             <View style={s.reelThumb}>
               <SafeImage
@@ -402,7 +406,11 @@ export default function GullyFameHome() {
                 defaultImage={PLACEHOLDER}
                 resizeMode="cover"
               />
-              {feedTab === "trending" ? <Text style={s.rank}>{index + 1}</Text> : null}
+              {feedTab === "trending" ? (
+                <View style={[s.rankBadge, index < 3 && { backgroundColor: PODIUM[index] }]}>
+                  <Text style={[s.rankText, index < 3 && s.rankTextPodium]}>{index + 1}</Text>
+                </View>
+              ) : null}
             </View>
             <Text style={s.reelTitle} numberOfLines={2}>
               {reel.title}
@@ -809,6 +817,8 @@ const s = StyleSheet.create({
   seeAll: { flexDirection: "row", alignItems: "center", gap: 2 },
   seeAllText: { color: colors.textMuted, fontSize: 13, fontFamily: "Inter_500Medium" },
   hRow: { paddingHorizontal: 16, gap: 12, flexDirection: "row" },
+  // Reels sit closer together than the wider competition and category cards.
+  reelRow: { paddingHorizontal: 16, gap: 6, flexDirection: "row" },
 
   feedHeader: { paddingHorizontal: 16, marginBottom: 12 },
   tabs: { flexDirection: "row", gap: 20, marginTop: 10 },
@@ -826,17 +836,23 @@ const s = StyleSheet.create({
     overflow: "hidden",
     backgroundColor: colors.card,
   },
-  rank: {
+  // Trending rank: a corner badge, gold/silver/bronze for the top 3.
+  rankBadge: {
     position: "absolute",
-    left: 8,
-    bottom: 2,
-    color: "#FFFFFF",
-    fontSize: 34,
-    fontFamily: "Inter_700Bold",
-    textShadowColor: "rgba(0,0,0,0.6)",
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 6,
+    top: 6,
+    left: 6,
+    minWidth: 24,
+    height: 24,
+    paddingHorizontal: 6,
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "rgba(0,0,0,0.6)",
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: "rgba(255,255,255,0.25)",
   },
+  rankText: { color: "#FFFFFF", fontSize: 13, lineHeight: 16, fontFamily: "Inter_700Bold" },
+  rankTextPodium: { color: "#1A1205" },
   reelTitle: { color: colors.textBody, fontSize: 12, lineHeight: 16, fontFamily: "Inter_500Medium", marginTop: 6 },
 
   compCard: { width: COMP_W },
