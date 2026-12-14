@@ -5,7 +5,7 @@ import { apiPost, ApiError } from "../client";
 /**
  * Direct-to-S3 uploads.
  *
- * POST /reels/upload-url { fileName, fileType, assetType } -> { uploadUrl, fileUrl, key }
+ * POST /reels/upload-url { fileName, fileType, assetType, fileSize } -> { uploadUrl, fileUrl, key }
  * then PUT the raw file bytes to `uploadUrl` with the same Content-Type.
  * The backend only accepts assetType "reels" or "voiceovers" (anything else
  * lands in "reels"). The file is streamed from disk, so large videos never
@@ -55,9 +55,14 @@ export function fileNameFromUri(uri: string, fallbackExt = "bin"): string {
 export async function requestUploadUrl(
   fileName: string,
   fileType: string,
-  assetType: UploadAssetType = "reels"
+  assetType: UploadAssetType = "reels",
+  fileSize?: number
 ): Promise<PresignedUpload> {
-  const data = await apiPost<PresignedUpload>("reels/upload-url", { fileName, fileType, assetType });
+  // With fileSize the server checks the size limit and signs the link for exactly that many
+  // bytes, so S3 refuses any other file. Left out when the platform can't report a size.
+  const body: Record<string, unknown> = { fileName, fileType, assetType };
+  if (typeof fileSize === "number" && Number.isInteger(fileSize) && fileSize > 0) body.fileSize = fileSize;
+  const data = await apiPost<PresignedUpload>("reels/upload-url", body);
   if (!data?.uploadUrl || !data?.fileUrl) {
     throw new ApiError("Could not prepare the upload. Please try again.");
   }
@@ -101,7 +106,12 @@ export async function uploadLocalFile(
   if (!info.exists) throw new ApiError("The selected file could not be found.");
 
   fileType = fileType || guessMimeType(uri);
-  const presigned = await requestUploadUrl(fileNameFromUri(uri), fileType, options.assetType);
+  const presigned = await requestUploadUrl(
+    fileNameFromUri(uri),
+    fileType,
+    options.assetType,
+    "size" in info ? info.size : undefined
+  );
 
   const task = FileSystem.createUploadTask(
     presigned.uploadUrl,

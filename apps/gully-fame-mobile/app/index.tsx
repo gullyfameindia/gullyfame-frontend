@@ -1,22 +1,6 @@
-
-import { useEffect } from 'react';
-import { router } from 'expo-router';
-import { View, Text } from 'react-native';
-
-export default function Index() {
-  useEffect(() => {
-    
-    const timer = setTimeout(() => {
-      // Navigate to splash screen which handles auth state checking
-      router.replace('/auth/splashscreen'); 
-    }, 100);
-
-    return () => clearTimeout(timer);
-  }, []);
-
-  return (
-    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#3C2610' }}>
-      <Text style={{ color: '#fff', fontSize: 16 }}>Loading...</Text>
-    </View>
-  );
-}
+// The app opens straight onto the splash screen, which checks the saved login
+// and routes to home, sign-in or onboarding. Rendering it here (instead of
+// router.replace-ing to it after a short timer) removes a navigation hop that
+// could get lost if Android recreated the activity during launch, leaving the
+// app stuck on a "Loading..." screen.
+export { default } from "./auth/splashscreen";

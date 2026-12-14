@@ -549,15 +549,66 @@ export default function GullyReelScreen() {
     }, [])
   );
 
+  // Changing the visible reel re-renders the feed, plays/pauses players and mounts the
+  // next reel's video view. Doing that the moment a reel is 50% on screen put all of it in
+  // the middle of the swipe animation and dropped frames, so while a swipe is in progress
+  // the change waits until the list settles on a page.
+  const isSwipingRef = useRef(false);
+  const pendingVisibleIndexRef = useRef<number | null>(null);
+  const settleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const reelCountRef = useRef(0);
+  useEffect(() => {
+    reelCountRef.current = memoizedReels.length;
+  }, [memoizedReels.length]);
+
+  const settleVisibleIndex = useCallback((index: number | null) => {
+    isSwipingRef.current = false;
+    if (settleTimerRef.current) clearTimeout(settleTimerRef.current);
+    settleTimerRef.current = null;
+    const next = index ?? pendingVisibleIndexRef.current;
+    pendingVisibleIndexRef.current = null;
+    if (next === null || reelCountRef.current === 0) return;
+    setCurrentVisibleIndex(Math.min(Math.max(next, 0), reelCountRef.current - 1));
+  }, []);
+
+  useEffect(() => () => {
+    if (settleTimerRef.current) clearTimeout(settleTimerRef.current);
+  }, []);
+
   const onViewableItemsChangedRef = useRef(({ viewableItems }: { viewableItems: ViewToken[] }) => {
     if (
       viewableItems.length > 0 &&
       viewableItems[0].index !== null &&
       viewableItems[0].index !== undefined
     ) {
-      setCurrentVisibleIndex(viewableItems[0].index);
+      if (isSwipingRef.current) pendingVisibleIndexRef.current = viewableItems[0].index;
+      else setCurrentVisibleIndex(viewableItems[0].index);
     }
   });
+
+  const onReelScrollBeginDrag = useCallback(() => {
+    isSwipingRef.current = true;
+    if (settleTimerRef.current) clearTimeout(settleTimerRef.current);
+    settleTimerRef.current = null;
+  }, []);
+
+  // A release with no fling may not produce momentum events; settle shortly after instead.
+  const onReelScrollEndDrag = useCallback(() => {
+    if (settleTimerRef.current) clearTimeout(settleTimerRef.current);
+    settleTimerRef.current = setTimeout(() => settleVisibleIndex(null), 300);
+  }, [settleVisibleIndex]);
+
+  const onReelMomentumScrollBegin = useCallback(() => {
+    if (settleTimerRef.current) clearTimeout(settleTimerRef.current);
+    settleTimerRef.current = null;
+  }, []);
+
+  const onReelMomentumScrollEnd = useCallback(
+    (e: { nativeEvent: { contentOffset: { y: number } } }) => {
+      settleVisibleIndex(Math.round(e.nativeEvent.contentOffset.y / height));
+    },
+    [settleVisibleIndex]
+  );
 
   const handleBackPress = () => {
     router.push("/(main)" as any);
@@ -1574,6 +1625,10 @@ export default function GullyReelScreen() {
           index,
         })}
         onViewableItemsChanged={onViewableItemsChangedRef.current}
+        onScrollBeginDrag={onReelScrollBeginDrag}
+        onScrollEndDrag={onReelScrollEndDrag}
+        onMomentumScrollBegin={onReelMomentumScrollBegin}
+        onMomentumScrollEnd={onReelMomentumScrollEnd}
         viewabilityConfig={{
           itemVisiblePercentThreshold: 50,
         }}

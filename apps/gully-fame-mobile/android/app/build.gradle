@@ -154,6 +154,18 @@ android {
     }
 }
 
+// expo-camera ships prebuilt and always pulls in the ML Kit barcode scanner
+// (~6 MB), ignoring `expo.camera.barcode-scanner-enabled`. The app never scans
+// barcodes, so drop it here; expo-camera checks at runtime and reports
+// scanning as unavailable. Matches "barcodeScannerEnabled": false in app.json.
+if ((findProperty('expo.camera.barcode-scanner-enabled') ?: "true").toString() == "false") {
+    configurations.all {
+        exclude group: "com.google.mlkit", module: "barcode-scanning"
+        exclude group: "com.google.android.gms", module: "play-services-code-scanner"
+        exclude group: "androidx.camera", module: "camera-mlkit-vision"
+    }
+}
+
 dependencies {
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")

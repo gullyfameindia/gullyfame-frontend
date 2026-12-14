@@ -71,7 +71,11 @@ export default function OtherProfileScreen() {
 
   const userId = String(params.userId || params.id || profileData.id || "");
   const reels = useUserReels(userId);
-  const { followCounts } = useProfileExtras(userId, false);
+  const { followCounts } = useProfileExtras(userId, false, {
+    // GET user/:userId carries the counts; ask the follow lists only if it did not.
+    needCounts:
+      !isLoading && (typeof profileData.followersCount !== "number" || typeof profileData.followingCount !== "number"),
+  });
   const insets = useSafeAreaInsets();
   // The server's role wins once loaded; the opening screen's param (or a shared link's
   // default) only covers the first moment.

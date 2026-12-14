@@ -37,6 +37,9 @@ export const SESSION_CACHE_KEYS = [
   "@gullyfame_home_screen",
   // Blocked users are per account, so they are cleared on logout.
   "@gullyfame_blocked_users",
+  // PUSH_TOKEN_SENT_KEY in utils/pushToken.ts: the server forgets the push token on logout,
+  // so the next sign-in must send it again.
+  "@gullyfame_push_token_sent",
   // Legacy: the token used to be duplicated here. Always cleared.
   "authToken",
 ];

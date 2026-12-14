@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { router } from "expo-router";
 import { useFocusEffect } from "expo-router/react-navigation";
@@ -48,6 +48,7 @@ import { ReelsTabIcon } from "@/components/profile/profileIcons";
 import { isPhotoItem } from "@/components/profile/ProfileMediaTile";
 import { useUserReels } from "@/hooks/useUserReels";
 import { useProfileExtras } from "@/hooks/useProfileExtras";
+import { createFreshness } from "@/utils/freshness";
 import { useInteractionReels } from "@/hooks/useInteractionReels";
 import { XP_AND_MISSIONS_ENABLED } from "@/config/features";
 import { Skeleton, SkeletonProfileHeader } from "@/components/Skeleton/Skeleton";
@@ -261,10 +262,15 @@ export default function OwnProfileScreen({ role }: { role: "fan" | "participant"
 
   const userId = profileData.id || profileData._id || "";
   // "me" resolves to the stored user id, so posts (and their offline cache) load even
-  // before the profile request returns.
-  const reels = useUserReels(userId || "me");
+  // before the profile request returns. Always "me": switching to the real id once the
+  // profile arrives would cancel and repeat the same request.
+  const reels = useUserReels("me");
   const saved = useInteractionReels("saved", true);
-  const { followCounts, insights } = useProfileExtras(userId, true);
+  const { followCounts, insights } = useProfileExtras(userId, true, {
+    // GET user/profile carries the counts; ask the follow lists only if it did not.
+    needCounts:
+      !isLoading && (typeof profileData.followersCount !== "number" || typeof profileData.followingCount !== "number"),
+  });
 
   useEffect(() => {
     // Contact details saved at sign-in (the profile hook does not load them).
@@ -276,12 +282,24 @@ export default function OwnProfileScreen({ role }: { role: "fan" | "participant"
       .catch(() => {});
   }, []);
 
+  // Coming back to this tab reloads the profile and posts only when they are over a minute old
+  // or the app changed something since (edit, new post, follow...). The first focus is skipped:
+  // the profile and posts hooks already load on mount, and loading twice cancelled the posts call.
   const { refetch: refetchReels } = reels;
+  const focusFreshness = useRef(createFreshness()).current;
+  const firstFocusRef = useRef(true);
   useFocusEffect(
     useCallback(() => {
+      if (firstFocusRef.current) {
+        firstFocusRef.current = false;
+        focusFreshness.loaded(focusFreshness.start());
+        return;
+      }
+      if (focusFreshness.isFresh()) return;
+      focusFreshness.loaded(focusFreshness.start());
       reloadProfile();
       refetchReels();
-    }, [reloadProfile, refetchReels])
+    }, [reloadProfile, refetchReels, focusFreshness])
   );
 
   const openFollowers = useCallback(

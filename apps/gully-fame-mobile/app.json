@@ -105,7 +105,8 @@
         {
           "cameraPermission": "Allow Gully Fame to access your camera to record videos.",
           "microphonePermission": "Allow Gully Fame to access your microphone to record audio.",
-          "recordAudioAndroid": true
+          "recordAudioAndroid": true,
+          "barcodeScannerEnabled": false
         }
       ],
       [

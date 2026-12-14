@@ -6,6 +6,36 @@ import { registerDeviceToken } from "@api/services/userService";
 const ASKED_KEY = "@gullyfame_notification_prompt_shown";
 
 /**
+ * Which token this device last saved for which account, and when. Lets the automatic call on every
+ * app start skip PUT /user/profile when nothing changed. Also listed in SESSION_CACHE_KEYS
+ * (utils/userSession.ts) so logout clears it: the server drops the token on logout, so the next
+ * sign-in must send it again.
+ */
+export const PUSH_TOKEN_SENT_KEY = "@gullyfame_push_token_sent";
+
+/** Re-send an unchanged token after this long anyway, in case the server dropped it. */
+const RESEND_AFTER_MS = 24 * 60 * 60 * 1000;
+
+type SentRecord = { userId: string; token: string; platform: string; at: number };
+
+async function alreadySent(userId: string, token: string, platform: string): Promise<boolean> {
+  try {
+    const raw = await AsyncStorage.getItem(PUSH_TOKEN_SENT_KEY);
+    if (!raw) return false;
+    const sent = JSON.parse(raw) as Partial<SentRecord>;
+    return (
+      sent.userId === userId &&
+      sent.token === token &&
+      sent.platform === platform &&
+      typeof sent.at === "number" &&
+      Date.now() - sent.at < RESEND_AFTER_MS
+    );
+  } catch {
+    return false;
+  }
+}
+
+/**
  * The backend sends pushes through Firebase Admin, which needs the native
  * device token (FCM on Android, APNs on iOS), not an Expo push token.
  * Returns "" when permission is not granted or the native config is missing.
@@ -44,13 +74,26 @@ export const getDeviceType = (): "android" | "ios" | "" =>
  * Saves the device token on the user profile (PUT /user/profile is the only
  * place the backend accepts it). Best-effort: never blocks the UI, and only
  * asks for permission when `prompt` is true.
+ *
+ * `onlyIfChanged` (the automatic call on app start) skips the request when this
+ * account already saved this same token in the last day. Sign-in, sign-up and
+ * the Settings switch leave it off and always send.
  */
-export async function registerPushTokenWithBackend({ prompt = false }: { prompt?: boolean } = {}): Promise<void> {
+export async function registerPushTokenWithBackend({
+  prompt = false,
+  onlyIfChanged = false,
+}: { prompt?: boolean; onlyIfChanged?: boolean } = {}): Promise<void> {
   const token = await getNativePushToken({ prompt });
   const platform = getDeviceType();
   if (!token || !platform) return;
+  const userId = (await AsyncStorage.getItem("userId").catch(() => null)) || "";
+  if (onlyIfChanged && userId && (await alreadySent(userId, token, platform))) return;
   try {
     await registerDeviceToken(token, platform);
+    if (userId) {
+      const record: SentRecord = { userId, token, platform, at: Date.now() };
+      await AsyncStorage.setItem(PUSH_TOKEN_SENT_KEY, JSON.stringify(record)).catch(() => {});
+    }
   } catch {
     // Push is optional; the in-app notification list still works.
   }
@@ -76,7 +119,8 @@ export async function askForNotificationsOnce(): Promise<boolean> {
   try {
     const existing = await Notifications.getPermissionsAsync();
     if (existing.granted) {
-      await registerPushTokenWithBackend();
+      // Runs on every app start: skip the profile write when the token is unchanged.
+      await registerPushTokenWithBackend({ onlyIfChanged: true });
       return false;
     }
     if (!existing.canAskAgain) return false;

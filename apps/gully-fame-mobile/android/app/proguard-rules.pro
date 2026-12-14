@@ -12,3 +12,11 @@
 -keep class com.facebook.react.turbomodule.** { *; }
 
 # Add any project specific keep options here:
+
+# expo-camera: the ML Kit barcode scanner is excluded (see app/build.gradle).
+# expo-camera checks for it with Class.forName before use, so these
+# references are never reached at runtime.
+-dontwarn com.google.mlkit.vision.barcode.**
+-dontwarn com.google.mlkit.vision.codescanner.**
+-dontwarn com.google.mlkit.vision.common.**
+-dontwarn androidx.camera.mlkit.vision.**

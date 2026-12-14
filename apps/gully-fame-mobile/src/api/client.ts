@@ -528,6 +528,12 @@ apiClient.interceptors.request.use(async (config) => {
   return config;
 });
 
+// When the app last changed something on the server (any successful POST/PUT/PATCH/DELETE).
+// Screens that skip reloading recently loaded data use it: after a vote, save, follow, post or
+// edit, their next visit loads fresh data instead of showing what was there before.
+let lastWriteAt = 0;
+export const getLastWriteAt = (): number => lastWriteAt;
+
 apiClient.interceptors.response.use(
   (response: AxiosResponse) => {
     const body = response.data as ApiEnvelope | undefined;
@@ -541,6 +547,7 @@ apiClient.interceptors.response.use(
         data: body.data,
       });
     }
+    if ((response.config?.method || "get").toLowerCase() !== "get") lastWriteAt = Date.now();
     return response;
   },
   async (error: AxiosError | ApiError) => {

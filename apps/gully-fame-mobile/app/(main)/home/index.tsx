@@ -29,7 +29,8 @@ import { Skeleton, SkeletonList, SkeletonRoot } from "@/components/Skeleton/Skel
 import CategoriesCarousel from "@/components/home/CategoriesCarousel/CategoriesCarousel";
 import { getAuthToken, getErrorMessage } from "@/api/client";
 import { getCachedHomeScreen, getHomeScreen, HomeScreenData } from "@/api/services/homeService";
-import { listReels, FeedReel } from "@/api/services/reelsService";
+import { listReels, FeedReel, type ReelsPage } from "@/api/services/reelsService";
+import { createFreshness } from "@/utils/freshness";
 import type { Progress } from "@/api/services/userService";
 import { resolveMediaUrl } from "@/utils/mediaUrl";
 import { categoryIconKey } from "@/utils/categoryDisplay";
@@ -174,6 +175,12 @@ function CompetitionCard({
   );
 }
 
+// The last feed page Home loaded. Kept outside the component so coming back to Home (even after
+// it was unmounted) reuses it for a minute instead of fetching 30 reels again; any change the app
+// sends to the server (vote, save, post...) makes it stale at once. See utils/freshness.
+const feedFreshness = createFreshness();
+let lastFeedPage: ReelsPage | null = null;
+
 export default function GullyFameHome() {
   const [activeTab, setActiveTab] = useState("Home");
   const [unreadCount, setUnreadCount] = useState(0);
@@ -235,7 +242,7 @@ export default function GullyFameHome() {
   const loadHome = useCallback(async () => {
     setHomeError("");
     try {
-      const data = await getHomeScreen();
+      const data = await getHomeScreen({ reuseRecent: true });
       homeLoadedRef.current = true;
       applyHome(data);
     } catch (error) {
@@ -247,10 +254,19 @@ export default function GullyFameHome() {
   // Feed tabs come from GET /reels: For You = newest, Popular = most voted of the
   // latest reels, Saved = the ones the user saved (is_saved).
   const loadFeed = useCallback(async () => {
-    if (!feedLoadedRef.current) setFeedLoading(true);
+    const reuse = lastFeedPage && feedFreshness.isFresh() ? lastFeedPage : null;
+    if (!feedLoadedRef.current && !reuse) setFeedLoading(true);
     setFeedError("");
     try {
-      const page = await listReels(null, 30);
+      let page: ReelsPage;
+      if (reuse) {
+        page = reuse;
+      } else {
+        const startedAt = feedFreshness.start();
+        page = await listReels(null, 30);
+        lastFeedPage = page;
+        feedFreshness.loaded(startedAt);
+      }
       const cards = page.reels.map(reelToCard);
       setForYouData(cards.slice(0, 10));
       setPopularData([...cards].sort((a, b) => b.votes - a.votes).slice(0, 10));

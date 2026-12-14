@@ -124,10 +124,13 @@ export default function BottomNav({ activeTab, setActiveTab, tabs, onOpenDrawer 
     // (tapping MyFame again did nothing). The other tabs replace the screen, so they are safe to mark.
     if (tabName !== "MyFame") setActiveTab(tabName);
 
+    // dismissTo goes back to the tab's screen when it is already in the history (e.g. Home under
+    // a pushed MyFame) and only replaces the current screen when it is not. With replace, every
+    // MyFame -> Home round trip left one more Home screen mounted underneath.
     if (tabName === "Search") {
-      router.replace("/(main)/search");
+      router.dismissTo("/(main)/search");
     } else if (tabName === "Home") {
-      router.replace("/(main)/home");
+      router.dismissTo("/(main)/home");
     } else if (tabName === "MyFame") {
       // Straight to the own profile screen; going through profile/[id] showed a spinner
       // screen and then a second navigation.
@@ -142,7 +145,7 @@ export default function BottomNav({ activeTab, setActiveTab, tabs, onOpenDrawer 
     } else if (tabName === "Upload") {
       router.replace("/(main)/camera");
     } else if (tabName === "Reel") {
-      router.replace("/(main)/reel");
+      router.dismissTo("/(main)/reel");
     }
   };
 

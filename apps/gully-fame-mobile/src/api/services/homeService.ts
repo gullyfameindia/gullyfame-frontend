@@ -1,5 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { apiGet } from "../client";
+import { createFreshness } from "@/utils/freshness";
 import type { Progress } from "./userService";
 
 /** GET /user/homeScreen - everything the home screen shows, in one call. */
@@ -59,9 +60,22 @@ export interface HomeScreenData {
 
 export const HOME_SCREEN_CACHE_KEY = "@gullyfame_home_screen";
 
-/** Fetches the home screen and keeps a copy so the next visit can show it straight away. */
-export const getHomeScreen = async () => {
+// The last home screen fetched in this app session, shared by Home and Search.
+const homeFreshness = createFreshness();
+let lastHomeScreen: HomeScreenData | null = null;
+
+/**
+ * Fetches the home screen and keeps a copy so the next visit can show it straight away.
+ * With `reuseRecent`, a copy fetched in the last minute (and not made stale by a change the app
+ * sent to the server since) is returned without a request: switching between Home and Search
+ * then costs nothing.
+ */
+export const getHomeScreen = async ({ reuseRecent = false }: { reuseRecent?: boolean } = {}) => {
+  if (reuseRecent && lastHomeScreen && homeFreshness.isFresh()) return lastHomeScreen;
+  const startedAt = homeFreshness.start();
   const data = await apiGet<HomeScreenData>("user/homeScreen");
+  lastHomeScreen = data;
+  homeFreshness.loaded(startedAt);
   AsyncStorage.getItem("userId")
     .then((userId) => AsyncStorage.setItem(HOME_SCREEN_CACHE_KEY, JSON.stringify({ userId, data })))
     .catch(() => {});

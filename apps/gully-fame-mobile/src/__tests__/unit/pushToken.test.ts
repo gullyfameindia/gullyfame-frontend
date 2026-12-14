@@ -106,6 +106,51 @@ describe("askForNotificationsOnce", () => {
     expect(mockRegisterDeviceToken).toHaveBeenCalledTimes(1);
   });
 
+  it("skips the profile write on later app starts when the token is unchanged", async () => {
+    mockStorage.set("userId", "user-1");
+    mockGetPermissions.mockResolvedValue({ granted: true, canAskAgain: true });
+    await push.askForNotificationsOnce();
+    await push.askForNotificationsOnce();
+    await push.askForNotificationsOnce();
+    expect(mockRegisterDeviceToken).toHaveBeenCalledTimes(1);
+  });
+
+  it("sends again when the token, the account or the day changes", async () => {
+    mockStorage.set("userId", "user-1");
+    mockGetPermissions.mockResolvedValue({ granted: true, canAskAgain: true });
+    await push.askForNotificationsOnce();
+
+    mockGetDeviceToken.mockResolvedValue({ data: "new-token" });
+    await push.askForNotificationsOnce();
+    expect(mockRegisterDeviceToken).toHaveBeenLastCalledWith("new-token", "android");
+
+    mockStorage.set("userId", "user-2");
+    await push.askForNotificationsOnce();
+    expect(mockRegisterDeviceToken).toHaveBeenCalledTimes(3);
+
+    const sent = JSON.parse(mockStorage.get(push.PUSH_TOKEN_SENT_KEY)!);
+    mockStorage.set(push.PUSH_TOKEN_SENT_KEY, JSON.stringify({ ...sent, at: Date.now() - 25 * 60 * 60 * 1000 }));
+    await push.askForNotificationsOnce();
+    expect(mockRegisterDeviceToken).toHaveBeenCalledTimes(4);
+  });
+
+  it("always sends after sign-in, even if the same token was sent before", async () => {
+    mockStorage.set("userId", "user-1");
+    mockGetPermissions.mockResolvedValue({ granted: true, canAskAgain: true });
+    await push.askForNotificationsOnce();
+    await push.registerPushTokenWithBackend();
+    expect(mockRegisterDeviceToken).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not remember a token the server did not accept", async () => {
+    mockStorage.set("userId", "user-1");
+    mockGetPermissions.mockResolvedValue({ granted: true, canAskAgain: true });
+    mockRegisterDeviceToken.mockRejectedValueOnce(new Error("network"));
+    await push.askForNotificationsOnce();
+    await push.askForNotificationsOnce();
+    expect(mockRegisterDeviceToken).toHaveBeenCalledTimes(2);
+  });
+
   it("stays quiet when Android will no longer show the dialog", async () => {
     mockGetPermissions.mockResolvedValue({ granted: false, canAskAgain: false });
     expect(await push.askForNotificationsOnce()).toBe(false);

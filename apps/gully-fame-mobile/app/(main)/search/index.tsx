@@ -186,13 +186,13 @@ export default function SearchScreen() {
     loadSearchHistory();
   }, []);
 
-  // Show the cached home data at once, then refresh it.
+  // Show the cached home data at once, then refresh it (no request when Home loaded it in the last minute).
   useEffect(() => {
     let active = true;
     getCachedHomeScreen().then((cached) => {
       if (active && cached) setHome(cached);
     });
-    getHomeScreen()
+    getHomeScreen({ reuseRecent: true })
       .then((data) => {
         if (active) setHome(data);
       })
