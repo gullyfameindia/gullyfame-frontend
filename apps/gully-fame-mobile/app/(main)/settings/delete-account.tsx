@@ -9,7 +9,7 @@ import { toastError, toastSuccess } from "@/components/ui/Toast";
 import ConfirmPopup from "@/components/ui/ConfirmPopup";
 
 // Public page describing the same process; this is the URL entered in the Google Play listing.
-const WEB_DELETION_URL = "https://gullyfameindia.com/delete-account";
+const WEB_DELETION_URL = "https://gullyfame.com/delete-account";
 
 // Same brown + orange palette as the rest of the app.
 const C = {
