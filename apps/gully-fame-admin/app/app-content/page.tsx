@@ -2,7 +2,7 @@
 
 import DashboardLayout from '@/components/DashboardLayout';
 import { useEffect, useState } from 'react';
-import { Image, FileText, Shield, Info, Palette, ImageIcon, HelpCircle, Mail, Music, Volume2, Smile, Sparkles } from 'lucide-react';
+import { Image, FileText, Shield, Info, Palette, ImageIcon, HelpCircle, Mail, Music, Volume2, Smile, Sparkles, Clapperboard, Camera } from 'lucide-react';
 import { getUserRole } from '@/lib/auth';
 import Branding from './components/Branding';
 import HomeBanners from './components/HomeBanners';
@@ -14,10 +14,13 @@ import AboutUs from './components/AboutUs';
 import Faqs from './components/Faqs';
 import ContactUs from './components/ContactUs';
 import MediaLibrary from './components/MediaLibrary';
+import EditorSettings from './components/EditorSettings';
+import FiltersManager from './components/FiltersManager';
+import LensesManager from './components/LensesManager';
 
 const VALID_TABS = new Set([
   'branding', 'banners', 'categories', 'rules', 'terms', 'privacy', 'about',
-  'faqs', 'contact', 'music', 'soundfx', 'stickers', 'filters',
+  'faqs', 'contact', 'editor', 'music', 'soundfx', 'stickers', 'filters', 'lenses',
 ]);
 
 export default function AppContentPage() {
@@ -45,10 +48,12 @@ export default function AppContentPage() {
     { id: 'about', name: 'About Us', icon: Info },
     { id: 'faqs', name: 'FAQs', icon: HelpCircle },
     { id: 'contact', name: 'Contact Us', icon: Mail },
+    { id: 'editor', name: 'Video Editor', icon: Clapperboard },
     { id: 'music', name: 'Music', icon: Music },
     { id: 'soundfx', name: 'Sound Effects', icon: Volume2 },
     { id: 'stickers', name: 'Stickers', icon: Smile },
     { id: 'filters', name: 'Filters', icon: Sparkles },
+    { id: 'lenses', name: 'Lenses', icon: Camera },
   ];
 
   const renderContent = () => {
@@ -77,8 +82,12 @@ export default function AppContentPage() {
         return <MediaLibrary kind="soundfx" />;
       case 'stickers':
         return <MediaLibrary kind="stickers" />;
+      case 'editor':
+        return <EditorSettings />;
       case 'filters':
-        return <MediaLibrary kind="filters" />;
+        return <FiltersManager />;
+      case 'lenses':
+        return <LensesManager />;
       default:
         return <Branding />;
     }

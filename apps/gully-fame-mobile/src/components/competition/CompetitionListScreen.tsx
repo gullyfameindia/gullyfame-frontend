@@ -19,6 +19,7 @@ import {
     timeUntil,
     type Tone,
 } from "./CompetitionKit";
+import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 
 /** "See all" list for one status: a vertical list of competition cards, pull to refresh. */
 
@@ -30,13 +31,15 @@ const CONFIG: Record<ListStatus, { title: string; tone: Tone; route: string; act
     ENDED: { title: "Results", tone: "ended", route: "past", action: "Results", empty: "No finished competitions yet." },
 };
 
+const registeredText = (n: number) => (n > 0 ? `${compact(n)} registered` : "Be the first to register");
+
 function metaFor(status: ListStatus, c: CompetitionCard) {
     if (status === "LIVE") {
         const left = timeUntil(c.endDate);
         return [left ? `${left} left` : "", `${compact(c.entries)} ${c.entries === 1 ? "entry" : "entries"}`].filter(Boolean).join(" · ");
     }
     if (status === "UPCOMING") {
-        return [c.startDate ? `Starts ${shortDate(c.startDate)}` : "", `${compact(c.participants)} registered`, entryLabel(c.entryFee)]
+        return [c.startDate ? `Starts ${shortDate(c.startDate)}` : "", registeredText(c.participants), entryLabel(c.entryFee)]
             .filter(Boolean)
             .join(" · ");
     }
@@ -46,7 +49,9 @@ function metaFor(status: ListStatus, c: CompetitionCard) {
 export default function CompetitionListScreen({ status }: { status: ListStatus }) {
     const cfg = CONFIG[status];
     const insets = useSafeAreaInsets();
-    const { items, loading, error, reload } = useCompetitionList(status);
+    const { items, loading, error, reload, refreshQuietly } = useCompetitionList(status);
+    // Counts stay current while the list is on show (ended competitions don't change).
+    useLiveRefresh(refreshQuietly, 30000, status !== "ENDED" && items.length > 0);
 
     const open = (id: string) => router.push(`/(main)/competition/${cfg.route}/${id}` as any);
 

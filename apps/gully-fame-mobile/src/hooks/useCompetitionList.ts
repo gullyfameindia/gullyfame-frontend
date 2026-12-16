@@ -34,9 +34,13 @@ export function useCompetitionList(status: Exclude<CompetitionStatus, "CANCELLED
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError("");
+  // `quiet` (the live refresh): no spinner, and a failure keeps the list already shown.
+  const load = useCallback(async (quiet?: unknown) => {
+    const isQuiet = quiet === true;
+    if (!isQuiet) {
+      setLoading(true);
+      setError("");
+    }
     try {
       if (status === "LIVE") {
         const cards: CompetitionCard[] = [];
@@ -94,9 +98,9 @@ export function useCompetitionList(status: Exclude<CompetitionStatus, "CANCELLED
         })
       );
     } catch (err) {
-      setError(getErrorMessage(err));
+      if (!isQuiet) setError(getErrorMessage(err));
     } finally {
-      setLoading(false);
+      if (!isQuiet) setLoading(false);
     }
   }, [status]);
 
@@ -104,5 +108,8 @@ export function useCompetitionList(status: Exclude<CompetitionStatus, "CANCELLED
     load();
   }, [load]);
 
-  return { items, loading, error, reload: load };
+  const reload = useCallback(() => load(), [load]);
+  const refreshQuietly = useCallback(() => load(true), [load]);
+
+  return { items, loading, error, reload, refreshQuietly };
 }

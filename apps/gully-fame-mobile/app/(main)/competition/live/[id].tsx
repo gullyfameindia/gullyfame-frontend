@@ -37,6 +37,7 @@ import {
     type RankEntry,
 } from "@/components/competition/CompetitionKit";
 import { colors } from "@/theme/tokens";
+import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 
 /**
  * A live competition (GET /competitions/:id, LIVE shape, plus the first leaderboard page):
@@ -64,10 +65,14 @@ export default function LiveCompetitionScreen() {
     // Read once per visit for the "time gone" bar.
     const [openedAt] = useState(() => Date.now());
 
-    const fetchData = useCallback(async () => {
+    // `quiet`: the live refresh below; keeps the screen as is and ignores errors.
+    const fetchData = useCallback(async (quiet?: unknown) => {
         if (!competitionId) return;
-        setLoading(true);
-        setLoadError("");
+        const isQuiet = quiet === true;
+        if (!isQuiet) {
+            setLoading(true);
+            setLoadError("");
+        }
         try {
             const [details, page] = await Promise.all([
                 getCompetitionDetails(competitionId),
@@ -90,15 +95,18 @@ export default function LiveCompetitionScreen() {
                 }))
             );
         } catch (err) {
-            setLoadError(getErrorMessage(err));
+            if (!isQuiet) setLoadError(getErrorMessage(err));
         } finally {
-            setLoading(false);
+            if (!isQuiet) setLoading(false);
         }
     }, [competitionId]);
 
     useEffect(() => {
         fetchData();
     }, [fetchData]);
+
+    // Leaderboard and entries update while the screen is open.
+    useLiveRefresh(useCallback(() => fetchData(true), [fetchData]), undefined, !!data);
 
     // The entries of this competition, in the reel player.
     const watchAndVote = () => router.push({ pathname: "/(main)/reel", params: { competitionId } } as any);

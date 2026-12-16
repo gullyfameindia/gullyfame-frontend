@@ -150,9 +150,9 @@ export async function bakeEdits({
   if (filterChain) post.push(filterChain);
   let assPath: string | null = null;
   if (texts.length || captions.length || doodles.length) {
-    const fontsDir = await ensureFonts();
+    const { dir: fontsDir, fonts } = await ensureFonts(texts);
     assPath = `${FileSystem.cacheDirectory}texts_${stamp}.ass`;
-    await FileSystem.writeAsStringAsync(assPath, buildTextAss(texts, frame, { width: outW, height: outH }, captions, doodles));
+    await FileSystem.writeAsStringAsync(assPath, buildTextAss(texts, frame, { width: outW, height: outH }, captions, doodles, fonts));
     post.push(`subtitles=filename=${toFFmpegPath(assPath)}:fontsdir=${fontsDir}`);
   }
 
@@ -199,14 +199,16 @@ export async function bakeEdits({
     stickerFiles.forEach(({ sticker, path }, k) => {
       const input = args.filter((a) => a === "-i").length;
       args.push("-i", toFFmpegPath(path));
-      const box = even(Math.max(2, (sticker.size * frame.width * (sticker.scale || 1)) / s));
+      const boxW = even(Math.max(2, (sticker.size * frame.width * (sticker.scale || 1)) / s));
+      const boxH = sticker.boxHeight ? even(Math.max(2, (sticker.boxHeight * frame.height * (sticker.scale || 1)) / s)) : boxW;
+      const fit = sticker.fill ? "" : ":force_original_aspect_ratio=decrease";
       const cx = (sticker.x * frame.width - offX) / s;
       const cy = (sticker.y * frame.height - offY) / s;
       const angle = ((sticker.rotation || 0) * Math.PI) / 180;
       const rotate = Math.abs(angle) > 1e-3
         ? `,rotate=${angle.toFixed(4)}:c=none:ow=rotw(${angle.toFixed(4)}):oh=roth(${angle.toFixed(4)})`
         : "";
-      graph.push(`[${input}:v]format=rgba,scale=${box}:${box}:force_original_aspect_ratio=decrease${rotate}[st${k}]`);
+      graph.push(`[${input}:v]format=rgba,scale=${boxW}:${boxH}${fit}${rotate}[st${k}]`);
       const start = sticker.startTime || 0;
       const end = sticker.endTime ?? null;
       const enable = !isPhoto && (start > 0 || end !== null)

@@ -23,7 +23,8 @@ interface ToolRailProps {
   onSound: () => void;
   onDuration: () => void;
   onTimer: () => void;
-  onEffects: () => void;
+  /** Omitted when the admin turned filters off: the Effects button is hidden. */
+  onEffects?: () => void;
   onSpeed: () => void;
   onFlash: () => void;
 }
@@ -96,9 +97,11 @@ const ToolRail: React.FC<ToolRailProps> = ({
         <MaterialCommunityIcons name="timer-outline" size={ICON} color={color(countdown > 0)} style={iconShadow} />
       </RailButton>
 
-      <RailButton onPress={onEffects} active={hasEffect} label="Effects" accessibilityLabel="Effects">
-        <MaterialCommunityIcons name="face-man-shimmer-outline" size={ICON} color={color(hasEffect)} style={iconShadow} />
-      </RailButton>
+      {onEffects && (
+        <RailButton onPress={onEffects} active={hasEffect} label="Effects" accessibilityLabel="Effects">
+          <MaterialCommunityIcons name="face-man-shimmer-outline" size={ICON} color={color(hasEffect)} style={iconShadow} />
+        </RailButton>
+      )}
 
       {expanded && (
         <>

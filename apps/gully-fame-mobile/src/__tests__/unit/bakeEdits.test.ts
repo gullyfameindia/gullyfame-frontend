@@ -10,12 +10,8 @@ jest.mock("expo-file-system/legacy", () => ({
   copyAsync: jest.fn(async () => undefined),
 }));
 jest.mock("expo-asset", () => ({ Asset: { loadAsync: jest.fn(async () => [{ localUri: "file:///font.ttf" }]) } }));
-jest.mock("@/modules/video-editor/camera-module/components/preview/textStyles", () => ({
-  TEXT_FONTS: [],
-  TEXT_PAD_X: 0.2,
-  TEXT_PAD_Y: 0.1,
-  fontById: () => ({ assFamily: "Rubik", assSizeFactor: 1 }),
-  resolveTextColors: () => ({ text: "#FFFFFF", box: null }),
+jest.mock("@/modules/video-editor/camera-module/fonts/fontStore", () => ({
+  exportFont: jest.fn(async () => ({ family: "Rubik", weight: 700, italic: false, sizeFactor: 1, path: "/cache/ass-fonts/rubik_700.ttf" })),
 }));
 jest.mock("@/modules/video-editor/camera-module/utils/ffmpeg", () => ({
   runFFmpeg: (...a: unknown[]) => (mockRunFFmpeg as any)(...a),
@@ -109,7 +105,7 @@ describe("bakeEdits", () => {
       mediaType: "video" as const,
       clips: [{ id: "a", uri: "file:///clip.mp4", duration: 10, type: "video" as const, source: "camera" as const }],
       texts: [],
-      filter: { id: "warm", intensity: 1 },
+      filter: { id: "warm", name: "Warm", recipe: { sepia: 0.25, saturate: 1.2, tint: { rgb: [255, 140, 40] as [number, number, number], alpha: 0.1 } }, intensity: 1 },
       frame: { width: 360, height: 640 },
     };
     const probe = jest.requireMock("@/modules/video-editor/camera-module/utils/ffmpeg");

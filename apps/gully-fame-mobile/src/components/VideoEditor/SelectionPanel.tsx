@@ -25,6 +25,7 @@ import {
 import type { AudioTrack, Clip } from "@/types/editor.types";
 import { AUDIO_EFFECTS, MAX_FADE } from "@modules/video-editor/camera-module/utils/audioEffects";
 import { EDITOR_ACCENT } from "./editorTheme";
+import { useEditorConfig } from "@/hooks/useEditorConfig";
 
 /** Shortest piece a trim or a layer's timing can leave, in seconds. */
 export const MIN_PIECE = 0.5;
@@ -308,6 +309,10 @@ interface AudioSettingsProps {
 function AudioSettings({ track, onClose, onChange, onDelete }: AudioSettingsProps) {
   const kind = isMusicTrack(track) ? "Music" : track.id.startsWith("voice-") ? "Voiceover" : "Sound effect";
   const effect = track.effect ?? "none";
+  // The admin panel picks which voice effects are offered ("none" is always there, and an
+  // effect already on this track stays visible so it can be switched off).
+  const allowed = useEditorConfig().voiceEffects;
+  const effects = AUDIO_EFFECTS.filter((e) => !allowed || e.id === "none" || e.id === effect || allowed.includes(e.id));
   return (
     <View style={styles.container}>
       <PanelHeader title={`${kind}: ${track.title}`} subtitle="Volume, fades and effects are applied when you tap Next." onClose={onClose} />
@@ -318,7 +323,7 @@ function AudioSettings({ track, onClose, onChange, onDelete }: AudioSettingsProp
 
         <Text style={styles.sliderLabel}>Voice effect</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
-          {AUDIO_EFFECTS.map((e) => {
+          {effects.map((e) => {
             const on = effect === e.id;
             return (
               <TouchableOpacity

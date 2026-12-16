@@ -3,6 +3,7 @@ import { StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-nativ
 
 import PanelSheet, { panel } from "./PanelSheet";
 import { usePopupError } from "@/components/ui/AppPopup";
+import { useEditorConfig } from "@/hooks/useEditorConfig";
 
 interface LinksToolPanelProps {
   /** The post's current link, if one is set. */
@@ -12,7 +13,9 @@ interface LinksToolPanelProps {
   onClose: () => void;
 }
 
-const LABELS = ["Visit link", "Shop now", "Watch more", "Follow me", "Book now"];
+/** Used only when the creator clears the button text and the admin set no labels. */
+const FALLBACK_LABEL = "Open link";
+const MAX_LABEL = 30;
 
 /** Accepts "example.com" too; returns null when it is not a usable http(s) link. */
 export function normalizeLink(input: string): string | null {
@@ -34,7 +37,9 @@ export function normalizeLink(input: string): string | null {
  */
 export default function LinksToolPanel({ current, onSave, onRemove, onClose }: LinksToolPanelProps) {
   const [url, setUrl] = useState(current?.url ?? "");
-  const [label, setLabel] = useState(current?.label ?? LABELS[0]);
+  // Suggested button texts come from the admin panel; the creator can also type their own.
+  const labels = useEditorConfig().link.labels;
+  const [label, setLabel] = useState(current?.label ?? labels[0] ?? FALLBACK_LABEL);
   const [error, setError] = usePopupError();
 
   const save = () => {
@@ -43,7 +48,7 @@ export default function LinksToolPanel({ current, onSave, onRemove, onClose }: L
       setError("Enter a valid web address, like example.com");
       return;
     }
-    onSave({ url: normalized, label: label.trim().slice(0, 30) || LABELS[0] });
+    onSave({ url: normalized, label: label.trim().slice(0, MAX_LABEL) || labels[0] || FALLBACK_LABEL });
   };
 
   return (
@@ -70,8 +75,18 @@ export default function LinksToolPanel({ current, onSave, onRemove, onClose }: L
       />
 
       <Text style={styles.label}>Button text</Text>
-      <View style={styles.chips}>
-        {LABELS.map((l) => (
+      <TextInput
+        style={styles.input}
+        placeholder={labels[0] ?? FALLBACK_LABEL}
+        placeholderTextColor="#7C8283"
+        value={label}
+        onChangeText={setLabel}
+        maxLength={MAX_LABEL}
+        accessibilityLabel="Button text"
+      />
+      {labels.length > 0 && (
+      <View style={[styles.chips, styles.chipsGap]}>
+        {labels.map((l) => (
           <TouchableOpacity
             key={l}
             style={[panel.chip, label === l && panel.chipOn]}
@@ -83,6 +98,7 @@ export default function LinksToolPanel({ current, onSave, onRemove, onClose }: L
           </TouchableOpacity>
         ))}
       </View>
+      )}
 
       <View style={styles.actions}>
         {current ? (
@@ -114,6 +130,7 @@ const styles = StyleSheet.create({
   },
   inputError: { borderColor: "#F87171" },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  chipsGap: { marginTop: 10 },
   actions: { flexDirection: "row", gap: 10, marginTop: 20 },
   flex: { flex: 1 },
   removeText: { color: "#F87171" },

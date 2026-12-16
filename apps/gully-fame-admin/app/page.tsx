@@ -10,6 +10,7 @@ import {
   Volume2,
   Smile,
   Sparkles,
+  Camera,
   ChevronRight,
   Users,
   Trophy,
@@ -34,6 +35,7 @@ import StatCard from '@/components/StatCard';
 import { getBanners } from '@/lib/bannerApi';
 import { getCategories } from '@/lib/categoryApi';
 import { getFaqs, listLibrary, type LibraryKind } from '@/lib/contentLibraryApi';
+import { listFilters, listLenses } from '@/lib/editorApi';
 import { getStoredAdmin } from '@/lib/authApi';
 import { listWithdrawals } from '@/lib/financeApi';
 import { getReports } from '@/lib/reportsApi';
@@ -90,7 +92,26 @@ const tiles: Tile[] = [
   { key: 'music', title: 'Music tracks', tab: 'music', icon: Music, load: library('audio') },
   { key: 'soundfx', title: 'Sound effects', tab: 'soundfx', icon: Volume2, load: library('soundfx') },
   { key: 'stickers', title: 'Stickers', tab: 'stickers', icon: Smile, load: library('stickers') },
-  { key: 'filters', title: 'Filters', tab: 'filters', icon: Sparkles, load: library('filters') },
+  {
+    key: 'filters',
+    title: 'Filters',
+    tab: 'filters',
+    icon: Sparkles,
+    load: async () => {
+      const r = await listFilters();
+      return { success: r.success, count: r.data?.items.filter((f) => f.isActive && !f.legacy).length ?? 0 };
+    },
+  },
+  {
+    key: 'lenses',
+    title: 'Camera lenses',
+    tab: 'lenses',
+    icon: Camera,
+    load: async () => {
+      const r = await listLenses();
+      return { success: r.success, count: r.data?.items.filter((l) => l.isActive).length ?? 0 };
+    },
+  },
 ];
 
 const PAGES: Array<[string, string]> = [

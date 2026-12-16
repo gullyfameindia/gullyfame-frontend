@@ -4,6 +4,8 @@ import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { EDITOR_ACCENT, ICON_TOOLBAR, LABEL_TOOLBAR } from "./editorTheme";
+import { useEditorConfig } from "@/hooks/useEditorConfig";
+import { isToolEnabled, type EditorTool } from "@/config/editorConfig";
 
 export type ToolId =
   | "audio"
@@ -21,7 +23,7 @@ export type ToolId =
   | "paste";
 
 interface Tool {
-  id: ToolId;
+  id: Exclude<ToolId, "cutout">;
   label: string;
   icon: string;
 }
@@ -68,8 +70,26 @@ const GROUPS: { title: string; tools: Tool[] }[] = [
   },
 ];
 
+/** The admin-panel switch (App Content > Video Editor > Tools) behind each toolbar button. */
+const SWITCH: Record<Tool["id"], EditorTool> = {
+  audio: "music",
+  voice: "voice",
+  soundfx: "soundfx",
+  text: "text",
+  captions: "captions",
+  stickers: "stickers",
+  overlay: "overlay",
+  doodles: "draw",
+  links: "link",
+  paste: "paste",
+  filters: "filters",
+  adjust: "adjust",
+};
+
 const BottomToolbar: React.FC<BottomToolbarProps> = ({ selectedTool, onSelectTool, active = {} }) => {
   const insets = useSafeAreaInsets();
+  const cfg = useEditorConfig();
+  const groups = GROUPS.map((g) => ({ ...g, tools: g.tools.filter((t) => isToolEnabled(cfg, SWITCH[t.id])) })).filter((g) => g.tools.length > 0);
   return (
     <View style={[styles.container, { paddingBottom: insets.bottom + 8 }]}>
       <ScrollView
@@ -78,7 +98,7 @@ const BottomToolbar: React.FC<BottomToolbarProps> = ({ selectedTool, onSelectToo
         style={styles.scrollView}
         contentContainerStyle={styles.content}
       >
-        {GROUPS.map((group, gi) => (
+        {groups.map((group, gi) => (
           <View key={group.title} style={styles.group}>
             {gi > 0 && <View style={styles.separator} />}
             {group.tools.map((tool) => {

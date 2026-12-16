@@ -34,6 +34,7 @@ import {
     shareCompetition,
 } from "@/components/competition/CompetitionKit";
 import { colors, radius } from "@/theme/tokens";
+import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 
 /**
  * An upcoming competition (GET /competitions/:id, UPCOMING shape): countdown to the start,
@@ -70,6 +71,10 @@ function Countdown({ target }: { target: string }) {
     );
 }
 
+/** "Registered", saying when the viewer is the one (or one of those) counted. */
+const registeredLabel = (count: number, mine: boolean) =>
+    !count ? "Registered · be first" : mine ? (count === 1 ? "Registered · only you" : "Registered · incl. you") : "Registered";
+
 export default function UpcomingCompetitionScreen() {
     const params = useLocalSearchParams();
     const competitionId = safeIdParam(params.id);
@@ -93,10 +98,14 @@ export default function UpcomingCompetitionScreen() {
         if (competitionId) getCompetitionEntry(competitionId).then(setEntry);
     }, [competitionId]);
 
-    const fetchData = useCallback(async () => {
+    // `quiet`: the live refresh below; keeps the screen as is and ignores errors.
+    const fetchData = useCallback(async (quiet?: unknown) => {
         if (!competitionId) return;
-        setLoading(true);
-        setLoadError("");
+        const isQuiet = quiet === true;
+        if (!isQuiet) {
+            setLoading(true);
+            setLoadError("");
+        }
         try {
             const details = await getCompetitionDetails(competitionId);
             if (details.status !== "UPCOMING") {
@@ -105,11 +114,14 @@ export default function UpcomingCompetitionScreen() {
             }
             setData(details as Upcoming);
         } catch (err) {
-            setLoadError(getErrorMessage(err));
+            if (!isQuiet) setLoadError(getErrorMessage(err));
         } finally {
-            setLoading(false);
+            if (!isQuiet) setLoading(false);
         }
     }, [competitionId]);
+
+    // Registered count updates while the screen is open (other people registering).
+    useLiveRefresh(useCallback(() => fetchData(true), [fetchData]), undefined, !!data);
 
     useEffect(() => {
         fetchData();
@@ -166,7 +178,10 @@ export default function UpcomingCompetitionScreen() {
                     items={[
                         { value: rupees(data.prizePool), label: "Prize pool", accent: true },
                         { value: entryLabel(data.entryFee), label: "Entry" },
-                        { value: compact(data.totalParticipantsJoined), label: "Registered" },
+                        {
+                            value: compact(data.totalParticipantsJoined),
+                            label: registeredLabel(data.totalParticipantsJoined, data.is_current_user_joined),
+                        },
                     ]}
                 />
 

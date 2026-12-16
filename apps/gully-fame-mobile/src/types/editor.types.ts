@@ -89,8 +89,12 @@ export interface StickerItem extends LayerBase, LayerTransform {
   name: string;
   imageUrl: string;
   category: string;
-  /** Unscaled box side as a fraction of the frame width. */
+  /** Unscaled box width (and height, unless boxHeight is set) as a fraction of the frame width. */
   size: number;
+  /** A non-square box (camera lenses): its height as a fraction of the frame height. */
+  boxHeight?: number;
+  /** Stretch the picture to the box instead of fitting it (full-frame lenses). */
+  fill?: boolean;
 }
 
 export interface DoodleItem extends LayerBase {
@@ -112,6 +116,12 @@ export interface CaptionItem extends LayerBase {
   backgroundColor: string;
   position: "top" | "center" | "bottom";
   animation: "none" | "fade" | "slide" | "typewriter";
+  /** Set once the captions are dragged: normalized centre, overriding position. */
+  x?: number;
+  y?: number;
+  /** Pinch size (1 = fontSize as set) and rotation in degrees; shared by the whole track. */
+  scale?: number;
+  rotation?: number;
 }
 
 /** A tappable link shown by the player; stored as post metadata, never burned into the video. */
@@ -166,13 +176,53 @@ export interface TextItem {
   boxHeight?: number;
   /** Lines exactly as React Native wrapped them, so the export breaks lines identically. */
   lines?: string[];
+  /** 100..900; unset = the family's default. fontFamily holds the font family id. */
+  fontWeight?: number;
+  italic?: boolean;
+  /** Outline thickness as a fraction of the font size (0 / unset = none). */
+  outlineWidth?: number;
+  outlineColor?: string;
+  effect?: TextEffect;
+  /** Shadow or glow colour; unset = black shadow / glow in the text colour. */
+  effectColor?: string;
+  /** Extra space between letters, as a fraction of the font size. */
+  letterSpacing?: number;
+  /** Line height as a multiple of the font size; unset = the font's natural spacing. */
+  lineHeight?: number;
+  uppercase?: boolean;
+  /** The preset look last applied (picker highlight only). */
+  look?: string;
 }
 
+export type TextEffect = "none" | "shadow" | "glow";
+
 /** Colour filter applied to the whole media (preview screen Filters). */
+/**
+ * A colour filter's look, set in the admin panel (Filters). Applied to the pixel in this order:
+ * grayscale, sepia, saturate, brightness, contrast, then the tint is blended on top.
+ */
+export interface FilterRecipe {
+  /** 0..1 */
+  grayscale?: number;
+  /** 0..1 */
+  sepia?: number;
+  /** 0..3, 1 = unchanged */
+  saturate?: number;
+  /** 0..2, 1 = unchanged */
+  brightness?: number;
+  /** 0..2, 1 = unchanged */
+  contrast?: number;
+  /** Colour laid over the media with normal alpha blending. */
+  tint?: { rgb: [number, number, number]; alpha: number };
+}
+
 export interface EditorFilter {
-  /** FilterId from components/preview/filterPresets. */
+  /** The admin filter's id. */
   id: string;
-  /** 0..1, how strongly the preset is applied. */
+  name?: string;
+  /** Copied when picked, so the edit (and its export) doesn't depend on the filter list. */
+  recipe?: FilterRecipe;
+  /** 0..1, how strongly the filter is applied. */
   intensity: number;
 }
 

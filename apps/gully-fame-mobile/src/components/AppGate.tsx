@@ -4,6 +4,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import Constants from "expo-constants";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { loadCachedAppConfig, refreshAppConfig } from "@/api/services/appConfigService";
+import { loadCachedEditorConfig, refreshEditorConfig } from "@/api/services/editorConfigService";
 import { updateStatus } from "@/config/remoteConfig";
 import { useRemoteConfig } from "@/hooks/useRemoteConfig";
 import { colors } from "@/theme/tokens";
@@ -31,10 +32,13 @@ export default function AppGate() {
   const refresh = useCallback(async (force = false) => {
     if (!force && Date.now() - lastFetch.current < REFRESH_EVERY_MS) return;
     lastFetch.current = Date.now();
+    // The editor's content too, so the editor opens with it ready (it refreshes again when opened).
+    void refreshEditorConfig(force);
     await refreshAppConfig();
   }, []);
 
   useEffect(() => {
+    void loadCachedEditorConfig();
     loadCachedAppConfig().finally(() => refresh(true));
     const sub = AppState.addEventListener("change", (state) => {
       if (state === "active") refresh();

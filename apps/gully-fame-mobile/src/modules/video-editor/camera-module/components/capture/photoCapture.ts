@@ -1,21 +1,21 @@
 import { loadImage, type Image as NitroImage } from "react-native-nitro-image";
 import * as FileSystem from "expo-file-system/legacy";
-import { Asset } from "expo-asset";
 import type { CameraRef } from "react-native-vision-camera";
 
-import { FULL_FRAME, type Lens, type LensAsset } from "./lenses";
+import { FULL_FRAME, type Lens } from "./lenses";
 
-// NitroImage can only load local files here (no web loader installed), and in dev
-// bundled assets are served over http, so both kinds are resolved to a file first.
-async function loadLensImage(asset: LensAsset): Promise<NitroImage> {
-  if (typeof asset === "number") {
-    const [resolved] = await Asset.loadAsync(asset);
-    if (!resolved?.localUri) throw new Error("Lens image could not be loaded");
-    return await loadImage({ filePath: resolved.localUri.replace("file://", "") });
-  }
-  const target = `${FileSystem.cacheDirectory}lens-${encodeURIComponent(asset).slice(-80)}`;
+// NitroImage can only load local files here (no web loader installed), so the lens
+// overlay (an admin-uploaded https URL) is downloaded to the cache first.
+async function loadLensImage(url: string): Promise<NitroImage> {
+  const target = `${FileSystem.cacheDirectory}lens-${encodeURIComponent(url).slice(-80)}`;
   const info = await FileSystem.getInfoAsync(target);
-  if (!info.exists) await FileSystem.downloadAsync(asset, target);
+  if (!info.exists) {
+    const res = await FileSystem.downloadAsync(url, target);
+    if (res.status < 200 || res.status >= 300) {
+      await FileSystem.deleteAsync(target, { idempotent: true });
+      throw new Error("Lens image could not be downloaded");
+    }
+  }
   return await loadImage({ filePath: target.replace("file://", "") });
 }
 

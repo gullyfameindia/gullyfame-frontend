@@ -3,9 +3,24 @@ import { useCallback, useState } from "react";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { addText, updateText } from "@/store/slices/editorSlice";
 import type { TextDraft } from "./TextEditorOverlay";
-import { DEFAULT_TEXT_SIZE } from "./textStyles";
+import { DEFAULT_TEXT_SIZE, styleOfText, textFieldsOfStyle } from "./textStyles";
+import { getEditorConfig } from "@/config/editorConfig";
+import { DEFAULT_FAMILY_ID, familyIdForName } from "../../fonts/fontStore";
 
-const NEW_DRAFT: TextDraft = { text: "", fontId: "rubik", color: "#FFFFFF", background: "none", alignment: "center" };
+/** The first text's style: the admin's default font (App Content > Video Editor), white, centred. */
+function firstStyle(): Omit<TextDraft, "text"> {
+  const def = getEditorConfig().text.defaultFont;
+  return {
+    fontId: familyIdForName(def?.family) ?? DEFAULT_FAMILY_ID,
+    fontWeight: def?.weight ?? 700,
+    color: "#FFFFFF",
+    background: "none",
+    alignment: "center",
+  };
+}
+
+/** New text starts in the style used last (for this app session). */
+let lastStyle: Omit<TextDraft, "text"> | null = null;
 
 /** Add / edit text items in the shared editorSlice (used by the preview screen and the editor). */
 export function useTextEditing(startTime = 0) {
@@ -15,7 +30,8 @@ export function useTextEditing(startTime = 0) {
 
   /** Opens the text editor for a new item; `text` pre-fills it (used by the editor's Paste). */
   const openNew = useCallback(
-    (text?: string) => setEditor({ id: null, draft: typeof text === "string" ? { ...NEW_DRAFT, text } : NEW_DRAFT }),
+    (text?: string) =>
+      setEditor({ id: null, draft: { ...(lastStyle ?? firstStyle()), text: typeof text === "string" ? text : "" } }),
     []
   );
 
@@ -23,37 +39,25 @@ export function useTextEditing(startTime = 0) {
     (id: string) => {
       const t = texts.find((item) => item.id === id);
       if (!t) return;
-      setEditor({
-        id,
-        draft: {
-          text: t.text,
-          fontId: t.fontFamily ?? "rubik",
-          color: t.color,
-          background: t.background ?? "none",
-          alignment: t.alignment ?? "center",
-        },
-      });
+      setEditor({ id, draft: { text: t.text, ...styleOfText(t) } });
     },
     [texts]
   );
 
   const finish = useCallback(
     (draft: TextDraft) => {
-      const style = {
-        text: draft.text,
-        fontFamily: draft.fontId,
-        color: draft.color,
-        background: draft.background,
-        alignment: draft.alignment,
-      };
+      const { text, ...style } = draft;
+      lastStyle = style;
+      const fields = { text, ...textFieldsOfStyle(style) };
       if (editor?.id) {
-        dispatch(updateText({ id: editor.id, updates: style }));
+        dispatch(updateText({ id: editor.id, updates: fields }));
       } else {
         dispatch(
           addText({
             id: `text-${Date.now()}`,
             type: "text",
-            ...style,
+            ...fields,
+            color: style.color,
             x: 0.5,
             y: 0.45,
             fontSize: DEFAULT_TEXT_SIZE,
@@ -71,5 +75,9 @@ export function useTextEditing(startTime = 0) {
   );
 
   const cancel = useCallback(() => setEditor(null), []);
-  return { editor, openNew, openEdit, finish, cancel };
+
+  /** Every change in the editor: the canvas draws the draft, so it shows on the media at once. */
+  const setDraft = useCallback((draft: TextDraft) => setEditor((e) => (e ? { ...e, draft } : e)), []);
+
+  return { editor, openNew, openEdit, finish, cancel, setDraft };
 }

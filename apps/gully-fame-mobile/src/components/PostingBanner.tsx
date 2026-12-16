@@ -29,7 +29,7 @@ const PostingBanner: React.FC = () => {
     return () => clearTimeout(id);
   }, [posting.toast, dispatch]);
 
-  const { phase, progress, stage, stages, error, toast } = posting;
+  const { phase, progress, stage, stages, error, toast, note } = posting;
   const stageLabel = POSTING_STAGES.find((s) => s.id === stage)?.label ?? "";
   const show = phase !== "idle";
   const isDraft = posting.mode === "draft";
@@ -82,13 +82,25 @@ const PostingBanner: React.FC = () => {
                 <View style={styles.track}>
                   <View style={[styles.fill, { width: `${progress}%` }]} />
                 </View>
+                {!!note && (
+                  <Text style={styles.note} numberOfLines={2}>
+                    {note}
+                  </Text>
+                )}
               </>
             )}
             {phase === "failed" && (
               <View style={styles.row}>
-                <Text style={[styles.title, styles.flex]} numberOfLines={1}>
-                  Upload failed
-                </Text>
+                <View style={styles.flex}>
+                  <Text style={styles.title} numberOfLines={1}>
+                    {isDraft ? "Draft not saved" : "Not posted yet"}
+                  </Text>
+                  {!!error && (
+                    <Text style={styles.reason} numberOfLines={2}>
+                      {error}
+                    </Text>
+                  )}
+                </View>
                 <TouchableOpacity onPress={() => retryPosting()} hitSlop={8} accessibilityLabel="Retry upload">
                   <Text style={styles.action}>Retry</Text>
                 </TouchableOpacity>
@@ -118,7 +130,7 @@ const PostingBanner: React.FC = () => {
       <Modal visible={details} transparent animationType="fade" onRequestClose={() => setDetails(false)}>
         <Pressable style={styles.backdrop} onPress={() => setDetails(false)}>
           <View style={[styles.sheet, { marginTop: insets.top + 60 }]}>
-            <Text style={styles.sheetTitle}>{phase === "failed" ? "Upload failed" : phase === "done" ? (posting.mode === "draft" ? "Draft saved" : "Posted") : posting.mode === "draft" ? "Saving draft" : "Posting"}</Text>
+            <Text style={styles.sheetTitle}>{phase === "failed" ? (isDraft ? "Draft not saved" : "Not posted yet") : phase === "done" ? (posting.mode === "draft" ? "Draft saved" : "Posted") : posting.mode === "draft" ? "Saving draft" : "Posting"}</Text>
             {stages.map((id) => {
               const index = stages.indexOf(id);
               const currentIndex = stages.indexOf(stage);
@@ -161,6 +173,8 @@ const PostingBanner: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
+  note: { color: "rgba(255,255,255,0.85)", fontSize: 12, marginTop: 6 },
+  reason: { color: "rgba(255,255,255,0.9)", fontSize: 12, marginTop: 2 },
   wrap: { position: "absolute", left: 12, right: 12, zIndex: 9999, elevation: 9999 },
   banner: { backgroundColor: "#262626", borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10 },
   failed: { backgroundColor: RED },

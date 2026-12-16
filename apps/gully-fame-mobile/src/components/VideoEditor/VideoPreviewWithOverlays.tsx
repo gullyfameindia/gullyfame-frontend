@@ -4,7 +4,7 @@ import { VideoView } from "expo-video";
 import { Image } from "expo-image";
 
 import { useAppSelector } from "@/store/hooks";
-import EditLayers from "@modules/video-editor/camera-module/components/preview/EditLayers";
+import EditLayers, { type LiveText } from "@modules/video-editor/camera-module/components/preview/EditLayers";
 import { FilteredMedia } from "@modules/video-editor/camera-module/components/preview/PreviewMedia";
 import CutoutOverlay from "./CutoutOverlay";
 import OverlayLayer from "./OverlayLayer";
@@ -20,7 +20,8 @@ interface VideoPreviewWithOverlaysProps {
   cutoutSettings: CutoutSettings;
   /** Screen Y below which a dragged layer is deleted. */
   trashTop: number;
-  hiddenTextId?: string | null;
+  /** The text open in the text editor, drawn live from its draft. */
+  liveText?: LiveText | null;
   onEditText: (id: string) => void;
   onDragChange: (dragging: boolean, overTrash: boolean) => void;
 }
@@ -36,7 +37,7 @@ export default function VideoPreviewWithOverlays({
   overlays,
   cutoutSettings,
   trashTop,
-  hiddenTextId,
+  liveText,
   onEditText,
   onDragChange,
 }: VideoPreviewWithOverlaysProps) {
@@ -72,7 +73,7 @@ export default function VideoPreviewWithOverlays({
         frameHeight={frame.height}
         trashTop={trashTop}
         time={currentTime}
-        hiddenTextId={hiddenTextId}
+        liveText={liveText}
         onEditText={onEditText}
         onDragChange={onDragChange}
       />

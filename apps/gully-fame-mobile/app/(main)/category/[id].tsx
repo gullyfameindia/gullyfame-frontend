@@ -12,6 +12,8 @@ import { listCompetitionsByCategory, getCompetitionReels, type CompetitionListIt
 import { SkeletonCards, SkeletonGrid } from "@/components/Skeleton/Skeleton";
 import { Award, CalendarDays, Check, ChevronDown, ChevronLeft, Clock, Film, Plus, Trophy, Users } from "lucide-react-native";
 import { colors, font, radius, space } from "@/theme/tokens";
+import { joinedLabel } from "@/utils/joinedLabel";
+import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 
 const { width, height } = Dimensions.get("window");
 
@@ -136,7 +138,7 @@ const CompetitionCard = React.memo(({ comp, index, type }: any) => {
                   <Circle cx="9" cy="7" r="4" stroke="#EC9A15" strokeWidth={2}/>
                   <Path d="M23 21v-2a4 4 0 0 0-3-3.87" stroke="#EC9A15" strokeWidth={2}/>
                 </Svg>
-                <Text style={styles.compDetailText}>{comp.participants} joined</Text>
+                <Text style={styles.compDetailText}>{joinedLabel(comp.participants)}</Text>
               </View>
             </>
           ) : (
@@ -235,6 +237,11 @@ export default function CategoryDetailScreen() {
   const listsKey = `${categoryId}:${reloadKey}`;
   const [loadedKey, setLoadedKey] = useState<string | null>(null);
   const listsLoading = loadedKey !== listsKey;
+  // Bumped every few seconds while the screen is on show, so joined counts stay current
+  // (a quiet reload: the lists stay on screen, no spinner).
+  const [pollTick, setPollTick] = useState(0);
+  const loadedRef = React.useRef<string | null>(null);
+  useLiveRefresh(React.useCallback(() => setPollTick((t) => t + 1), []));
 
   useEffect(() => {
     if (!categoryId) return;
@@ -269,15 +276,19 @@ export default function CategoryDetailScreen() {
         setSampleReels(reels.sort((a, b) => b.votes - a.votes).slice(0, 24));
         setListsError(false);
       } catch {
-        if (!cancelled) setListsError(true);
+        // A failed quiet refresh keeps the lists already shown.
+        if (!cancelled && loadedRef.current !== listsKey) setListsError(true);
       } finally {
-        if (!cancelled) setLoadedKey(listsKey);
+        if (!cancelled) {
+          loadedRef.current = listsKey;
+          setLoadedKey(listsKey);
+        }
       }
     })();
     return () => {
       cancelled = true;
     };
-  }, [categoryId, listsKey]);
+  }, [categoryId, listsKey, pollTick]);
 
   const [isFollowing, setIsFollowing] = useState(false);
   const talent = matchTalent(category.name);
@@ -532,7 +543,7 @@ export default function CategoryDetailScreen() {
                                 </View>
                                 <View style={styles.compDetailItemNew}>
                                   <Users size={14} color={colors.accent} strokeWidth={2} />
-                                  <Text style={styles.compDetailTextNew}>{comp.participants} joined</Text>
+                                  <Text style={styles.compDetailTextNew}>{joinedLabel(comp.participants)}</Text>
                                 </View>
                               </View>
                               <View style={styles.compCardFooterNew}>
@@ -626,7 +637,7 @@ export default function CategoryDetailScreen() {
                               <View style={styles.compCardDetailsNew}>
                                 <View style={styles.compDetailItemNew}>
                                   <Award size={14} color={colors.accent} strokeWidth={2} />
-                                  <Text style={styles.compDetailTextNew}>Ended · {comp.participants} joined</Text>
+                                  <Text style={styles.compDetailTextNew}>Ended · {joinedLabel(comp.participants, { ended: true })}</Text>
                                 </View>
                               </View>
                               <View style={styles.compCardFooterNew}>

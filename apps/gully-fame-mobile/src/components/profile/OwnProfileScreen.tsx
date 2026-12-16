@@ -20,6 +20,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Image as ExpoImage } from "expo-image";
 import Svg, { Path } from "react-native-svg";
 import BottomNav from "@components/layout/BottomNav";
+import { goToTab, neighbourTab } from "@components/layout/tabNavigation";
 import { toastSuccess } from "@/components/ui/Toast";
 import { formatCount, resolveMediaUrl } from "@/utils/mediaUrl";
 import { Camera, ChevronLeft, Eye, Settings, Star, X } from "lucide-react-native";
@@ -719,10 +720,21 @@ export default function OwnProfileScreen({ role }: { role: "fan" | "participant"
     </View>
   );
 
+  const goToPrevTab = () => {
+    const prev = neighbourTab("MyFame", -1);
+    if (prev) goToTab(prev);
+  };
+
   return (
     <View style={{ flex: 1, backgroundColor: "#3C2610" }}>
       <StatusBar barStyle="light-content" />
-      <ProfileView loading={isLoading} top={isLoading ? topLoading : top} tabs={tabs} canCreatePost ownerId={userId} textTabs />
+      <ProfileView loading={isLoading} top={isLoading ? topLoading : top} tabs={tabs}
+        canCreatePost
+        ownerId={userId}
+        textTabs
+        // Swiping right past the first content tab moves to the previous bottom tab (Search).
+        onSwipePastStart={goToPrevTab}
+      />
 
       <ProfileBurgerMenuModal
         isVisible={menuVisible}

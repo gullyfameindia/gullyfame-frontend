@@ -18,12 +18,12 @@ import { ProfileMediaItem, ProfileMediaTile } from "./ProfileMediaTile";
 import { CAN_DELETE_POSTS, deletePost } from "@/api/services/profileExtrasService";
 import { resolveMediaUrl } from "@/utils/mediaUrl";
 import { Skeleton, SkeletonGrid, SkeletonRoot } from "@/components/Skeleton/Skeleton";
+import { useBottomNavSpace } from "@components/layout/bottomNavMetrics";
 
 const BG = "#3C2610";
 const ACCENT = "#EC9A15";
 const TEXT_MUTED = "rgba(255,255,255,0.7)";
 const GAP = 2;
-const BOTTOM_NAV_SPACE = 96;
 
 export interface TabSource {
   items: ProfileMediaItem[];
@@ -66,6 +66,10 @@ interface Props {
   ownerId: string;
   /** Tabs show their text label (with a lock where set) instead of the icon. */
   textTabs?: boolean;
+  /** Swiping right on the first tab: hand the swipe to the app's bottom tabs. */
+  onSwipePastStart?: () => void;
+  /** Swiping left on the last tab: hand the swipe to the app's bottom tabs. */
+  onSwipePastEnd?: () => void;
 }
 
 type Row = { type: "top" } | { type: "tabs" } | { type: "row"; key: string; items: ProfileMediaItem[] } | { type: "state" };
@@ -79,8 +83,11 @@ export default function ProfileView({
   ownerId,
   textTabs = false,
   loading = false,
+  onSwipePastStart,
+  onSwipePastEnd,
 }: Props) {
   const insets = useSafeAreaInsets();
+  const bottomNavSpace = useBottomNavSpace();
   const { width, height: windowHeight } = useWindowDimensions();
   const tileSize = Math.floor((width - GAP * 2) / 3);
   // Tall 9:16 tiles, the same shape as the reels themselves.
@@ -132,19 +139,23 @@ export default function ProfileView({
         Gesture.Fling()
           .direction(Directions.LEFT)
           .runOnJS(true)
-          .onEnd(() => {
-            const next = tabs[Math.min(tabs.length - 1, tabIndex + 1)];
+          .onEnd((_e, success) => {
+            if (!success) return;
+            if (tabIndex >= tabs.length - 1) return onSwipePastEnd?.();
+            const next = tabs[tabIndex + 1];
             if (next) switchTab(next.key);
           }),
         Gesture.Fling()
           .direction(Directions.RIGHT)
           .runOnJS(true)
-          .onEnd(() => {
-            const prev = tabs[Math.max(0, tabIndex - 1)];
+          .onEnd((_e, success) => {
+            if (!success) return;
+            if (tabIndex <= 0) return onSwipePastStart?.();
+            const prev = tabs[tabIndex - 1];
             if (prev) switchTab(prev.key);
           })
       ),
-    [tabs, tabIndex, switchTab]
+    [tabs, tabIndex, switchTab, onSwipePastStart, onSwipePastEnd]
   );
 
   const openItem = useCallback(
@@ -357,7 +368,7 @@ export default function ProfileView({
           />
         }
         ListFooterComponent={
-          <View style={{ paddingBottom: BOTTOM_NAV_SPACE + insets.bottom }}>
+          <View style={{ paddingBottom: bottomNavSpace }}>
             {source?.loadingMore ? <SkeletonGrid count={2} columns={2} style={{ marginTop: 12 }} /> : null}
           </View>
         }

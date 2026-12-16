@@ -94,6 +94,9 @@ import { saveDownload } from "@/services/downloadsStore";
 import { saveToGallery } from "@/utils/saveToGallery";
 import UserAvatar from "@/components/UserAvatar";
 import { Skeleton, SkeletonList, SkeletonReel } from "@/components/Skeleton/Skeleton";
+import { useBottomNavHeight } from "@components/layout/bottomNavMetrics";
+import { GestureDetector } from "react-native-gesture-handler";
+import { useTabSwipe } from "@components/layout/tabNavigation";
 
 // Turns the backend's flat comment list into top-level comments with replies.
 function groupComments(list: ReelComment[], blockedIds: Set<string> = new Set()) {
@@ -253,6 +256,8 @@ export default function GullyReelScreen() {
   const [isFocused, setIsFocused] = useState(false);
   const [activeTab, setActiveTab] = useState("Reel");
   const [drawerVisible, setDrawerVisible] = useState(false);
+  const openDrawer = useCallback(() => setDrawerVisible(true), []);
+  const tabSwipe = useTabSwipe("Reel", { onNeedLogin: openDrawer });
   const [showVotePopup, setShowVotePopup] = useState<number | null>(null);
   const [votePopupAnim] = useState(() => new Animated.Value(0));
   const [reels, setReels] = useState<any[]>([]);
@@ -322,7 +327,8 @@ export default function GullyReelScreen() {
   const [commentsHasMore, setCommentsHasMore] = useState(false);
   const [loadingMoreComments, setLoadingMoreComments] = useState(false);
 
-  const BOTTOM_NAV_HEIGHT = scale(60);
+  // Caption and actions sit just above the bottom bar (its height includes the safe area).
+  const BOTTOM_NAV_HEIGHT = useBottomNavHeight();
 
   const memoizedReels = useMemo(() => reels, [reels]);
 
@@ -1597,6 +1603,7 @@ export default function GullyReelScreen() {
   );
 
   return (
+    <GestureDetector gesture={tabSwipe}>
     <SafeAreaView style={styles.container} edges={[]}>
       <StatusBar barStyle="light-content" backgroundColor="#000" translucent />
 
@@ -2507,6 +2514,7 @@ export default function GullyReelScreen() {
       )}
 
     </SafeAreaView>
+    </GestureDetector>
   );
 }
 

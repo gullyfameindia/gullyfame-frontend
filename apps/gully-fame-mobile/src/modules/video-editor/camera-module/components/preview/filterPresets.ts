@@ -1,52 +1,18 @@
 import type { ViewStyle } from "react-native";
 
-import type { EditorAdjust, EditorFilter } from "@/types/editor.types";
+import type { EditorAdjust, EditorFilter, FilterRecipe } from "@/types/editor.types";
 
 /**
- * Preview-screen colour filters. One recipe drives both the live preview
- * (React Native `filter` style + a tint view) and the FFmpeg export, so the
- * baked file matches what the user saw.
+ * Colour filters. The admin panel defines each filter as a recipe (see filterLibraryService);
+ * the recipe picked is stored in the edit, and drives both the live preview (React Native
+ * `filter` style + a tint view) and the FFmpeg export, so the baked file matches what the user saw.
  */
-export type FilterId = "normal" | "warm" | "cool" | "bw" | "vintage" | "vivid";
-
-interface FilterRecipe {
-  grayscale?: number;
-  sepia?: number;
-  saturate?: number;
-  brightness?: number;
-  contrast?: number;
-  /** Colour laid over the filtered media with normal alpha blending. */
-  tint?: { rgb: [number, number, number]; alpha: number };
-}
-
-export const FILTERS: { id: FilterId; label: string; recipe: FilterRecipe }[] = [
-  { id: "normal", label: "Normal", recipe: {} },
-  { id: "warm", label: "Warm", recipe: { sepia: 0.25, saturate: 1.2, brightness: 1.03, contrast: 1.05, tint: { rgb: [255, 140, 40], alpha: 0.1 } } },
-  { id: "cool", label: "Cool", recipe: { saturate: 0.95, brightness: 1.02, contrast: 1.05, tint: { rgb: [40, 120, 255], alpha: 0.14 } } },
-  { id: "bw", label: "B&W", recipe: { grayscale: 1, contrast: 1.15 } },
-  { id: "vintage", label: "Vintage", recipe: { sepia: 0.55, saturate: 0.85, brightness: 1.05, contrast: 0.9, tint: { rgb: [255, 214, 160], alpha: 0.1 } } },
-  { id: "vivid", label: "Vivid", recipe: { saturate: 1.6, brightness: 1.02, contrast: 1.15 } },
-];
 
 export const DEFAULT_FILTER_INTENSITY = 1;
 
-/**
- * Backend filters (GET /public/filters) are a name plus an asset; the app
- * renders filters on-device, so a backend filter maps to the preset whose
- * id or label matches its name. Returns null when there is no such preset.
- */
-export function matchPresetByName(name?: string | null): FilterId | null {
-  const key = String(name || "").trim().toLowerCase().replace(/[^a-z&]/g, "");
-  if (!key) return null;
-  const preset = FILTERS.find(
-    (f) => f.id === key || f.label.toLowerCase().replace(/[^a-z&]/g, "") === key || (key === "blackwhite" && f.id === "bw")
-  );
-  return preset && preset.id !== "normal" ? preset.id : null;
-}
-
-/** The recipe scaled by intensity (0 = no change, 1 = full preset). */
+/** The recipe scaled by intensity (0 = no change, 1 = full filter). */
 function scaledRecipe(filter: EditorFilter | null): Required<Omit<FilterRecipe, "tint">> & Pick<FilterRecipe, "tint"> {
-  const recipe = FILTERS.find((f) => f.id === filter?.id)?.recipe ?? {};
+  const recipe: FilterRecipe = filter?.recipe ?? {};
   const t = filter ? Math.min(1, Math.max(0, filter.intensity)) : 0;
   const toward = (target: number | undefined, identity: number) => identity + ((target ?? identity) - identity) * t;
   return {
@@ -60,7 +26,7 @@ function scaledRecipe(filter: EditorFilter | null): Required<Omit<FilterRecipe, 
 }
 
 export const isFilterActive = (filter: EditorFilter | null) =>
-  !!filter && filter.id !== "normal" && filter.intensity > 0;
+  !!filter?.recipe && filter.intensity > 0;
 
 /**
  * `filter` style for the view that wraps the media.

@@ -1,0 +1,285 @@
+// Generated from the installed @expo-google-fonts packages; keep `bundled` small (it ships in the app).
+// Styles not bundled are downloaded from Google Fonts the first time they are used.
+import type { FontFamilyDef } from "./fontTypes";
+
+export const BUNDLED_FAMILIES: FontFamilyDef[] = [
+  {
+    id: "rubik",
+    family: "Rubik",
+    category: "sans",
+    styles: ["300", "300i", "400", "400i", "500", "500i", "600", "600i", "700", "700i", "800", "800i", "900", "900i"],
+    defaultStyle: "700",
+    bundled: {
+      "400": { rn: "Rubik_400Regular", file: require("@expo-google-fonts/rubik/400Regular/Rubik_400Regular.ttf") },
+      "500": { rn: "Rubik_500Medium", file: require("@expo-google-fonts/rubik/500Medium/Rubik_500Medium.ttf") },
+      "700": { rn: "Rubik_700Bold", file: require("@expo-google-fonts/rubik/700Bold/Rubik_700Bold.ttf") },
+    },
+  },
+  {
+    id: "inter",
+    family: "Inter",
+    category: "sans",
+    styles: ["100", "100i", "200", "200i", "300", "300i", "400", "400i", "500", "500i", "600", "600i", "700", "700i", "800", "800i", "900", "900i"],
+    defaultStyle: "700",
+    bundled: {
+      "400": { rn: "Inter_400Regular", file: require("@expo-google-fonts/inter/400Regular/Inter_400Regular.ttf") },
+      "500": { rn: "Inter_500Medium", file: require("@expo-google-fonts/inter/500Medium/Inter_500Medium.ttf") },
+      "600": { rn: "Inter_600SemiBold", file: require("@expo-google-fonts/inter/600SemiBold/Inter_600SemiBold.ttf") },
+      "700": { rn: "Inter_700Bold", file: require("@expo-google-fonts/inter/700Bold/Inter_700Bold.ttf") },
+    },
+  },
+  {
+    id: "playfair",
+    family: "Playfair Display",
+    category: "serif",
+    styles: ["400", "400i", "500", "500i", "600", "600i", "700", "700i", "800", "800i", "900", "900i"],
+    defaultStyle: "700",
+    bundled: {
+      "400": { rn: "PlayfairDisplay_400Regular", file: require("@expo-google-fonts/playfair-display/400Regular/PlayfairDisplay_400Regular.ttf") },
+      "500": { rn: "PlayfairDisplay_500Medium", file: require("@expo-google-fonts/playfair-display/500Medium/PlayfairDisplay_500Medium.ttf") },
+      "600": { rn: "PlayfairDisplay_600SemiBold", file: require("@expo-google-fonts/playfair-display/600SemiBold/PlayfairDisplay_600SemiBold.ttf") },
+      "700": { rn: "PlayfairDisplay_700Bold", file: require("@expo-google-fonts/playfair-display/700Bold/PlayfairDisplay_700Bold.ttf") },
+      "800": { rn: "PlayfairDisplay_800ExtraBold", file: require("@expo-google-fonts/playfair-display/800ExtraBold/PlayfairDisplay_800ExtraBold.ttf") },
+      "900": { rn: "PlayfairDisplay_900Black", file: require("@expo-google-fonts/playfair-display/900Black/PlayfairDisplay_900Black.ttf") },
+    },
+  },
+  {
+    id: "poppins",
+    family: "Poppins",
+    category: "sans",
+    hindi: true,
+    styles: ["100", "100i", "200", "200i", "300", "300i", "400", "400i", "500", "500i", "600", "600i", "700", "700i", "800", "800i", "900", "900i"],
+    defaultStyle: "700",
+    bundled: {
+      "400": { rn: "Poppins_400Regular", file: require("@expo-google-fonts/poppins/400Regular/Poppins_400Regular.ttf") },
+      "700": { rn: "Poppins_700Bold", file: require("@expo-google-fonts/poppins/700Bold/Poppins_700Bold.ttf") },
+    },
+  },
+  {
+    id: "montserrat",
+    family: "Montserrat",
+    category: "sans",
+    styles: ["100", "100i", "200", "200i", "300", "300i", "400", "400i", "500", "500i", "600", "600i", "700", "700i", "800", "800i", "900", "900i"],
+    defaultStyle: "700",
+    bundled: {
+      "400": { rn: "Montserrat_400Regular", file: require("@expo-google-fonts/montserrat/400Regular/Montserrat_400Regular.ttf") },
+      "700": { rn: "Montserrat_700Bold", file: require("@expo-google-fonts/montserrat/700Bold/Montserrat_700Bold.ttf") },
+    },
+  },
+  {
+    id: "hind",
+    family: "Hind",
+    category: "sans",
+    hindi: true,
+    styles: ["300", "400", "500", "600", "700"],
+    defaultStyle: "700",
+    bundled: {
+      "400": { rn: "Hind_400Regular", file: require("@expo-google-fonts/hind/400Regular/Hind_400Regular.ttf") },
+      "700": { rn: "Hind_700Bold", file: require("@expo-google-fonts/hind/700Bold/Hind_700Bold.ttf") },
+    },
+  },
+  {
+    id: "oswald",
+    family: "Oswald",
+    category: "display",
+    styles: ["200", "300", "400", "500", "600", "700"],
+    defaultStyle: "700",
+    bundled: {
+      "400": { rn: "Oswald_400Regular", file: require("@expo-google-fonts/oswald/400Regular/Oswald_400Regular.ttf") },
+      "700": { rn: "Oswald_700Bold", file: require("@expo-google-fonts/oswald/700Bold/Oswald_700Bold.ttf") },
+    },
+  },
+  {
+    id: "bebas",
+    family: "Bebas Neue",
+    category: "display",
+    styles: ["400"],
+    defaultStyle: "400",
+    bundled: {
+      "400": { rn: "BebasNeue_400Regular", file: require("@expo-google-fonts/bebas-neue/400Regular/BebasNeue_400Regular.ttf") },
+    },
+  },
+  {
+    id: "anton",
+    family: "Anton",
+    category: "display",
+    styles: ["400"],
+    defaultStyle: "400",
+    bundled: {
+      "400": { rn: "Anton_400Regular", file: require("@expo-google-fonts/anton/400Regular/Anton_400Regular.ttf") },
+    },
+  },
+  {
+    id: "teko",
+    family: "Teko",
+    category: "display",
+    hindi: true,
+    styles: ["300", "400", "500", "600", "700"],
+    defaultStyle: "700",
+    bundled: {
+      "400": { rn: "Teko_400Regular", file: require("@expo-google-fonts/teko/400Regular/Teko_400Regular.ttf") },
+      "700": { rn: "Teko_700Bold", file: require("@expo-google-fonts/teko/700Bold/Teko_700Bold.ttf") },
+    },
+  },
+  {
+    id: "bangers",
+    family: "Bangers",
+    category: "display",
+    styles: ["400"],
+    defaultStyle: "400",
+    bundled: {
+      "400": { rn: "Bangers_400Regular", file: require("@expo-google-fonts/bangers/400Regular/Bangers_400Regular.ttf") },
+    },
+  },
+  {
+    id: "righteous",
+    family: "Righteous",
+    category: "display",
+    styles: ["400"],
+    defaultStyle: "400",
+    bundled: {
+      "400": { rn: "Righteous_400Regular", file: require("@expo-google-fonts/righteous/400Regular/Righteous_400Regular.ttf") },
+    },
+  },
+  {
+    id: "monoton",
+    family: "Monoton",
+    category: "display",
+    styles: ["400"],
+    defaultStyle: "400",
+    bundled: {
+      "400": { rn: "Monoton_400Regular", file: require("@expo-google-fonts/monoton/400Regular/Monoton_400Regular.ttf") },
+    },
+  },
+  {
+    id: "abril",
+    family: "Abril Fatface",
+    category: "serif",
+    styles: ["400"],
+    defaultStyle: "400",
+    bundled: {
+      "400": { rn: "AbrilFatface_400Regular", file: require("@expo-google-fonts/abril-fatface/400Regular/AbrilFatface_400Regular.ttf") },
+    },
+  },
+  {
+    id: "rozha",
+    family: "Rozha One",
+    category: "serif",
+    hindi: true,
+    styles: ["400"],
+    defaultStyle: "400",
+    bundled: {
+      "400": { rn: "RozhaOne_400Regular", file: require("@expo-google-fonts/rozha-one/400Regular/RozhaOne_400Regular.ttf") },
+    },
+  },
+  {
+    id: "yatra",
+    family: "Yatra One",
+    category: "display",
+    hindi: true,
+    styles: ["400"],
+    defaultStyle: "400",
+    bundled: {
+      "400": { rn: "YatraOne_400Regular", file: require("@expo-google-fonts/yatra-one/400Regular/YatraOne_400Regular.ttf") },
+    },
+  },
+  {
+    id: "baloo",
+    family: "Baloo 2",
+    category: "display",
+    hindi: true,
+    styles: ["400", "500", "600", "700", "800"],
+    defaultStyle: "700",
+    bundled: {
+      "400": { rn: "Baloo2_400Regular", file: require("@expo-google-fonts/baloo-2/400Regular/Baloo2_400Regular.ttf") },
+      "700": { rn: "Baloo2_700Bold", file: require("@expo-google-fonts/baloo-2/700Bold/Baloo2_700Bold.ttf") },
+    },
+  },
+  {
+    id: "lobster",
+    family: "Lobster",
+    category: "handwriting",
+    styles: ["400"],
+    defaultStyle: "400",
+    bundled: {
+      "400": { rn: "Lobster_400Regular", file: require("@expo-google-fonts/lobster/400Regular/Lobster_400Regular.ttf") },
+    },
+  },
+  {
+    id: "pacifico",
+    family: "Pacifico",
+    category: "handwriting",
+    styles: ["400"],
+    defaultStyle: "400",
+    bundled: {
+      "400": { rn: "Pacifico_400Regular", file: require("@expo-google-fonts/pacifico/400Regular/Pacifico_400Regular.ttf") },
+    },
+  },
+  {
+    id: "dancing",
+    family: "Dancing Script",
+    category: "handwriting",
+    styles: ["400", "500", "600", "700"],
+    defaultStyle: "700",
+    bundled: {
+      "400": { rn: "DancingScript_400Regular", file: require("@expo-google-fonts/dancing-script/400Regular/DancingScript_400Regular.ttf") },
+      "700": { rn: "DancingScript_700Bold", file: require("@expo-google-fonts/dancing-script/700Bold/DancingScript_700Bold.ttf") },
+    },
+  },
+  {
+    id: "caveat",
+    family: "Caveat",
+    category: "handwriting",
+    styles: ["400", "500", "600", "700"],
+    defaultStyle: "700",
+    bundled: {
+      "400": { rn: "Caveat_400Regular", file: require("@expo-google-fonts/caveat/400Regular/Caveat_400Regular.ttf") },
+      "700": { rn: "Caveat_700Bold", file: require("@expo-google-fonts/caveat/700Bold/Caveat_700Bold.ttf") },
+    },
+  },
+  {
+    id: "kalam",
+    family: "Kalam",
+    category: "handwriting",
+    hindi: true,
+    styles: ["300", "400", "700"],
+    defaultStyle: "700",
+    bundled: {
+      "400": { rn: "Kalam_400Regular", file: require("@expo-google-fonts/kalam/400Regular/Kalam_400Regular.ttf") },
+      "700": { rn: "Kalam_700Bold", file: require("@expo-google-fonts/kalam/700Bold/Kalam_700Bold.ttf") },
+    },
+  },
+  {
+    id: "marker",
+    family: "Permanent Marker",
+    category: "handwriting",
+    styles: ["400"],
+    defaultStyle: "400",
+    bundled: {
+      "400": { rn: "PermanentMarker_400Regular", file: require("@expo-google-fonts/permanent-marker/400Regular/PermanentMarker_400Regular.ttf") },
+    },
+  },
+  {
+    id: "courier",
+    family: "Courier Prime",
+    category: "mono",
+    styles: ["400", "400i", "700", "700i"],
+    defaultStyle: "400",
+    bundled: {
+      "400": { rn: "CourierPrime_400Regular", file: require("@expo-google-fonts/courier-prime/400Regular/CourierPrime_400Regular.ttf") },
+      "400i": { rn: "CourierPrime_400Regular_Italic", file: require("@expo-google-fonts/courier-prime/400Regular_Italic/CourierPrime_400Regular_Italic.ttf") },
+      "700": { rn: "CourierPrime_700Bold", file: require("@expo-google-fonts/courier-prime/700Bold/CourierPrime_700Bold.ttf") },
+      "700i": { rn: "CourierPrime_700Bold_Italic", file: require("@expo-google-fonts/courier-prime/700Bold_Italic/CourierPrime_700Bold_Italic.ttf") },
+    },
+  },
+  {
+    id: "pixel",
+    family: "Press Start 2P",
+    category: "mono",
+    styles: ["400"],
+    defaultStyle: "400",
+    bundled: {
+      "400": { rn: "PressStart2P_400Regular", file: require("@expo-google-fonts/press-start-2p/400Regular/PressStart2P_400Regular.ttf") },
+    },
+  },
+];

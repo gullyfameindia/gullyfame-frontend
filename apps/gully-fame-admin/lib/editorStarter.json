@@ -1,0 +1,557 @@
+{
+  "editorConfig": {
+    "tools": {
+      "music": true,
+      "voice": true,
+      "soundfx": true,
+      "text": true,
+      "captions": true,
+      "stickers": true,
+      "overlay": true,
+      "draw": true,
+      "link": true,
+      "paste": true,
+      "filters": true,
+      "adjust": true,
+      "lenses": true
+    },
+    "text": {
+      "fonts": [
+        {
+          "family": "Rubik",
+          "category": "sans",
+          "hindi": false,
+          "weights": [
+            300,
+            400,
+            500,
+            600,
+            700,
+            800,
+            900
+          ],
+          "italic": true
+        },
+        {
+          "family": "Inter",
+          "category": "sans",
+          "hindi": false,
+          "weights": [
+            100,
+            200,
+            300,
+            400,
+            500,
+            600,
+            700,
+            800,
+            900
+          ],
+          "italic": true
+        },
+        {
+          "family": "Playfair Display",
+          "category": "serif",
+          "hindi": false,
+          "weights": [
+            400,
+            500,
+            600,
+            700,
+            800,
+            900
+          ],
+          "italic": true
+        },
+        {
+          "family": "Poppins",
+          "category": "sans",
+          "hindi": true,
+          "weights": [
+            100,
+            200,
+            300,
+            400,
+            500,
+            600,
+            700,
+            800,
+            900
+          ],
+          "italic": true
+        },
+        {
+          "family": "Montserrat",
+          "category": "sans",
+          "hindi": false,
+          "weights": [
+            100,
+            200,
+            300,
+            400,
+            500,
+            600,
+            700,
+            800,
+            900
+          ],
+          "italic": true
+        },
+        {
+          "family": "Hind",
+          "category": "sans",
+          "hindi": true,
+          "weights": [
+            300,
+            400,
+            500,
+            600,
+            700
+          ],
+          "italic": false
+        },
+        {
+          "family": "Oswald",
+          "category": "display",
+          "hindi": false,
+          "weights": [
+            200,
+            300,
+            400,
+            500,
+            600,
+            700
+          ],
+          "italic": false
+        },
+        {
+          "family": "Bebas Neue",
+          "category": "display",
+          "hindi": false,
+          "weights": [
+            400
+          ],
+          "italic": false
+        },
+        {
+          "family": "Anton",
+          "category": "display",
+          "hindi": false,
+          "weights": [
+            400
+          ],
+          "italic": false
+        },
+        {
+          "family": "Teko",
+          "category": "display",
+          "hindi": true,
+          "weights": [
+            300,
+            400,
+            500,
+            600,
+            700
+          ],
+          "italic": false
+        },
+        {
+          "family": "Bangers",
+          "category": "display",
+          "hindi": false,
+          "weights": [
+            400
+          ],
+          "italic": false
+        },
+        {
+          "family": "Righteous",
+          "category": "display",
+          "hindi": false,
+          "weights": [
+            400
+          ],
+          "italic": false
+        },
+        {
+          "family": "Monoton",
+          "category": "display",
+          "hindi": false,
+          "weights": [
+            400
+          ],
+          "italic": false
+        },
+        {
+          "family": "Abril Fatface",
+          "category": "serif",
+          "hindi": false,
+          "weights": [
+            400
+          ],
+          "italic": false
+        },
+        {
+          "family": "Rozha One",
+          "category": "serif",
+          "hindi": true,
+          "weights": [
+            400
+          ],
+          "italic": false
+        },
+        {
+          "family": "Yatra One",
+          "category": "display",
+          "hindi": true,
+          "weights": [
+            400
+          ],
+          "italic": false
+        },
+        {
+          "family": "Baloo 2",
+          "category": "display",
+          "hindi": true,
+          "weights": [
+            400,
+            500,
+            600,
+            700,
+            800
+          ],
+          "italic": false
+        },
+        {
+          "family": "Lobster",
+          "category": "handwriting",
+          "hindi": false,
+          "weights": [
+            400
+          ],
+          "italic": false
+        },
+        {
+          "family": "Pacifico",
+          "category": "handwriting",
+          "hindi": false,
+          "weights": [
+            400
+          ],
+          "italic": false
+        },
+        {
+          "family": "Dancing Script",
+          "category": "handwriting",
+          "hindi": false,
+          "weights": [
+            400,
+            500,
+            600,
+            700
+          ],
+          "italic": false
+        },
+        {
+          "family": "Caveat",
+          "category": "handwriting",
+          "hindi": false,
+          "weights": [
+            400,
+            500,
+            600,
+            700
+          ],
+          "italic": false
+        },
+        {
+          "family": "Kalam",
+          "category": "handwriting",
+          "hindi": true,
+          "weights": [
+            300,
+            400,
+            700
+          ],
+          "italic": false
+        },
+        {
+          "family": "Permanent Marker",
+          "category": "handwriting",
+          "hindi": false,
+          "weights": [
+            400
+          ],
+          "italic": false
+        },
+        {
+          "family": "Courier Prime",
+          "category": "mono",
+          "hindi": false,
+          "weights": [
+            400,
+            700
+          ],
+          "italic": true
+        },
+        {
+          "family": "Press Start 2P",
+          "category": "mono",
+          "hindi": false,
+          "weights": [
+            400
+          ],
+          "italic": false
+        }
+      ],
+      "defaultFont": {
+        "family": "Rubik",
+        "weight": 700
+      },
+      "colors": [
+        "#FFFFFF",
+        "#000000",
+        "#FFD000",
+        "#FF9500",
+        "#FF3B30",
+        "#FF2D92",
+        "#AF52DE",
+        "#5E5CE6",
+        "#0A84FF",
+        "#64D2FF",
+        "#34C759",
+        "#A8E10C",
+        "#8E8E93",
+        "#A2845E",
+        "#FFC0CB",
+        "#00C7BE"
+      ],
+      "looks": [
+        {
+          "id": "classic",
+          "label": "Classic",
+          "style": {
+            "fontFamily": "Rubik",
+            "fontWeight": 700
+          }
+        },
+        {
+          "id": "strong",
+          "label": "Strong",
+          "style": {
+            "fontFamily": "Anton",
+            "uppercase": true,
+            "letterSpacing": 0.02,
+            "effect": "shadow"
+          }
+        },
+        {
+          "id": "neon",
+          "label": "Neon",
+          "style": {
+            "fontFamily": "Righteous",
+            "effect": "glow"
+          }
+        },
+        {
+          "id": "typewriter",
+          "label": "Typewriter",
+          "style": {
+            "fontFamily": "Courier Prime",
+            "fontWeight": 400,
+            "background": "solid",
+            "letterSpacing": 0.02
+          }
+        },
+        {
+          "id": "meme",
+          "label": "Meme",
+          "style": {
+            "fontFamily": "Anton",
+            "uppercase": true,
+            "color": "#FFFFFF",
+            "outlineWidth": 0.07,
+            "outlineColor": "#000000"
+          }
+        },
+        {
+          "id": "comic",
+          "label": "Comic",
+          "style": {
+            "fontFamily": "Bangers",
+            "letterSpacing": 0.04,
+            "outlineWidth": 0.07,
+            "outlineColor": "#000000",
+            "effect": "shadow"
+          }
+        },
+        {
+          "id": "handwritten",
+          "label": "Handwritten",
+          "style": {
+            "fontFamily": "Caveat",
+            "fontWeight": 700
+          }
+        },
+        {
+          "id": "elegant",
+          "label": "Elegant",
+          "style": {
+            "fontFamily": "Playfair Display",
+            "fontWeight": 700,
+            "italic": true,
+            "effect": "shadow"
+          }
+        },
+        {
+          "id": "pixel",
+          "label": "Pixel",
+          "style": {
+            "fontFamily": "Press Start 2P",
+            "lineHeight": 1.6,
+            "effect": "shadow",
+            "effectColor": "#000000"
+          }
+        },
+        {
+          "id": "desi",
+          "label": "देसी",
+          "style": {
+            "fontFamily": "Baloo 2",
+            "fontWeight": 700,
+            "outlineWidth": 0.035,
+            "outlineColor": "#000000",
+            "effect": "shadow"
+          }
+        },
+        {
+          "id": "headline",
+          "label": "Headline",
+          "style": {
+            "fontFamily": "Bebas Neue",
+            "uppercase": true,
+            "letterSpacing": 0.06,
+            "lineHeight": 1
+          }
+        },
+        {
+          "id": "marker",
+          "label": "Marker",
+          "style": {
+            "fontFamily": "Permanent Marker",
+            "background": "translucent"
+          }
+        }
+      ],
+      "googleFonts": true
+    },
+    "captions": {
+      "colors": [
+        "#FFFFFF",
+        "#000000",
+        "#EC9A15",
+        "#FFFF00",
+        "#FF3B30",
+        "#34C759",
+        "#007AFF",
+        "#FF2D55"
+      ]
+    },
+    "draw": {
+      "colors": [
+        "#FFFFFF",
+        "#000000",
+        "#EC9A15",
+        "#FF3B30",
+        "#FF2D55",
+        "#FFCC00",
+        "#34C759",
+        "#00C7BE",
+        "#007AFF",
+        "#5856D6"
+      ]
+    },
+    "link": {
+      "labels": [
+        "Visit link",
+        "Shop now",
+        "Watch more",
+        "Follow me",
+        "Book now"
+      ]
+    },
+    "voiceEffects": [
+      "none",
+      "helium",
+      "deep",
+      "robot",
+      "echo",
+      "radio"
+    ]
+  },
+  "filters": [
+    {
+      "name": "Warm",
+      "category": "color",
+      "sortOrder": 10,
+      "recipe": {
+        "sepia": 0.25,
+        "saturate": 1.2,
+        "brightness": 1.03,
+        "contrast": 1.05,
+        "tint": {
+          "color": "#FF8C28",
+          "alpha": 0.1
+        }
+      }
+    },
+    {
+      "name": "Cool",
+      "category": "color",
+      "sortOrder": 20,
+      "recipe": {
+        "saturate": 0.95,
+        "brightness": 1.02,
+        "contrast": 1.05,
+        "tint": {
+          "color": "#2878FF",
+          "alpha": 0.14
+        }
+      }
+    },
+    {
+      "name": "B&W",
+      "category": "classic",
+      "sortOrder": 30,
+      "recipe": {
+        "grayscale": 1,
+        "contrast": 1.15
+      }
+    },
+    {
+      "name": "Vintage",
+      "category": "classic",
+      "sortOrder": 40,
+      "recipe": {
+        "sepia": 0.55,
+        "saturate": 0.85,
+        "brightness": 1.05,
+        "contrast": 0.9,
+        "tint": {
+          "color": "#FFD6A0",
+          "alpha": 0.1
+        }
+      }
+    },
+    {
+      "name": "Vivid",
+      "category": "color",
+      "sortOrder": 50,
+      "recipe": {
+        "saturate": 1.6,
+        "brightness": 1.02,
+        "contrast": 1.15
+      }
+    }
+  ]
+}

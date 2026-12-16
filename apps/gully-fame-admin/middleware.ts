@@ -53,12 +53,14 @@ function buildCsp(nonce: string): string {
     "default-src 'self'",
     // 'unsafe-eval' only in development (React Refresh needs it).
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ''}`,
-    "style-src 'self' 'unsafe-inline'",
+    // Google Fonts CSS: the Video Editor settings preview featured fonts and text looks.
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     // Admin previews uploaded media (banners, KYC documents, avatars) from the origins above.
     `img-src 'self' data: blob: ${mediaOrigins}`.trim(),
     `media-src 'self' blob: ${mediaOrigins}`.trim(),
-    "font-src 'self' data:",
-    `connect-src 'self' ${apiOrigin}${isDev ? ' ws: wss: http://localhost:*' : ''}`,
+    "font-src 'self' data: https://fonts.gstatic.com",
+    // api.fontsource.org: the Google Fonts catalogue for picking featured fonts.
+    `connect-src 'self' ${apiOrigin} https://api.fontsource.org${isDev ? ' ws: wss: http://localhost:*' : ''}`,
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

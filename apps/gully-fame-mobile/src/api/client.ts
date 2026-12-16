@@ -115,6 +115,14 @@ const BACKEND_KEY_BY_TEXT: Record<string, string> = {
   "Message IDs array is required": "message_ids_required",
   "Sender ID is required": "sender_id_required",
   "fileName and fileType are required": "file_name_and_type_required",
+  "That file type can't be uploaded.": "file_type_not_allowed",
+  "This file is too large to upload.": "file_too_large",
+  "The file size is not valid.": "file_size_invalid",
+  "Please update the app to upload files.": "file_size_required",
+  "Upload the media through the app before posting.": "media_url_not_allowed",
+  "This video is too large. Please post a shorter or smaller video.": "media_too_large",
+  "That file is too large.": "media_too_large",
+  "The link must start with http:// or https://": "invalid_cta_link",
   "Reel published successfully": "reel_published",
   "video_url is required": "video_url_required",
   "Draft reel not found": "reel_draft_not_found",
@@ -266,6 +274,15 @@ const ERROR_MESSAGES: Record<string, string> = {
   media_required: "Provide a video to caption.",
   video_fetch_failed: "Could not read the video for captions.",
   Settings_not_found: "This page is not available yet.",
+  // Posting (POST /reels/upload-url and /reels/publish)
+  file_too_large: "This video is too big to upload.",
+  file_type_not_allowed: "This file type can't be posted. Use an MP4 video or a JPG/PNG photo.",
+  file_size_invalid: "The video file looks damaged. Export it again and retry.",
+  file_size_required: "Please update the app to post videos.",
+  media_too_large: "This video is too big to upload.",
+  media_url_not_allowed: "The upload didn't finish. Please try again.",
+  invalid_cta_link: "The link on your post isn't a valid web address.",
+  storage_upload_failed: "The upload was interrupted. Check your connection.",
 };
 
 const GENERIC_MESSAGE = "Something went wrong. Please try again.";

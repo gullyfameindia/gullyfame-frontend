@@ -1,4 +1,5 @@
 import { apiGet, toResult, ApiResult } from "../client";
+import { sortByOrder } from "./sortByOrder";
 
 /**
  * GET /public/stickers -> every active sticker { _id, name, imageUrl, category }.
@@ -19,17 +20,20 @@ interface BackendSticker {
   imageUrl: string;
   category: string;
   isActive: boolean;
+  sortOrder?: number;
 }
 
 export async function fetchStickers(): Promise<Sticker[]> {
   const list = await apiGet<BackendSticker[]>("public/stickers", { skipAuth: true });
-  return list.map((s) => ({
-    id: s._id,
-    name: s.name || "Sticker",
-    url: s.imageUrl,
-    category: s.category || "general",
-    isActive: s.isActive !== false,
-  }));
+  return sortByOrder(Array.isArray(list) ? list : [])
+    .filter((s) => s.isActive !== false)
+    .map((s) => ({
+      id: s._id,
+      name: s.name || "Sticker",
+      url: s.imageUrl,
+      category: s.category || "general",
+      isActive: s.isActive !== false,
+    }));
 }
 
 export const listStickers = (category?: string): Promise<ApiResult<Sticker[]>> =>
@@ -42,7 +46,9 @@ export const searchStickers = (query: string): Promise<ApiResult<Sticker[]>> =>
   toResult(async () => {
     const q = query.trim().toLowerCase();
     const all = await fetchStickers();
-    return q ? all.filter((s) => s.name.toLowerCase().includes(q) || s.category.toLowerCase().includes(q)) : all;
+    return q
+      ? all.filter((s) => s.name.toLowerCase().includes(q) || s.category.toLowerCase().includes(q))
+      : all;
   });
 
 export const stickerEmojiService = { fetchStickers, listStickers, searchStickers };

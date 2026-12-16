@@ -4,6 +4,7 @@ import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { autoCaption } from "@/api/services/captionsService";
 import PanelSheet, { panel } from "./PanelSheet";
 import { EDITOR_ACCENT } from "./editorTheme";
+import { useEditorConfig } from "@/hooks/useEditorConfig";
 import {
   CAPTION_BOX,
   DEFAULT_CAPTION_STYLE,
@@ -36,7 +37,6 @@ interface CaptionsToolPanelProps {
   initialCaptions?: Caption[];
 }
 
-const COLORS = ["#FFFFFF", "#000000", EDITOR_ACCENT, "#FFFF00", "#FF3B30", "#34C759", "#007AFF", "#FF2D55"];
 const SIZES = [
   { label: "S", value: 16 },
   { label: "M", value: 20 },
@@ -65,6 +65,8 @@ export default function CaptionsToolPanel({
   videoDuration,
   initialCaptions,
 }: CaptionsToolPanelProps) {
+  // Caption colours come from the admin panel (App Content > Video Editor).
+  const colors = useEditorConfig().captions.colors;
   const [captions, setCaptions] = useState<Caption[]>(initialCaptions ?? []);
   // One look for every line; reopening the panel starts from the saved captions' look.
   const [style, setStyle] = useState<CaptionStyle>(() => (initialCaptions?.[0] ? styleOf(initialCaptions[0]) : DEFAULT_CAPTION_STYLE));
@@ -275,8 +277,9 @@ export default function CaptionsToolPanel({
                 );
               })}
             </View>
+            {colors.length > 0 && (
             <View style={[styles.row, styles.rowGap]}>
-              {COLORS.map((col) => {
+              {colors.map((col) => {
                 const on = col === style.color;
                 return (
                   <TouchableOpacity
@@ -290,6 +293,7 @@ export default function CaptionsToolPanel({
                 );
               })}
             </View>
+            )}
             <View style={[styles.row, styles.rowGap]}>
               {POSITIONS.map((pos) => {
                 const on = pos.id === style.position;

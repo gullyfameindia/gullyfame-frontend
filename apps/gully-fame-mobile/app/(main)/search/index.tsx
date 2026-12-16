@@ -42,6 +42,10 @@ import { toastError } from "@/components/ui/Toast";
 import { Skeleton, SkeletonList, SkeletonRoot } from "@/components/Skeleton/Skeleton";
 import { convertToFormattedPrize } from "@/utils/convertToFormattedPrize";
 import { colors } from "@/theme/tokens";
+import { joinedLabel } from "@/utils/joinedLabel";
+import { useBottomNavSpace } from "@components/layout/bottomNavMetrics";
+import { GestureDetector } from "react-native-gesture-handler";
+import { useTabSwipe } from "@components/layout/tabNavigation";
 
 const ACCENT = colors.accent;
 const GRID_SIDE = 0;
@@ -128,6 +132,8 @@ export default function SearchScreen() {
   // Home data (categories and trending reels) shown on the empty search screen.
   const [home, setHome] = useState<HomeScreenData | null>(null);
   const [drawerVisible, setDrawerVisible] = useState(false);
+  const openDrawer = useCallback(() => setDrawerVisible(true), []);
+  const tabSwipe = useTabSwipe("Search", { onNeedLogin: openDrawer });
   const [activeSearchType, setActiveSearchType] = useState<SearchType>("all");
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
@@ -268,7 +274,7 @@ export default function SearchScreen() {
   }, [persistHistory]);
 
   // Room for the bottom nav under every list.
-  const bottomNavHeight = 96 + insets.bottom;
+  const bottomNavHeight = useBottomNavSpace();
   const { width: screenWidth } = useWindowDimensions();
   const gridTile = Math.floor((screenWidth - GRID_SIDE * 2 - GRID_GAP * 2) / 3);
 
@@ -441,7 +447,7 @@ export default function SearchScreen() {
   const renderCompetition = (comp: any) => {
     const status = normalizeCompetitionStatus(comp.status);
     const prize = typeof comp.prize === "number" && comp.prize > 0 ? convertToFormattedPrize(comp.prize) : "";
-    const joined = typeof comp.participants === "number" ? `${formatCount(comp.participants)} joined` : "";
+    const joined = typeof comp.participants === "number" ? joinedLabel(comp.participants, { ended: status === "ENDED" }) : "";
     return (
       <TouchableOpacity
         key={comp._id}
@@ -507,6 +513,7 @@ export default function SearchScreen() {
   return (
     // BottomNav sits outside KeyboardAvoidingScreen so the keyboard never pushes it up; it stays
     // anchored to the bottom of the screen (see BottomNav for the keyboard handling).
+    <GestureDetector gesture={tabSwipe}>
     <View style={styles.container}>
       <KeyboardAvoidingScreen>
         <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
@@ -784,6 +791,7 @@ export default function SearchScreen() {
 
       <DrawerMenu visible={drawerVisible} onClose={() => setDrawerVisible(false)} />
     </View>
+    </GestureDetector>
   );
 }
 

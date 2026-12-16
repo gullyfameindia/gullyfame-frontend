@@ -40,9 +40,11 @@ import {
 } from "@modules/video-editor/camera-module/utils/videoQuality";
 
 import MusicLibraryModal from "@/components/MusicLibraryModal";
-import { listFilters } from "@api/services/filterLibraryService";
+import { FILTERS_CACHE_KEY, fetchFilters, type LibraryFilter } from "@api/services/filterLibraryService";
+import { useCachedList } from "@/hooks/useCachedList";
+import { useEditorConfig } from "@/hooks/useEditorConfig";
+import { isToolEnabled } from "@/config/editorConfig";
 import { getLatestDraft, type PublishedReel } from "@api/services/videoUploadService";
-import { matchPresetByName } from "@modules/video-editor/camera-module/components/preview/filterPresets";
 import { CloseIcon } from "@/icons";
 import { Skeleton, SkeletonGrid, SkeletonList } from "@/components/Skeleton/Skeleton";
 
@@ -333,9 +335,11 @@ export default function TikTokCameraScreen() {
   const [, setCurrentRecordingSegments] = useState<string[]>([]); // Track segments during camera flip
   const [selectedClipIndex, setSelectedClipIndex] = useState<number | null>(null);
   const [selectedMusicTrack, setSelectedMusicTrack] = useState<any | null>(null);
-  const [filterList, setFilterList] = useState<any[]>([]);
-  const [selectedFilter, setSelectedFilter] = useState<any | null>(null);
-  const [loadingFilters, setLoadingFilters] = useState(false);
+  // The admin's filters (App Content > Filters); each carries the recipe the editor draws.
+  const { items: filterList, loading: loadingFilterList } = useCachedList<LibraryFilter>(FILTERS_CACHE_KEY, fetchFilters);
+  const filtersEnabled = isToolEnabled(useEditorConfig(), "filters");
+  const loadingFilters = loadingFilterList && filterList.length === 0;
+  const [selectedFilter, setSelectedFilter] = useState<LibraryFilter | null>(null);
   const [showFilterPopup, setShowFilterPopup] = useState(false);
 
   const [currentZoom, setCurrentZoom] = useState<number>(1);
@@ -1010,27 +1014,6 @@ export default function TikTokCameraScreen() {
     verifyRole();
   }, [competitionId]);
 
-  useEffect(() => {
-    const loadFilterLibrary = async () => {
-      setLoadingFilters(true);
-      const response = await listFilters(undefined, 1, 50);
-      if (response.success && response.data?.filters) {
-        // Only list filters this device can draw (a backend filter needs a matching on-device preset),
-        // so users never pick one that shows "Not supported yet". The preset is stored on each item so
-        // swiping between filters applies it too.
-        setFilterList(
-          response.data.filters
-            .map((filter: any) => ({ ...filter, presetId: matchPresetByName(filter.name) }))
-            .filter((filter: any) => !!filter.presetId)
-        );
-      } else {
-        setFilterList([]);
-      }
-      setLoadingFilters(false);
-    };
-    loadFilterLibrary();
-  }, []);
-
   // One audio player per chosen track, used while recording.
   useEffect(() => {
     const url = musicUrlOf(selectedMusicTrack);
@@ -1181,7 +1164,7 @@ export default function TikTokCameraScreen() {
           onSound={() => setShowMusicPickerModal(true)}
           onDuration={() => setMaxRecordingDuration((prev) => (prev === 15 ? 30 : prev === 30 ? 60 : 15))}
           onTimer={() => setCountdownSetting((prev) => (prev === 0 ? 3 : prev === 3 ? 10 : 0))}
-          onEffects={() => setShowFilterGrid(true)}
+          onEffects={filtersEnabled ? () => setShowFilterGrid(true) : undefined}
           onSpeed={() =>
             setSelectedSpeed((prev) => SPEED_STEPS[(SPEED_STEPS.indexOf(prev) + 1) % SPEED_STEPS.length])
           }
@@ -1232,7 +1215,7 @@ export default function TikTokCameraScreen() {
             clipCount={recordedClips.length}
             disabled={isCapturing}
             onRecordPress={handleShutterPress}
-            onLenses={LENSES_ENABLED ? openLenses : undefined}
+            onLenses={LENSES_ENABLED && lenses.length > 0 ? openLenses : undefined}
             onDeleteLast={() => {
               const last = recordedClips[recordedClips.length - 1];
               if (last) deleteClip(last.id);
@@ -1574,13 +1557,7 @@ export default function TikTokCameraScreen() {
                             selectedFilter?.id === filter.id && styles.filterGridTileSelected,
                           ]}
                           onPress={() => {
-                            // Filters render on-device; a backend filter needs a matching preset.
-                            const presetId = matchPresetByName(filter.name);
-                            if (!presetId) {
-                              Alert.alert("Not supported yet", `The "${filter.name}" filter can't be applied on this device yet.`);
-                              return;
-                            }
-                            setSelectedFilter({ ...filter, presetId });
+                            setSelectedFilter(filter);
                             setShowFilterGrid(false);
                             showFilterLabelBriefly();
                           }}

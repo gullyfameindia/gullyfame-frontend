@@ -1,7 +1,7 @@
 'use client';
 
 import { confirmDialog } from '@/components/Feedback';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   createLibraryItem,
   deleteLibraryItem,
@@ -68,18 +68,7 @@ const CONFIG: Record<LibraryKind, KindConfig> = {
     nameKey: 'name',
     previewIsImage: true,
   },
-  filters: {
-    title: 'Filters',
-    description: 'Filters / lenses available in the camera and editor.',
-    nameLabel: 'Filter name',
-    fileField: 'asset',
-    fileLabel: 'Filter asset',
-    fileAccept: 'image/*,video/*,.json,.zip',
-    imageField: 'thumbnail',
-    imageLabel: 'Thumbnail (optional)',
-    nameKey: 'name',
-    previewIsImage: false,
-  },
+
 };
 
 const inputCls =
@@ -99,8 +88,13 @@ export default function MediaLibrary({ kind }: { kind: LibraryKind }) {
   const [file, setFile] = useState<File | null>(null);
   const [image, setImage] = useState<File | null>(null);
   const [formKey, setFormKey] = useState(0);
+  const [sortOrder, setSortOrder] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editName, setEditName] = useState('');
+  const [editCategory, setEditCategory] = useState('');
+  const [editOrder, setEditOrder] = useState('');
+  const [adminList, setAdminList] = useState(true);
+  const categories = useMemo(() => Array.from(new Set(items.map((i) => i.category).filter(Boolean))).sort(), [items]);
 
   const load = async () => {
     setLoading(true);
@@ -111,6 +105,7 @@ export default function MediaLibrary({ kind }: { kind: LibraryKind }) {
       setItems([]);
     } else {
       setItems(r.data || []);
+      setAdminList(r.adminList !== false);
     }
     setLoading(false);
   };
@@ -129,6 +124,7 @@ export default function MediaLibrary({ kind }: { kind: LibraryKind }) {
     if (cfg.hasArtist && artist.trim()) form.append('artist', artist.trim());
     if (cfg.hasCategory && category.trim()) form.append('category', category.trim());
     if (cfg.hasDuration && duration.trim()) form.append('duration', duration.trim());
+    if (sortOrder.trim()) form.append('sortOrder', sortOrder.trim());
     form.append(cfg.fileField, file);
     if (cfg.imageField && image) form.append(cfg.imageField, image);
 
@@ -142,19 +138,40 @@ export default function MediaLibrary({ kind }: { kind: LibraryKind }) {
     setArtist('');
     setCategory('');
     setDuration('');
+    setSortOrder('');
     setFile(null);
     setImage(null);
     setFormKey((k) => k + 1);
     load();
   };
 
-  const handleRename = async (item: LibraryItem) => {
-    if (!editName.trim()) return;
+  const startEdit = (item: LibraryItem) => {
+    setEditingId(item.id);
+    setEditName(item.name);
+    setEditCategory(item.category);
+    setEditOrder(String(item.sortOrder));
+  };
+
+  const handleSave = async (item: LibraryItem) => {
+    if (!editName.trim()) return setError(`Please enter a ${cfg.nameLabel.toLowerCase()}.`);
+    const fields: Record<string, unknown> = { [cfg.nameKey]: editName.trim() };
+    if (cfg.hasCategory) fields.category = editCategory.trim().toLowerCase();
+    const order = Number(editOrder);
+    if (editOrder.trim() && Number.isFinite(order)) fields.sortOrder = order;
     setBusyId(item.id);
-    const r = await updateLibraryItem(kind, item.id, { [cfg.nameKey]: editName.trim() });
+    const r = await updateLibraryItem(kind, item.id, fields);
     setBusyId(null);
     if (!r.success) return setError(r.message || 'Update failed.');
     setEditingId(null);
+    load();
+  };
+
+  const handleToggle = async (item: LibraryItem) => {
+    setBusyId(item.id);
+    setError(null);
+    const r = await updateLibraryItem(kind, item.id, { isActive: !item.isActive });
+    setBusyId(null);
+    if (!r.success) return setError(r.message || 'Update failed.');
     load();
   };
 
@@ -181,8 +198,14 @@ export default function MediaLibrary({ kind }: { kind: LibraryKind }) {
           <input className={inputCls} placeholder="Artist" value={artist} onChange={(e) => setArtist(e.target.value)} />
         )}
         {cfg.hasCategory && (
-          <input className={inputCls} placeholder="Category (e.g. reactions)" value={category} onChange={(e) => setCategory(e.target.value)} />
+          <input className={inputCls} list={`${kind}-categories`} placeholder="Category (e.g. reactions)" value={category} onChange={(e) => setCategory(e.target.value)} />
         )}
+        <datalist id={`${kind}-categories`}>
+          {categories.map((c) => (
+            <option key={c} value={c} />
+          ))}
+        </datalist>
+        <input className={inputCls} type="number" placeholder="Order (optional, lower shows first)" value={sortOrder} onChange={(e) => setSortOrder(e.target.value)} />
         {cfg.hasDuration && (
           <input className={inputCls} type="number" min={0} placeholder="Duration in seconds" value={duration} onChange={(e) => setDuration(e.target.value)} />
         )}
@@ -208,6 +231,12 @@ export default function MediaLibrary({ kind }: { kind: LibraryKind }) {
         </div>
       </div>
 
+      {!adminList && (
+        <div className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs text-blue-800">
+          Hidden items aren&apos;t listed: the server has no admin list for this library yet (root-files/BACKEND_EDITOR_CONTENT.md, part 4).
+        </div>
+      )}
+
       {error && <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">{error}</div>}
 
       <div className="rounded-lg border border-gray-200 bg-white">
@@ -218,24 +247,30 @@ export default function MediaLibrary({ kind }: { kind: LibraryKind }) {
         ) : (
           <div className="divide-y divide-gray-200">
             {items.map((item) => (
-              <div key={item.id} className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+              <div key={item.id} className={`flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between ${item.isActive ? '' : 'opacity-60'}`}>
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="h-12 w-12 flex-shrink-0 overflow-hidden rounded-md border border-gray-200 bg-gray-100 flex items-center justify-center">
                     {item.imageUrl || (cfg.previewIsImage && item.fileUrl) ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={item.imageUrl || item.fileUrl} alt={item.name} className="h-full w-full object-cover" />
                     ) : (
-                      <span className="text-[10px] text-gray-500">{kind === 'filters' ? 'FX' : '♪'}</span>
+                      <span className="text-[10px] text-gray-500">♪</span>
                     )}
                   </div>
                   <div className="min-w-0">
                     {editingId === item.id ? (
-                      <input className={inputCls} value={editName} onChange={(e) => setEditName(e.target.value)} autoFocus />
+                      <div className="flex flex-wrap gap-2">
+                        <input className={`${inputCls} max-w-xs`} value={editName} onChange={(e) => setEditName(e.target.value)} autoFocus />
+                        {cfg.hasCategory && (
+                          <input className={`${inputCls} max-w-[10rem]`} list={`${kind}-categories`} placeholder="Category" value={editCategory} onChange={(e) => setEditCategory(e.target.value)} />
+                        )}
+                        <input className={`${inputCls} w-24`} type="number" title="Order (lower shows first)" value={editOrder} onChange={(e) => setEditOrder(e.target.value)} />
+                      </div>
                     ) : (
                       <p className="text-sm font-medium text-gray-900 truncate">{item.name}</p>
                     )}
                     <p className="text-xs text-gray-500 truncate">
-                      {[item.subtitle, item.category, item.duration ? `${item.duration}s` : '', item.usageCount ? `${item.usageCount} uses` : '']
+                      {[item.subtitle, item.category, item.duration ? `${item.duration}s` : '', item.usageCount ? `${item.usageCount} uses` : '', item.isActive ? '' : 'hidden']
                         .filter(Boolean)
                         .join(' · ')}
                     </p>
@@ -247,12 +282,15 @@ export default function MediaLibrary({ kind }: { kind: LibraryKind }) {
                 <div className="flex items-center gap-3 text-xs font-medium">
                   {editingId === item.id ? (
                     <>
-                      <button type="button" disabled={busyId === item.id} onClick={() => handleRename(item)} className="text-primary-600 hover:text-primary-700">Save</button>
+                      <button type="button" disabled={busyId === item.id} onClick={() => handleSave(item)} className="text-primary-600 hover:text-primary-700">Save</button>
                       <button type="button" onClick={() => setEditingId(null)} className="text-gray-500 hover:text-gray-700">Cancel</button>
                     </>
                   ) : (
-                    <button type="button" onClick={() => { setEditingId(item.id); setEditName(item.name); }} className="text-primary-600 hover:text-primary-700">Rename</button>
+                    <button type="button" onClick={() => startEdit(item)} className="text-primary-600 hover:text-primary-700">Edit</button>
                   )}
+                  <button type="button" disabled={busyId === item.id} onClick={() => handleToggle(item)} className="text-gray-600 hover:text-gray-900 disabled:opacity-60">
+                    {item.isActive ? 'Hide' : 'Show'}
+                  </button>
                   <button type="button" disabled={busyId === item.id} onClick={() => handleDelete(item)} className="text-red-600 hover:text-red-700 disabled:opacity-60">
                     {busyId === item.id ? '...' : 'Delete'}
                   </button>

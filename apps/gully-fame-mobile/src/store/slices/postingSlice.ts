@@ -29,6 +29,8 @@ interface PostingState {
   /** Stages this post goes through (a photo is converted first). */
   stages: PostingStage[];
   error: string | null;
+  /** What the post is waiting for right now ("Waiting for internet…"), or null. */
+  note: string | null;
   /** Short messages for problems outside a post (export failed, etc.); shown by the same banner. */
   toast: ToastState | null;
 }
@@ -41,6 +43,7 @@ const initialState: PostingState = {
   mode: "publish",
   stages: ["preparing", "uploading", "publishing", "done"],
   error: null,
+  note: null,
   toast: null,
 };
 
@@ -60,6 +63,7 @@ const postingSlice = createSlice({
       mode: action.payload.mode ?? "publish",
       progress: 0,
       error: null,
+      note: null,
     }),
     postingProgress: (state, action: PayloadAction<{ stage: PostingStage; progress: number }>) => {
       state.phase = "running";
@@ -67,20 +71,26 @@ const postingSlice = createSlice({
       state.progress = Math.max(state.progress, Math.min(100, Math.round(action.payload.progress)));
       state.error = null;
     },
+    postingNote: (state, action: PayloadAction<string | null>) => {
+      state.note = action.payload;
+    },
     postingFailed: (state, action: PayloadAction<string>) => {
       state.phase = "failed";
       state.error = action.payload;
+      state.note = null;
     },
     postingDone: (state) => {
       state.phase = "done";
       state.stage = "done";
       state.progress = 100;
       state.error = null;
+      state.note = null;
     },
     postingCleared: (state) => {
       state.phase = "idle";
       state.progress = 0;
       state.error = null;
+      state.note = null;
     },
     showToast: (state, action: PayloadAction<{ message: string; kind?: "info" | "error" }>) => {
       state.toast = { id: Date.now(), message: action.payload.message, kind: action.payload.kind ?? "info" };
@@ -91,6 +101,6 @@ const postingSlice = createSlice({
   },
 });
 
-export const { postingStarted, postingProgress, postingFailed, postingDone, postingCleared, showToast, clearToast } =
+export const { postingStarted, postingProgress, postingNote, postingFailed, postingDone, postingCleared, showToast, clearToast } =
   postingSlice.actions;
 export default postingSlice.reducer;

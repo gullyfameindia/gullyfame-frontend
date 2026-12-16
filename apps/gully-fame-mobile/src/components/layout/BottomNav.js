@@ -1,28 +1,41 @@
 import React, { useState, useCallback, useEffect } from "react";
-import { router, useFocusEffect } from "expo-router";
+import { useFocusEffect } from "expo-router";
 import * as Haptics from "expo-haptics";
-import {
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-  Dimensions,
-  Platform,
-  Image,
-  Keyboard,
-} from "react-native";
+import { StyleSheet, Text, Pressable, View, Platform, Image, Keyboard } from "react-native";
+import { Gesture, GestureDetector } from "react-native-gesture-handler";
+import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
+import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { UploadIcon } from "@/icons";
 import UpgradeFanToParticipantModal from "@/components/modals/UpgradeFanToParticipantModal/UpgradeFanToParticipantModal";
-import { DEFAULT_ROLE, getProfileRoute } from "@/components/profile/shared/profileTypes";
+import { goToTab } from "./tabNavigation";
+import { BOTTOM_NAV_BAR_HEIGHT, BOTTOM_NAV_RAISE, useBottomNavPad } from "./bottomNavMetrics";
 
-const { width, height } = Dimensions.get("window");
+const ACCENT = "#EC9A15";
+const BAR_BG = "#0E0E0E";
+const IDLE = "rgba(255,255,255,0.72)";
+const CREATE_SIZE = 38;
+const ICON_SCALE = 0.8;
+const BAR_PAD_X = 4;
+/** A quick flick that stays on one tab still moves to the next one (points per second). */
+const FLICK_VELOCITY = 600;
 
-// Screen-reader names for the tabs (several tabs are icon-only).
+/**
+ * The same name under each tab on every screen (screens only pass the tab list and icons).
+ * "Upload" is the round Create button in the middle.
+ */
+const TAB_LABELS = {
+  Home: "Home",
+  Reel: "Reels",
+  Upload: "Create",
+  Search: "Search",
+  MyFame: "Profile",
+};
+
+// Screen-reader names for the tabs.
 const TAB_A11Y_LABELS = {
   Home: "Home",
   Reel: "Gully Reels",
-  Upload: "Upload a video",
+  Upload: "Create a video",
   Search: "Search",
   MyFame: "My profile",
 };
@@ -52,7 +65,7 @@ function useKeyboardOpen() {
 }
 
 export default function BottomNav({ activeTab, setActiveTab, tabs, onOpenDrawer }) {
-  const insets = { bottom: Platform.OS === "ios" ? 20 : 0 };
+  const navPad = useBottomNavPad();
   const [profileImage, setProfileImage] = useState(null);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [showUpgrade, setShowUpgrade] = useState(false);
@@ -61,7 +74,6 @@ export default function BottomNav({ activeTab, setActiveTab, tabs, onOpenDrawer 
 
   const keyboardOpen = useKeyboardOpen();
 
-  const protectedRoutes = ["Upload", "MyFame"];
 
   const loadProfileImage = useCallback(async () => {
     try {
@@ -96,70 +108,76 @@ export default function BottomNav({ activeTab, setActiveTab, tabs, onOpenDrawer 
   const handlePress = async (tabName) => {
     // Tapping the tab you are already on should do nothing (no remount, no flicker).
     if (tabName === activeTab) return;
-
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
-
-    if (protectedRoutes.includes(tabName)) {
-      try {
-        const loginStatus = await AsyncStorage.getItem("isLoggedIn");
-        if (loginStatus !== "true") {
-          if (onOpenDrawer && typeof onOpenDrawer === "function") {
-            onOpenDrawer();
-          }
-          return;
-        }
-      } catch {
-        if (onOpenDrawer && typeof onOpenDrawer === "function") {
-          onOpenDrawer();
-        }
-        return;
-      }
-    }
-
-    // Upload (camera + editor) is open to Fans and Participants alike; only competition
-    // entries are limited to Participants (checked on the post screen and by the server).
-
     // MyFame is pushed on top of this screen, so this screen stays mounted underneath. Marking it
-    // active would leave the highlight and the "already on this tab" check wrong after coming back
-    // (tapping MyFame again did nothing). The other tabs replace the screen, so they are safe to mark.
-    if (tabName !== "MyFame") setActiveTab(tabName);
-
-    // dismissTo goes back to the tab's screen when it is already in the history (e.g. Home under
-    // a pushed MyFame) and only replaces the current screen when it is not. With replace, every
-    // MyFame -> Home round trip left one more Home screen mounted underneath.
-    if (tabName === "Search") {
-      router.dismissTo("/(main)/search");
-    } else if (tabName === "Home") {
-      router.dismissTo("/(main)/home");
-    } else if (tabName === "MyFame") {
-      // Straight to the own profile screen; going through profile/[id] showed a spinner
-      // screen and then a second navigation.
-      let role = userRole;
-      if (!role) {
-        try {
-          role = await AsyncStorage.getItem("userRole");
-        } catch { /* intentionally ignored */
-        }
-      }
-      router.push(getProfileRoute(role || DEFAULT_ROLE, true));
-    } else if (tabName === "Upload") {
-      router.replace("/(main)/camera");
-    } else if (tabName === "Reel") {
-      router.dismissTo("/(main)/reel");
-    }
+    // active would leave the highlight and the "already on this tab" check wrong after coming back.
+    // The other tabs replace the screen, so they are safe to mark (only once it really opened).
+    const opened = await goToTab(tabName, { onNeedLogin: onOpenDrawer, role: userRole });
+    if (opened && tabName !== "MyFame") setActiveTab(tabName);
   };
 
-  const renderNavLabel = (tab, isActive) => (
-    <Text
-      numberOfLines={1}
-      adjustsFontSizeToFit
-      minimumFontScale={0.75}
-      ellipsizeMode="tail"
-      style={[styles.navText, isActive && styles.navTextActive]}
-    >
-      {tab.label || tab.name}
-    </Text>
-  );
+  // ---- Drag along the bar to change tab ----
+  // The highlight follows the finger; letting go opens the tab under it. A quick flick that
+  // doesn't leave the current tab moves one tab in that direction.
+  const [barWidth, setBarWidth] = useState(0);
+  const [hoverIndex, setHoverIndex] = useState(-1);
+  const activeIndex = tabs.findIndex((t) => t.name === activeTab);
+  const shownIndex = hoverIndex >= 0 ? hoverIndex : activeIndex;
+  // Plain numbers only inside the gesture worklets (the tab list holds icon components).
+  const tabCount = tabs.length;
+  const slotWidth = barWidth > 0 ? (barWidth - BAR_PAD_X * 2) / Math.max(1, tabCount) : 0;
+
+  const startIndex = useSharedValue(-1);
+  const lastIndex = useSharedValue(-1);
+  const indexAt = (x) => {
+    "worklet";
+    if (slotWidth <= 0) return -1;
+    return Math.max(0, Math.min(tabCount - 1, Math.floor((x - BAR_PAD_X) / slotWidth)));
+  };
+  const hover = (index) => {
+    setHoverIndex(index);
+    if (index >= 0) Haptics.selectionAsync().catch(() => {});
+  };
+  const finish = (index) => {
+    setHoverIndex(-1);
+    const tab = tabs[index];
+    if (tab) handlePress(tab.name);
+  };
+  const pan = Gesture.Pan()
+    .activeOffsetX([-12, 12])
+    .failOffsetY([-24, 24])
+    .onStart((e) => {
+      const i = indexAt(e.x);
+      startIndex.value = i;
+      lastIndex.value = i;
+      runOnJS(hover)(i);
+    })
+    .onUpdate((e) => {
+      const i = indexAt(e.x);
+      if (i !== lastIndex.value) {
+        lastIndex.value = i;
+        runOnJS(hover)(i);
+      }
+    })
+    .onEnd((e) => {
+      let i = indexAt(e.x);
+      if (i === startIndex.value && Math.abs(e.velocityX) > FLICK_VELOCITY) {
+        i = Math.max(0, Math.min(tabCount - 1, i + (e.velocityX > 0 ? 1 : -1)));
+      }
+      runOnJS(finish)(i);
+    })
+    .onFinalize((_e, success) => {
+      if (!success) runOnJS(setHoverIndex)(-1);
+    });
+
+  // One sliding dot under the active (or hovered) tab.
+  const dotX = useSharedValue(0);
+  useEffect(() => {
+    if (slotWidth > 0 && shownIndex >= 0) {
+      dotX.value = withSpring(BAR_PAD_X + slotWidth * shownIndex + slotWidth / 2 - 2, { damping: 18, stiffness: 220 });
+    }
+  }, [slotWidth, shownIndex, dotX]);
+  const dotStyle = useAnimatedStyle(() => ({ transform: [{ translateX: dotX.value }] }));
+  const showDot = shownIndex >= 0 && tabs[shownIndex]?.name !== "Upload";
 
   // The nav stays anchored to the screen bottom, where the open keyboard covers it. Without this,
   // Android's window resize (softwareKeyboardLayoutMode "resize") and screens wrapped in
@@ -169,147 +187,164 @@ export default function BottomNav({ activeTab, setActiveTab, tabs, onOpenDrawer 
   );
   if (keyboardOpen) return upgradeModal;
 
+  const bottomPad = navPad;
+
   return (
-    <View
-      style={[
-        styles.bottomNav,
-        {
-          paddingBottom:
-            Platform.OS === "ios" ? Math.max(insets.bottom, height * 0.02) : height * 0.02,
-        },
-      ]}
-    >
-      {tabs.map((tab) => {
-        if (tab.name === "Upload") {
+    <GestureDetector gesture={pan}>
+      <View
+        style={[styles.bar, { height: BOTTOM_NAV_BAR_HEIGHT + bottomPad, paddingBottom: bottomPad }]}
+        onLayout={(e) => setBarWidth(e.nativeEvent.layout.width)}
+      >
+        {tabs.map((tab, index) => {
+          const isActive = activeTab === tab.name;
+          const lit = index === shownIndex;
+          const hovered = index === hoverIndex;
+          const label = TAB_LABELS[tab.name] || tab.label || tab.name;
+
+          if (tab.name === "Upload") {
+            return (
+              <Pressable
+                key={tab.name}
+                testID={`bottom-nav-${tab.name.toLowerCase()}`}
+                style={styles.item}
+                {...tabA11yProps(tab, isActive)}
+                onPress={() => handlePress(tab.name)}
+              >
+                {({ pressed }) => (
+                  <>
+                    <View style={[styles.create, (pressed || hovered) && styles.createPressed]}>
+                      <Ionicons name="add" size={22} color="#111" />
+                    </View>
+                    <Text numberOfLines={1} style={[styles.label, styles.createLabel]}>
+                      {label}
+                    </Text>
+                  </>
+                )}
+              </Pressable>
+            );
+          }
+
+          const IconComponent = tab.icon;
+          if (!IconComponent || typeof IconComponent !== "function") return null;
+          const showAvatar = tab.name === "MyFame" && isLoggedIn && profileImage;
+
           return (
-            <TouchableOpacity
+            <Pressable
               key={tab.name}
               testID={`bottom-nav-${tab.name.toLowerCase()}`}
-              style={styles.uploadButton}
-              {...tabA11yProps(tab, activeTab === tab.name)}
+              style={({ pressed }) => [styles.item, pressed && styles.pressed]}
+              {...tabA11yProps(tab, isActive)}
               onPress={() => handlePress(tab.name)}
-              activeOpacity={0.85}
             >
-              <UploadIcon />
+              <View style={[styles.iconBox, hovered && styles.iconHover]}>
+                {showAvatar ? (
+                  <Image source={{ uri: profileImage }} style={[styles.avatar, lit && styles.avatarActive]} />
+                ) : (
+                  <View style={styles.iconScale}>
+                    <IconComponent color={lit ? ACCENT : IDLE} />
+                  </View>
+                )}
+              </View>
               <Text
                 numberOfLines={1}
                 adjustsFontSizeToFit
-                minimumFontScale={0.85}
-                style={styles.uploadText}
+                minimumFontScale={0.8}
+                style={[styles.label, lit && styles.labelActive]}
               >
-                {tab.label || tab.name}
+                {label}
               </Text>
-            </TouchableOpacity>
+            </Pressable>
           );
-        }
-
-        const isActive = activeTab === tab.name;
-        const IconComponent = tab.icon;
-
-        if (!IconComponent || typeof IconComponent !== "function") return null;
-
-        if (tab.name === "MyFame" && isLoggedIn && profileImage) {
-          return (
-            <TouchableOpacity
-              key={tab.name}
-              testID={`bottom-nav-${tab.name.toLowerCase()}`}
-              style={styles.navItem}
-              {...tabA11yProps(tab, isActive)}
-              onPress={() => handlePress(tab.name)}
-              activeOpacity={0.8}
-            >
-              <Image
-                source={{ uri: profileImage }}
-                style={[styles.profileImageNav, isActive && styles.profileImageNavActive]}
-              />
-              {renderNavLabel(tab, isActive)}
-            </TouchableOpacity>
-          );
-        }
-
-        return (
-          <TouchableOpacity
-            key={tab.name}
-              testID={`bottom-nav-${tab.name.toLowerCase()}`}
-            style={styles.navItem}
-            {...tabA11yProps(tab, isActive)}
-            onPress={() => handlePress(tab.name)}
-            activeOpacity={0.8}
-          >
-            <IconComponent color={isActive ? "#EC9A15" : "#fff"} />
-            {renderNavLabel(tab, isActive)}
-          </TouchableOpacity>
-        );
-      })}
-      {upgradeModal}
-    </View>
+        })}
+        {showDot && <Animated.View pointerEvents="none" style={[styles.dot, dotStyle]} />}
+        {upgradeModal}
+      </View>
+    </GestureDetector>
   );
 }
 
 const styles = StyleSheet.create({
-  bottomNav: {
+  bar: {
     position: "absolute",
     bottom: 0,
     left: 0,
     right: 0,
-    backgroundColor: "#3C2610",
     flexDirection: "row",
-    alignItems: "flex-end",
-    justifyContent: "space-around",
-    paddingTop: height * 0.008,
-    paddingHorizontal: width * 0.015,
-    borderTopWidth: 0,
+    alignItems: "flex-start",
+    backgroundColor: BAR_BG,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: "rgba(255,255,255,0.1)",
+    paddingTop: 5,
+    paddingHorizontal: BAR_PAD_X,
   },
-  navItem: {
+  item: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "flex-start",
+    minHeight: 34,
+  },
+  pressed: { opacity: 0.6 },
+  iconBox: {
+    height: 20,
     alignItems: "center",
     justifyContent: "center",
-    flex: 1,
-    minWidth: 64,
-    maxWidth: 74,
-    paddingVertical: height * 0.003,
-    paddingHorizontal: 2,
   },
-  navText: {
-    fontSize: 11,
-    lineHeight: 13,
-    color: "#fff",
-    marginTop: 4,
+  iconScale: { transform: [{ scale: ICON_SCALE }] },
+  iconHover: { transform: [{ scale: 1.15 }] },
+  label: {
+    marginTop: 1,
+    fontSize: 9,
+    lineHeight: 11,
+    fontFamily: "Inter_500Medium",
+    color: IDLE,
     textAlign: "center",
     includeFontPadding: false,
-    width: "100%",
   },
-  navTextActive: {
-    color: "#EC9A15",
+  labelActive: {
+    color: ACCENT,
+    fontFamily: "Inter_600SemiBold",
   },
-  uploadButton: {
-    backgroundColor: "#EC9A15",
-    borderRadius: 25,
-    paddingVertical: height * 0.011,
-    paddingHorizontal: width * 0.028,
-    flexDirection: "row",
+  dot: {
+    position: "absolute",
+    left: 0,
+    top: 38,
+    width: 4,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: ACCENT,
+  },
+  avatar: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    borderWidth: 1.5,
+    borderColor: IDLE,
+  },
+  avatarActive: {
+    borderColor: ACCENT,
+    borderWidth: 2,
+  },
+  // Round button rising above the bar; the dark ring makes it look cut into the bar.
+  create: {
+    width: CREATE_SIZE,
+    height: CREATE_SIZE,
+    borderRadius: CREATE_SIZE / 2,
+    marginTop: -(5 + BOTTOM_NAV_RAISE),
     alignItems: "center",
     justifyContent: "center",
-    marginHorizontal: width * 0.01,
-    marginVertical: height * 0.002,
-    minWidth: width * 0.24,
-    maxWidth: width * 0.28,
-    flexShrink: 0,
+    backgroundColor: ACCENT,
+    borderWidth: 2.5,
+    borderColor: BAR_BG,
+    shadowColor: ACCENT,
+    shadowOpacity: 0.4,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 6,
   },
-  uploadText: {
+  createPressed: { transform: [{ scale: 0.92 }] },
+  createLabel: {
+    marginTop: 1,
     color: "#fff",
-    fontSize: 12,
-    marginLeft: width * 0.012,
-    includeFontPadding: false,
-  },
-  profileImageNav: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    borderWidth: 1.5,
-    borderColor: "#fff",
-  },
-  profileImageNavActive: {
-    borderColor: "#EC9A15",
-    borderWidth: 2,
+    fontFamily: "Inter_600SemiBold",
   },
 });

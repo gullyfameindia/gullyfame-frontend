@@ -1,108 +1,54 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-/** A bundled asset (`require(...)`) or a remote URL. */
-export type LensAsset = number | string;
+import { LENSES_CACHE_KEY, fetchLenses, type LensRect, type LibraryLens } from "@/api/services/lensService";
+import { isToolEnabled } from "@/config/editorConfig";
+import { useCachedList } from "@/hooks/useCachedList";
+import { useEditorConfig } from "@/hooks/useEditorConfig";
 
-/** Normalized (0..1) placement of the overlay over the preview. Defaults to full screen. */
-export interface LensRect {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
+export type { LensRect };
 
-export interface Lens {
-  id: string;
-  name: string;
-  iconUrl: LensAsset;
-  overlayUrl: LensAsset;
-  overlayRect?: LensRect;
-  hintText: string;
-  category: string;
+/** A lens from the admin panel (App Content > Lenses), plus whether this user saved it. */
+export interface Lens extends LibraryLens {
   isSaved: boolean;
 }
 
 export const FULL_FRAME: LensRect = { x: 0, y: 0, width: 1, height: 1 };
 
-// No lenses endpoint exists in the Postman collection yet, so these are local mocks.
-const MOCK_LENSES: Omit<Lens, "isSaved">[] = [
-  {
-    id: "gully-frame",
-    name: "Gully Frame",
-    iconUrl: require("../../../../../../assets/images/brand/icon.png"),
-    overlayUrl: require("../../../../../../assets/lenses/gully-frame.png"),
-    hintText: "Press Record To Start",
-    category: "Frames",
-  },
-  {
-    id: "trophy",
-    name: "Champion",
-    iconUrl: require("../../../../../../assets/stickers/trophy.png"),
-    overlayUrl: require("../../../../../../assets/stickers/trophy.png"),
-    overlayRect: { x: 0.58, y: 0.14, width: 0.36, height: 0.2 },
-    hintText: "Show off your win",
-    category: "Stickers",
-  },
-  {
-    id: "popcorn",
-    name: "Movie Night",
-    iconUrl: require("../../../../../../assets/stickers/popcorn.png"),
-    overlayUrl: require("../../../../../../assets/stickers/popcorn.png"),
-    overlayRect: { x: 0.06, y: 0.47, width: 0.34, height: 0.19 },
-    hintText: "Press Record To Start",
-    category: "Stickers",
-  },
-  {
-    id: "controller",
-    name: "Gamer",
-    iconUrl: require("../../../../../../assets/stickers/controller.png"),
-    overlayUrl: require("../../../../../../assets/stickers/controller.png"),
-    overlayRect: { x: 0.32, y: 0.16, width: 0.36, height: 0.2 },
-    hintText: "Game on!",
-    category: "Stickers",
-  },
-  {
-    id: "santa",
-    name: "Festive",
-    iconUrl: require("../../../../../../assets/stickers/whitesanta.png"),
-    overlayUrl: require("../../../../../../assets/stickers/whitesanta.png"),
-    overlayRect: { x: 0.06, y: 0.14, width: 0.36, height: 0.2 },
-    hintText: "Spread the cheer",
-    category: "Seasonal",
-  },
-];
-
+/** Saved on this phone (favourites float to the "Saved" filter). */
 const SAVED_LENSES_KEY = "camera.savedLensIds";
 
+/**
+ * The camera's lenses. Empty when the admin switched the Lenses tool off
+ * (App Content > Video Editor) or hasn't added any.
+ */
 export function useLenses() {
-  const [lenses, setLenses] = useState<Lens[]>([]);
-  const [loading, setLoading] = useState(true);
+  const cfg = useEditorConfig();
+  const enabled = isToolEnabled(cfg, "lenses");
+  const { items, loading, error, reload } = useCachedList<LibraryLens>(LENSES_CACHE_KEY, fetchLenses);
+  const [saved, setSaved] = useState<string[]>([]);
 
   useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      let saved: string[] = [];
-      try {
-        saved = JSON.parse((await AsyncStorage.getItem(SAVED_LENSES_KEY)) ?? "[]");
-      } catch { /* intentionally ignored */}
-      if (cancelled) return;
-      setLenses(MOCK_LENSES.map(lens => ({ ...lens, isSaved: saved.includes(lens.id) })));
-      setLoading(false);
-    })();
-    return () => {
-      cancelled = true;
-    };
+    AsyncStorage.getItem(SAVED_LENSES_KEY)
+      .then((raw) => {
+        const ids = JSON.parse(raw ?? "[]");
+        if (Array.isArray(ids)) setSaved(ids.filter((id): id is string => typeof id === "string"));
+      })
+      .catch(() => undefined);
   }, []);
 
-  // Saved locally only: there is no save-lens endpoint in the backend yet.
+  const lenses = useMemo<Lens[]>(
+    () => (enabled ? items.map((lens) => ({ ...lens, isSaved: saved.includes(lens.id) })) : []),
+    [enabled, items, saved]
+  );
+
   const toggleSaved = useCallback((id: string) => {
-    setLenses(prev => {
-      const next = prev.map(lens => (lens.id === id ? { ...lens, isSaved: !lens.isSaved } : lens));
-      AsyncStorage.setItem(SAVED_LENSES_KEY, JSON.stringify(next.filter(l => l.isSaved).map(l => l.id))).catch(() => {});
+    setSaved((prev) => {
+      const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
+      AsyncStorage.setItem(SAVED_LENSES_KEY, JSON.stringify(next)).catch(() => undefined);
       return next;
     });
   }, []);
 
-  return { lenses, loading, toggleSaved };
+  return { lenses, loading: enabled && loading && items.length === 0, error, reload, enabled, toggleSaved };
 }

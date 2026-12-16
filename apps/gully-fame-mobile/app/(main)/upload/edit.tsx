@@ -119,7 +119,7 @@ export default function EditScreen() {
   const currentTime = sequence.time;
   const isPlaying = sequence.isPlaying;
   const currentVideoUri = clips.find((c: any) => c.type !== "photo")?.uri ?? "";
-  const { editor: textEditor, openNew: openNewText, openEdit: editText, finish: finishText, cancel: cancelText } = useTextEditing(currentTime);
+  const { editor: textEditor, openNew: openNewText, openEdit: editText, finish: finishText, cancel: cancelText, setDraft: setTextDraft } = useTextEditing(currentTime);
 
   // Keep the shared store in step (tool panels read currentTime/isPlaying from it).
   useEffect(() => {
@@ -300,8 +300,16 @@ export default function EditScreen() {
   );
 
   const handleCaptionsGenerated = useCallback(
-    (generated: Caption[]) => dispatch(setCaptions(generated.map((c) => ({ ...c, type: "caption" as const })))),
-    [dispatch]
+    (generated: Caption[]) => {
+      // Keep where the captions were dragged and how they were resized, unless a new slot was chosen.
+      const prev = captions[0];
+      const keep =
+        prev && generated[0]?.position === prev.position
+          ? { x: prev.x, y: prev.y, scale: prev.scale, rotation: prev.rotation }
+          : { scale: prev?.scale, rotation: prev?.rotation };
+      dispatch(setCaptions(generated.map((c) => ({ ...c, ...keep, type: "caption" as const }))));
+    },
+    [dispatch, captions]
   );
 
   // Undo / Clear in the Doodles panel: the store keeps exactly the strokes the panel lists.
@@ -503,7 +511,7 @@ export default function EditScreen() {
               overlays={overlays}
               cutoutSettings={cutoutSettings}
               trashTop={trashTop}
-              hiddenTextId={textEditor?.id}
+              liveText={textEditor}
               onEditText={editText}
               onDragChange={(dragging, overTrash) => setDrag({ dragging, overTrash })}
             />
@@ -720,8 +728,8 @@ export default function EditScreen() {
 
       {textEditor && (
         <TextEditorOverlay
-          initial={textEditor.draft}
-          topInset={insets.top}
+          draft={textEditor.draft}
+          onChange={setTextDraft}
           onDone={finishText}
           onCancel={cancelText}
         />

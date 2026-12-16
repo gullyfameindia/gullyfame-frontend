@@ -2,6 +2,8 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, Alert, StatusBar, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
+import { parseFilterRecipe } from "@/api/services/filterLibraryService";
+import { parseLensRect } from "@/api/services/lensService";
 import { router, useIsFocused, useLocalSearchParams } from "expo-router";
 import { safeBack } from "@/utils/safeBack";
 
@@ -83,7 +85,7 @@ const PostCapturePreviewScreen: React.FC = () => {
   useEffect(() => {
     if (frameSize.width > 0 && frameSize.height > 0) dispatch(setFrameAspect(frameSize.width / frameSize.height));
   }, [frameSize, dispatch]);
-  const { editor: textEditor, openNew: openNewText, openEdit: editText, finish: finishText, cancel: cancelText } = useTextEditing(0);
+  const { editor: textEditor, openNew: openNewText, openEdit: editText, finish: finishText, cancel: cancelText, setDraft: setTextDraft } = useTextEditing(0);
   const [drag, setDrag] = useState({ dragging: false, overTrash: false });
   // Releasing an item below this screen Y deletes it.
   const trashTop = windowHeight - insets.bottom - 130;
@@ -129,8 +131,37 @@ const PostCapturePreviewScreen: React.FC = () => {
       dispatch(startSession({ key: params.clips, mediaType, clips: paramClips }));
       // A filter picked on the camera carries over as the starting filter.
       try {
-        const presetId = JSON.parse(params.clips)?.[0]?.filter?.presetId;
-        if (presetId) dispatch(setFilter({ id: presetId, intensity: DEFAULT_FILTER_INTENSITY }));
+        const first = JSON.parse(params.clips)?.[0];
+        // A lens recorded over a video becomes an image layer, so it is shown, movable and in the export.
+        // (A photo already has the lens drawn in when it was taken.)
+        const lens = first?.lens;
+        const rect = parseLensRect(lens?.overlayRect);
+        if (mediaType === "video" && typeof lens?.overlayUrl === "string" && /^https?:\/\//.test(lens.overlayUrl)) {
+          const r = rect ?? { x: 0, y: 0, width: 1, height: 1 };
+          dispatch(
+            addSticker({
+              id: `lens-${lens.id ?? Date.now()}`,
+              type: "sticker",
+              name: lens.name || "Lens",
+              imageUrl: lens.overlayUrl,
+              category: "lens",
+              x: r.x + r.width / 2,
+              y: r.y + r.height / 2,
+              size: r.width,
+              boxHeight: r.height,
+              fill: !rect,
+              scale: 1,
+              rotation: 0,
+              startTime: 0,
+              endTime: null,
+            })
+          );
+        }
+        const picked = first?.filter;
+        const recipe = parseFilterRecipe(picked?.recipe);
+        if (picked?.id && recipe) {
+          dispatch(setFilter({ id: String(picked.id), name: picked.name, recipe, intensity: DEFAULT_FILTER_INTENSITY }));
+        }
       } catch {
         // Clips were already validated above; no filter to carry over.
       }
@@ -365,7 +396,7 @@ const PostCapturePreviewScreen: React.FC = () => {
                 frameHeight={frameSize.height}
                 trashTop={trashTop}
                 time={time}
-                hiddenTextId={textEditor?.id}
+                liveText={textEditor}
                 onEditText={editText}
                 onDragChange={(dragging, overTrash) => setDrag({ dragging, overTrash })}
               />
@@ -497,8 +528,8 @@ const PostCapturePreviewScreen: React.FC = () => {
 
       {textEditor && (
         <TextEditorOverlay
-          initial={textEditor.draft}
-          topInset={insets.top}
+          draft={textEditor.draft}
+          onChange={setTextDraft}
           onDone={finishText}
           onCancel={cancelText}
         />

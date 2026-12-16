@@ -3,6 +3,8 @@ import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 
 import type { PreviewMediaType } from "./PreviewMedia";
+import { useEditorConfig } from "@/hooks/useEditorConfig";
+import { isToolEnabled, type EditorTool } from "@/config/editorConfig";
 
 export type PreviewRailTool = "stickers" | "filters" | "adjust" | "voiceover";
 
@@ -16,6 +18,9 @@ interface PreviewToolRailProps {
 const ACCENT = "#EC9A15";
 const ICON_SIZE = 26;
 
+/** The admin-panel switch behind each rail button. */
+const SWITCH: Record<PreviewRailTool, EditorTool> = { stickers: "stickers", filters: "filters", adjust: "adjust", voiceover: "voice" };
+
 const TOOLS: { id: PreviewRailTool; label: string; icon: (color: string) => React.ReactNode; videoOnly?: boolean }[] = [
   { id: "stickers", label: "Stickers", icon: (c) => <MaterialCommunityIcons name="sticker-emoji" size={ICON_SIZE} color={c} /> },
   { id: "filters", label: "Filters", icon: (c) => <Ionicons name="color-filter-outline" size={ICON_SIZE} color={c} /> },
@@ -27,9 +32,11 @@ const TOOLS: { id: PreviewRailTool; label: string; icon: (color: string) => Reac
  * Right-hand tool rail, top-aligned under the sound button: plain icons with a soft shadow so they
  * read on any video. A tool that is already used turns orange and shows a small dot.
  */
-const PreviewToolRail: React.FC<PreviewToolRailProps> = ({ mediaType, active = {}, onPress }) => (
+const PreviewToolRail: React.FC<PreviewToolRailProps> = ({ mediaType, active = {}, onPress }) => {
+  const cfg = useEditorConfig();
+  return (
   <View style={styles.rail} pointerEvents="box-none">
-    {TOOLS.filter((t) => !t.videoOnly || mediaType === "video").map((tool) => {
+    {TOOLS.filter((t) => (!t.videoOnly || mediaType === "video") && isToolEnabled(cfg, SWITCH[t.id])).map((tool) => {
       const on = !!active[tool.id];
       return (
         <TouchableOpacity
@@ -48,7 +55,8 @@ const PreviewToolRail: React.FC<PreviewToolRailProps> = ({ mediaType, active = {
       );
     })}
   </View>
-);
+  );
+};
 
 const shadow = {
   textShadowColor: "rgba(0,0,0,0.55)",

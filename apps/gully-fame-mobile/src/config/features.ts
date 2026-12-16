@@ -38,9 +38,10 @@ export const XP_AND_MISSIONS_ENABLED = false;
 const SOCIAL_LOGIN_ON = false;
 export const SOCIAL_LOGIN_ENABLED = SOCIAL_LOGIN_ON && Platform.OS !== "ios";
 
-// Camera "Lenses" (face effects). Off: lenses are only drawn on the camera
-// preview and are missing from the exported video (bakeEdits has no lens step).
-export const LENSES_ENABLED = false;
+// Camera "Lenses" (pictures over the camera, managed in the admin panel: App Content > Lenses).
+// A lens recorded over a video becomes an image layer in the editor, so it is baked into the export;
+// a photo gets it drawn in when taken. The button also needs the Lenses tool on and at least one lens.
+export const LENSES_ENABLED = true;
 
 // Onboarding step 3: "What do you perform?" (participants) / "What do you like to watch?" (fans),
 // app/onboarding/select-category.tsx. Off: it is skipped, so personal details go straight to the

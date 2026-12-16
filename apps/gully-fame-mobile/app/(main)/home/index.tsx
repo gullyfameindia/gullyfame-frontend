@@ -7,7 +7,6 @@ import {
   Alert,
   AppState,
   Image,
-  ScrollView,
   StatusBar,
   StyleSheet,
   Text,
@@ -40,6 +39,12 @@ import { convertDateToDaysLeft } from "@/utils/convertDateToDaysLeft";
 import { XP_AND_MISSIONS_ENABLED } from "@/config/features";
 import { colors } from "@/theme/tokens";
 import { BRAND_LOGO, BRAND_LOGO_RATIO } from "@/constants/brand";
+import { joinedLabel } from "@/utils/joinedLabel";
+import { useLiveRefresh } from "@/hooks/useLiveRefresh";
+import { getMyCompetitions } from "@/api/services/competitionService";
+import { useBottomNavSpace } from "@components/layout/bottomNavMetrics";
+import { GestureDetector, ScrollView as GHScrollView } from "react-native-gesture-handler";
+import { useTabSwipe } from "@components/layout/tabNavigation";
 
 const PLACEHOLDER = require("@assets/images/media-placeholder.png");
 const LOGO = BRAND_LOGO;
@@ -183,7 +188,10 @@ export default function GullyFameHome() {
   const [activeTab, setActiveTab] = useState("Home");
   const [unreadCount, setUnreadCount] = useState(0);
   const [drawerVisible, setDrawerVisible] = useState(false);
+  const openDrawer = useCallback(() => setDrawerVisible(true), []);
+  const tabSwipe = useTabSwipe("Home", { onNeedLogin: openDrawer });
   const insets = useSafeAreaInsets();
+  const bottomNavSpace = useBottomNavSpace();
 
   const [feedTab, setFeedTab] = useState<FeedTab>("trending");
   const [feedLoading, setFeedLoading] = useState(false);
@@ -282,12 +290,38 @@ export default function GullyFameHome() {
     if (result.success && result.data) setUnreadCount(result.data.count);
   }, []);
 
+  // Competitions this account joined, so a count that is only you reads "Only you so far"
+  // (the home data has counts, not who joined). Guests and errors leave it empty.
+  const [myCompetitionIds, setMyCompetitionIds] = useState<Set<string>>(() => new Set());
+  const loadMyCompetitions = useCallback(async () => {
+    try {
+      const mine = await getMyCompetitions(1, 50);
+      const ids = new Set((mine.competitions || []).filter((c) => c.status !== "ENDED").map((c) => String(c._id)));
+      setMyCompetitionIds((prev) => (prev.size === ids.size && [...ids].every((id) => prev.has(id)) ? prev : ids));
+    } catch {
+      // Not signed in or offline: counts show without the "you" part.
+    }
+  }, []);
+
+  // Joined counts change as other people join: re-read them while Home is on show. Only the
+  // competition rows are replaced, so banners and carousels don't jump.
+  useLiveRefresh(
+    useCallback(async () => {
+      const [data] = await Promise.all([getHomeScreen(), loadMyCompetitions()]);
+      setLiveCompetitions(data.liveCompetitions);
+      setUpcomingCompetitions(data.upcomingCompetitions);
+      setPastCompetitions(data.pastCompetitions);
+    }, [loadMyCompetitions]),
+    30000
+  );
+
   useFocusEffect(
     useCallback(() => {
       loadHome();
+      loadMyCompetitions();
       loadFeed();
       refreshUnreadCount();
-    }, [loadHome, loadFeed, refreshUnreadCount])
+    }, [loadHome, loadMyCompetitions, loadFeed, refreshUnreadCount])
   );
 
   // Poll the unread badge only while this screen is focused AND the app is in the foreground.
@@ -417,7 +451,7 @@ export default function GullyFameHome() {
       );
     }
     return (
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.reelRow} nestedScrollEnabled>
+      <GHScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.reelRow} nestedScrollEnabled>
         {feedData.map((reel, index) => (
           <TouchableOpacity
             key={reel.id || index}
@@ -440,7 +474,7 @@ export default function GullyFameHome() {
             </Text>
           </TouchableOpacity>
         ))}
-      </ScrollView>
+      </GHScrollView>
     );
   };
 
@@ -541,7 +575,7 @@ export default function GullyFameHome() {
               onSeeAll={() => checkAuthAndNavigate("/(main)/competitions/live")}
               testID="home-live-view-all"
             />
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.hRow} nestedScrollEnabled>
+            <GHScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.hRow} nestedScrollEnabled>
               {liveCompetitions.map((comp) => (
                 <CompetitionCard
                   key={`live-${comp.id}`}
@@ -550,12 +584,12 @@ export default function GullyFameHome() {
                   tag="LIVE"
                   tagTone="live"
                   prize={convertToFormattedPrize(comp.prize)}
-                  meta={`${daysLeftLabel(comp.endDate)} · ${convertToFormattedString(Number(comp.participants ?? 0))} joined`}
+                  meta={`${daysLeftLabel(comp.endDate)} · ${joinedLabel(Number(comp.participants ?? 0), { joinedByMe: myCompetitionIds.has(String(comp.id)) })}`}
                   action="Vote"
                   onPress={() => router.push(`/(main)/competition/live/${comp.id}` as any)}
                 />
               ))}
-            </ScrollView>
+            </GHScrollView>
           </View>
         );
 
@@ -574,7 +608,7 @@ export default function GullyFameHome() {
                 <Text style={s.emptyText}>New ones are announced here first. Check back soon.</Text>
               </View>
             ) : (
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.hRow} nestedScrollEnabled>
+              <GHScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.hRow} nestedScrollEnabled>
                 {upcomingCompetitions.map((comp) => (
                   <CompetitionCard
                     key={`upcoming-${comp.id}`}
@@ -583,12 +617,12 @@ export default function GullyFameHome() {
                     tag="Soon"
                     tagTone="plain"
                     prize={comp.prize ? convertToFormattedPrize(comp.prize) : undefined}
-                    meta={`${daysLeftLabel(comp.endDate)} · ${convertToFormattedString(Number(comp.participants ?? 0))} joined`}
+                    meta={`${daysLeftLabel(comp.endDate)} · ${joinedLabel(Number(comp.participants ?? 0), { joinedByMe: myCompetitionIds.has(String(comp.id)) })}`}
                     action="Join"
                     onPress={() => router.push(`/(main)/competition/upcoming/${comp.id}` as any)}
                   />
                 ))}
-              </ScrollView>
+              </GHScrollView>
             )}
           </View>
         );
@@ -602,7 +636,7 @@ export default function GullyFameHome() {
               onSeeAll={() => checkAuthAndNavigate("/(main)/competitions/past")}
               testID="home-past-view-all"
             />
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.hRow} nestedScrollEnabled>
+            <GHScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.hRow} nestedScrollEnabled>
               {pastCompetitions.map((comp) => (
                 <CompetitionCard
                   key={`past-${comp.id}`}
@@ -619,7 +653,7 @@ export default function GullyFameHome() {
                   onPress={() => router.push(`/(main)/competition/past/${comp.id}` as any)}
                 />
               ))}
-            </ScrollView>
+            </GHScrollView>
           </View>
         );
 
@@ -724,6 +758,7 @@ export default function GullyFameHome() {
   };
 
   return (
+    <GestureDetector gesture={tabSwipe}>
     <View style={s.container}>
       <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
 
@@ -766,7 +801,7 @@ export default function GullyFameHome() {
         keyExtractor={(item) => item.id}
         renderItem={renderSection}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingTop: insets.top + HEADER_HEIGHT + 4, paddingBottom: 36 }}
+        contentContainerStyle={{ paddingTop: insets.top + HEADER_HEIGHT + 4, paddingBottom: bottomNavSpace }}
         scrollEventThrottle={16}
         onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], {
           useNativeDriver: true,
@@ -781,6 +816,7 @@ export default function GullyFameHome() {
       />
       <DrawerMenu visible={drawerVisible} onClose={() => setDrawerVisible(false)} />
     </View>
+    </GestureDetector>
   );
 }
 

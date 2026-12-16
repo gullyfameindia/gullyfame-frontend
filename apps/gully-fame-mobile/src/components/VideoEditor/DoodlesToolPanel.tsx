@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity, Alert, ScrollView } from "rea
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import PanelSheet, { panel } from "./PanelSheet";
 import { EDITOR_ACCENT } from "./editorTheme";
+import { useEditorConfig } from "@/hooks/useEditorConfig";
 import { formatSeconds } from "./soundFXFilter";
 
 export interface DoodlePath {
@@ -40,7 +41,6 @@ interface DoodlesToolPanelProps {
 
 const NO_DOODLES: DoodlePath[] = [];
 
-const PRESET_COLORS = ["#FFFFFF", "#000000", EDITOR_ACCENT, "#FF3B30", "#FF2D55", "#FFCC00", "#34C759", "#00C7BE", "#007AFF", "#5856D6"];
 
 const BRUSH_SIZES = [
   { label: "Thin", value: 2 },
@@ -51,6 +51,14 @@ const BRUSH_SIZES = [
 
 /** Seconds each stroke stays visible; 0 = until the end of the video. */
 const DURATIONS = [2, 3, 5, 10, 0];
+
+/** Dark tick on light swatches so it stays visible. */
+function isLight(hex: string): boolean {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex);
+  if (!m) return false;
+  const n = parseInt(m[1], 16);
+  return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255 > 0.6;
+}
 
 export default function DoodlesToolPanel({
   onClose,
@@ -68,7 +76,9 @@ export default function DoodlesToolPanel({
 }: DoodlesToolPanelProps) {
   // Controlled by the editor when it passes a value, otherwise kept here.
   const [localDrawing, setLocalDrawing] = useState(false);
-  const [localColor, setLocalColor] = useState(EDITOR_ACCENT);
+  // Brush colours come from the admin panel; the brush starts on the first one.
+  const palette = useEditorConfig().draw.colors;
+  const [localColor, setLocalColor] = useState<string>(palette[0] ?? EDITOR_ACCENT);
   const [localSize, setLocalSize] = useState(5);
   const [localDuration, setLocalDuration] = useState(3);
   const drawing = externalDrawing ?? localDrawing;
@@ -104,7 +114,7 @@ export default function DoodlesToolPanel({
 
   const colors = (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.colors} style={styles.noGrow}>
-      {PRESET_COLORS.map((c) => {
+      {(palette.length > 0 ? palette : [color]).map((c) => {
         const on = c === color;
         return (
           <TouchableOpacity
@@ -115,7 +125,7 @@ export default function DoodlesToolPanel({
             accessibilityLabel={`Colour ${c}`}
             accessibilityState={{ selected: on }}
           >
-            {on && <Ionicons name="checkmark" size={16} color={c === "#FFFFFF" || c === "#FFCC00" ? "#000" : "#fff"} />}
+            {on && <Ionicons name="checkmark" size={16} color={isLight(c) ? "#000" : "#fff"} />}
           </TouchableOpacity>
         );
       })}
