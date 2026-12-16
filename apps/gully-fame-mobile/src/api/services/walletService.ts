@@ -1,4 +1,4 @@
-import RazorpayCheckout from "react-native-razorpay";
+import RazorpayCheckout from "./razorpayCheckout";
 import { apiGet, apiPost, ApiError, toResult } from "../client";
 
 /**

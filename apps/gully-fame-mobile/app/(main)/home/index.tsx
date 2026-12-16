@@ -46,8 +46,6 @@ const LOGO = BRAND_LOGO;
 const HEADER_HEIGHT = 52;
 const ACCENT = colors.accent;
 const LIVE_RED = "#FF3B30";
-/** Trending badge colours for ranks 1, 2 and 3 (gold, silver, bronze). */
-const PODIUM = ["#FFC83D", "#D9DDE3", "#D9915A"];
 
 /** "1 day left" / "5 days left"; non-numeric values pass through unchanged. */
 const daysLeftLabel = (endDate: unknown) => {
@@ -427,9 +425,7 @@ export default function GullyFameHome() {
             onPress={() => openReel(reel.id)}
             activeOpacity={0.85}
             accessibilityRole="button"
-            accessibilityLabel={
-              feedTab === "trending" ? `Trending number ${index + 1}: ${reel.title || "reel"}` : reel.title || "Open reel"
-            }
+            accessibilityLabel={reel.title || "Open reel"}
           >
             <View style={s.reelThumb}>
               <SafeImage
@@ -438,11 +434,6 @@ export default function GullyFameHome() {
                 defaultImage={PLACEHOLDER}
                 resizeMode="cover"
               />
-              {feedTab === "trending" ? (
-                <View style={[s.rankBadge, index < 3 && { backgroundColor: PODIUM[index] }]}>
-                  <Text style={[s.rankText, index < 3 && s.rankTextPodium]}>{index + 1}</Text>
-                </View>
-              ) : null}
             </View>
             <Text style={s.reelTitle} numberOfLines={2}>
               {reel.title}
@@ -868,23 +859,6 @@ const s = StyleSheet.create({
     overflow: "hidden",
     backgroundColor: colors.card,
   },
-  // Trending rank: a corner badge, gold/silver/bronze for the top 3.
-  rankBadge: {
-    position: "absolute",
-    top: 6,
-    left: 6,
-    minWidth: 24,
-    height: 24,
-    paddingHorizontal: 6,
-    borderRadius: 12,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "rgba(0,0,0,0.6)",
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: "rgba(255,255,255,0.25)",
-  },
-  rankText: { color: "#FFFFFF", fontSize: 13, lineHeight: 16, fontFamily: "Inter_700Bold" },
-  rankTextPodium: { color: "#1A1205" },
   reelTitle: { color: colors.textBody, fontSize: 12, lineHeight: 16, fontFamily: "Inter_500Medium", marginTop: 6 },
 
   // Framed card (near-black with a faint gold edge) so it stands out from the brown page.

@@ -7,7 +7,7 @@ import axios, {
   InternalAxiosRequestConfig,
   getAdapter,
 } from "axios";
-import * as SecureStore from "expo-secure-store";
+import * as SecureStore from "@/utils/storage";
 import NetInfo from "@react-native-community/netinfo";
 import { API_BASE_URL, SOCKET_URL as CONFIG_SOCKET_URL } from "@/config/env";
 import { COIN_PURCHASE_ENABLED, EARN_COINS_MESSAGE } from "@/config/features";
@@ -313,7 +313,7 @@ export function getErrorMessage(error: unknown, fallback = GENERIC_MESSAGE): str
   return fallback;
 }
 
-// ==================== TOKEN STORAGE (SecureStore only) ====================
+// ==================== TOKEN STORAGE (SecureStore on phones, localStorage on web: utils/storage) ====================
 
 let cachedToken: string | null | undefined;
 

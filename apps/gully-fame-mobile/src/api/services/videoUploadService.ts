@@ -1,4 +1,5 @@
-import * as FileSystem from "expo-file-system/legacy";
+// Type-only: erased at build time, so expo-file-system is never loaded by this file (web-safe).
+import type * as FileSystem from "expo-file-system/legacy";
 import { apiGet, apiPost, toResult, ApiResult } from "../client";
 import { uploadLocalFile, UploadAssetType } from "./uploadService";
 

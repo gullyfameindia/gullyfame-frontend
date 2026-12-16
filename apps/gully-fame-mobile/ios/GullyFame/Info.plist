@@ -34,7 +34,7 @@
 		<dict>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>exp+gully-fame-mobile</string>
+				<string>exp+gullyfame-india</string>
 			</array>
 		</dict>
 	</array>
@@ -59,14 +59,8 @@
 	</array>
 	<key>NSCameraUsageDescription</key>
 	<string>Allow Gully Fame to access your camera to record videos.</string>
-	<key>NSFaceIDUsageDescription</key>
-	<string>Gully Fame uses Face ID to keep your account and wallet secure.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Expo Dev Launcher uses the local network to discover and connect to development servers running on your computer.</string>
-	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>Gully Fame uses your location to show contests and creators near you. It is only used while you are using the app.</string>
-	<key>NSLocationAlwaysUsageDescription</key>
-	<string>Gully Fame uses your location to show contests and creators near you. It is only used while you are using the app.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Allow Gully Fame to use your location to show contests and creators near you.</string>
 	<key>NSMicrophoneUsageDescription</key>
@@ -87,6 +81,23 @@
 	<true/>
 	<key>RCTRootViewBackgroundColor</key>
 	<integer>4282131984</integer>
+	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key>
+		<false/>
+		<key>UISceneConfigurations</key>
+		<dict>
+			<key>UIWindowSceneSessionRoleApplication</key>
+			<array>
+				<dict>
+					<key>UISceneConfigurationName</key>
+					<string>Default Configuration</string>
+					<key>UISceneDelegateClassName</key>
+					<string>$(PRODUCT_MODULE_NAME).SceneDelegate</string>
+				</dict>
+			</array>
+		</dict>
+	</dict>
 	<key>UILaunchStoryboardName</key>
 	<string>SplashScreen</string>
 	<key>UIRequiredDeviceCapabilities</key>

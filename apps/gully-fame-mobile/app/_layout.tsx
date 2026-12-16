@@ -1,6 +1,7 @@
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { useEffect } from "react";
+import { useEffect, type ReactNode } from "react";
+import { Platform, View } from "react-native";
 import * as SplashScreen from "expo-splash-screen";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -39,8 +40,11 @@ import { initMonitoring, reportError } from "@/utils/monitoring";
 import { config as appConfig } from "@/config/env";
 import { setUnauthorizedHandler, friendlyMessage } from "@/api/client";
 import { performLogout } from "@/utils/logout";
+import { installWebLayout, WEB_MAX_WIDTH } from "@/utils/webLayout";
 
 initMonitoring();
+// Web only: phone-width column on desktop (no-op on Android/iOS).
+installWebLayout();
 installGlobalErrorHandlers();
 // Every Alert.alert and error toast in the app shows the themed popup (src/components/ui/AppPopup.tsx).
 installAppPopup();
@@ -52,6 +56,18 @@ setUnauthorizedHandler((reason) => {
     toastError(friendlyMessage(reason));
     performLogout();
 });
+
+/** Web only: centres the app in a phone-width column on desktop. Phones render children as-is. */
+function WebColumn({ children }: { children: ReactNode }) {
+    if (Platform.OS !== "web") return <>{children}</>;
+    return (
+        <View style={{ flex: 1, backgroundColor: "#000000", alignItems: "center" }}>
+            <View style={{ flex: 1, width: "100%", maxWidth: WEB_MAX_WIDTH, overflow: "hidden", backgroundColor: "#3C2610" }}>
+                {children}
+            </View>
+        </View>
+    );
+}
 
 export default function RootLayout() {
     const [fontsLoaded, fontError] = useFonts({
@@ -91,6 +107,7 @@ export default function RootLayout() {
                 <BrandingProvider>
                     <UserRoleProvider>
                         <GestureHandlerRootView style={{ flex: 1, backgroundColor: 'transparent' }}>
+                            <WebColumn>
                             <Stack
                                 screenOptions={{
                                     headerShown: false,
@@ -120,6 +137,7 @@ export default function RootLayout() {
                             <ToastHost />
                             <AppPopupHost />
                             <StatusBar style="light" />
+                            </WebColumn>
                         </GestureHandlerRootView>
                     </UserRoleProvider>
                 </BrandingProvider>

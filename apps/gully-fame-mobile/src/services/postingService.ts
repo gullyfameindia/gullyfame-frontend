@@ -7,7 +7,7 @@ import {
   postingStarted,
   type PostingStage,
 } from "@/store/slices/postingSlice";
-import * as VideoThumbnails from "expo-video-thumbnails";
+import { getVideoCoverUri } from "@/utils/videoCover";
 import {
   cancelActiveUpload,
   createReelFromUpload,
@@ -105,7 +105,7 @@ async function run() {
         const coverUri =
           current.mediaType === "photo"
             ? current.fileUri
-            : (await VideoThumbnails.getThumbnailAsync(current.videoUri ?? current.fileUri, { time: 500, quality: 0.7 })).uri;
+            : await getVideoCoverUri(current.videoUri ?? current.fileUri);
         current.thumbnailUrl = await uploadFileToStorage(coverUri, undefined, "image/jpeg");
       } catch {
         // Publish without a cover.

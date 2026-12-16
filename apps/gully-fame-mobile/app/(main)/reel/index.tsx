@@ -91,6 +91,7 @@ import {
 } from "lucide-react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { saveDownload } from "@/services/downloadsStore";
+import { saveToGallery } from "@/utils/saveToGallery";
 import UserAvatar from "@/components/UserAvatar";
 import { Skeleton, SkeletonList, SkeletonReel } from "@/components/Skeleton/Skeleton";
 
@@ -625,6 +626,25 @@ export default function GullyReelScreen() {
   const shareScrollViewRef = useRef<ScrollView>(null);
 
   const executeDownloadWithWatermark = async (reelData: any) => {
+    if (Platform.OS === "web") {
+      // Web: no gallery, file system or ffmpeg (no watermark), so it is a plain browser download.
+      const remoteUri: string = reelData.video?.uri || "";
+      setIsDownloading(true);
+      try {
+        if (!remoteUri) throw new Error("No video to download");
+        await saveToGallery(remoteUri);
+        toastSuccess("Download started");
+      } catch {
+        // Fetch is blocked when the video host sends no CORS headers: open the file instead.
+        if (remoteUri) window.open(remoteUri, "_blank", "noopener");
+        else Alert.alert("Error", "Something went wrong during download.");
+      } finally {
+        setIsDownloading(false);
+        setDownloadModalVisible(false);
+        setSelectedReelForDownload(null);
+      }
+      return;
+    }
     setIsDownloading(true);
     // Temp files are removed in `finally`, so a failed download does not leave them behind.
     let videoUri = "";

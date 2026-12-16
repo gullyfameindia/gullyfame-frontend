@@ -80,7 +80,10 @@ export default function CreateAccount() {
   
   const webClientId = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID || undefined;
 
+  // Configure only when the Google button is shown. On iOS there is no
+  // GoogleService-Info.plist or iosClientId yet, so configure() throws.
   useEffect(() => {
+    if (!SOCIAL_LOGIN_ENABLED) return;
     GoogleSignin?.configure({ webClientId });
   }, [webClientId]);
   
