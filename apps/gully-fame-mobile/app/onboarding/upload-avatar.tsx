@@ -171,11 +171,6 @@ export default function OnboardingUploadAvatar() {
       return;
     }
 
-    if (!profileImage) {
-      setErrorMessage("Please upload a profile photo");
-      return;
-    }
-
     if (!bio || bio.trim().length === 0) {
       setErrorMessage("Please enter your bio");
       return;
@@ -188,11 +183,13 @@ export default function OnboardingUploadAvatar() {
 
     if (saving) return;
     setSaving(true);
-    let uploadedImage = profileImage;
+    let uploadedImage = profileImage ?? "";
     try {
-      // Uploads the photo to S3 and saves its URL on the profile.
-      const profile = await updateProfile({ profileImage });
-      uploadedImage = profile.profileImage || profileImage;
+      // The photo is optional: only upload it to S3 (and save its URL) when one was picked.
+      if (profileImage) {
+        const profile = await updateProfile({ profileImage });
+        uploadedImage = profile.profileImage || profileImage;
+      }
       // The backend user model has no bio field yet, so bio stays on this device.
       await AsyncStorage.multiSet([
         ["userBio", bio.trim()],
