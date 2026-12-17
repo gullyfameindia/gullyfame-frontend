@@ -13,6 +13,7 @@ import {
   Banknote,
   Settings,
   Clapperboard,
+  Gavel,
   type LucideIcon,
 } from 'lucide-react';
 import type { UserRole } from './types';
@@ -50,6 +51,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { name: 'Users', href: '/users', icon: Users, roles: ['admin'], description: 'Accounts, KYC and access' },
       { name: 'Reels', href: '/reels', icon: Clapperboard, roles: ['admin'], description: 'Browse and watch every reel' },
+      { name: 'Reel Appeals', href: '/reel-appeals', icon: Gavel, roles: ['admin'], description: 'Creators asking to restore removed reels' },
       { name: 'Reel Reports', href: '/reports', icon: Flag, roles: ['admin'], description: 'Reels flagged by the community' },
       { name: 'User Reports', href: '/user-reports', icon: ShieldAlert, roles: ['admin'], description: 'Reported users, comments and chats' },
     ],

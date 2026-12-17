@@ -70,6 +70,7 @@ const SETTINGS_ITEMS: MenuItem[] = [
   { id: "privacy-policy", label: "Privacy Policy", icon: "lock-closed-outline", path: "/(main)/privacy-policy" },
   { id: "terms-of-service", label: "Terms of Service", icon: "document-text-outline", path: "/(main)/terms-of-service" },
   { id: "blocked-users", label: "Blocked Users", icon: "ban-outline", path: "/(main)/settings/blocked-users" },
+  { id: "removed-reels", label: "Removed Reels & Appeals", icon: "alert-circle-outline", path: "/(main)/settings/removed-reels" },
   { id: "kyc-status", label: "KYC Status", icon: "shield-checkmark-outline", path: "/(main)/settings/kyc-status" },
   { id: "about", label: "About", icon: "information-circle-outline", path: "/(main)/settings/about" },
   { id: "delete-account", label: "Delete Account", icon: "trash-outline", path: "/(main)/settings/delete-account", danger: true },

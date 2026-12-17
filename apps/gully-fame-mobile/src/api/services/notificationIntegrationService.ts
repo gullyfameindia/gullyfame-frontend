@@ -33,6 +33,9 @@ export type NotificationType =
   | "PROFILE_UPDATE"
   | "SUPPORT_RECEIVED"
   | "REFERRAL_REWARD"
+  | "REEL_REMOVED"
+  | "REEL_RESTORED"
+  | "REEL_REMOVAL_UPHELD"
   | "GENERAL";
 
 /** Ids the client can open: a competition, a reel or the user who triggered it. */

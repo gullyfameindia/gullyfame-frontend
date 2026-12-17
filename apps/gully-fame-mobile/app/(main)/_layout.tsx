@@ -7,11 +7,15 @@ import ConfirmPopup from '@/components/ui/ConfirmPopup';
 import { socketChatService } from '@/api/services/socketChatService';
 import { getAuthToken } from "@/api/client";
 import { openCompetition } from "@/utils/openCompetition";
+import { openRemovedReels, removedReelOf } from "@/utils/openRemovedReels";
 import ReportHost from "@/components/ReportHost/ReportHost";
 
 // Push payloads from the backend carry ids (competitionId, reelId, fromUserId), not a type.
 const openFromPush = (data: Record<string, any> | undefined) => {
   if (!data) return;
+  // Reel removed by an admin, or its appeal refused: the reel can't be played, so open the appeal screen.
+  const removedReelId = removedReelOf(data.type, data);
+  if (removedReelId !== null) return openRemovedReels(removedReelId);
   const competitionId = safeIdParam(data.competitionId);
   const reelId = safeIdParam(data.reelId);
   if (competitionId) openCompetition(competitionId);

@@ -24,6 +24,8 @@ import {
   ChevronLeft,
   CircleCheck,
   Coins,
+  ShieldAlert,
+  ShieldCheck,
   Gift,
   Settings2,
   Swords,
@@ -36,6 +38,7 @@ import {
 import { safeBack } from "@/utils/safeBack";
 import { safeIdParam } from "@/utils/routeParams";
 import { openCompetition } from "@/utils/openCompetition";
+import { openRemovedReels, removedReelOf } from "@/utils/openRemovedReels";
 import {
   fetchNotifications as fetchNotificationsPage,
   markNotificationAsRead,
@@ -65,6 +68,9 @@ const TYPE_ICON: Record<NotificationType, LucideIcon> = {
   PROFILE_UPDATE: UserRoundPen,
   SUPPORT_RECEIVED: Coins,
   REFERRAL_REWARD: Gift,
+  REEL_REMOVED: ShieldAlert,
+  REEL_RESTORED: ShieldCheck,
+  REEL_REMOVAL_UPHELD: ShieldAlert,
   GENERAL: Bell,
 };
 
@@ -101,6 +107,11 @@ const sectionFor = (iso: string, today: number): SectionName => {
 
 /** What a notification opens, if anything. Same ids the push-tap handler understands. */
 const targetOf = (n: Notification): { label: string; open: () => void } | null => {
+  // A removed reel can't be played: open the removed-reels screen, where it can be appealed.
+  const removedReelId = removedReelOf(n.type, n.data);
+  if (removedReelId !== null) {
+    return { label: n.type === "REEL_REMOVED" ? "Appeal" : "View", open: () => openRemovedReels(removedReelId) };
+  }
   const competitionId = safeIdParam(n.data.competitionId);
   if (competitionId) return { label: "View", open: () => openCompetition(competitionId) };
   const reelId = safeIdParam(n.data.reelId);
