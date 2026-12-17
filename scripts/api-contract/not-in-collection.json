@@ -28,5 +28,23 @@
     "path": "admin/settings",
     "usedBy": "apps/gully-fame-admin/lib/settingsApi.ts (Settings page save)",
     "reason": "New endpoint, specified in root-files/BACKEND_CHANGES.md A.3."
+  },
+  {
+    "method": "GET",
+    "path": "admin/reels",
+    "usedBy": "apps/gully-fame-admin/lib/reelsApi.ts (getAdminReels: Reels page list)",
+    "reason": "Admin Reels page (17 Dec). GET routes are new in the backend (AdminPanelController listReels/getReel). Backend team: add them to the collection."
+  },
+  {
+    "method": "GET",
+    "path": "admin/reels/:id",
+    "usedBy": "apps/gully-fame-admin/lib/reelsApi.ts (getAdminReel: one reel)",
+    "reason": "Admin Reels page (17 Dec). GET routes are new in the backend (AdminPanelController listReels/getReel). Backend team: add them to the collection."
+  },
+  {
+    "method": "DELETE",
+    "path": "admin/reels/:id",
+    "usedBy": "apps/gully-fame-admin/lib/reelsApi.ts (removeAdminReel: Remove reel button on the Reels page)",
+    "reason": "Admin Reels page (17 Dec). GET routes are new in the backend (AdminPanelController listReels/getReel). Backend team: add them to the collection."
   }
 ]

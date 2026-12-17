@@ -9,6 +9,7 @@ import {
   type PostingStage,
 } from "@/store/slices/postingSlice";
 import { getVideoCoverUri } from "@/utils/videoCover";
+import { IMAGE_MAX_SIDE, prepareImageForUpload } from "@/utils/imageForUpload";
 import {
   cancelActiveUpload,
   publishReel,
@@ -313,7 +314,8 @@ async function run() {
           current.mediaType === "photo"
             ? current.fileUri
             : await getVideoCoverUri(current.videoUri ?? current.fileUri);
-        current.thumbnailUrl = await uploadFileToStorage(coverUri, undefined, "image/jpeg");
+        const cover = await prepareImageForUpload(coverUri, IMAGE_MAX_SIDE.thumbnail, "image/jpeg");
+        current.thumbnailUrl = await uploadFileToStorage(cover.uri, undefined, cover.mimeType ?? "image/jpeg");
       } catch {
         // Publish without a cover.
       }

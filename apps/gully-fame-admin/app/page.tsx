@@ -210,6 +210,9 @@ function SectionCard({
   );
 }
 
+/** Makes a dashboard stat tile a link to its page. */
+const TILE_LINK = 'block rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40';
+
 function ViewAll({ href, label = 'View all' }: { href: string; label?: string }) {
   return (
     <Link href={href} className="inline-flex items-center gap-1 text-xs font-medium text-gray-500 hover:text-primary-400">
@@ -324,12 +327,24 @@ export default function Dashboard() {
             <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
               {stats ? (
                 <>
-                  <StatCard title="Users" value={formatNumber(stats.totalUsers)} icon={Users} color="blue" hint={stats.totalUsers.toLocaleString('en-IN') + ' accounts'} />
-                  <StatCard title="Live now" value={stats.activeCompetitions} icon={Radio} color="red" hint="Competitions running" />
-                  <StatCard title="Competitions" value={stats.totalCompetitions} icon={Trophy} color="primary" hint={activity ? `${activity.totalCompleted} completed` : 'All time'} />
-                  <StatCard title="Reels" value={formatNumber(stats.totalReels)} icon={Film} color="purple" hint="Published" />
-                  <StatCard title="Coins tipped" value={formatNumber(stats.tipsGiven)} icon={Coins} color="yellow" hint="All time" />
-                  <StatCard title="Sponsors" value={stats.activeSponsors} icon={Building2} color="green" hint="Active accounts" />
+                  <Link href="/users" className={TILE_LINK} aria-label="Open users">
+                    <StatCard title="Users" value={formatNumber(stats.totalUsers)} icon={Users} color="blue" hint={stats.totalUsers.toLocaleString('en-IN') + ' accounts'} />
+                  </Link>
+                  <Link href="/competitions?status=LIVE" className={TILE_LINK} aria-label="Open live competitions">
+                    <StatCard title="Live now" value={stats.activeCompetitions} icon={Radio} color="red" hint="Competitions running" />
+                  </Link>
+                  <Link href="/competitions" className={TILE_LINK} aria-label="Open competitions">
+                    <StatCard title="Competitions" value={stats.totalCompetitions} icon={Trophy} color="primary" hint={activity ? `${activity.totalCompleted} completed` : 'All time'} />
+                  </Link>
+                  <Link href="/reels" className={TILE_LINK} aria-label="Browse reels">
+                    <StatCard title="Reels" value={formatNumber(stats.totalReels)} icon={Film} color="purple" hint="Published" />
+                  </Link>
+                  <Link href="/tips" className={TILE_LINK} aria-label="Open tips and earnings">
+                    <StatCard title="Coins tipped" value={formatNumber(stats.tipsGiven)} icon={Coins} color="yellow" hint="All time" />
+                  </Link>
+                  <Link href="/sponsors" className={TILE_LINK} aria-label="Open sponsors">
+                    <StatCard title="Sponsors" value={stats.activeSponsors} icon={Building2} color="green" hint="Active accounts" />
+                  </Link>
                 </>
               ) : (
                 Array.from({ length: 6 }).map((_, i) => (

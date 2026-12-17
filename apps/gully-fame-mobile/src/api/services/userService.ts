@@ -1,5 +1,6 @@
 import { apiGet, apiPost, apiPut, toResult, ApiResult } from "../client";
 import { isLocalUri, uploadLocalFile } from "./uploadService";
+import { IMAGE_MAX_SIDE, prepareImageForUpload } from "@/utils/imageForUpload";
 
 /** The user document as GET /user/profile returns it (password stripped). */
 export interface BackendUser {
@@ -171,7 +172,8 @@ export async function updateProfile(update: ProfileUpdate): Promise<BackendUser>
     if (value !== undefined && value !== null) body[key] = value;
   }
   if (isLocalUri(body.profileImage)) {
-    body.profileImage = await uploadLocalFile(body.profileImage, { assetType: "profiles" });
+    const photo = await prepareImageForUpload(body.profileImage, IMAGE_MAX_SIDE.profile);
+    body.profileImage = await uploadLocalFile(photo.uri, { fileType: photo.mimeType, assetType: "profiles" });
   }
   await apiPut("user/profile", body);
   return getProfile();

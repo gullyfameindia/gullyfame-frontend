@@ -33,6 +33,10 @@ jest.mock("@/api/services/videoUploadService", () => ({
   saveDraft: jest.fn(),
   cancelActiveUpload: jest.fn(),
 }));
+jest.mock("@/utils/imageForUpload", () => ({
+  IMAGE_MAX_SIDE: { thumbnail: 1280, profile: 800 },
+  prepareImageForUpload: jest.fn(async (uri: string, _max: number, mimeType?: string) => ({ uri, mimeType })),
+}));
 jest.mock("@/api/services/competitionService", () => ({ joinCompetition: jest.fn() }));
 jest.mock("@/utils/videoCover", () => ({ getVideoCoverUri: jest.fn().mockRejectedValue(new Error("no cover")) }));
 jest.mock("@/hooks/useUserReels", () => ({ saveReelToLocalCache: jest.fn() }));

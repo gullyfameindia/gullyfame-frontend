@@ -19,6 +19,12 @@ export default function CompetitionsPage() {
   const [error, setError] = useState<string | null>(null);
   const [statusFilter, setStatusFilter] = useState<string>('');
 
+  // Dashboard tiles link here with ?status=LIVE etc.; start with that filter.
+  useEffect(() => {
+    const fromUrl = new URLSearchParams(window.location.search).get('status');
+    if (fromUrl) setStatusFilter(fromUrl.toUpperCase());
+  }, []);
+
   const { run, isBusy } = useBusyActions();
   const { page, setPage, totalPages, total, pageSize, pageItems } = usePagedItems(competitions, 20);
   // Only the newest request may update state (filter changes can overlap).

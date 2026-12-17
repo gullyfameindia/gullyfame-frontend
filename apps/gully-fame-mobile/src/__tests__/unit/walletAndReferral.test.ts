@@ -4,6 +4,10 @@
  */
 jest.mock("expo/virtual/env", () => ({ env: process.env }));
 jest.mock("react-native-razorpay", () => ({ __esModule: true, default: { open: jest.fn() } }));
+jest.mock("@/utils/imageForUpload", () => ({
+  IMAGE_MAX_SIDE: { thumbnail: 1280, profile: 800 },
+  prepareImageForUpload: jest.fn(async (uri: string, _max: number, mimeType?: string) => ({ uri, mimeType })),
+}));
 jest.mock("expo-file-system/legacy", () => ({ FileSystemUploadType: { MULTIPART: 1 }, uploadAsync: jest.fn() }));
 
 const mockApiGet = jest.fn();
