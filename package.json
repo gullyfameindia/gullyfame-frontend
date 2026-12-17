@@ -11,6 +11,7 @@
     "build": "npm run build --workspace=apps/gully-fame-admin",
     "start": "npm run start --workspace=apps/gully-fame-admin",
     "lint": "npm run lint --workspace=apps/gully-fame-admin",
+    "mobile": "npm run start --workspace=apps/gully-fame-mobile",
     "android": "npm run android --workspace=apps/gully-fame-mobile",
     "ios": "npm run ios --workspace=apps/gully-fame-mobile",
     "web": "npm run web --workspace=apps/gully-fame-mobile",
