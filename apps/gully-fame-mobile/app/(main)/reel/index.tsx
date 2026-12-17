@@ -20,6 +20,7 @@ import {
   TextInput,
   ScrollView,
   KeyboardAvoidingView,
+  Keyboard,
   Linking,
   AppState,
   Alert,
@@ -1159,6 +1160,33 @@ export default function GullyReelScreen() {
   );
 
   // POST /user/:userId/follow toggles; the response says the new state.
+  // The comments sheet lives in a Modal, which the system does not resize for the keyboard
+  // (edge-to-edge on Android), so lift the whole sheet by the keyboard's height as it opens.
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
+  useEffect(() => {
+    const showEvent = Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
+    const hideEvent = Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide";
+    const showSub = Keyboard.addListener(showEvent, (e) => setKeyboardHeight(e.endCoordinates?.height ?? 0));
+    const hideSub = Keyboard.addListener(hideEvent, () => setKeyboardHeight(0));
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
+
+  // Avatar and username open the reel author's profile (your own reels open your own profile tab).
+  const openAuthorProfile = useCallback(
+    (authorId?: string) => {
+      if (!authorId) return;
+      if (authorId === myUserId) {
+        router.push("/(main)/profile" as any);
+        return;
+      }
+      router.push({ pathname: "/(main)/profile/[id]", params: { id: authorId, userId: authorId } } as any);
+    },
+    [myUserId]
+  );
+
   const handleToggleFollow = useCallback(async (userId: string, username: string, _reelId: number) => {
     if (!userId) return;
     try {
@@ -1473,7 +1501,12 @@ export default function GullyReelScreen() {
             >
               <View style={styles.bottomInfoContainer}>
                 <View style={styles.profileRow}>
-                  <TouchableOpacity style={styles.profileImageContainer}>
+                  <TouchableOpacity
+                    style={styles.profileImageContainer}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Open ${reel.username}'s profile`}
+                    onPress={() => openAuthorProfile(reel.userId)}
+                  >
                     <UserAvatar
                       uri={reel.userId && reel.userId === myUserId && myAvatar ? myAvatar : resolveMediaUrl(reel.profileImage)}
                       name={reel.userId && reel.userId === myUserId && myName ? myName : reel.username}
@@ -1485,7 +1518,11 @@ export default function GullyReelScreen() {
                       </View>
                     )}
                   </TouchableOpacity>
-                  <TouchableOpacity>
+                  <TouchableOpacity
+                    accessibilityRole="button"
+                    accessibilityLabel={`Open ${reel.username}'s profile`}
+                    onPress={() => openAuthorProfile(reel.userId)}
+                  >
                     <Text style={styles.username}>{reel.username}</Text>
                   </TouchableOpacity>
                   {reel.userId !== myUserId && (
@@ -1701,7 +1738,12 @@ export default function GullyReelScreen() {
             }).start(() => setCommentModalVisible(false));
           }}
         >
-          <Animated.View style={[styles.gamifiedModal, { transform: [{ translateY: slideAnim }] }]}>
+          <Animated.View
+            style={[
+              styles.gamifiedModal,
+              { marginBottom: keyboardHeight, maxHeight: height - keyboardHeight - scale(48), transform: [{ translateY: slideAnim }] },
+            ]}
+          >
             <TouchableOpacity
               activeOpacity={1}
               onPress={(e) => e.stopPropagation()}
@@ -1725,10 +1767,7 @@ export default function GullyReelScreen() {
               </View>
 
               <View style={{ flex: 1 }}>
-                <KeyboardAvoidingView
-                  behavior={Platform.OS === "ios" ? "padding" : undefined}
-                  style={{ flex: 1 }}
-                >
+                <KeyboardAvoidingView style={{ flex: 1 }}>
                   <ScrollView
                     style={styles.commentsList}
                     contentContainerStyle={{
@@ -1931,6 +1970,7 @@ export default function GullyReelScreen() {
                         style={styles.commentInput}
                         placeholder="Add a comment..."
                         placeholderTextColor="#999"
+                        autoFocus
                         value={commentText}
                         onChangeText={setCommentText}
                         multiline
