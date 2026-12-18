@@ -3,6 +3,7 @@
 // shows "–" instead of a made-up number.
 
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { removeLocalReel } from "@/utils/localReels";
 import { apiDelete, apiGet, toResult } from "../client";
 
 export interface FollowCounts {
@@ -77,20 +78,11 @@ export async function getProfileInsights(days = 30): Promise<ProfileInsights | n
 /** Whether the Delete quick action is offered on own posts. */
 export const CAN_DELETE_POSTS = true;
 
-const LOCAL_REELS_KEY = "@gullyfame_local_published_reels";
-
 /** Drops a deleted post from the copies cached on this device so it does not reappear. */
 async function removeFromLocalCaches(postId: string) {
   try {
-    const stored = await AsyncStorage.getItem(LOCAL_REELS_KEY);
-    if (stored) {
-      const list: any[] = JSON.parse(stored);
-      await AsyncStorage.setItem(
-        LOCAL_REELS_KEY,
-        JSON.stringify(list.filter((r) => (r.id || r._id) !== postId))
-      );
-    }
     const userId = await AsyncStorage.getItem("userId");
+    await removeLocalReel(userId, postId);
     const key = userId ? `@gullyfame_profile_reels_${userId}` : null;
     const cached = key ? await AsyncStorage.getItem(key) : null;
     if (key && cached) {

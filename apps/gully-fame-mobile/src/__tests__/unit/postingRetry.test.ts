@@ -39,7 +39,7 @@ jest.mock("@/utils/imageForUpload", () => ({
 }));
 jest.mock("@/api/services/competitionService", () => ({ joinCompetition: jest.fn() }));
 jest.mock("@/utils/videoCover", () => ({ getVideoCoverUri: jest.fn().mockRejectedValue(new Error("no cover")) }));
-jest.mock("@/hooks/useUserReels", () => ({ saveReelToLocalCache: jest.fn() }));
+jest.mock("@/utils/localReels", () => ({ saveLocalReel: jest.fn() }));
 jest.mock("@modules/video-editor/camera-module/utils/photoToVideo", () => ({ convertPhotoToVideo: jest.fn() }));
 jest.mock("@modules/video-editor/camera-module/utils/fitUploadSize", () => ({
   UPLOAD_MAX_BYTES: 190 * 1024 * 1024,

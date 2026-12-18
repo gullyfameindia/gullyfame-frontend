@@ -21,6 +21,8 @@ import BottomNav from "@components/layout/BottomNav";
 import DrawerMenu from "@components/layout/DrawerMenu";
 import RoleBasedBanner from "@/components/home/RoleBasedBanner/RoleBasedBanner";
 import { getUnreadNotificationCount } from "@/api/services/notificationIntegrationService";
+import { getUnreadChatSummary } from "@/api/services/chatService";
+import { socketChatService } from "@/api/services/socketChatService";
 import { HomeIconSVG, ReelIconSVG, SearchIconSVG, UserIconSVG } from "@/icons";
 import SafeImage from "@/components/SafeImage";
 import HeroBannerCarousel from "@/components/home/HeroBannerCarousel/HeroBannerCarousel";
@@ -190,6 +192,8 @@ export default function GullyFameHome() {
   const brandLogo = useBrandLogo();
   const [activeTab, setActiveTab] = useState("Home");
   const [unreadCount, setUnreadCount] = useState(0);
+  // Conversations with unread messages: lights the message icon.
+  const [unreadChats, setUnreadChats] = useState(0);
   const [drawerVisible, setDrawerVisible] = useState(false);
   const openDrawer = useCallback(() => setDrawerVisible(true), []);
   const tabSwipe = useTabSwipe("Home", { onNeedLogin: openDrawer });
@@ -288,10 +292,39 @@ export default function GullyFameHome() {
     }
   }, []);
 
+  const refreshUnreadChats = useCallback(async () => {
+    try {
+      if (!(await getAuthToken())) {
+        setUnreadChats(0);
+        return;
+      }
+      const summary = await getUnreadChatSummary();
+      setUnreadChats(summary.chats);
+    } catch {
+      // Offline or an older server without the count: keep what is shown.
+    }
+  }, []);
+
+  // Bell and message icon badges, refreshed together.
   const refreshUnreadCount = useCallback(async () => {
+    refreshUnreadChats();
     const result = await getUnreadNotificationCount();
     if (result.success && result.data) setUnreadCount(result.data.count);
-  }, []);
+  }, [refreshUnreadChats]);
+
+  // A message arriving over the live chat connection lights the icon at once (no 30 s wait).
+  // The count itself comes from the server, so muted and archived chats stay dark.
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const off = socketChatService.onMessage(() => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(refreshUnreadChats, 600);
+    });
+    return () => {
+      off();
+      if (timer) clearTimeout(timer);
+    };
+  }, [refreshUnreadChats]);
 
   // Competitions this account joined, so a count that is only you reads "Only you so far"
   // (the home data has counts, not who joined). Guests and errors leave it empty.
@@ -791,10 +824,15 @@ export default function GullyFameHome() {
             onPress={() => checkAuthAndNavigate("/(main)/inbox")}
             testID="home-sticky-inbox"
             accessibilityRole="button"
-            accessibilityLabel="Messages"
+            accessibilityLabel={unreadChats > 0 ? `Messages, ${unreadChats} unread` : "Messages"}
             hitSlop={4}
           >
             <MessageCircle size={23} color="#FFFFFF" strokeWidth={1.8} />
+            {unreadChats > 0 && (
+              <View style={s.countBadge} testID="home-inbox-unread">
+                <Text style={s.countBadgeText}>{unreadChats > 9 ? "9+" : unreadChats}</Text>
+              </View>
+            )}
           </TouchableOpacity>
         </View>
       </View>
@@ -856,6 +894,22 @@ const s = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: colors.page,
   },
+
+  countBadge: {
+    position: "absolute",
+    top: 3,
+    right: 1,
+    minWidth: 18,
+    height: 18,
+    paddingHorizontal: 4,
+    borderRadius: 9,
+    backgroundColor: LIVE_RED,
+    borderWidth: 1.5,
+    borderColor: colors.page,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  countBadgeText: { color: "#FFFFFF", fontSize: 10, lineHeight: 12, fontFamily: "Inter_700Bold" },
 
   section: { marginBottom: 28 },
   sectionHeader: {

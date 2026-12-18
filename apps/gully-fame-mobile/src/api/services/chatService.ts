@@ -75,6 +75,20 @@ export const getChatList = (view: "all" | "archived" = "all") =>
     params: view === "archived" ? { view: "archived" } : undefined,
   });
 
+/** Unread messages for the Home message icon (archived, muted and blocked chats left out). */
+export interface UnreadChatSummary {
+  /** Conversations with at least one unread message. */
+  chats: number;
+  messages: number;
+}
+
+const count = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v > 0 ? Math.floor(v) : 0);
+
+export async function getUnreadChatSummary(): Promise<UnreadChatSummary> {
+  const data = await apiGet<Partial<UnreadChatSummary>>("chat/unread-count");
+  return { chats: count(data?.chats), messages: count(data?.messages) };
+}
+
 export const getChatDetails = (chatterId: string, page = 1, limit = 30) =>
   apiGet<ChatDetailsPage>("chat/chatDetails", { params: { chatterId, page, limit } });
 

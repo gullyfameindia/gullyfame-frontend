@@ -4,6 +4,7 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useLocalSearchParams } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { readLocalReels, saveLocalReel } from "@/utils/localReels";
 import apiClient from "../api/client";
 
 export interface Reel {
@@ -20,25 +21,13 @@ export interface Reel {
   [key: string]: any;
 }
 
-const LOCAL_REELS_KEY = "@gullyfame_local_published_reels";
-
 /**
- * Helper function to save newly published reels into local storage cache
+ * Saves a just-published reel on the signed-in account's own list (utils/localReels.ts).
+ * Kept for older callers; new code passes the posting account to saveLocalReel directly.
  */
-export const saveReelToLocalCache = async (newReel: Reel) => {
-  try {
-    const existingData = await AsyncStorage.getItem(LOCAL_REELS_KEY);
-    let reelsList: Reel[] = existingData ? JSON.parse(existingData) : [];
-
-    // Add new reel to top of list and avoid duplicate IDs
-    const newId = newReel.id || newReel._id || `local-${Date.now()}`;
-    const cleanedReel = { ...newReel, id: newId, _id: newId };
-
-    reelsList = [cleanedReel, ...reelsList.filter((r) => (r.id || r._id) !== newId)];
-
-    await AsyncStorage.setItem(LOCAL_REELS_KEY, JSON.stringify(reelsList));
-  } catch { /* intentionally ignored */
-  }
+export const saveReelToLocalCache = async (newReel: Reel, ownerId?: string | null) => {
+  const owner = ownerId ?? (await AsyncStorage.getItem("userId"));
+  await saveLocalReel(newReel, owner);
 };
 
 const PAGE_SIZE = 30;
@@ -118,20 +107,16 @@ export const useUserReels = (userId: string) => {
     const isOwnProfile = !!resolvedUserIdRef.current && resolvedUserIdRef.current === myUserId;
     const cacheKey = resolvedUserIdRef.current ? apiCacheKey(resolvedUserIdRef.current) : null;
 
-    // 1. Reels this device published (shown even before the server lists them)
-    let cachedReels: Reel[] = [];
-    try {
-      const stored = await AsyncStorage.getItem(LOCAL_REELS_KEY);
-      if (stored && isOwnProfile) cachedReels = JSON.parse(stored);
-    } catch { /* intentionally ignored */
-    }
+    // 1. Reels this account just published on this phone (shown before the server lists them).
+    // Only the signed-in account's own list, and only entries it owns.
+    let cachedReels: Reel[] = isOwnProfile ? ((await readLocalReels(myUserId)) as Reel[]) : [];
 
     // 2. Newly posted reel passed through route params
     if (params?.newReel && isOwnProfile) {
       try {
         const newlyPostedReel = JSON.parse(params.newReel as string);
         if (newlyPostedReel) {
-          await saveReelToLocalCache(newlyPostedReel);
+          await saveLocalReel(newlyPostedReel, myUserId);
           cachedReels = [newlyPostedReel, ...cachedReels];
         }
       } catch {

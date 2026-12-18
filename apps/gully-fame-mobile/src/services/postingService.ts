@@ -23,7 +23,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import NetInfo from "@react-native-community/netinfo";
 import { AppState } from "react-native";
 import { fitUploadSize, UPLOAD_MAX_BYTES } from "@modules/video-editor/camera-module/utils/fitUploadSize";
-import { saveReelToLocalCache } from "@/hooks/useUserReels";
+import { saveLocalReel } from "@/utils/localReels";
 import { convertPhotoToVideo, type PhotoMusic } from "@modules/video-editor/camera-module/utils/photoToVideo";
 
 /**
@@ -46,6 +46,10 @@ import { convertPhotoToVideo, type PhotoMusic } from "@modules/video-editor/came
  * - If it still can't finish, it stops with the reason and resumes by itself when the phone
  *   is back online or the app is reopened.
  * Only real refusals stop it for good (competition closed, entry limit, file type...).
+ *
+ * A post belongs to the account that started it. Before every server step the signed-in account
+ * is checked; after a logout or a switch to another account the post stops for good, so it can
+ * never be published under the wrong account. Logout also cancels it (utils/logout.ts).
  */
 export interface PostingJob {
   mediaType: "video" | "photo";
@@ -65,6 +69,8 @@ export interface PostingJob {
   uploadUri?: string;
   /** Size limit to fit; lowered when the server reports a smaller one. */
   maxBytes?: number;
+  /** The account that started the post (set when it starts). */
+  ownerId?: string;
 }
 
 let job: PostingJob | null = null;
@@ -78,6 +84,25 @@ class Cancelled extends Error {}
 const checkCancelled = () => {
   if (cancelled) throw new Cancelled();
 };
+
+/** The account the running post belongs to. */
+let activeOwner: string | null = null;
+
+/**
+ * Stops the post for good when the signed-in account is no longer the one that started it
+ * (logged out, or another account signed in): its upload or publish would land on that account.
+ */
+async function checkAccount() {
+  checkCancelled();
+  if (!activeOwner) return;
+  const me = await AsyncStorage.getItem("userId");
+  if (me !== activeOwner) {
+    cancelled = true;
+    job = null;
+    stopAutoResume();
+    throw new Cancelled();
+  }
+}
 
 /** A refusal that retrying won't fix (shown as is). */
 class Permanent extends Error {}
@@ -188,6 +213,7 @@ async function persist<T>(
     }
     try {
       await waitForOnline();
+      await checkAccount();
       note(attempt > 0 ? `${label}: trying again (${attempt + 1})…` : null);
       const result = await step();
       note(null);
@@ -266,7 +292,10 @@ async function run() {
   const current = job;
   try {
     report("preparing", 0);
-    checkCancelled();
+    // Remember who is posting (once; a retry keeps the original account).
+    if (current.ownerId === undefined) current.ownerId = (await AsyncStorage.getItem("userId")) || "";
+    activeOwner = current.ownerId || null;
+    await checkAccount();
 
     // WORKAROUND (no photo post type on the backend): the baked photo becomes a 5 s video.
     if (current.mediaType === "photo" && !current.videoUri) {
@@ -315,8 +344,10 @@ async function run() {
             ? current.fileUri
             : await getVideoCoverUri(current.videoUri ?? current.fileUri);
         const cover = await prepareImageForUpload(coverUri, IMAGE_MAX_SIDE.thumbnail, "image/jpeg");
+        await checkAccount();
         current.thumbnailUrl = await uploadFileToStorage(cover.uri, undefined, cover.mimeType ?? "image/jpeg");
-      } catch {
+      } catch (error) {
+        if (error instanceof Cancelled || cancelled) throw new Cancelled();
         // Publish without a cover.
       }
     }
@@ -356,7 +387,7 @@ async function run() {
     // Published reels show on the profile right away; drafts don't.
     if (current.mode !== "draft") {
       try {
-        await saveReelToLocalCache(
+        await saveLocalReel(
           current.reel?._id || current.reel?.id
             ? current.reel
             : {
@@ -367,7 +398,8 @@ async function run() {
                 video_url: current.uploadedUrl,
                 thumbnail_url: current.thumbnailUrl ?? "",
                 createdAt: new Date().toISOString(),
-              }
+              },
+          current.ownerId
         );
       } catch { /* intentionally ignored */
       }
@@ -392,6 +424,7 @@ async function run() {
     }
   } finally {
     running = false;
+    activeOwner = null;
   }
 }
 
