@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { parseDob, type Ymd } from "@/utils/age";
 
 // Same brown + orange palette as the Account Center screen.
 const C = {
@@ -27,32 +28,22 @@ type Props = {
   onClose: () => void;
   /** Called with the chosen date in DD/MM/YYYY form. */
   onSelect: (value: string) => void;
+  /** Latest date that can be picked (e.g. today minus the minimum age). Defaults to today. */
+  latest?: Date;
 };
 
-type Ymd = { y: number; m: number; d: number };
-
-function parseDob(value: string): Ymd | null {
-  const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value.trim());
-  if (!match) return null;
-  const y = Number(match[3]);
-  const m = Number(match[2]) - 1;
-  const d = Number(match[1]);
-  const check = new Date(y, m, d);
-  if (check.getFullYear() !== y || check.getMonth() !== m || check.getDate() !== d) return null;
-  return { y, m, d };
-}
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const formatDob = ({ y, m, d }: Ymd) => `${pad(d)}/${pad(m + 1)}/${y}`;
 
-/** Month-grid calendar in a bottom-free modal. Future dates are disabled; tap a year to jump to it. */
-export default function DateOfBirthCalendar({ visible, value, onClose, onSelect }: Props) {
-  const today = new Date();
-  const todayY = today.getFullYear();
-  const todayM = today.getMonth();
-  const todayD = today.getDate();
+/** Month-grid calendar in a bottom-free modal. Dates after `latest` are disabled; tap a year to jump to it. */
+export default function DateOfBirthCalendar({ visible, value, onClose, onSelect, latest }: Props) {
+  const limit = latest ?? new Date();
+  const todayY = limit.getFullYear();
+  const todayM = limit.getMonth();
+  const todayD = limit.getDate();
 
-  const [viewYear, setViewYear] = useState(todayY - 18);
+  const [viewYear, setViewYear] = useState(latest ? todayY : todayY - 18);
   const [viewMonth, setViewMonth] = useState(todayM);
   const [selected, setSelected] = useState<Ymd | null>(null);
   const [mode, setMode] = useState<"days" | "years">("days");
@@ -61,11 +52,12 @@ export default function DateOfBirthCalendar({ visible, value, onClose, onSelect 
   useEffect(() => {
     if (!visible) return;
     const parsed = parseDob(value);
-    const base = parsed ?? { y: todayY - 18, m: todayM, d: todayD };
+    const base = parsed ?? (latest ? { y: todayY, m: todayM, d: todayD } : { y: todayY - 18, m: todayM, d: todayD });
     setViewYear(base.y);
     setViewMonth(base.m);
     setSelected(parsed);
     setMode("days");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible, value, todayY, todayM, todayD]);
 
   const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
@@ -79,7 +71,7 @@ export default function DateOfBirthCalendar({ visible, value, onClose, onSelect 
   const isFuture = (day: number) =>
     new Date(viewYear, viewMonth, day).getTime() > new Date(todayY, todayM, todayD).getTime();
 
-  const atCurrentMonth = viewYear === todayY && viewMonth === todayM;
+  const atCurrentMonth = viewYear > todayY || (viewYear === todayY && viewMonth >= todayM);
 
   const goPrevMonth = () => {
     if (viewMonth === 0) {
@@ -183,6 +175,7 @@ export default function DateOfBirthCalendar({ visible, value, onClose, onSelect 
                   key={y}
                   onPress={() => {
                     setViewYear(y);
+                    if (y === todayY && viewMonth > todayM) setViewMonth(todayM);
                     setMode("days");
                   }}
                   style={[styles.yearCell, y === viewYear && styles.cellSelected]}

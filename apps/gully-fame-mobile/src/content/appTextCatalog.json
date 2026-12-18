@@ -1,0 +1,291 @@
+{
+  "_about": "Texts the admin panel can change (App Content > App Text & Icon). Keep this file identical to apps/gully-fame-admin/lib/appTextCatalog.json; a unit test checks it.",
+  "appIcons": [
+    {
+      "name": "default",
+      "label": "Default (built-in icon)"
+    }
+  ],
+  "sections": [
+    {
+      "id": "onboarding",
+      "title": "Onboarding (intro slides)",
+      "items": [
+        {
+          "key": "onboarding1.title",
+          "label": "Slide 1 heading",
+          "default": "Discover the stars of your streets."
+        },
+        {
+          "key": "onboarding1.subtitle",
+          "label": "Slide 1 description",
+          "default": "Explore real talent from your area — rappers, dancers, beatboxers, and creators bringing desi street energy to life.",
+          "multiline": true
+        },
+        {
+          "key": "onboarding2.title",
+          "label": "Slide 2 heading",
+          "default": "Show the world your Gully side."
+        },
+        {
+          "key": "onboarding2.subtitle",
+          "label": "Slide 2 description",
+          "default": "Record and share your art straight from your lane. From short videos to freestyle moments — your fame starts here.",
+          "multiline": true
+        },
+        {
+          "key": "onboarding3.title",
+          "label": "Slide 3 heading",
+          "default": "Get love from your hood."
+        },
+        {
+          "key": "onboarding3.subtitle",
+          "label": "Slide 3 description",
+          "default": "Build your fanbase, join street challenges, and vibe with others who share your energy.",
+          "multiline": true
+        },
+        {
+          "key": "onboarding4.title",
+          "label": "Slide 4 heading",
+          "default": "Har Gully Ka Star, ab tu bhi."
+        },
+        {
+          "key": "onboarding4.subtitle",
+          "label": "Slide 4 description",
+          "default": "Your talent deserves the spotlight. Join GullyFame, get discovered, and rise from your street to the whole nation.",
+          "multiline": true
+        },
+        {
+          "key": "onboarding.skip",
+          "label": "Skip button",
+          "default": "Skip"
+        }
+      ]
+    },
+    {
+      "id": "signin",
+      "title": "Sign in",
+      "items": [
+        {
+          "key": "signin.tagline",
+          "label": "Tagline under logo",
+          "default": "Show your talent. Find your fame."
+        },
+        {
+          "key": "signin.title",
+          "label": "Heading",
+          "default": "Welcome back!"
+        },
+        {
+          "key": "signin.subtitle",
+          "label": "Description",
+          "default": "Sign in to continue your journey"
+        },
+        {
+          "key": "signin.button",
+          "label": "Sign in button",
+          "default": "Sign In"
+        },
+        {
+          "key": "signin.otpButton",
+          "label": "OTP login button",
+          "default": "Login with OTP"
+        },
+        {
+          "key": "signin.noAccount",
+          "label": "No account text",
+          "default": "Don't have an account? "
+        },
+        {
+          "key": "signin.createLink",
+          "label": "Create account link",
+          "default": "Create One"
+        }
+      ]
+    },
+    {
+      "id": "createaccount",
+      "title": "Create account",
+      "items": [
+        {
+          "key": "createaccount.title",
+          "label": "Heading",
+          "default": "Sign up and find your gully fame!"
+        },
+        {
+          "key": "createaccount.roleTitle",
+          "label": "Role heading",
+          "default": "Choose your role"
+        },
+        {
+          "key": "createaccount.button",
+          "label": "Create button",
+          "default": "Create an account"
+        },
+        {
+          "key": "createaccount.orContinue",
+          "label": "Social login divider",
+          "default": "OR Continue With"
+        }
+      ]
+    },
+    {
+      "id": "setup",
+      "title": "Profile setup",
+      "items": [
+        {
+          "key": "setup.personal.title",
+          "label": "Personal details heading",
+          "default": "Personal details"
+        },
+        {
+          "key": "setup.personal.subtitle",
+          "label": "Personal details description",
+          "default": "Tell us a bit about yourself so we can set up your profile.",
+          "multiline": true
+        },
+        {
+          "key": "setup.personal.dobHelper",
+          "label": "Date of birth help text",
+          "default": "You must be {age} or older to join. We never display this publicly.",
+          "help": "{age} is replaced by the minimum age from Settings > Safety.",
+          "multiline": true
+        },
+        {
+          "key": "setup.personal.referralHelper",
+          "label": "Referral code help text",
+          "default": "You and your friend both get GFI coins once your profile is complete and your account is 3 days old.",
+          "multiline": true
+        },
+        {
+          "key": "setup.category.titleParticipant",
+          "label": "Category heading (participant)",
+          "default": "What do you perform?"
+        },
+        {
+          "key": "setup.category.titleFan",
+          "label": "Category heading (fan)",
+          "default": "What do you like to watch?"
+        },
+        {
+          "key": "setup.category.subtitleParticipant",
+          "label": "Category description (participant)",
+          "default": "Pick one or more. We'll show you contests in these categories.",
+          "multiline": true
+        },
+        {
+          "key": "setup.category.subtitleFan",
+          "label": "Category description (fan)",
+          "default": "Pick one or more. Your feed will show more of these.",
+          "multiline": true
+        },
+        {
+          "key": "setup.avatar.title",
+          "label": "Profile heading",
+          "default": "Set up your profile"
+        },
+        {
+          "key": "setup.avatar.subtitle",
+          "label": "Profile description",
+          "default": "A photo and a short bio help people recognise you.",
+          "multiline": true
+        },
+        {
+          "key": "setup.done.header",
+          "label": "All done header",
+          "default": "All done!"
+        },
+        {
+          "key": "setup.done.title",
+          "label": "All done heading",
+          "default": "You're all set"
+        },
+        {
+          "key": "setup.done.subtitle",
+          "label": "All done description",
+          "default": "Your profile is ready. Find a competition to enter or start watching.",
+          "multiline": true
+        },
+        {
+          "key": "setup.done.button",
+          "label": "All done button",
+          "default": "Go to home"
+        },
+        {
+          "key": "setup.continue",
+          "label": "Continue button",
+          "default": "Continue"
+        },
+        {
+          "key": "setup.skip",
+          "label": "Skip button",
+          "default": "Skip for now"
+        }
+      ]
+    },
+    {
+      "id": "home",
+      "title": "Home",
+      "items": [
+        {
+          "key": "home.reels.title",
+          "label": "Reels section heading",
+          "default": "Reels"
+        },
+        {
+          "key": "home.live.title",
+          "label": "Live section heading",
+          "default": "Live now"
+        },
+        {
+          "key": "home.upcoming.title",
+          "label": "Upcoming section heading",
+          "default": "Coming up"
+        },
+        {
+          "key": "home.upcoming.emptyTitle",
+          "label": "No upcoming heading",
+          "default": "No upcoming competitions"
+        },
+        {
+          "key": "home.upcoming.emptyText",
+          "label": "No upcoming description",
+          "default": "New ones are announced here first. Check back soon.",
+          "multiline": true
+        },
+        {
+          "key": "home.results.title",
+          "label": "Results section heading",
+          "default": "Results"
+        },
+        {
+          "key": "home.hallOfFame.title",
+          "label": "Hall of Fame heading",
+          "default": "Hall of Fame"
+        },
+        {
+          "key": "home.feed.emptyTitle",
+          "label": "No reels heading",
+          "default": "No reels here yet"
+        },
+        {
+          "key": "home.feed.emptyText",
+          "label": "No reels description",
+          "default": "Post the first one and get your talent seen.",
+          "multiline": true
+        },
+        {
+          "key": "home.saved.emptyTitle",
+          "label": "No saved reels heading",
+          "default": "Nothing saved yet"
+        },
+        {
+          "key": "home.saved.emptyText",
+          "label": "No saved reels description",
+          "default": "Tap the bookmark on any reel to keep it here.",
+          "multiline": true
+        }
+      ]
+    }
+  ]
+}

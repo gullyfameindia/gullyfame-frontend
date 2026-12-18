@@ -1,24 +1,28 @@
 'use client';
 
-import { notify } from '@/components/Feedback';
+import { notify, confirmDialog } from '@/components/Feedback';
 import { useState, useEffect } from 'react';
-import { ImageIcon, Layout, Upload, Save } from 'lucide-react';
-import { uploadLogo, uploadSplash, getLogo, getSplash } from '@/lib/brandingApi';
+import { ImageIcon, Layout, Upload, Save, Trash2 } from 'lucide-react';
+import { uploadLogo, getLogo, getSplash, saveSplashSlots, removeLogo } from '@/lib/brandingApi';
 
 export default function Branding() {
   const [logo, setLogo] = useState<string | null>(null);
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [isLogoUploading, setIsLogoUploading] = useState(false);
   const [isLogoLoading, setIsLogoLoading] = useState(true);
+  // The logo saved on the server, to tell a saved logo from an unsaved preview.
+  const [savedLogo, setSavedLogo] = useState<string | null>(null);
   
   const [splashImages, setSplashImages] = useState<
-    Array<{ id: number; url: string | null; file: File | null }>
+    // url: what is shown (saved image or preview); savedUrl: what the server has; file: a new upload.
+    Array<{ id: number; url: string | null; savedUrl: string | null; file: File | null }>
   >([
-    { id: 1, url: null, file: null },
-    { id: 2, url: null, file: null },
-    { id: 3, url: null, file: null },
-    { id: 4, url: null, file: null },
+    { id: 1, url: null, savedUrl: null, file: null },
+    { id: 2, url: null, savedUrl: null, file: null },
+    { id: 3, url: null, savedUrl: null, file: null },
+    { id: 4, url: null, savedUrl: null, file: null },
   ]);
+  const splashDirty = splashImages.some((img) => img.file !== null || img.url !== img.savedUrl);
   const [isSplashUploading, setIsSplashUploading] = useState(false);
   const [isSplashLoading, setIsSplashLoading] = useState(true);
 
@@ -35,6 +39,7 @@ export default function Branding() {
 
         if (logoResult.success && logoResult.data?.logoUrl) {
           setLogo(logoResult.data.logoUrl);
+          setSavedLogo(logoResult.data.logoUrl);
         }
 
         if (splashResult.success && splashResult.data?.images) {
@@ -43,6 +48,7 @@ export default function Branding() {
             prev.map((img, index) => ({
               ...img,
               url: images[index] || null,
+              savedUrl: images[index] || null,
               file: null,
             }))
           );
@@ -79,6 +85,7 @@ export default function Branding() {
           
           if (refreshResult.success && refreshResult.data?.logoUrl) {
             setLogo(refreshResult.data.logoUrl);
+            setSavedLogo(refreshResult.data.logoUrl);
             break;
           }
         }
@@ -98,66 +105,56 @@ export default function Branding() {
     }
   };
 
-  const handleSplashUpload = async () => {
-    const filesToUpload = splashImages
-      .filter((img) => img.file !== null)
-      .map((img) => img.file as File);
+  const handleRemoveLogo = async () => {
+    const ok = await confirmDialog('Remove the uploaded logo? The app will show its built-in logo.', {
+      confirmLabel: 'Remove',
+      danger: true,
+    });
+    if (!ok) return;
+    setIsLogoUploading(true);
+    const result = await removeLogo();
+    setIsLogoUploading(false);
+    if (!result.success) {
+      notify.error(result.message || 'Could not remove the logo');
+      return;
+    }
+    setLogo(null);
+    setSavedLogo(null);
+    setLogoFile(null);
+    notify.success('Logo removed. The app shows its built-in logo.');
+  };
 
-    if (filesToUpload.length === 0) return;
+  const removeSplashSlot = (index: number) => {
+    setSplashImages((prev) => prev.map((img, i) => (i === index ? { ...img, url: null, file: null } : img)));
+  };
+
+  const handleSplashSave = async () => {
+    if (!splashDirty) return;
+    const removing = splashImages.filter((img) => img.savedUrl && !img.url).length;
+    if (removing) {
+      const ok = await confirmDialog(
+        `Delete ${removing} image${removing === 1 ? '' : 's'}? Those slides will show the app's built-in picture.`,
+        { confirmLabel: 'Delete', danger: true }
+      );
+      if (!ok) return;
+    }
 
     setIsSplashUploading(true);
-    
     try {
-      const result = await uploadSplash(filesToUpload);
-      
-      if (result.success) {
-        notify.success('Splash screen images updated successfully!');
-        
-        setSplashImages((prev) =>
-          prev.map((img) => {
-            if (img.file) {
-              return {
-                ...img,
-                url: URL.createObjectURL(img.file),
-                file: null,
-              };
-            }
-            return img;
-          })
-        );
-        
-        for (let attempt = 0; attempt < 5; attempt++) {
-          await new Promise(resolve => setTimeout(resolve, 1000 + attempt * 500));
-          const refreshResult = await getSplash();
-          
-          if (refreshResult.success && refreshResult.data?.images) {
-            const images = refreshResult.data.images;
-            setSplashImages((prev) =>
-              prev.map((img, index) => ({
-                ...img,
-                url: images[index] || prev[index].url || null,
-                file: null,
-              }))
-            );
-            break;
-          }
-        }
-      } else {
+      const result = await saveSplashSlots(
+        splashImages.map((img) => ({ keepUrl: img.file ? null : img.url ? img.savedUrl : '', file: img.file }))
+      );
+      if (!result.success || !result.data) {
         notify.error(`Failed to update splash images: ${result.message || result.error || 'Unknown error'}`);
-        const refreshResult = await getSplash();
-        if (refreshResult.success && refreshResult.data?.images) {
-          const images = refreshResult.data.images;
-          setSplashImages((prev) =>
-            prev.map((img, index) => ({
-              ...img,
-              url: images[index] || prev[index].url || null,
-              file: null,
-            }))
-          );
-        }
+        return;
       }
+      const images = result.data.images;
+      setSplashImages((prev) =>
+        prev.map((img, index) => ({ ...img, url: images[index] || null, savedUrl: images[index] || null, file: null }))
+      );
+      notify.success('Splash images saved. Users see them the next time they open the app.');
     } catch (error) {
-      console.error('Error uploading splash images:', error);
+      console.error('Error saving splash images:', error);
       notify.error('Failed to update splash images. Please try again.');
     } finally {
       setIsSplashUploading(false);
@@ -225,26 +222,37 @@ export default function Branding() {
               <div className="flex items-center space-x-3">
                 <button
                   className={`flex items-center space-x-2 rounded-lg px-4 py-2.5 text-sm font-medium transition-colors ${
-                    logo && !isLogoUploading
+                    logoFile && !isLogoUploading
                       ? 'bg-primary-600 text-white hover:bg-primary-700'
                       : 'bg-gray-300 text-gray-500 cursor-not-allowed'
                   }`}
-                  disabled={!logo || isLogoUploading}
+                  disabled={!logoFile || isLogoUploading}
                   onClick={handleLogoUpload}
                 >
                   <Save className="h-4 w-4" />
                   <span>{isLogoUploading ? 'Uploading...' : 'Update Logo'}</span>
                 </button>
                 
-                {logo && (
+                {logoFile && (
                   <button
                     className="px-4 py-2.5 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 transition-colors text-sm font-medium"
                     onClick={() => {
-                      setLogo(null);
+                      setLogo(savedLogo);
                       setLogoFile(null);
                     }}
                   >
-                    Reset
+                    Cancel
+                  </button>
+                )}
+
+                {savedLogo && !logoFile && (
+                  <button
+                    className="flex items-center space-x-2 px-4 py-2.5 rounded-lg border border-red-300 text-red-600 hover:bg-red-50 transition-colors text-sm font-medium disabled:opacity-50"
+                    onClick={handleRemoveLogo}
+                    disabled={isLogoUploading}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                    <span>Remove logo</span>
                   </button>
                 )}
               </div>
@@ -256,15 +264,21 @@ export default function Branding() {
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center space-x-2">
               <Layout className="h-5 w-5 text-primary-600" />
-              <h3 className="text-base font-semibold text-gray-900">Splash Screen</h3>
+              <h3 className="text-base font-semibold text-gray-900">Splash / Onboarding Images</h3>
             </div>
           </div>
+          <p className="text-xs text-gray-500 -mt-4 mb-6">
+            Image 1 is the background of onboarding slide 1, image 2 of slide 2, and so on. Delete an image and that slide
+            shows the app&apos;s built-in picture. Changes are saved only when you press Save.
+          </p>
 
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
             {splashImages.map((image, index) => (
               <div key={image.id} className="space-y-4">
                 <h4 className="text-sm font-semibold text-gray-700">
-                  Splash Image {index + 1}
+                  Image {index + 1} <span className="font-normal text-gray-400">· slide {index + 1}</span>
+                  {image.url && image.url !== image.savedUrl && <span className="ml-2 text-xs text-primary-600">unsaved</span>}
+                  {!image.url && image.savedUrl && <span className="ml-2 text-xs text-red-600">will be deleted</span>}
                 </h4>
                 
                 <div className="border-2 border-dashed border-gray-300 rounded-xl p-4 text-center bg-gray-50">
@@ -282,15 +296,41 @@ export default function Branding() {
                     ) : (
                       <div className="text-center p-4">
                         <Layout className="h-10 w-10 mx-auto text-gray-400 mb-2" />
-                        <p className="text-xs text-gray-500">No image uploaded</p>
+                        <p className="text-xs text-gray-500">No image · built-in picture</p>
                       </div>
                     )}
                   </div>
 
+                  {(image.url || image.savedUrl) && (
+                    <div className="flex gap-2 mb-3">
+                      {image.url ? (
+                        <button
+                          type="button"
+                          onClick={() => removeSplashSlot(index)}
+                          className="flex-1 flex items-center justify-center gap-1 rounded-lg border border-red-300 px-2 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" /> Delete
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setSplashImages((prev) =>
+                              prev.map((img, i) => (i === index ? { ...img, url: img.savedUrl, file: null } : img))
+                            )
+                          }
+                          className="flex-1 rounded-lg border border-gray-300 px-2 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
+                        >
+                          Undo delete
+                        </button>
+                      )}
+                    </div>
+                  )}
+
                   <label className="block">
                     <div className="border-2 border-dashed border-gray-300 rounded-lg p-3 text-center hover:border-primary-400 hover:bg-primary-50/50 transition-all cursor-pointer">
                       <Upload className="h-6 w-6 mx-auto text-gray-400 mb-1" />
-                      <p className="text-xs font-medium text-gray-700">Upload</p>
+                      <p className="text-xs font-medium text-gray-700">{image.url ? 'Replace' : 'Upload'}</p>
                     </div>
                     <input
                       type="file"
@@ -318,15 +358,15 @@ export default function Branding() {
           <div className="flex justify-end pt-4 border-t border-gray-200 mt-6">
             <button
               className={`flex items-center justify-center space-x-2 rounded-lg px-6 py-3 transition-colors font-medium ${
-                splashImages.some((img) => img.file !== null) && !isSplashUploading
+                splashDirty && !isSplashUploading
                   ? 'bg-primary-600 text-white hover:bg-primary-700'
                   : 'bg-gray-300 text-gray-500 cursor-not-allowed'
               }`}
-              disabled={!splashImages.some((img) => img.file !== null) || isSplashUploading}
-              onClick={handleSplashUpload}
+              disabled={!splashDirty || isSplashUploading}
+              onClick={handleSplashSave}
             >
               <Save className="h-4 w-4" />
-              <span>{isSplashUploading ? 'Uploading...' : 'Update Splash Screen'}</span>
+              <span>{isSplashUploading ? 'Saving...' : 'Save Splash Images'}</span>
             </button>
           </div>
         </div>

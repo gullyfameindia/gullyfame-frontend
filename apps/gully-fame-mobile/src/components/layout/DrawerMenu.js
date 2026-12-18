@@ -24,11 +24,13 @@ import {
 import { router } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { performLogout } from "@utils/logout";
-import { BRAND_LOGO, BRAND_LOGO_RATIO } from "@/constants/brand";
+import { BRAND_LOGO_RATIO } from "@/constants/brand";
+import { useBrandLogo } from "@/contexts/BrandingContext";
 
 const { width, height } = Dimensions.get("window");
 
 function DrawerMenu({ visible, onClose }) {
+  const brandLogo = useBrandLogo();
   const [slideAnim] = useState(() => new Animated.Value(-width * 0.8));
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [profileImage, setProfileImage] = useState(null);
@@ -121,7 +123,7 @@ function DrawerMenu({ visible, onClose }) {
 
             <View style={styles.drawerHeader}>
               <Image
-                source={BRAND_LOGO}
+                source={brandLogo}
                 style={styles.drawerLogo}
                 resizeMode="contain"
               />

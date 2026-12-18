@@ -14,6 +14,7 @@ import { ThemedText } from "@components/themed-text";
 import { ThemedView } from "@components/themed-view";
 import Svg, { Path } from "react-native-svg";
 import { useBranding } from "@contexts/BrandingContext";
+import { useAppText } from "@/hooks/useAppText";
 
 const { width, height } = Dimensions.get("window");
 
@@ -21,6 +22,7 @@ const { width, height } = Dimensions.get("window");
 const DEFAULT_ONBOARDING3 = require("@assets/images/onboarding3.webp");
 
 export default function Onboarding3() {
+  const t = useAppText();
   const { splashImages } = useBranding();
   
   const backgroundImage = splashImages[2] ? { uri: splashImages[2] } : DEFAULT_ONBOARDING3;
@@ -61,11 +63,10 @@ export default function Onboarding3() {
             ]}
           >
             <ThemedText style={styles.title}>
-              Get love from your hood.
+              {t("onboarding3.title")}
             </ThemedText>
             <ThemedText style={styles.subtitle}>
-              Build your fanbase, join street challenges, and vibe with others
-              who share your energy.
+              {t("onboarding3.subtitle")}
             </ThemedText>
           </Animated.View>
 
@@ -85,7 +86,7 @@ export default function Onboarding3() {
               }}
               style={styles.skipButton}
             >
-              <ThemedText style={styles.skip}>Skip</ThemedText>
+              <ThemedText style={styles.skip}>{t("onboarding.skip")}</ThemedText>
             </TouchableOpacity>
 
             <View style={styles.dots}>

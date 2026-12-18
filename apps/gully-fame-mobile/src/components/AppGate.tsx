@@ -5,10 +5,12 @@ import Constants from "expo-constants";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { loadCachedAppConfig, refreshAppConfig } from "@/api/services/appConfigService";
 import { loadCachedEditorConfig, refreshEditorConfig } from "@/api/services/editorConfigService";
+import { loadCachedAppContent, refreshAppContent } from "@/api/services/appContentService";
 import { updateStatus } from "@/config/remoteConfig";
 import { useRemoteConfig } from "@/hooks/useRemoteConfig";
 import { colors } from "@/theme/tokens";
-import { BRAND_LOGO, BRAND_LOGO_RATIO } from "@/constants/brand";
+import { BRAND_LOGO_RATIO } from "@/constants/brand";
+import { useBrandLogo } from "@/contexts/BrandingContext";
 
 /**
  * Full-screen blocks the admin panel controls (Settings): maintenance mode and forced updates.
@@ -16,7 +18,6 @@ import { BRAND_LOGO, BRAND_LOGO_RATIO } from "@/constants/brand";
  * Rendered above every screen in app/_layout.tsx; draws nothing while the app is usable.
  */
 
-const LOGO = BRAND_LOGO;
 const APP_VERSION = Constants.expoConfig?.version ?? "";
 const DEFAULT_ANDROID_STORE = "https://play.google.com/store/apps/details?id=com.gullyfame.mobile";
 const PROMPTED_KEY = "@gullyfame_update_prompted";
@@ -24,6 +25,7 @@ const PROMPTED_KEY = "@gullyfame_update_prompted";
 const REFRESH_EVERY_MS = 60_000;
 
 export default function AppGate() {
+  const brandLogo = useBrandLogo();
   const cfg = useRemoteConfig();
   const insets = useSafeAreaInsets();
   const [checking, setChecking] = useState(false);
@@ -34,11 +36,14 @@ export default function AppGate() {
     lastFetch.current = Date.now();
     // The editor's content too, so the editor opens with it ready (it refreshes again when opened).
     void refreshEditorConfig(force);
+    // Headings, descriptions and app icon from the admin panel.
+    void refreshAppContent();
     await refreshAppConfig();
   }, []);
 
   useEffect(() => {
     void loadCachedEditorConfig();
+    void loadCachedAppContent();
     loadCachedAppConfig().finally(() => refresh(true));
     const sub = AppState.addEventListener("change", (state) => {
       if (state === "active") refresh();
@@ -91,7 +96,7 @@ export default function AppGate() {
   return (
     <View style={[styles.cover, { paddingTop: insets.top, paddingBottom: insets.bottom + 24 }]} testID="app-gate">
       <View style={styles.center}>
-        <Image source={LOGO} style={styles.logo} resizeMode="contain" accessibilityLabel="Gully Fame" />
+        <Image source={brandLogo} style={styles.logo} resizeMode="contain" accessibilityLabel="Gully Fame" />
         <Text style={styles.title}>{title}</Text>
         <Text style={styles.body}>{body}</Text>
       </View>

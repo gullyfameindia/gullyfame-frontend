@@ -1,5 +1,6 @@
 import RazorpayCheckout from "./razorpayCheckout";
 import { apiGet, apiPost, ApiError, toResult } from "../client";
+import { getRemoteConfig } from "@/config/remoteConfig";
 
 /**
  * Wallet (1 coin = 1 rupee).
@@ -50,6 +51,8 @@ export interface RechargeOrder {
   keyId: string;
   orderId: string;
   amount: number;
+  /** Coins this order credits (amount x the server's coins per rupee). Older servers leave it out. */
+  coins?: number;
   amountPaise: number;
   currency: string;
   receipt: string;
@@ -80,8 +83,16 @@ export interface TipResult {
   remainingBalance: number;
 }
 
-/** Backend defaults (WALLET_MIN_RECHARGE / WALLET_MAX_RECHARGE). */
-export const RECHARGE_LIMITS = { min: 1, max: 100000 };
+/** Recharge limits in ₹, as the admin set them (Settings > Coins); defaults until the server answers. */
+export function rechargeLimits(): { min: number; max: number } {
+  const { walletMinRecharge, walletMaxRecharge } = getRemoteConfig().rules;
+  return { min: walletMinRecharge, max: walletMaxRecharge };
+}
+
+/** Coins ₹`amount` buys at the admin's price (Settings > Coins > Coins per rupee). */
+export function coinsForRupees(amount: number): number {
+  return amount * getRemoteConfig().rules.coinsPerRupee;
+}
 
 export const TRANSACTION_LABELS: Record<TransactionType, string> = {
   RECHARGE: "Wallet recharge",
@@ -213,6 +224,8 @@ export interface RechargeOutcome {
   message: string;
   balance?: number;
   orderId?: string;
+  /** Coins credited, as the server priced the order. */
+  coins?: number;
 }
 
 /**
@@ -223,10 +236,11 @@ export async function rechargeWallet(
   amount: number,
   prefill: { name?: string; email?: string; contact?: string } = {}
 ): Promise<RechargeOutcome> {
-  if (!Number.isInteger(amount) || amount < RECHARGE_LIMITS.min || amount > RECHARGE_LIMITS.max) {
+  const limits = rechargeLimits();
+  if (!Number.isInteger(amount) || amount < limits.min || amount > limits.max) {
     return {
       status: "failed",
-      message: `Enter a whole amount between ₹${RECHARGE_LIMITS.min} and ₹${RECHARGE_LIMITS.max.toLocaleString("en-IN")}.`,
+      message: `Enter a whole amount between ₹${limits.min.toLocaleString("en-IN")} and ₹${limits.max.toLocaleString("en-IN")}.`,
     };
   }
 
@@ -258,7 +272,7 @@ export async function rechargeWallet(
       const status = await pollRechargeStatus(order.orderId, 2, 2000);
       if (status.status === "PAID") {
         const wallet = await getWallet(1, 1);
-        return { status: "paid", message: "Wallet recharged successfully", balance: wallet.balance, orderId: order.orderId };
+        return { status: "paid", message: "Wallet recharged successfully", balance: wallet.balance, orderId: order.orderId, coins: order.coins ?? coinsForRupees(order.amount) };
       }
     } catch {
       // Fall through to the failure message.
@@ -276,14 +290,14 @@ export async function rechargeWallet(
       razorpay_payment_id: checkout.razorpay_payment_id,
       razorpay_signature: checkout.razorpay_signature,
     });
-    return { status: "paid", message: "Wallet recharged successfully", balance: verified.balance, orderId: order.orderId };
+    return { status: "paid", message: "Wallet recharged successfully", balance: verified.balance, orderId: order.orderId, coins: order.coins ?? coinsForRupees(order.amount) };
   } catch {
     // Verification can fail on a network drop; the webhook may still credit the order.
     try {
       const status = await pollRechargeStatus(order.orderId);
       if (status.status === "PAID") {
         const wallet = await getWallet(1, 1);
-        return { status: "paid", message: "Wallet recharged successfully", balance: wallet.balance, orderId: order.orderId };
+        return { status: "paid", message: "Wallet recharged successfully", balance: wallet.balance, orderId: order.orderId, coins: order.coins ?? coinsForRupees(order.amount) };
       }
     } catch {
       // Keep the pending outcome below.

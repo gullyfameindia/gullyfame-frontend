@@ -2,7 +2,7 @@
 
 import DashboardLayout from '@/components/DashboardLayout';
 import { useEffect, useState } from 'react';
-import { Image, FileText, Shield, Info, Palette, ImageIcon, HelpCircle, Mail, Music, Volume2, Smile, Sparkles, Clapperboard, Camera } from 'lucide-react';
+import { Image, FileText, Shield, Info, Palette, ImageIcon, HelpCircle, Mail, Music, Volume2, Smile, Sparkles, Clapperboard, Camera, Type } from 'lucide-react';
 import { getUserRole } from '@/lib/auth';
 import Branding from './components/Branding';
 import HomeBanners from './components/HomeBanners';
@@ -17,9 +17,10 @@ import MediaLibrary from './components/MediaLibrary';
 import EditorSettings from './components/EditorSettings';
 import FiltersManager from './components/FiltersManager';
 import LensesManager from './components/LensesManager';
+import AppTextSettings from './components/AppTextSettings';
 
 const VALID_TABS = new Set([
-  'branding', 'banners', 'categories', 'rules', 'terms', 'privacy', 'about',
+  'branding', 'apptext', 'banners', 'categories', 'rules', 'terms', 'privacy', 'about',
   'faqs', 'contact', 'editor', 'music', 'soundfx', 'stickers', 'filters', 'lenses',
 ]);
 
@@ -40,6 +41,7 @@ export default function AppContentPage() {
 
   const tabs = [
     { id: 'branding', name: 'Branding', icon: ImageIcon },
+    { id: 'apptext', name: 'App Text & Icon', icon: Type },
     { id: 'banners', name: 'Home Banners', icon: Image },
     { id: 'categories', name: 'Categories', icon: Palette },
     { id: 'rules', name: 'Competition Rules', icon: FileText },
@@ -60,6 +62,8 @@ export default function AppContentPage() {
     switch (activeTab) {
       case 'branding':
         return <Branding />;
+      case 'apptext':
+        return <AppTextSettings />;
       case 'banners':
         return <HomeBanners />;
       case 'categories':

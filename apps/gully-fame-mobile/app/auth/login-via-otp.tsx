@@ -21,11 +21,13 @@ import { GoogleIcon, InstagramIcon, AppleIcon } from "@/icons";
 import { authService, AUTH_RULES } from "@api/services/authService";
 import { friendlyMessage } from "@api/client";
 import { usePopupError } from "@/components/ui/AppPopup";
-import { BRAND_LOGO, BRAND_LOGO_RATIO } from "@/constants/brand";
+import { BRAND_LOGO_RATIO } from "@/constants/brand";
+import { useBrandLogo } from "@/contexts/BrandingContext";
 
 const { width } = Dimensions.get("window");
 
 export default function LoginViaOTP() {
+  const brandLogo = useBrandLogo();
   const [focus, setFocus] = useState<string | null>(null);
   const params = useLocalSearchParams();
   const [emailOrMobile, setEmailOrMobile] = useState("");
@@ -73,7 +75,7 @@ export default function LoginViaOTP() {
         header={
           <View style={styles.logoContainer}>
             <Image
-              source={BRAND_LOGO}
+              source={brandLogo}
               style={styles.logo}
               resizeMode="contain"
             />

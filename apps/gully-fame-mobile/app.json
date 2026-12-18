@@ -275,7 +275,8 @@
           "project": "gully-fame-india",
           "organization": "gully-fame-india"
         }
-      ]
+      ],
+      "expo-alternate-app-icons"
     ],
     "experiments": {
       "typedRoutes": false,

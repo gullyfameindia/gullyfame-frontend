@@ -3,7 +3,7 @@ import { apiGet, toResult, ApiResult } from "../client";
 /**
  * Public branding.
  * GET /public/logo   -> data: logo URLs (string[]); {} or "" when none was uploaded
- * GET /public/splash -> data: splash image URLs (string[]); [] when none
+ * GET /public/splash -> data: onboarding image URLs by slide (string[], "" = built-in); [] when none
  * Older backends sent the logo as a single string, so both shapes are accepted.
  */
 
@@ -27,7 +27,11 @@ export const getLogo = (): Promise<ApiResult<LogoResponse>> =>
 export const getSplash = (): Promise<ApiResult<SplashResponse>> =>
   toResult(async () => {
     const data = await apiGet<unknown>("public/splash", { skipAuth: true });
-    return { images: toUrls(data) };
+    // By position: image N is onboarding slide N, and "" is a slot the admin left empty
+    // (that slide shows its built-in picture), so empty slots must not shift the rest.
+    const list = Array.isArray(data) ? data : [data];
+    const images = list.map((v) => (typeof v === "string" ? v.trim() : ""));
+    return { images: images.some(Boolean) ? images : [] };
   });
 
 export const appBrandingService = { getLogo, getSplash };

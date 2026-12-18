@@ -18,11 +18,13 @@ import Svg, { Path } from "react-native-svg";
 import { authService, validateNewPassword, PASSWORD_RULE_HINT } from "@api/services/authService";
 import { EyeIcon, EyeOffIcon } from "@/icons";
 import { usePopupError } from "@/components/ui/AppPopup";
-import { BRAND_LOGO, BRAND_LOGO_RATIO } from "@/constants/brand";
+import { BRAND_LOGO_RATIO } from "@/constants/brand";
+import { useBrandLogo } from "@/contexts/BrandingContext";
 
 const { width } = Dimensions.get("window");
 
 export default function ResetPassword() {
+  const brandLogo = useBrandLogo();
   const [focus, setFocus] = useState<string | null>(null);
   const params = useLocalSearchParams();
   const resetToken = params.resetToken ? String(params.resetToken) : "";
@@ -127,7 +129,7 @@ export default function ResetPassword() {
             </Svg>
           </TouchableOpacity>
           <Image
-            source={BRAND_LOGO}
+            source={brandLogo}
             style={styles.logo}
             resizeMode="contain"
           />

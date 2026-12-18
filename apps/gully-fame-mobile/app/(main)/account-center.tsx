@@ -30,6 +30,8 @@ import { BackIcon, CameraIcon, EditIcon, LockIcon } from "@/icons";
 import { showPermissionSettingsAlert } from "@/utils/permissionSettings";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import DateOfBirthCalendar from "@/components/ui/DateOfBirthCalendar";
+import { useRemoteConfig } from "@/hooks/useRemoteConfig";
+import { dobProblem, latestDobFor } from "@/utils/age";
 import ChangeMobilePopup from "@/components/account/ChangeMobilePopup";
 import ChangeEmailPopup from "@/components/account/ChangeEmailPopup";
 import { SkeletonDetail } from "@/components/Skeleton/Skeleton";
@@ -48,6 +50,8 @@ export default function AccountCenterScreen() {
   const [bio, setBio] = useState("");
   const [threeWords, setThreeWords] = useState(["", "", ""]);
   const [dateOfBirth, setDateOfBirth] = useState("");
+  // Youngest allowed age (admin Settings, 18+); the server checks it too.
+  const { minUserAge } = useRemoteConfig().rules;
   const [gender, setGender] = useState("");
   const [role, setRole] = useState("");
   const [profileImage, setProfileImage] = useState<string | null>(null);
@@ -322,6 +326,11 @@ export default function AccountCenterScreen() {
       }
       // Email is changed through ChangeEmailPopup (verified with a code), not this form.
       if (dateOfBirth !== (originalData.dob || "")) {
+        const problem = dobProblem(dateOfBirth, minUserAge);
+        if (problem) {
+          Alert.alert("Date of birth", problem);
+          return;
+        }
         updateData.dob = dateOfBirth;
       }
       if (gender !== (originalData.gender || "")) {
@@ -979,6 +988,7 @@ export default function AccountCenterScreen() {
       <DateOfBirthCalendar
         visible={calendarVisible}
         value={dateOfBirth}
+        latest={latestDobFor(minUserAge)}
         onClose={() => setCalendarVisible(false)}
         onSelect={(v) => {
           setDateOfBirth(v);

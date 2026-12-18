@@ -38,16 +38,17 @@ import { convertToFormattedPrize } from "@/utils/convertToFormattedPrize";
 import { convertDateToDaysLeft } from "@/utils/convertDateToDaysLeft";
 import { XP_AND_MISSIONS_ENABLED } from "@/config/features";
 import { colors } from "@/theme/tokens";
-import { BRAND_LOGO, BRAND_LOGO_RATIO } from "@/constants/brand";
+import { BRAND_LOGO_RATIO } from "@/constants/brand";
+import { useBrandLogo } from "@/contexts/BrandingContext";
 import { joinedLabel } from "@/utils/joinedLabel";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 import { getMyCompetitions } from "@/api/services/competitionService";
 import { useBottomNavSpace } from "@components/layout/bottomNavMetrics";
 import { GestureDetector, ScrollView as GHScrollView } from "react-native-gesture-handler";
 import { useTabSwipe } from "@components/layout/tabNavigation";
+import { useAppText } from "@/hooks/useAppText";
 
 const PLACEHOLDER = require("@assets/images/media-placeholder.png");
-const LOGO = BRAND_LOGO;
 const HEADER_HEIGHT = 52;
 const ACCENT = colors.accent;
 const LIVE_RED = "#FF3B30";
@@ -185,6 +186,8 @@ const feedFreshness = createFreshness();
 let lastFeedPage: ReelsPage | null = null;
 
 export default function GullyFameHome() {
+  const t = useAppText();
+  const brandLogo = useBrandLogo();
   const [activeTab, setActiveTab] = useState("Home");
   const [unreadCount, setUnreadCount] = useState(0);
   const [drawerVisible, setDrawerVisible] = useState(false);
@@ -435,9 +438,9 @@ export default function GullyFameHome() {
       const saved = feedTab === "saved";
       return (
         <View style={s.empty} testID="home-feed-empty">
-          <Text style={s.emptyTitle}>{saved ? "Nothing saved yet" : "No reels here yet"}</Text>
+          <Text style={s.emptyTitle}>{saved ? t("home.saved.emptyTitle") : t("home.feed.emptyTitle")}</Text>
           <Text style={s.emptyText}>
-            {saved ? "Tap the bookmark on any reel to keep it here." : "Post the first one and get your talent seen."}
+            {saved ? t("home.saved.emptyText") : t("home.feed.emptyText")}
           </Text>
           <TouchableOpacity
             style={s.emptyButton}
@@ -540,7 +543,7 @@ export default function GullyFameHome() {
         return (
           <View style={s.section}>
             <View style={s.feedHeader}>
-              <Text style={s.sectionTitle}>Reels</Text>
+              <Text style={s.sectionTitle}>{t("home.reels.title")}</Text>
               <View style={s.tabs} accessibilityRole="tablist">
                 {FEED_TABS.map((tab) => {
                   const selected = feedTab === tab.id;
@@ -570,7 +573,7 @@ export default function GullyFameHome() {
         return (
           <View style={s.section}>
             <SectionHeader
-              title="Live now"
+              title={t("home.live.title")}
               live
               onSeeAll={() => checkAuthAndNavigate("/(main)/competitions/live")}
               testID="home-live-view-all"
@@ -598,14 +601,14 @@ export default function GullyFameHome() {
         return (
           <View style={s.section}>
             <SectionHeader
-              title="Coming up"
+              title={t("home.upcoming.title")}
               onSeeAll={upcomingCompetitions.length ? () => checkAuthAndNavigate("/(main)/competitions/upcoming") : undefined}
               testID="home-upcoming-view-all"
             />
             {!upcomingCompetitions.length ? (
               <View style={s.empty} testID="home-upcoming-coming-soon">
-                <Text style={s.emptyTitle}>No upcoming competitions</Text>
-                <Text style={s.emptyText}>New ones are announced here first. Check back soon.</Text>
+                <Text style={s.emptyTitle}>{t("home.upcoming.emptyTitle")}</Text>
+                <Text style={s.emptyText}>{t("home.upcoming.emptyText")}</Text>
               </View>
             ) : (
               <GHScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.hRow} nestedScrollEnabled>
@@ -632,7 +635,7 @@ export default function GullyFameHome() {
         return (
           <View style={s.section}>
             <SectionHeader
-              title="Results"
+              title={t("home.results.title")}
               onSeeAll={() => checkAuthAndNavigate("/(main)/competitions/past")}
               testID="home-past-view-all"
             />
@@ -716,7 +719,7 @@ export default function GullyFameHome() {
         if (!topCompetitors.length) return null;
         return (
           <View style={s.section}>
-            <SectionHeader title="Hall of Fame" />
+            <SectionHeader title={t("home.hallOfFame.title")} />
             <Text style={s.sectionSub}>Most points across all Gully Fame competitions.</Text>
             <View style={s.board}>
               {topCompetitors.slice(0, 5).map((competitor, i) => (
@@ -770,7 +773,7 @@ export default function GullyFameHome() {
             style={[StyleSheet.absoluteFill, { bottom: -12 }]}
           />
         </Animated.View>
-        <Image source={LOGO} style={s.logo} resizeMode="contain" accessibilityLabel="Gully Fame" />
+        <Image source={brandLogo} style={s.logo} resizeMode="contain" accessibilityLabel="Gully Fame" />
         <View style={s.headerIcons}>
           <TouchableOpacity
             style={s.headerIcon}

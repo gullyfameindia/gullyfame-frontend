@@ -13,7 +13,7 @@ import { safeBack } from "@/utils/safeBack";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons, FontAwesome5 } from "@expo/vector-icons";
 import { BackIcon } from "@/icons";
-import { WITHDRAW_MIN_COINS } from "@/config/features";
+import { useRemoteConfig } from "@/hooks/useRemoteConfig";
 import {
   coinsToRupees,
   getWithdrawalSummary,
@@ -51,6 +51,7 @@ type EarningRow = {
 };
 
 export default function CoinsScreen() {
+  const withdrawMinCoins = useRemoteConfig().rules.withdrawMinCoins;
   const [walletBalance, setWalletBalance] = useState(0);
   const [coinValuePaise, setCoinValuePaise] = useState(0);
   const [rows, setRows] = useState<EarningRow[]>([]);
@@ -98,7 +99,8 @@ export default function CoinsScreen() {
   );
 
   const balance = Math.floor(walletBalance);
-  const canWithdraw = walletBalance >= WITHDRAW_MIN_COINS;
+  // The admin's withdrawal minimum (Settings > Withdrawals); the withdraw screen re-checks with the server.
+  const canWithdraw = walletBalance >= withdrawMinCoins;
 
   return (
     <View style={styles.container}>
@@ -178,7 +180,7 @@ export default function CoinsScreen() {
             <Text style={styles.progressText}>
               {canWithdraw
                 ? "You can withdraw your earned coins. Paid within 24-48 hours."
-                : `${balance.toLocaleString("en-IN")} / ${WITHDRAW_MIN_COINS.toLocaleString("en-IN")} coins to unlock withdrawal`}
+                : `${balance.toLocaleString("en-IN")} / ${withdrawMinCoins.toLocaleString("en-IN")} coins to unlock withdrawal`}
             </Text>
           </LinearGradient>
 

@@ -1,0 +1,65 @@
+name: Checks
+
+# Runs on every pull request and push to main. Needs no secrets or .env files.
+# Vercel can wait for these: Vercel project > Settings > Git > "Wait for checks" (or protect main
+# on GitHub: Settings > Branches > require "Mobile app" and "Admin panel").
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  mobile:
+    name: Mobile app
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: apps/gully-fame-mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      # One shared lockfile for both apps (npm workspaces), so install from the repo root.
+      - run: npm ci
+        working-directory: .
+      - name: Type check
+        run: npm run typecheck
+      - name: Tests
+        run: npx jest --ci
+      - name: Lint (errors fail, warnings are reported)
+        run: npx expo lint
+
+  admin:
+    name: Admin panel
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: apps/gully-fame-admin
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+        working-directory: .
+      - name: Type check
+        run: npx tsc --noEmit
+      - name: Tests
+        run: npm test
+      - name: Production build
+        run: npx next build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"

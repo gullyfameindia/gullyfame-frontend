@@ -32,7 +32,9 @@ import { getNativePushToken, getDeviceType, registerPushTokenWithBackend } from 
 import { saveUserSession } from "@utils/userSession";
 import { cleanUsername, usernameRuleProblem, useUsernameCheck, USERNAME_MAX } from "@/hooks/useUsernameCheck";
 import { usePopupError } from "@/components/ui/AppPopup";
-import { BRAND_LOGO, BRAND_LOGO_RATIO } from "@/constants/brand";
+import { BRAND_LOGO_RATIO } from "@/constants/brand";
+import { useBrandLogo } from "@/contexts/BrandingContext";
+import { useAppText } from "@/hooks/useAppText";
 
 let GoogleSignin: any = null;
 try {
@@ -44,6 +46,8 @@ try {
 const { width } = Dimensions.get("window");
 
 export default function CreateAccount() {
+  const t = useAppText();
+  const brandLogo = useBrandLogo();
   // Sign In sends the email or mobile it found no account for, so the user doesn't retype it.
   const params = useLocalSearchParams<{ email?: string; mobile?: string }>();
   const [fullName, setFullName] = useState("");
@@ -326,7 +330,7 @@ export default function CreateAccount() {
   return (
     <KeyboardAvoidingScreen style={styles.container} statusBarColor="#3C2610">
       <AuthCenteredLayout
-        header={<Image source={BRAND_LOGO} style={styles.logo} />}
+        header={<Image source={brandLogo} style={styles.logo} resizeMode="contain" />}
       >
 
         <View style={styles.card}>
@@ -336,7 +340,7 @@ export default function CreateAccount() {
               { fontFamily: "PlayfairDisplay_800ExtraBold" },
             ]}
           >
-            Sign up and find your gully fame!
+            {t("createaccount.title")}
           </Text>
 
           <OutlinedField dark label="Full Name" required icon="person-outline" focused={focus === "name"}>
@@ -533,7 +537,7 @@ export default function CreateAccount() {
             )}
           </OutlinedField>
 
-          <Text style={styles.roleTitle}>Choose your role</Text>
+          <Text style={styles.roleTitle}>{t("createaccount.roleTitle")}</Text>
           <View style={styles.roleRow}>
             <TouchableOpacity
               style={[
@@ -609,7 +613,7 @@ export default function CreateAccount() {
             {isLoading ? (
               <ActivityIndicator color="#FFFFFF" />
             ) : (
-              <Text style={styles.primaryButtonText}>Create an account</Text>
+              <Text style={styles.primaryButtonText}>{t("createaccount.button")}</Text>
             )}
           </TouchableOpacity>
 
@@ -617,7 +621,7 @@ export default function CreateAccount() {
             <>
               <View style={styles.continueWithContainer}>
                 <View style={styles.separatorLine} />
-                <Text style={styles.continueWithText}>OR Continue With</Text>
+                <Text style={styles.continueWithText}>{t("createaccount.orContinue")}</Text>
                 <View style={styles.separatorLine} />
               </View>
 

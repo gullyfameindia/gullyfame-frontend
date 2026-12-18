@@ -14,6 +14,7 @@ import { ThemedText } from "@components/themed-text";
 import { ThemedView } from "@components/themed-view";
 import Svg, { Path } from "react-native-svg";
 import { useBranding } from "@contexts/BrandingContext";
+import { useAppText } from "@/hooks/useAppText";
 
 const { width, height } = Dimensions.get("window");
 
@@ -21,6 +22,7 @@ const { width, height } = Dimensions.get("window");
 const DEFAULT_ONBOARDING2 = require("@assets/images/onboarding2.webp");
 
 export default function Onboarding2() {
+  const t = useAppText();
   const { splashImages } = useBranding();
   
   const backgroundImage = splashImages[1] ? { uri: splashImages[1] } : DEFAULT_ONBOARDING2;
@@ -61,11 +63,10 @@ export default function Onboarding2() {
             ]}
           >
             <ThemedText style={styles.title}>
-              Show the world your Gully side.
+              {t("onboarding2.title")}
             </ThemedText>
             <ThemedText style={styles.subtitle}>
-              Record and share your art straight from your lane. From short videos 
-              to freestyle moments — your fame starts here.
+              {t("onboarding2.subtitle")}
             </ThemedText>
           </Animated.View>
 
@@ -85,7 +86,7 @@ export default function Onboarding2() {
               }}
               style={styles.skipButton}
             >
-              <ThemedText style={styles.skip}>Skip</ThemedText>
+              <ThemedText style={styles.skip}>{t("onboarding.skip")}</ThemedText>
             </TouchableOpacity>
 
             <View style={styles.dots}>

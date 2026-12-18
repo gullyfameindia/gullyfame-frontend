@@ -4,10 +4,12 @@ import { safeBack } from "@/utils/safeBack";
 import { router, useLocalSearchParams } from "expo-router";
 import Svg, { Path } from "react-native-svg";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useAppText } from "@/hooks/useAppText";
 
 const { width } = Dimensions.get("window");
 
 export default function OnboardingAllDone() {
+  const t = useAppText();
   const params = useLocalSearchParams();
   const fromKycFlow = params.fromKycFlow === "true";
 
@@ -50,7 +52,7 @@ export default function OnboardingAllDone() {
           </TouchableOpacity>
 
           <View style={styles.headerTextBlock}>
-            <Text style={styles.headerTitle}>All done!</Text>
+            <Text style={styles.headerTitle}>{t("setup.done.header")}</Text>
           </View>
         </View>
 
@@ -63,11 +65,11 @@ export default function OnboardingAllDone() {
             />
           </View>
 
-          <Text style={styles.mainTitle}>You're all set</Text>
-          <Text style={styles.subtitle}>Your profile is ready. Find a competition to enter or start watching.</Text>
+          <Text style={styles.mainTitle}>{t("setup.done.title")}</Text>
+          <Text style={styles.subtitle}>{t("setup.done.subtitle")}</Text>
 
           <TouchableOpacity style={styles.exploreButton} onPress={handleExplore} activeOpacity={0.85}>
-            <Text style={styles.exploreButtonText}>Go to home</Text>
+            <Text style={styles.exploreButtonText}>{t("setup.done.button")}</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>

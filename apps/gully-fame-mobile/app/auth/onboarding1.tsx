@@ -14,6 +14,7 @@ import { ThemedText } from "@components/themed-text";
 import { ThemedView } from "@components/themed-view";
 import Svg, { Path } from "react-native-svg";
 import { useBranding } from "@contexts/BrandingContext";
+import { useAppText } from "@/hooks/useAppText";
 
 const { width, height } = Dimensions.get("window");
 
@@ -21,6 +22,7 @@ const { width, height } = Dimensions.get("window");
 const DEFAULT_ONBOARDING1 = require("@assets/images/onboarding1.webp");
 
 export default function Onboarding1() {
+  const t = useAppText();
   const { splashImages } = useBranding();
   
   const backgroundImage = splashImages && splashImages.length > 0 && splashImages[0] ? { uri: splashImages[0] } : DEFAULT_ONBOARDING1;
@@ -62,11 +64,10 @@ export default function Onboarding1() {
             ]}
           >
             <ThemedText style={styles.title}>
-              Discover the stars of your streets.
+              {t("onboarding1.title")}
             </ThemedText>
             <ThemedText style={styles.subtitle}>
-              Explore real talent from your area — rappers, dancers, beatboxers,
-              and creators bringing desi street energy to life.
+              {t("onboarding1.subtitle")}
             </ThemedText>
           </Animated.View>
 
@@ -86,7 +87,7 @@ export default function Onboarding1() {
               }}
               style={styles.skipButton}
             >
-              <ThemedText style={styles.skip}>Skip</ThemedText>
+              <ThemedText style={styles.skip}>{t("onboarding.skip")}</ThemedText>
             </TouchableOpacity>
 
             <View style={styles.dots}>

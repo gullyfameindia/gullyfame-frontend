@@ -18,11 +18,13 @@ import { SOCIAL_LOGIN_ENABLED } from "@/config/features";
 import { GoogleIcon, InstagramIcon, AppleIcon } from "@/icons";
 import { AUTH_RULES } from "@api/services/authService";
 import { usePopupError } from "@/components/ui/AppPopup";
-import { BRAND_LOGO, BRAND_LOGO_RATIO } from "@/constants/brand";
+import { BRAND_LOGO_RATIO } from "@/constants/brand";
+import { useBrandLogo } from "@/contexts/BrandingContext";
 
 const { width } = Dimensions.get("window");
 
 export default function LoginViaEmail() {
+  const brandLogo = useBrandLogo();
   const [focus, setFocus] = useState<string | null>(null);
   const [email, setEmail] = useState("");
   const [, setErrorMessage] = usePopupError();
@@ -69,7 +71,7 @@ export default function LoginViaEmail() {
         header={
           <View style={styles.logoContainer}>
             <Image
-              source={BRAND_LOGO}
+              source={brandLogo}
               style={styles.logo}
               resizeMode="contain"
             />

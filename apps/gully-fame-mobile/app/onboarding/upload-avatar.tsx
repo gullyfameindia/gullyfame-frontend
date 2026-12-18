@@ -28,9 +28,11 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { showPermissionSettingsAlert } from "@/utils/permissionSettings";
 import { ONBOARDING_AVATAR_STEP, ONBOARDING_FACE_SCAN_STEP_ENABLED, ONBOARDING_TOTAL_STEPS } from "@/config/features";
 import { usePopupError } from "@/components/ui/AppPopup";
+import { useAppText } from "@/hooks/useAppText";
 
 
 export default function OnboardingUploadAvatar() {
+  const t = useAppText();
   const params = useLocalSearchParams();
   const role = params.role ? String(params.role) : "participant";
   const categoriesParam = params.categories
@@ -256,9 +258,9 @@ export default function OnboardingUploadAvatar() {
         </View>
 
         <View style={styles.welcomeCard}>
-            <Text style={styles.headerTitle}>Set up your profile</Text>
+            <Text style={styles.headerTitle}>{t("setup.avatar.title")}</Text>
           <Text style={styles.welcomeSubtitle}>
-            A photo and a short bio help people recognise you.
+            {t("setup.avatar.subtitle")}
           </Text>
         </View>
 
@@ -367,7 +369,7 @@ export default function OnboardingUploadAvatar() {
           {saving ? (
             <ActivityIndicator color="#FFFFFF" />
           ) : (
-            <Text style={styles.primaryButtonText}>Continue</Text>
+            <Text style={styles.primaryButtonText}>{t("setup.continue")}</Text>
           )}
         </TouchableOpacity>
 
@@ -377,7 +379,7 @@ export default function OnboardingUploadAvatar() {
           onPress={() => goToFaceScan(true)}
         >
           <Text style={styles.secondaryButtonText}>
-            Skip for now
+            {t("setup.skip")}
           </Text>
         </TouchableOpacity>
       </ScrollView>

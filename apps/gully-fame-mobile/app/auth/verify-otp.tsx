@@ -23,11 +23,13 @@ import { registerPushTokenWithBackend } from "@utils/pushToken";
 import { useUserRole } from "@/contexts/UserRoleContext";
 import { saveUserSession } from "@utils/userSession";
 import { usePopupError } from "@/components/ui/AppPopup";
-import { BRAND_LOGO, BRAND_LOGO_RATIO } from "@/constants/brand";
+import { BRAND_LOGO_RATIO } from "@/constants/brand";
+import { useBrandLogo } from "@/contexts/BrandingContext";
 
 const { width } = Dimensions.get("window");
 
 export default function VerifyOtp() {
+  const brandLogo = useBrandLogo();
   const params = useLocalSearchParams();
   const txnId = params.txnId ? String(params.txnId) : "";
   // "login" (default): OTP sign-in. "reset": step 2 of forgot password.
@@ -162,7 +164,7 @@ export default function VerifyOtp() {
               />
             </Svg>
           </TouchableOpacity>
-          <Image source={BRAND_LOGO} style={styles.logo} resizeMode="contain" />
+          <Image source={brandLogo} style={styles.logo} resizeMode="contain" />
           <View style={styles.headerSide} />
         </View>
         }

@@ -4,10 +4,11 @@ import { router, useNavigation } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { wp, hp } from "@/utils/responsive";
 import { getAuthToken } from "@/api/client";
-import { BRAND_LOGO } from "@/constants/brand";
+import { useBrandLogo } from "@/contexts/BrandingContext";
 
-// The brand wordmark (assets/images/brand/logo.png); admin splash images replace it when set.
-const DEFAULT_LOGO = BRAND_LOGO;
+// Shows the logo set in the admin panel (App Content -> App Logo), or the built-in
+// assets/images/brand/logo.png when none is set. The very first native splash, before this
+// screen, comes from app.json (expo-splash-screen) and can only change with a new build.
 const DEFAULT_BACKGROUND = "#3C2610";
 
 const MAX_NAV_ATTEMPTS = 5;
@@ -15,6 +16,7 @@ const NAV_RETRY_MS = 1000;
 
 export default function SplashScreen() {
   const navigation = useNavigation();
+  const brandLogo = useBrandLogo();
   const [fadeAnim] = useState(() => new Animated.Value(0));
   const [scaleAnim] = useState(() => new Animated.Value(0.9));
   const [hasStartedAnimation, setHasStartedAnimation] = useState(false);
@@ -82,7 +84,7 @@ export default function SplashScreen() {
   return (
     <View style={[styles.container, { backgroundColor: DEFAULT_BACKGROUND }]}>
       <Animated.Image
-        source={DEFAULT_LOGO}
+        source={brandLogo}
         style={[
           styles.logo,
           {

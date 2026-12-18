@@ -14,6 +14,7 @@ import { ThemedText } from "@components/themed-text";
 import { ThemedView } from "@components/themed-view";
 import Svg, { Path } from "react-native-svg";
 import { useBranding } from "@contexts/BrandingContext";
+import { useAppText } from "@/hooks/useAppText";
 
 const { width, height } = Dimensions.get("window");
 
@@ -21,6 +22,7 @@ const { width, height } = Dimensions.get("window");
 const DEFAULT_ONBOARDING4 = require("@assets/images/onboarding4.jpg");
 
 export default function Onboarding4() {
+  const t = useAppText();
   const { splashImages } = useBranding();
   
   const backgroundImage = splashImages[3] ? { uri: splashImages[3] } : DEFAULT_ONBOARDING4;
@@ -57,11 +59,10 @@ export default function Onboarding4() {
             ]}
           >
             <ThemedText style={styles.title}>
-              Har Gully Ka Star, ab tu bhi.
+              {t("onboarding4.title")}
             </ThemedText>
             <ThemedText style={styles.subtitle}>
-              Your talent deserves the spotlight. Join GullyFame, get discovered,
-              and rise from your street to the whole nation.
+              {t("onboarding4.subtitle")}
             </ThemedText>
           </Animated.View>
 
@@ -81,7 +82,7 @@ export default function Onboarding4() {
               }}
               style={styles.skipButton}
             >
-              <ThemedText style={styles.skip}>Skip</ThemedText>
+              <ThemedText style={styles.skip}>{t("onboarding.skip")}</ThemedText>
             </TouchableOpacity>
 
             <View style={styles.dots}>

@@ -6,7 +6,8 @@ import { safeBack } from "@/utils/safeBack";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import { BackIcon } from "@/icons";
-import { getWallet, rechargeWallet, RECHARGE_LIMITS } from "@/api/services/walletService";
+import { getWallet, rechargeWallet, coinsForRupees } from "@/api/services/walletService";
+import { useRemoteConfig } from "@/hooks/useRemoteConfig";
 import { getProfile, displayName } from "@/api/services/userService";
 import { getErrorMessage } from "@/api/client";
 import { toastError, toastSuccess } from "@/components/ui/Toast";
@@ -20,15 +21,17 @@ interface CoinPackage {
   popular?: boolean;
 }
 
-// The backend accepts any whole amount within RECHARGE_LIMITS at 1 coin per rupee;
-// these are quick picks, the custom field covers any other amount.
+// The backend accepts any whole amount within the admin's recharge limits, at the admin's coin
+// price (Settings > Coins; ₹1 = 10 coins by default). These are quick picks; the custom field
+// covers any other amount. The server prices the order itself, so the app only shows the number.
 const QUICK_AMOUNTS = [50, 100, 250, 500, 1000, 2000];
-const COIN_PACKAGES: CoinPackage[] = QUICK_AMOUNTS.map((amount) => ({
-  id: String(amount),
-  coins: amount,
-  finalPrice: amount,
-  popular: amount === 250,
-}));
+const coinPackages_ = (coinsPerRupee: number, min: number, max: number): CoinPackage[] =>
+  QUICK_AMOUNTS.filter((amount) => amount >= min && amount <= max).map((amount) => ({
+    id: String(amount),
+    coins: amount * coinsPerRupee,
+    finalPrice: amount,
+    popular: amount === 250,
+  }));
 
 // While coin purchase is switched off, anyone who reaches this screen (old link,
 // back stack) is sent back with a message. The purchase screen below is kept.
@@ -46,9 +49,11 @@ function CoinPurchaseUnavailable() {
 }
 
 function AddMoneyScreen() {
-  const coinPackages = COIN_PACKAGES;
+  const { rules } = useRemoteConfig();
+  const limits = { min: rules.walletMinRecharge, max: rules.walletMaxRecharge };
+  const coinPackages = coinPackages_(rules.coinsPerRupee, limits.min, limits.max);
   const [selectedPackage, setSelectedPackage] = useState<CoinPackage | null>(
-    COIN_PACKAGES.find((p) => p.popular) || null
+    () => coinPackages.find((p) => p.popular) || null
   );
   const [customAmount, setCustomAmount] = useState("");
   const [loading, setLoading] = useState(true);
@@ -84,7 +89,7 @@ function AddMoneyScreen() {
     setCustomAmount(digits);
     if (digits) {
       const amount = parseInt(digits, 10);
-      setSelectedPackage({ id: "custom", coins: amount, finalPrice: amount });
+      setSelectedPackage({ id: "custom", coins: coinsForRupees(amount), finalPrice: amount });
     } else {
       setSelectedPackage(null);
     }
@@ -101,7 +106,7 @@ function AddMoneyScreen() {
       });
       if (outcome.status === "paid") {
         if (typeof outcome.balance === "number") setBalance(outcome.balance);
-        toastSuccess(`${packageData.coins} GFI coins added to your wallet.`);
+        toastSuccess(`${(outcome.coins ?? packageData.coins).toLocaleString("en-IN")} GFI coins added to your wallet.`);
         safeBack("/(main)/home");
       } else if (outcome.status === "pending") {
         Alert.alert("Payment processing", outcome.message);
@@ -144,7 +149,7 @@ function AddMoneyScreen() {
           <View style={styles.infoCard}>
             <Ionicons name="information-circle" size={20} color="#EC9A15" />
             <Text style={styles.infoText}>
-              GFI coins can be used to support creators and participate in exclusive competitions.
+              ₹1 = {rules.coinsPerRupee.toLocaleString("en-IN")} GFI coins. Use them to support creators and take part in exclusive competitions.
             </Text>
           </View>
 
@@ -188,7 +193,7 @@ function AddMoneyScreen() {
             value={customAmount}
             onChangeText={handleCustomAmount}
             keyboardType="number-pad"
-            placeholder={`₹${RECHARGE_LIMITS.min} – ₹${RECHARGE_LIMITS.max.toLocaleString("en-IN")}`}
+            placeholder={`₹${limits.min.toLocaleString("en-IN")} – ₹${limits.max.toLocaleString("en-IN")}`}
             placeholderTextColor="#999"
             editable={!processing}
           />

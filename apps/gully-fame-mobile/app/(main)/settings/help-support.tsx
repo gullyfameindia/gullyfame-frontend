@@ -14,7 +14,7 @@ import {
 import { router } from "expo-router";
 import { safeBack } from "@/utils/safeBack";
 import { FontAwesome5, Ionicons } from "@expo/vector-icons";
-import { useSupportContactState } from "@/hooks/useCmsContent";
+import { useFaqState, useSupportContactState } from "@/hooks/useCmsContent";
 import { FAQS } from "@/content/legal/faq";
 import type { LegalSection } from "@/content/legal/types";
 import { SkeletonArticle } from "@/components/Skeleton/Skeleton";
@@ -41,10 +41,16 @@ const C = {
 // 11 account security, 12 reporting content, 13 grievance redressal, 14 legal disputes.
 const HELP_FAQ_NUMBERS = ["3", "5", "9", "10", "11", "12", "13", "14"];
 const HELP_FAQS: LegalSection[] = FAQS.filter((f) => HELP_FAQ_NUMBERS.includes(f.number));
+// How many admin FAQs to show before "View all" (when nothing is searched).
+const HELP_FAQ_PREVIEW = 8;
 
 export default function HelpSupportScreen() {
   // Contact details and FAQs are managed in the admin panel; the constants above are the fallback.
   const { contact: contact, loading: supportLoading } = useSupportContactState();
+  // FAQs from the admin panel (App Content > FAQs). Until they load, or when none are set,
+  // useFaqState gives the built-in document, and the help-related questions above are shown.
+  const { sections: faqSections } = useFaqState();
+  const fromAdmin = faqSections !== FAQS;
   const [query, setQuery] = useState("");
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
@@ -54,13 +60,14 @@ export default function HelpSupportScreen() {
   // All help & support questions, or the matches for the search text.
   const visibleFaqs: LegalSection[] = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return HELP_FAQS;
-    return HELP_FAQS.filter(
+    const all = fromAdmin ? faqSections : HELP_FAQS;
+    if (!q) return fromAdmin ? all.slice(0, HELP_FAQ_PREVIEW) : all;
+    return all.filter(
       (f) =>
         f.heading.toLowerCase().includes(q) ||
         f.body.some((b) => b.x.toLowerCase().includes(q))
     );
-  }, [query]);
+  }, [query, fromAdmin, faqSections]);
 
   const handleEmailSupport = async (subject = "GullyFame Support Request") => {
     const emailUrl = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(subject)}`;

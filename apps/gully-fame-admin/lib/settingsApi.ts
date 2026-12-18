@@ -157,6 +157,7 @@ export const DEFAULT_SETTINGS: SettingsData = {
       { key: 'referralApplyDays', type: 'int', label: 'Time to enter a code', help: 'Days after sign-up a new user can still enter a referral code.', unit: 'days', min: 0, max: 90, default: 7 },
     ]),
     group('safety', 'Safety', 'Limits that slow down fake accounts.', [
+      { key: 'minUserAge', type: 'int', label: 'Minimum user age', help: 'People younger than this cannot finish sign-up. Cannot be set below 18.', unit: 'years', min: 18, max: 30, default: 18 },
       { key: 'minAccountAgeHours', type: 'int', label: 'Account age to vote or tip', unit: 'hours', min: 0, max: 720, default: 72 },
     ]),
   ],

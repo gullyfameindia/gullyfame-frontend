@@ -20,11 +20,13 @@ import { colors, font, radius, space, type } from "@/theme/tokens";
 import { getCategories, updateProfile, Category } from "@api/services/userService";
 import { getErrorMessage } from "@api/client";
 import { SkeletonGrid } from "@/components/Skeleton/Skeleton";
+import { useAppText } from "@/hooks/useAppText";
 
 const { width } = Dimensions.get("window");
 
 
 export default function OnboardingSelectCategory() {
+  const t = useAppText();
   const params = useLocalSearchParams();
   const role = params.role ? String(params.role) : "participant";
   const firstName = params.firstName ? safeDecode(String(params.firstName)) : "";
@@ -132,12 +134,12 @@ export default function OnboardingSelectCategory() {
 
         <View style={styles.welcomeCard}>
             <Text style={styles.headerTitle}>
-              {role === "participant" ? "What do you perform?" : "What do you like to watch?"}
+              {role === "participant" ? t("setup.category.titleParticipant") : t("setup.category.titleFan")}
             </Text>
           <Text style={styles.welcomeSubtitle}>
             {role === "participant"
-              ? "Pick one or more. We'll show you contests in these categories."
-              : "Pick one or more. Your feed will show more of these."}
+              ? t("setup.category.subtitleParticipant")
+              : t("setup.category.subtitleFan")}
           </Text>
         </View>
 

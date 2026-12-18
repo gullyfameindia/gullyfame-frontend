@@ -15,9 +15,8 @@ export const COIN_PURCHASE_ENABLED = COIN_PURCHASE_ON && Platform.OS !== "ios";
 // (competition prizes, referrals). The backend limits tips per day.
 export const TIPPING_ENABLED = true;
 
-// Coins a user needs before they can withdraw (the server's WITHDRAW_MIN_COINS decides;
-// this copy is only for progress text before the summary loads).
-export const WITHDRAW_MIN_COINS = 1000;
+// The withdrawal minimum, coin price and recharge limits come from the admin panel
+// (Settings), through useRemoteConfig().rules; see src/config/remoteConfig.ts.
 
 // Shown when a user has too few coins and cannot buy more.
 export const EARN_COINS_MESSAGE = "Not enough coins. Earn coins by winning competitions and inviting friends.";

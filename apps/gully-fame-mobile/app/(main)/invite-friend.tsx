@@ -23,6 +23,8 @@ import { getReferral, applyReferralCode, ReferralSummary } from "@/api/services/
 import { getErrorMessage } from "@/api/client";
 import { toastError, toastSuccess } from "@/components/ui/Toast";
 import { Skeleton } from "@/components/Skeleton/Skeleton";
+import { useRemoteConfig } from "@/hooks/useRemoteConfig";
+import { accountAgeText } from "@/config/remoteConfig";
 
 // Same brown + orange palette as the rest of the app.
 const C = {
@@ -52,6 +54,10 @@ const SHARE_OPTIONS: { name: SharePlatform; icon: string; lib: "fa" | "io"; colo
 ];
 
 export default function InviteFriendScreen() {
+  // Referral rewards wait until the new account is old enough (admin panel > Settings > Safety).
+  const ageHours = useRemoteConfig().rules.minAccountAgeHours;
+  const yourAge = ageHours > 0 ? ` and your account is ${accountAgeText(ageHours)} old` : "";
+  const theirAge = ageHours > 0 ? ` and their account is ${accountAgeText(ageHours)} old` : "";
   const insets = useSafeAreaInsets();
 
   const [summary, setSummary] = useState<ReferralSummary | null>(null);
@@ -88,7 +94,7 @@ export default function InviteFriendScreen() {
       toastSuccess(
         updated.usedCodeStatus === "REWARDED"
           ? `Code applied. You got ${updated.newUserCoins} GFI coins!`
-          : "Code applied! Your coins arrive once your phone is verified, your profile is complete and your account is 3 days old."
+          : `Code applied! Your coins arrive once your phone is verified and your profile is complete${yourAge}.`
       );
     } catch (error) {
       toastError(getErrorMessage(error));
@@ -171,7 +177,7 @@ export default function InviteFriendScreen() {
             {summary ? (
               <Text style={styles.heroBody} testID="invite-reward-text">
                 You get {summary.referrerCoins} GFI coins and your friend gets {summary.newUserCoins} once they verify
-                their phone, complete their profile and their account is 3 days old.
+                their phone and complete their profile{theirAge}.
               </Text>
             ) : null}
           </View>
@@ -298,7 +304,7 @@ export default function InviteFriendScreen() {
             You joined with code {summary.usedCode}.{" "}
             {summary.usedCodeStatus === "REWARDED"
               ? `You received ${summary.newUserCoins} GFI coins.`
-              : `Your ${summary.newUserCoins} GFI coins arrive once your phone is verified, your profile has a name, username and photo, and your account is 3 days old.`}
+              : `Your ${summary.newUserCoins} GFI coins arrive once your phone is verified, your profile has a name, username and photo${yourAge}.`}
           </Text>
         ) : null}
 

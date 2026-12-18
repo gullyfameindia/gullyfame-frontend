@@ -16,11 +16,15 @@ import { useUserRole } from "@/contexts/UserRoleContext";
 import AuthCenteredLayout from "@/components/AuthCenteredLayout";
 import ConfirmPopup from "@/components/ui/ConfirmPopup";
 import { usePopupError } from "@/components/ui/AppPopup";
-import { BRAND_LOGO, BRAND_LOGO_RATIO } from "@/constants/brand";
+import { BRAND_LOGO_RATIO } from "@/constants/brand";
+import { useBrandLogo } from "@/contexts/BrandingContext";
+import { useAppText } from "@/hooks/useAppText";
 
 const { width } = Dimensions.get("window");
 
 export default function SignIn() {
+  const t = useAppText();
+  const brandLogo = useBrandLogo();
   const params = useLocalSearchParams();
   const [emailOrMobile, setEmailOrMobile] = useState("");
   const [password, setPassword] = useState("");
@@ -108,14 +112,14 @@ export default function SignIn() {
       <AuthCenteredLayout
         header={
           <View style={styles.logoContainer}>
-            <Image source={BRAND_LOGO} style={styles.logo} resizeMode="contain" />
-            <Text style={styles.tagline}>Show your talent. Find your fame.</Text>
+            <Image source={brandLogo} style={styles.logo} resizeMode="contain" />
+            <Text style={styles.tagline}>{t("signin.tagline")}</Text>
           </View>
         }
       >
         <View style={styles.formContainer}>
-          <Text style={styles.title}>Welcome back!</Text>
-          <Text style={styles.subtitle}>Sign in to continue your journey</Text>
+          <Text style={styles.title}>{t("signin.title")}</Text>
+          <Text style={styles.subtitle}>{t("signin.subtitle")}</Text>
 
           <OutlinedField dark label="Email / Mobile" required icon="person-outline" focused={focus === "id"}>
             <TextInput
@@ -185,7 +189,7 @@ export default function SignIn() {
             disabled={isLoading}
             activeOpacity={0.85}
           >
-            {isLoading ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.signInText}>Sign In</Text>}
+            {isLoading ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.signInText}>{t("signin.button")}</Text>}
           </TouchableOpacity>
 
           <View style={styles.continueWithContainer}>
@@ -201,7 +205,7 @@ export default function SignIn() {
             activeOpacity={0.8}
           >
             <Ionicons name="phone-portrait-outline" size={20} color={C.orange} />
-            <Text style={styles.otpLoginText}>Login with OTP</Text>
+            <Text style={styles.otpLoginText}>{t("signin.otpButton")}</Text>
           </TouchableOpacity>
 
           {SOCIAL_LOGIN_ENABLED && Platform.OS === "ios" && (
@@ -220,14 +224,14 @@ export default function SignIn() {
           )}
 
           <View style={styles.createAccountContainer}>
-            <Text style={styles.createAccountText}>Don&apos;t have an account? </Text>
+            <Text style={styles.createAccountText}>{t("signin.noAccount")}</Text>
             <TouchableOpacity
               onPress={() => router.push("/auth/createaccount")}
               testID="signin-create-account"
               activeOpacity={0.7}
               hitSlop={8}
             >
-              <Text style={styles.createAccountLink}>Create One</Text>
+              <Text style={styles.createAccountLink}>{t("signin.createLink")}</Text>
             </TouchableOpacity>
           </View>
         </View>

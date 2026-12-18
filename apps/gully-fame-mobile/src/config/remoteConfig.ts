@@ -25,7 +25,33 @@ export interface RemoteConfig {
   androidStoreUrl: string;
   iosStoreUrl: string;
   features: Partial<Record<RemoteFeature, boolean>>;
+  /** Numbers the server applies and the app shows (admin panel > Settings). */
+  rules: RemoteRules;
 }
+
+export interface RemoteRules {
+  /** Coins credited per ₹1 paid. */
+  coinsPerRupee: number;
+  /** Smallest and largest recharge, in ₹. */
+  walletMinRecharge: number;
+  walletMaxRecharge: number;
+  /** Fewest earned coins a user can withdraw. */
+  withdrawMinCoins: number;
+  /** How old an account must be to vote, tip or get a referral reward (0 = no wait). */
+  minAccountAgeHours: number;
+  /** Youngest age allowed to use the app; the server refuses a younger date of birth (never below 18). */
+  minUserAge: number;
+}
+
+/** The server's defaults, used until it answers (and kept in step with the backend's .env defaults). */
+export const DEFAULT_RULES: RemoteRules = {
+  coinsPerRupee: 10,
+  walletMinRecharge: 1,
+  walletMaxRecharge: 100000,
+  withdrawMinCoins: 1000,
+  minAccountAgeHours: 72,
+  minUserAge: 18,
+};
 
 export const DEFAULT_REMOTE_CONFIG: RemoteConfig = {
   maintenanceMode: false,
@@ -36,6 +62,7 @@ export const DEFAULT_REMOTE_CONFIG: RemoteConfig = {
   androidStoreUrl: "",
   iosStoreUrl: "",
   features: {},
+  rules: DEFAULT_RULES,
 };
 
 const FEATURE_KEYS: RemoteFeature[] = [
@@ -57,6 +84,10 @@ const httpsUrl = (v: unknown) => {
   return /^https:\/\/[^\s]+$/i.test(s) ? s : "";
 };
 
+/** A whole number in [min, max], else the fallback. */
+const whole = (v: unknown, min: number, max: number, fallback: number) =>
+  typeof v === "number" && Number.isInteger(v) && v >= min && v <= max ? v : fallback;
+
 /** Reads the server's answer field by field; anything missing or of the wrong type keeps its default. */
 export function parseRemoteConfig(raw: unknown): RemoteConfig {
   const r = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
@@ -73,7 +104,32 @@ export function parseRemoteConfig(raw: unknown): RemoteConfig {
     androidStoreUrl: httpsUrl(r.androidStoreUrl),
     iosStoreUrl: httpsUrl(r.iosStoreUrl),
     features,
+    rules: parseRules(r),
   };
+}
+
+function parseRules(r: Record<string, unknown>): RemoteRules {
+  const d = DEFAULT_RULES;
+  const min = whole(r.walletMinRecharge, 1, 1000000, d.walletMinRecharge);
+  const max = whole(r.walletMaxRecharge, 1, 1000000, d.walletMaxRecharge);
+  return {
+    coinsPerRupee: whole(r.coinsPerRupee, 1, 1000, d.coinsPerRupee),
+    // A broken pair (min above max) keeps both defaults rather than blocking every recharge.
+    walletMinRecharge: min <= max ? min : d.walletMinRecharge,
+    walletMaxRecharge: min <= max ? max : d.walletMaxRecharge,
+    withdrawMinCoins: whole(r.withdrawMinCoins, 1, 100000000, d.withdrawMinCoins),
+    minAccountAgeHours: whole(r.minAccountAgeHours, 0, 720, d.minAccountAgeHours),
+    minUserAge: whole(r.minUserAge, 18, 30, d.minUserAge),
+  };
+}
+
+/** "3 days", "1 day", "12 hours": how long a new account waits, for messages. */
+export function accountAgeText(hours: number): string {
+  if (hours > 0 && hours % 24 === 0) {
+    const days = hours / 24;
+    return `${days} ${days === 1 ? "day" : "days"}`;
+  }
+  return `${hours} ${hours === 1 ? "hour" : "hours"}`;
 }
 
 /** -1 when a < b, 0 when equal, 1 when a > b. "1.2" equals "1.2.0". */

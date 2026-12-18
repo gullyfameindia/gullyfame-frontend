@@ -22,11 +22,17 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import DateOfBirthCalendar from "@/components/ui/DateOfBirthCalendar";
 import { Ionicons } from "@expo/vector-icons";
 import { ONBOARDING_CATEGORY_STEP_ENABLED, ONBOARDING_TOTAL_STEPS } from "@/config/features";
+import { useAppText } from "@/hooks/useAppText";
+import { useRemoteConfig } from "@/hooks/useRemoteConfig";
+import { dobProblem, latestDobFor } from "@/utils/age";
 
 
 const genders = ["Female", "Male", "Non-binary", "Prefer not to say"];
 
 export default function OnboardingPersonalDetails() {
+  const t = useAppText();
+  // Youngest allowed age (admin Settings, 18+); the server checks it too.
+  const { minUserAge } = useRemoteConfig().rules;
   const params = useLocalSearchParams();
   const role = params.role ? String(params.role) : "participant";
   const firstName = params.firstName ? safeDecode(String(params.firstName)) : "";
@@ -77,8 +83,9 @@ export default function OnboardingPersonalDetails() {
 
   const handleContinue = async () => {
     if (saving) return;
-    if (!/^\d{2}\/\d{2}\/\d{4}$/.test(dob.trim())) {
-      Alert.alert("Missing information", "Please enter your date of birth as DD/MM/YYYY.");
+    const problem = dobProblem(dob, minUserAge);
+    if (problem) {
+      Alert.alert("Date of birth", problem);
       return;
     }
 
@@ -179,8 +186,8 @@ export default function OnboardingPersonalDetails() {
         </View>
 
         <View style={styles.welcomeCard}>
-          <Text style={styles.headerTitle}>Personal details</Text>
-          <Text style={styles.welcomeSubtitle} numberOfLines={1} adjustsFontSizeToFit>Tell us a bit about yourself so we can set up your profile.</Text>
+          <Text style={styles.headerTitle}>{t("setup.personal.title")}</Text>
+          <Text style={styles.welcomeSubtitle} numberOfLines={1} adjustsFontSizeToFit>{t("setup.personal.subtitle")}</Text>
         </View>
 
         <View style={styles.body}>
@@ -207,7 +214,7 @@ export default function OnboardingPersonalDetails() {
                 <Ionicons name="calendar-outline" size={20} color={colors.accent} />
               </TouchableOpacity>
             </View>
-            <Text style={styles.helperText}>You must be 13+ to participate. We never display this publicly.</Text>
+            <Text style={styles.helperText}>{t("setup.personal.dobHelper").replace(/\{age\}/g, String(minUserAge))}</Text>
           </View>
 
           <View style={styles.fieldBlock}>
@@ -224,7 +231,7 @@ export default function OnboardingPersonalDetails() {
                 maxLength={12}
               />
             </View>
-            <Text style={styles.helperText}>You and your friend both get GFI coins once your profile is complete and your account is 3 days old.</Text>
+            <Text style={styles.helperText}>{t("setup.personal.referralHelper")}</Text>
           </View>
 
           <View style={styles.fieldBlock}>
@@ -248,17 +255,18 @@ export default function OnboardingPersonalDetails() {
         </View>
 
         <TouchableOpacity style={styles.primaryButton} activeOpacity={0.9} onPress={handleContinue}>
-          <Text style={styles.primaryButtonText}>Continue</Text>
+          <Text style={styles.primaryButtonText}>{t("setup.continue")}</Text>
         </TouchableOpacity>
 
         <TouchableOpacity style={styles.secondaryButton} activeOpacity={0.75} onPress={handleContinue}>
-          <Text style={styles.secondaryButtonText}>Skip for now</Text>
+          <Text style={styles.secondaryButtonText}>{t("setup.skip")}</Text>
         </TouchableOpacity>
         </View>
       </ScrollView>
       <DateOfBirthCalendar
         visible={calendarVisible}
         value={dob}
+        latest={latestDobFor(minUserAge)}
         onClose={() => setCalendarVisible(false)}
         onSelect={(v) => {
           setDob(v);
