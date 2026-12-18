@@ -134,6 +134,16 @@ describe('envelope parsing', () => {
     assert.equal(r.message, 'Competition not found');
   });
 
+  test("the server's catch-all 404 says the backend needs deploying, not a bare not_found", () => {
+    const r = http.interpretResponse(404, false, { code: 5, message: 'not_found', data: null });
+    assert.equal(r.success, false);
+    assert.equal(r.message, http.SERVER_TOO_OLD);
+    assert.equal(r.error, 'NOT_FOUND');
+    // A real "this item is gone" message is kept as is.
+    const gone = http.interpretResponse(404, false, { code: 0, message: 'Competition not found' });
+    assert.equal(gone.message, 'Competition not found');
+  });
+
   test('a non-JSON body becomes a clean error, not a throw', async () => {
     (globalThis as any).fetch = async () => new Response('<html>502 Bad Gateway</html>', { status: 502 });
     const r = await http.apiRequest('POST', 'admin/banners', { body: {} });

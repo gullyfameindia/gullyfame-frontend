@@ -4,6 +4,13 @@ import { notify, confirmDialog } from '@/components/Feedback';
 import { useState, useEffect } from 'react';
 import { ImageIcon, Layout, Upload, Save, Trash2 } from 'lucide-react';
 import { uploadLogo, getLogo, getSplash, saveSplashSlots, removeLogo } from '@/lib/brandingApi';
+import { getAppContent, saveAppContent, TEXT_SECTIONS, type AppContentData } from '@/lib/appContentApi';
+
+// Each onboarding slide's heading and description: the same app texts as App Text & Icon
+// (onboarding1.title, onboarding1.subtitle, ...). Empty = the app's built-in text.
+const CATALOG = new Map(TEXT_SECTIONS.flatMap((s) => s.items).map((i) => [i.key, i]));
+const slideKeys = (n: number) => ({ title: `onboarding${n}.title`, subtitle: `onboarding${n}.subtitle` });
+const SLIDE_TEXT_KEYS = [1, 2, 3, 4].flatMap((n) => Object.values(slideKeys(n)));
 
 export default function Branding() {
   const [logo, setLogo] = useState<string | null>(null);
@@ -26,16 +33,36 @@ export default function Branding() {
   const [isSplashUploading, setIsSplashUploading] = useState(false);
   const [isSplashLoading, setIsSplashLoading] = useState(true);
 
+  // Slide texts. `content` is the whole saved app-text document (kept so saving here never drops
+  // the other texts or the app icon); null when the server could not load it.
+  const [content, setContent] = useState<AppContentData | null>(null);
+  const [textsError, setTextsError] = useState<string | null>(null);
+  const [slideTexts, setSlideTexts] = useState<Record<string, string>>({});
+  const savedText = (key: string) => content?.texts?.[key] ?? '';
+  const textsDirty = !!content && SLIDE_TEXT_KEYS.some((k) => (slideTexts[k] ?? '').trim() !== savedText(k));
+
   useEffect(() => {
     const fetchBranding = async () => {
       setIsLogoLoading(true);
       setIsSplashLoading(true);
 
       try {
-        const [logoResult, splashResult] = await Promise.all([
+        const [logoResult, splashResult, contentResult] = await Promise.all([
           getLogo(),
           getSplash(),
+          getAppContent(),
         ]);
+
+        if (contentResult.success) {
+          const loaded: AppContentData = {
+            texts: contentResult.data?.texts ?? {},
+            appIcon: contentResult.data?.appIcon ?? 'default',
+          };
+          setContent(loaded);
+          setSlideTexts(Object.fromEntries(SLIDE_TEXT_KEYS.map((k) => [k, loaded.texts[k] ?? ''])));
+        } else {
+          setTextsError(contentResult.message || 'Could not load the slide texts');
+        }
 
         if (logoResult.success && logoResult.data?.logoUrl) {
           setLogo(logoResult.data.logoUrl);
@@ -128,8 +155,42 @@ export default function Branding() {
     setSplashImages((prev) => prev.map((img, i) => (i === index ? { ...img, url: null, file: null } : img)));
   };
 
+  /** Saves the slide headings and descriptions. Returns false on failure (already reported). */
+  const saveSlideTexts = async (): Promise<boolean> => {
+    if (!content || !textsDirty) return true;
+    // Fresh copy first, so a change made meanwhile in App Text & Icon is not overwritten.
+    const latest = await getAppContent();
+    const base: AppContentData = latest.success
+      ? { texts: latest.data?.texts ?? {}, appIcon: latest.data?.appIcon ?? 'default' }
+      : content;
+    const texts = { ...base.texts };
+    for (const key of SLIDE_TEXT_KEYS) {
+      const value = (slideTexts[key] ?? '').trim();
+      if (value) texts[key] = value;
+      else delete texts[key];
+    }
+    const result = await saveAppContent({ ...base, texts });
+    if (!result.success) {
+      notify.error(`Failed to save slide texts: ${result.message || result.error || 'Unknown error'}`);
+      return false;
+    }
+    const saved: AppContentData = { texts: result.data?.texts ?? texts, appIcon: result.data?.appIcon ?? base.appIcon };
+    setContent(saved);
+    setSlideTexts(Object.fromEntries(SLIDE_TEXT_KEYS.map((k) => [k, saved.texts[k] ?? ''])));
+    return true;
+  };
+
   const handleSplashSave = async () => {
-    if (!splashDirty) return;
+    if (!splashDirty && !textsDirty) return;
+    if (!splashDirty) {
+      setIsSplashUploading(true);
+      try {
+        if (await saveSlideTexts()) notify.success('Slide texts saved. Users see them the next time they open the app.');
+      } finally {
+        setIsSplashUploading(false);
+      }
+      return;
+    }
     const removing = splashImages.filter((img) => img.savedUrl && !img.url).length;
     if (removing) {
       const ok = await confirmDialog(
@@ -152,7 +213,8 @@ export default function Branding() {
       setSplashImages((prev) =>
         prev.map((img, index) => ({ ...img, url: images[index] || null, savedUrl: images[index] || null, file: null }))
       );
-      notify.success('Splash images saved. Users see them the next time they open the app.');
+      if (!(await saveSlideTexts())) return;
+      notify.success('Onboarding slides saved. Users see them the next time they open the app.');
     } catch (error) {
       console.error('Error saving splash images:', error);
       notify.error('Failed to update splash images. Please try again.');
@@ -269,7 +331,8 @@ export default function Branding() {
           </div>
           <p className="text-xs text-gray-500 -mt-4 mb-6">
             Image 1 is the background of onboarding slide 1, image 2 of slide 2, and so on. Delete an image and that slide
-            shows the app&apos;s built-in picture. Changes are saved only when you press Save.
+            shows the app&apos;s built-in picture. Leave a heading or description empty to use the app&apos;s built-in
+            text. Changes are saved only when you press Save.
           </p>
 
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
@@ -351,22 +414,65 @@ export default function Branding() {
                     />
                   </label>
                 </div>
+
+                {(() => {
+                  const keys = slideKeys(index + 1);
+                  const disabled = !content;
+                  return (
+                    <div className="space-y-3">
+                      <div>
+                        <label htmlFor={keys.title} className="block text-xs font-semibold text-gray-700 mb-1">
+                          Heading
+                        </label>
+                        <input
+                          id={keys.title}
+                          type="text"
+                          maxLength={120}
+                          disabled={disabled}
+                          value={slideTexts[keys.title] ?? ''}
+                          placeholder={CATALOG.get(keys.title)?.default ?? ''}
+                          onChange={(e) => setSlideTexts((prev) => ({ ...prev, [keys.title]: e.target.value }))}
+                          className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-primary-500 focus:outline-none disabled:opacity-50"
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor={keys.subtitle} className="block text-xs font-semibold text-gray-700 mb-1">
+                          Description
+                        </label>
+                        <textarea
+                          id={keys.subtitle}
+                          rows={3}
+                          maxLength={300}
+                          disabled={disabled}
+                          value={slideTexts[keys.subtitle] ?? ''}
+                          placeholder={CATALOG.get(keys.subtitle)?.default ?? ''}
+                          onChange={(e) => setSlideTexts((prev) => ({ ...prev, [keys.subtitle]: e.target.value }))}
+                          className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-primary-500 focus:outline-none disabled:opacity-50"
+                        />
+                      </div>
+                    </div>
+                  );
+                })()}
               </div>
             ))}
           </div>
 
+          {textsError && (
+            <p className="mt-4 text-xs text-red-600">Slide texts: {textsError}</p>
+          )}
+
           <div className="flex justify-end pt-4 border-t border-gray-200 mt-6">
             <button
               className={`flex items-center justify-center space-x-2 rounded-lg px-6 py-3 transition-colors font-medium ${
-                splashDirty && !isSplashUploading
+                (splashDirty || textsDirty) && !isSplashUploading
                   ? 'bg-primary-600 text-white hover:bg-primary-700'
                   : 'bg-gray-300 text-gray-500 cursor-not-allowed'
               }`}
-              disabled={!splashDirty || isSplashUploading}
+              disabled={(!splashDirty && !textsDirty) || isSplashUploading}
               onClick={handleSplashSave}
             >
               <Save className="h-4 w-4" />
-              <span>{isSplashUploading ? 'Saving...' : 'Save Splash Images'}</span>
+              <span>{isSplashUploading ? 'Saving...' : 'Save Onboarding Slides'}</span>
             </button>
           </div>
         </div>

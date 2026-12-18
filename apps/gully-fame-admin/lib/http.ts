@@ -122,6 +122,9 @@ function codeForStatus(status: number): ErrorCode {
   return 'API_ERROR';
 }
 
+export const SERVER_TOO_OLD =
+  "The server doesn't have this feature yet. Deploy the latest backend, then try again.";
+
 /** Interprets a parsed body + HTTP status as the backend envelope. Exported for tests. */
 export function interpretResponse<T>(status: number, ok: boolean, json: any): HttpResult<T> {
   const envelope = json && typeof json === 'object' ? json : {};
@@ -131,7 +134,10 @@ export function interpretResponse<T>(status: number, ok: boolean, json: any): Ht
   const flagSuccess = code === 1 || envelope.success === true || envelope.status === true;
   const success = ok && (hasEnvelopeFlag ? flagSuccess : true);
   const data = envelope.data !== undefined ? envelope.data : envelope.rData !== undefined ? envelope.rData : hasEnvelopeFlag ? undefined : json;
-  const serverMessage = typeof (envelope.message ?? envelope.msg) === 'string' ? (envelope.message ?? envelope.msg) : '';
+  let serverMessage = typeof (envelope.message ?? envelope.msg) === 'string' ? (envelope.message ?? envelope.msg) : '';
+  // The backend's catch-all for an address it doesn't have: the admin panel is newer than the
+  // server it talks to. Say so instead of a bare "not_found".
+  if (status === 404 && serverMessage === 'not_found') serverMessage = SERVER_TOO_OLD;
 
   if (success) {
     return { success: true, status, code, data: data as T, message: serverMessage || 'Request successful', raw: json };
