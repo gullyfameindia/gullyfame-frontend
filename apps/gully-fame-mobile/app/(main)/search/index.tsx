@@ -521,6 +521,7 @@ export default function SearchScreen() {
             <TouchableOpacity
               onPress={() => (router.canGoBack() ? safeBack("/(main)/home") : router.replace("/(main)" as any))}
               style={styles.back}
+              hitSlop={{ top: 6, bottom: 6, left: 8, right: 4 }}
               accessibilityRole="button"
               accessibilityLabel="Back"
             >
@@ -796,19 +797,22 @@ export default function SearchScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.page },
+  // Dark brand brown, the same as the profile posts section.
+  container: { flex: 1, backgroundColor: colors.pageDeep },
   flex: { flex: 1 },
 
-  header: { paddingHorizontal: 12, paddingBottom: 4 },
-  topRow: { flexDirection: "row", alignItems: "center", gap: 4, marginBottom: 8 },
-  back: { width: 36, height: 42, alignItems: "center", justifyContent: "center" },
+  // Tight on the left: the back arrow sits near the edge and the search box starts right after it.
+  header: { paddingLeft: 4, paddingRight: 12, paddingBottom: 4 },
+  topRow: { flexDirection: "row", alignItems: "center", gap: 2, marginBottom: 8 },
+  back: { width: 32, height: 42, alignItems: "center", justifyContent: "center" },
   field: {
     flex: 1,
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
+    gap: 6,
     height: 42,
-    paddingHorizontal: 12,
+    paddingLeft: 10,
+    paddingRight: 12,
     borderRadius: 12,
     backgroundColor: colors.card,
     borderWidth: 1,
@@ -827,7 +831,8 @@ const styles = StyleSheet.create({
     includeFontPadding: false,
   },
 
-  tabs: { flexDirection: "row", gap: 22, paddingHorizontal: 8 },
+  // paddingLeft 16 = the 8 they had + the 8 the header no longer adds on the left.
+  tabs: { flexDirection: "row", gap: 22, paddingLeft: 16, paddingRight: 8 },
   tab: { alignItems: "center", paddingTop: 4 },
   tabText: { color: colors.textMuted, fontSize: 14, fontFamily: "Inter_500Medium", paddingBottom: 8 },
   tabTextOn: { color: colors.text, fontFamily: "Inter_600SemiBold" },

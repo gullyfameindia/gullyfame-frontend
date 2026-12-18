@@ -11,7 +11,7 @@ import { goToTab } from "./tabNavigation";
 import { BOTTOM_NAV_BAR_HEIGHT, BOTTOM_NAV_RAISE, useBottomNavPad } from "./bottomNavMetrics";
 
 const ACCENT = "#EC9A15";
-const BAR_BG = "#0E0E0E";
+const BAR_BG = "#0E0E0E"; // = colors.bar (theme/tokens.ts); the profile posts section uses it too
 const IDLE = "rgba(255,255,255,0.72)";
 const CREATE_SIZE = 38;
 const ICON_SCALE = 0.8;

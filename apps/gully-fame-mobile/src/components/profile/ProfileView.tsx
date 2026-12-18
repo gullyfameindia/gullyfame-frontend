@@ -18,9 +18,13 @@ import { ProfileMediaItem, ProfileMediaTile } from "./ProfileMediaTile";
 import { CAN_DELETE_POSTS, deletePost } from "@/api/services/profileExtrasService";
 import { resolveMediaUrl } from "@/utils/mediaUrl";
 import { Skeleton, SkeletonGrid, SkeletonRoot } from "@/components/Skeleton/Skeleton";
+import { colors } from "@/theme/tokens";
 import { useBottomNavSpace } from "@components/layout/bottomNavMetrics";
 
-const BG = "#3C2610";
+const BG = colors.page;
+// The posts section (tab bar + video grid) is the dark brand brown (colors.pageDeep), so it reads
+// as its own area below the lighter brown profile header while staying on brand.
+const CONTENT_BG = colors.pageDeep;
 const ACCENT = "#EC9A15";
 const TEXT_MUTED = "rgba(255,255,255,0.7)";
 const GAP = 2;
@@ -206,9 +210,11 @@ export default function ProfileView({
         ))}
       </SkeletonRoot>
     ) : (
+    // Header brown behind the bar shows its rounded top corners; pinned at the top it goes square.
+    <View style={{ backgroundColor: tabsStuck ? CONTENT_BG : BG }}>
     <View
       // Top padding keeps the icons below the status bar once the tab bar is pinned.
-      style={[styles.tabs, { paddingTop: tabsStuck ? insets.top : 0 }]}
+      style={[styles.tabs, tabsStuck && styles.tabsStuck, { paddingTop: tabsStuck ? insets.top : 0 }]}
     >
       {tabs.map(({ key, label, Icon, locked }) => {
         const active = key === tabKey;
@@ -240,6 +246,7 @@ export default function ProfileView({
           </TouchableOpacity>
         );
       })}
+    </View>
     </View>
   );
 
@@ -305,7 +312,7 @@ export default function ProfileView({
     if (item.type === "top") {
       return (
         // The tab bar's scroll offset equals the height of everything above it.
-        <View onLayout={(e) => (tabsTop.current = e.nativeEvent.layout.height)}>
+        <View style={styles.header} onLayout={(e) => (tabsTop.current = e.nativeEvent.layout.height)}>
           {top}
           {source?.isOffline && source.items.length > 0 ? (
             <View style={styles.offline}>
@@ -317,7 +324,7 @@ export default function ProfileView({
     }
     if (item.type === "tabs") return renderTabs();
     // A tall state area keeps the pinned tab bar in place when a tab has little or no content.
-    if (item.type === "state") return <View style={{ minHeight: windowHeight * 0.75 }}>{renderState()}</View>;
+    if (item.type === "state") return <View style={[styles.content, { minHeight: windowHeight * 0.75 }]}>{renderState()}</View>;
     return (
       <View style={styles.gridRow}>
         {item.items.map((media) => (
@@ -368,7 +375,7 @@ export default function ProfileView({
           />
         }
         ListFooterComponent={
-          <View style={{ paddingBottom: bottomNavSpace }}>
+          <View style={[styles.content, { paddingBottom: bottomNavSpace }]}>
             {source?.loadingMore ? <SkeletonGrid count={2} columns={2} style={{ marginTop: 12 }} /> : null}
           </View>
         }
@@ -379,13 +386,19 @@ export default function ProfileView({
 }
 
 const styles = StyleSheet.create({
-  list: { flex: 1, backgroundColor: BG },
+  // Deep brown behind the list, so space below the last row matches the grid.
+  list: { flex: 1, backgroundColor: CONTENT_BG },
+  header: { backgroundColor: BG },
+  content: { backgroundColor: CONTENT_BG },
   tabs: {
     flexDirection: "row",
-    backgroundColor: BG,
+    backgroundColor: CONTENT_BG,
+    borderTopLeftRadius: 18,
+    borderTopRightRadius: 18,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: "rgba(255,255,255,0.15)",
+    borderBottomColor: "rgba(236,154,21,0.25)",
   },
+  tabsStuck: { borderTopLeftRadius: 0, borderTopRightRadius: 0 },
   tab: { flex: 1, alignItems: "center", paddingTop: 12 },
   textTabRow: { flexDirection: "row", alignItems: "center", gap: 5, paddingBottom: 2 },
   textTab: { fontSize: 17, fontWeight: "600" },
@@ -394,8 +407,8 @@ const styles = StyleSheet.create({
   indicatorTextLayout: { width: "100%", height: 3, marginTop: 12 },
   indicator: { marginTop: 10, height: 2.5, width: "60%", borderRadius: 2, backgroundColor: "transparent" },
   indicatorActive: { backgroundColor: ACCENT },
-  gridRow: { flexDirection: "row", gap: GAP, marginTop: GAP },
-  skeletonGrid: { flexDirection: "row", flexWrap: "wrap", gap: GAP, marginTop: GAP },
+  gridRow: { flexDirection: "row", gap: GAP, paddingTop: GAP, backgroundColor: CONTENT_BG },
+  skeletonGrid: { flexDirection: "row", flexWrap: "wrap", gap: GAP, marginTop: GAP, backgroundColor: CONTENT_BG },
   skeleton: { backgroundColor: "rgba(255,255,255,0.08)" },
   offline: {
     marginHorizontal: 16,

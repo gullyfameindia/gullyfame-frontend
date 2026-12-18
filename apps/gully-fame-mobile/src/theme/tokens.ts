@@ -4,6 +4,10 @@
  */
 export const colors = {
   page: "#3C2610",
+  /** Dark brand brown: the profile posts section (tabs + video grid) and the Search screen. */
+  pageDeep: "#241608",
+  /** Bottom bar background. */
+  bar: "#0E0E0E",
   card: "#1A1A1A",
   cardBorder: "rgba(236, 154, 21, 0.35)",
   field: "#252525",
