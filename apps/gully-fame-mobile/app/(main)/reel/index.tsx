@@ -845,11 +845,7 @@ export default function GullyReelScreen() {
         setVoteBlocked(OWN_REEL_VOTE_POPUP);
         return;
       }
-      // One vote per user per reel: the backend action is a toggle, so never send a second one.
-      if (targetReel.hasVoted) {
-        showToast("You have already voted", "error");
-        return;
-      }
+      // The backend action is a toggle: tapping the star again removes the vote (while voting is open).
       voteInFlight.current.add(id);
       if (!targetReel.hasVoted) {
         setShowVotePopup(id);
@@ -1370,11 +1366,12 @@ export default function GullyReelScreen() {
                     <TouchableOpacity
                       style={styles.rightActionButton}
                       onPress={() => {
-                        if (votingState(reel) === "open" || reel.hasVoted) handleLike(reel.id);
+                        // The server takes votes (and vote removals) only while the competition is live.
+                        if (votingState(reel) === "open") handleLike(reel.id);
                         else showToast(votingState(reel) === "soon" ? "Voting opens soon" : "Voting has closed", "info");
                       }}
                       accessibilityRole="button"
-                      accessibilityLabel={reel.hasVoted ? `Voted, ${reel.votes} votes` : `Vote, ${reel.votes} votes`}
+                      accessibilityLabel={reel.hasVoted ? `Remove vote, ${reel.votes} votes` : `Vote, ${reel.votes} votes`}
                       testID="reel-vote"
                     >
                       <Star
@@ -3019,8 +3016,7 @@ const styles = StyleSheet.create({
     textShadowColor: "rgba(0, 0, 0, 0.8)",
     textShadowOffset: { width: 0, height: scale(1) },
     textShadowRadius: scale(3),
-    marginTop: scale(2),
-    marginBottom: scale(10), 
+    // No extra margins: spacing between buttons comes only from rightActionContainer's gap.
     textAlign: "center",
   },
   
@@ -3548,13 +3544,13 @@ const styles = StyleSheet.create({
     right: scale(6),
     bottom: Platform.OS === "ios" ? scale(150) : scale(140),
     alignItems: "center",
-    gap: scale(20),
+    gap: scale(16),
     zIndex: 10,
   },
   rightActionButton: {
     alignItems: "center",
     justifyContent: "center",
-    gap: scale(4),
+    gap: scale(2),
   },
   
   

@@ -711,7 +711,7 @@ const styles = StyleSheet.create({
     fontSize: 21,
     color: "#FFFFFF",
     textAlign: "center",
-    marginBottom: 10,
+    marginBottom: 6,
     fontFamily: "PlayfairDisplay_800ExtraBold",
   },
   inputGroup: {
@@ -857,9 +857,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
-    marginTop: 2,
-    marginBottom: 12,
-    paddingVertical: 6,
+    marginTop: 0,
+    marginBottom: 8,
+    paddingVertical: 4,
   },
   checkbox: {
     width: 22,

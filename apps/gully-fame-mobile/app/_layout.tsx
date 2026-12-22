@@ -5,6 +5,7 @@ import { Platform, View } from "react-native";
 import * as SplashScreen from "expo-splash-screen";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { FontAwesome5, Ionicons, MaterialCommunityIcons, MaterialIcons } from "@expo/vector-icons";
 import { BrandingProvider } from "@contexts/BrandingContext";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import {
@@ -84,6 +85,12 @@ export default function RootLayout() {
         Inter_500Medium,
         Inter_600SemiBold,
         Inter_700Bold,
+        // Icon fonts load with the text fonts, before the splash screen hides. Left to load on
+        // first use, a slow or dropped load leaves icons blank (e.g. the Categories row).
+        ...Ionicons.font,
+        ...MaterialCommunityIcons.font,
+        ...MaterialIcons.font,
+        ...FontAwesome5.font,
     });
 
     useEffect(() => {
