@@ -10,14 +10,14 @@ import { SkeletonArticle } from "@/components/Skeleton/Skeleton";
 
 // Same brown + orange palette as the rest of the app.
 const C = {
-  bg: "#3C2610",
-  card: "#1A1A1A",
-  border: "#2A2A2A",
+  bg: "#17100A",
+  card: "#241A11",
+  border: "#2F2318",
   accent: "#EC9A15",
   accentSoft: "rgba(236, 154, 21, 0.15)",
-  text: "#FFFFFF",
-  muted: "#CAD7D8",
-  faint: "#8A8F90",
+  text: "#F7F1E8",
+  muted: "#E3D7C8",
+  faint: "#BBAA96",
 };
 
 // The first paragraph of FAQ 1 in the legal document describes the platform.
@@ -117,7 +117,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     color: C.text,
     fontSize: 20,
-    fontFamily: "PlayfairDisplay_700Bold",
+    fontFamily: "Inter_700Bold",
   },
   scrollContent: {
     paddingHorizontal: 16,
@@ -147,7 +147,7 @@ const styles = StyleSheet.create({
   heroName: {
     color: C.text,
     fontSize: 20,
-    fontFamily: "PlayfairDisplay_700Bold",
+    fontFamily: "Inter_700Bold",
   },
   versionChip: {
     marginTop: 10,
@@ -174,7 +174,7 @@ const styles = StyleSheet.create({
   cardTitle: {
     color: C.text,
     fontSize: 17,
-    fontFamily: "PlayfairDisplay_700Bold",
+    fontFamily: "Inter_700Bold",
     marginBottom: 10,
   },
   bodyText: {

@@ -69,7 +69,7 @@ export const chatMessageStyles = StyleSheet.create({
   messageBubbleReceived: {
     backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: "rgba(236, 154, 21, 0.22)",
+    borderColor: "rgba(255, 228, 190, 0.08)",
     borderBottomLeftRadius: 6,
   },
   joinedTopSent: {
@@ -84,7 +84,7 @@ export const chatMessageStyles = StyleSheet.create({
     fontFamily: font.regular,
   },
   messageTextSent: {
-    color: "#1A1A1A",
+    color: "#241A11",
   },
   messageTextReceived: {
     color: colors.text,
@@ -93,7 +93,7 @@ export const chatMessageStyles = StyleSheet.create({
     fontStyle: "italic",
   },
   deletedTextSent: {
-    color: "rgba(26, 26, 26, 0.65)",
+    color: "rgba(36, 26, 17, 0.65)",
   },
   deletedTextReceived: {
     color: colors.textMuted,
@@ -111,7 +111,7 @@ export const chatMessageStyles = StyleSheet.create({
     fontStyle: "italic",
   },
   forwardedTextSent: {
-    color: "rgba(26, 26, 26, 0.7)",
+    color: "rgba(36, 26, 17, 0.7)",
   },
   forwardedTextReceived: {
     color: colors.textMuted,
@@ -129,7 +129,7 @@ export const chatMessageStyles = StyleSheet.create({
     fontFamily: font.regular,
   },
   metaTextSent: {
-    color: "rgba(26, 26, 26, 0.65)",
+    color: "rgba(36, 26, 17, 0.65)",
   },
   metaTextReceived: {
     color: colors.textMuted,
@@ -145,6 +145,6 @@ export const chatMessageStyles = StyleSheet.create({
     gap: 2,
   },
   reactionBadge: {
-    fontSize: 13,
+    fontSize: 13, fontFamily: "Inter_400Regular",
   },
 });

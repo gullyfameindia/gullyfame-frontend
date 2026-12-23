@@ -108,7 +108,7 @@ export default function SignIn() {
   };
 
   return (
-    <KeyboardAvoidingScreen style={styles.container} statusBarColor="#3C2610">
+    <KeyboardAvoidingScreen style={styles.container} statusBarColor="#17100A">
       <AuthCenteredLayout
         header={
           <View style={styles.logoContainer}>
@@ -189,7 +189,7 @@ export default function SignIn() {
             disabled={isLoading}
             activeOpacity={0.85}
           >
-            {isLoading ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.signInText}>{t("signin.button")}</Text>}
+            {isLoading ? <ActivityIndicator color="#17100A" /> : <Text style={styles.signInText}>{t("signin.button")}</Text>}
           </TouchableOpacity>
 
           <View style={styles.continueWithContainer}>
@@ -252,14 +252,14 @@ export default function SignIn() {
 }
 
 const C = {
-  brown: "#3C2610",
+  brown: "#17100A",
   orange: "#EC9A15",
-  card: "#1A1A1A",
-  box: "#252525",
-  line: "#3A3A3A",
-  text: "#FFFFFF",
-  body: "#CAD7D8",
-  muted: "#8A8F90",
+  card: "#241A11",
+  box: "#2F2318",
+  line: "#3D2E1F",
+  text: "#F7F1E8",
+  body: "#E3D7C8",
+  muted: "#BBAA96",
   icon: "#EC9A15",
 };
 
@@ -275,29 +275,24 @@ const styles = StyleSheet.create({
     backgroundColor: C.card,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: "rgba(236, 154, 21, 0.35)",
+    borderColor: "rgba(255, 228, 190, 0.08)",
     paddingHorizontal: 16,
     paddingTop: 20,
     paddingBottom: 6,
   },
-  title: { fontSize: 24, color: C.text, fontFamily: "PlayfairDisplay_800ExtraBold", textAlign: "center" },
+  title: { fontSize: 24, color: C.text, fontFamily: "Inter_700Bold", textAlign: "center" },
   subtitle: { fontSize: 13, color: C.body, fontFamily: "Inter_400Regular", marginTop: 4, marginBottom: 14, textAlign: "center" },
   eyeIcon: { paddingLeft: 10, paddingVertical: 4 },
   forgotContainer: { alignSelf: "flex-end", marginTop: 0, marginBottom: 14 },
   forgotText: { fontSize: 13, color: C.orange, fontFamily: "Inter_600SemiBold" },
   signInButton: {
     backgroundColor: C.orange,
-    borderRadius: 12,
+    borderRadius: 999,
     height: 44,
     justifyContent: "center",
     alignItems: "center",
-    shadowColor: C.orange,
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.25,
-    shadowRadius: 8,
-    elevation: 3,
   },
-  signInText: { color: "#FFFFFF", fontSize: 16, fontFamily: "Inter_700Bold" },
+  signInText: { color: "#17100A", fontSize: 16, fontFamily: "Inter_700Bold" },
   signInButtonDisabled: { opacity: 0.6 },
   continueWithContainer: { flexDirection: "row", alignItems: "center", marginVertical: 16 },
   separatorLine: { flex: 1, height: 1, backgroundColor: C.line },
@@ -306,7 +301,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: 8,
     height: 44,
-    borderRadius: 12,
+    borderRadius: 999,
     borderWidth: 1,
     borderColor: C.line,
     backgroundColor: C.box,

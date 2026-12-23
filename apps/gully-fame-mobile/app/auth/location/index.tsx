@@ -130,9 +130,9 @@ const styles = StyleSheet.create({
   },
   imageContainer: { marginBottom: 30, marginTop: 80 },
   image: { width: 450, height: 450 },
-  title: { fontSize: 22, fontWeight: "bold", color: "#000", marginBottom: 10 },
+  title: { fontSize: 22, fontFamily: "Inter_700Bold", color: "#000", marginBottom: 10 },
   subtitle: {
-    fontSize: 14,
+    fontSize: 14, fontFamily: "Inter_400Regular",
     color: "#666",
     textAlign: "center",
     lineHeight: 20,
@@ -140,7 +140,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 24,
   },
   button: {
-    backgroundColor: "#3C2610",
+    backgroundColor: "#17100A",
     paddingVertical: 14,
     paddingHorizontal: 140,
     borderRadius: 30,
@@ -148,9 +148,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  buttonText: { color: "white", fontSize: 16, fontWeight: "600", textAlign: "center" },
+  buttonText: { color: "white", fontSize: 16, fontFamily: "Inter_600SemiBold", textAlign: "center" },
   buttonLoading: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10 },
-  loadingText: { marginTop: 10, color: "#3C2610", fontSize: 14 },
+  loadingText: { marginTop: 10, color: "#17100A", fontSize: 14 , fontFamily: "Inter_400Regular"},
   skipButton: {
     marginTop: 20,
     paddingVertical: 10,
@@ -159,7 +159,7 @@ const styles = StyleSheet.create({
   skipButtonText: {
     color: "#666",
     fontSize: 14,
-    fontWeight: "500",
+    fontFamily: "Inter_500Medium",
     textDecorationLine: "underline",
   },
 });

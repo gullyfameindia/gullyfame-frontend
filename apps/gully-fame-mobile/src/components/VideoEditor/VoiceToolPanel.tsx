@@ -247,7 +247,7 @@ const styles = StyleSheet.create({
   stage: { flex: 1, alignItems: "center", justifyContent: "center", gap: 14 },
   statusRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   liveDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: "#FF3B30" },
-  statusText: { color: "#8A8F90", fontSize: 13, fontFamily: "Inter_600SemiBold" },
+  statusText: { color: "#BBAA96", fontSize: 13, fontFamily: "Inter_600SemiBold" },
   statusLive: { color: "#FF6B6B" },
   clock: { color: "#fff", fontSize: 34, fontFamily: "Inter_700Bold", fontVariant: ["tabular-nums"] },
   recordRing: {
@@ -263,7 +263,7 @@ const styles = StyleSheet.create({
   recordButton: { width: 76, height: 76, borderRadius: 38, alignItems: "center", justifyContent: "center", backgroundColor: EDITOR_ACCENT },
   recordButtonLive: { backgroundColor: "#FF3B30" },
   reviewRow: { flexDirection: "row", alignItems: "center", gap: 28 },
-  roundButton: { width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: "#2A2A2A" },
+  roundButton: { width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: "#2F2318" },
   roundButtonSpacer: { width: 48 },
   playButton: { width: 76, height: 76, borderRadius: 38, alignItems: "center", justifyContent: "center", backgroundColor: EDITOR_ACCENT },
   message: { paddingHorizontal: 12, marginTop: 4 },

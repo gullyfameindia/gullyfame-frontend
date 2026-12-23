@@ -25,16 +25,16 @@ import { Skeleton, SkeletonGrid, SkeletonRoot } from "@/components/Skeleton/Skel
 
 // Same brown + orange palette as the rest of the app.
 const C = {
-  bg: "#3C2610",
-  card: "#1A1A1A",
-  inner: "#252525",
-  border: "#2A2A2A",
+  bg: "#17100A",
+  card: "#241A11",
+  inner: "#2F2318",
+  border: "#2F2318",
   accent: "#EC9A15",
   accentLight: "#FFB84D",
   accentSoft: "rgba(236, 154, 21, 0.15)",
-  text: "#FFFFFF",
-  muted: "#CAD7D8",
-  faint: "#8A8F90",
+  text: "#F7F1E8",
+  muted: "#E3D7C8",
+  faint: "#BBAA96",
   credit: "#FFB84D",
   debit: "#FF6B6B",
 };
@@ -256,7 +256,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     color: C.text,
     fontSize: 20,
-    fontFamily: "PlayfairDisplay_700Bold",
+    fontFamily: "Inter_700Bold",
   },
   subtitle: {
     color: C.muted,
@@ -316,7 +316,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 6,
     paddingVertical: 12,
-    borderRadius: 12,
+    borderRadius: 999,
     backgroundColor: C.bg,
   },
   earnButtonText: {
@@ -329,8 +329,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     paddingVertical: 12,
-    borderRadius: 12,
-    backgroundColor: "rgba(255,255,255,0.18)",
+    borderRadius: 999,
+    backgroundColor: "rgba(15, 10, 6, 0.22)",
   },
   redeemButtonText: {
     color: C.text,
@@ -362,7 +362,7 @@ const styles = StyleSheet.create({
   cardTitle: {
     color: C.text,
     fontSize: 19,
-    fontFamily: "PlayfairDisplay_700Bold",
+    fontFamily: "Inter_700Bold",
   },
   viewAll: {
     color: C.accent,

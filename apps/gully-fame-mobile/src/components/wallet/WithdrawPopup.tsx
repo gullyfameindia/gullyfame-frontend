@@ -28,16 +28,16 @@ import { toastError, toastSuccess } from "@/components/ui/Toast";
 
 // Same brown + orange palette as the rest of the app.
 const C = {
-  bg: "#3C2610",
-  card: "#1A1A1A",
-  inner: "#252525",
-  inputBorder: "#3A3A3A",
-  border: "#2A2A2A",
+  bg: "#17100A",
+  card: "#241A11",
+  inner: "#2F2318",
+  inputBorder: "#3D2E1F",
+  border: "#2F2318",
   accent: "#EC9A15",
   accentSoft: "rgba(236, 154, 21, 0.15)",
-  text: "#FFFFFF",
-  muted: "#CAD7D8",
-  faint: "#8A8F90",
+  text: "#F7F1E8",
+  muted: "#E3D7C8",
+  faint: "#BBAA96",
   danger: "#FF6B6B",
 };
 
@@ -374,7 +374,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 4,
     borderRadius: 2,
-    backgroundColor: "#555",
+    backgroundColor: "#5C4A38",
     alignSelf: "center",
     marginBottom: 12,
   },
@@ -387,7 +387,7 @@ const styles = StyleSheet.create({
   title: {
     color: C.text,
     fontSize: 20,
-    fontFamily: "PlayfairDisplay_700Bold",
+    fontFamily: "Inter_700Bold",
   },
   center: {
     paddingVertical: 40,
@@ -453,10 +453,10 @@ const styles = StyleSheet.create({
     backgroundColor: C.accent,
     paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 10,
+    borderRadius: 999,
   },
   kycText: {
-    color: "#fff",
+    color: "#17100A",
     fontSize: 13,
     fontFamily: "Inter_600SemiBold",
   },
@@ -528,13 +528,13 @@ const styles = StyleSheet.create({
   },
   primaryButton: {
     backgroundColor: C.accent,
-    borderRadius: 14,
+    borderRadius: 999,
     paddingVertical: 15,
     alignItems: "center",
     marginTop: 18,
   },
   primaryText: {
-    color: "#fff",
+    color: "#17100A",
     fontSize: 16,
     fontFamily: "Inter_700Bold",
   },
@@ -556,7 +556,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingVertical: 10,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: "rgba(255,255,255,0.08)",
+    borderBottomColor: "rgba(255, 228, 190, 0.08)",
     gap: 12,
   },
   rowLabel: {

@@ -11,7 +11,6 @@ import {
   useWindowDimensions,
 } from "react-native";
 import { router } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Directions, Gesture, GestureDetector } from "react-native-gesture-handler";
 import { ProfileMediaItem, ProfileMediaTile } from "./ProfileMediaTile";
@@ -20,6 +19,7 @@ import { resolveMediaUrl } from "@/utils/mediaUrl";
 import { Skeleton, SkeletonGrid, SkeletonRoot } from "@/components/Skeleton/Skeleton";
 import { colors } from "@/theme/tokens";
 import { useBottomNavSpace } from "@components/layout/bottomNavMetrics";
+import SegmentedTabs from "@/components/ui/SegmentedTabs";
 
 const BG = colors.page;
 // The posts section (tab bar + video grid) is the dark brand brown (colors.pageDeep), so it reads
@@ -213,39 +213,15 @@ export default function ProfileView({
     // Header brown behind the bar shows its rounded top corners; pinned at the top it goes square.
     <View style={{ backgroundColor: tabsStuck ? CONTENT_BG : BG }}>
     <View
-      // Top padding keeps the icons below the status bar once the tab bar is pinned.
-      style={[styles.tabs, tabsStuck && styles.tabsStuck, { paddingTop: tabsStuck ? insets.top : 0 }]}
+      // Top padding keeps the switch below the status bar once the tab bar is pinned.
+      style={[styles.tabs, tabsStuck && styles.tabsStuck, { paddingTop: (tabsStuck ? insets.top : 0) + 12 }]}
     >
-      {tabs.map(({ key, label, Icon, locked }) => {
-        const active = key === tabKey;
-        const color = active ? "#fff" : "rgba(255,255,255,0.45)";
-        return (
-          <TouchableOpacity
-            key={key}
-            style={[styles.tab, textTabs && styles.tabTextLayout]}
-            onPress={() => switchTab(key)}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: active }}
-            accessibilityLabel={label}
-          >
-            {textTabs ? (
-              <View style={styles.textTabRow}>
-                <Text style={[styles.textTab, active && styles.textTabActive, { color }]}>{label}</Text>
-                {locked ? <Ionicons name="lock-closed" size={13} color={color} /> : null}
-              </View>
-            ) : (
-              <Icon size={23} color={color} />
-            )}
-            <View
-              style={[
-                styles.indicator,
-                textTabs && styles.indicatorTextLayout,
-                active && styles.indicatorActive,
-              ]}
-            />
-          </TouchableOpacity>
-        );
-      })}
+      <SegmentedTabs
+        tabs={tabs.map(({ key, label, locked }) => ({ id: key, label, locked }))}
+        value={tabKey}
+        onChange={switchTab}
+        testIDPrefix="profile-tab-"
+      />
     </View>
     </View>
   );
@@ -391,17 +367,16 @@ const styles = StyleSheet.create({
   header: { backgroundColor: BG },
   content: { backgroundColor: CONTENT_BG },
   tabs: {
-    flexDirection: "row",
     backgroundColor: CONTENT_BG,
     borderTopLeftRadius: 18,
     borderTopRightRadius: 18,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: "rgba(236,154,21,0.25)",
+    paddingHorizontal: 16,
+    paddingBottom: 12,
   },
   tabsStuck: { borderTopLeftRadius: 0, borderTopRightRadius: 0 },
   tab: { flex: 1, alignItems: "center", paddingTop: 12 },
   textTabRow: { flexDirection: "row", alignItems: "center", gap: 5, paddingBottom: 2 },
-  textTab: { fontSize: 17, fontWeight: "600" },
+  textTab: { fontSize: 17, fontFamily: "Inter_600SemiBold", },
   textTabActive: { fontWeight: "700" },
   tabTextLayout: { paddingTop: 14 },
   indicatorTextLayout: { width: "100%", height: 3, marginTop: 12 },
@@ -409,7 +384,7 @@ const styles = StyleSheet.create({
   indicatorActive: { backgroundColor: ACCENT },
   gridRow: { flexDirection: "row", gap: GAP, paddingTop: GAP, backgroundColor: CONTENT_BG },
   skeletonGrid: { flexDirection: "row", flexWrap: "wrap", gap: GAP, marginTop: GAP, backgroundColor: CONTENT_BG },
-  skeleton: { backgroundColor: "rgba(255,255,255,0.08)" },
+  skeleton: { backgroundColor: "rgba(255, 228, 190, 0.08)" },
   offline: {
     marginHorizontal: 16,
     marginTop: 10,
@@ -418,10 +393,10 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     backgroundColor: "rgba(236,154,21,0.18)",
   },
-  offlineText: { color: "#FFD9A0", fontSize: 13 },
+  offlineText: { color: "#FFD9A0", fontSize: 13 , fontFamily: "Inter_400Regular"},
   state: { alignItems: "center", paddingHorizontal: 32, paddingVertical: 48 },
-  stateTitle: { alignSelf: "stretch", color: "#fff", fontSize: 17, fontWeight: "700", textAlign: "center" },
-  stateText: { alignSelf: "stretch", color: TEXT_MUTED, fontSize: 14, textAlign: "center", marginTop: 6, lineHeight: 20 },
+  stateTitle: { alignSelf: "stretch", color: "#fff", fontSize: 17, fontFamily: "Inter_700Bold", textAlign: "center" },
+  stateText: { alignSelf: "stretch", color: TEXT_MUTED, fontSize: 14, fontFamily: "Inter_400Regular", textAlign: "center", marginTop: 6, lineHeight: 20 },
   stateButton: { marginTop: 16, backgroundColor: ACCENT, borderRadius: 12, paddingHorizontal: 18, paddingVertical: 10 },
-  stateButtonText: { color: "#1A1208", fontWeight: "700", fontSize: 14 },
+  stateButtonText: { color: "#1A1208", fontFamily: "Inter_700Bold", fontSize: 14 },
 });

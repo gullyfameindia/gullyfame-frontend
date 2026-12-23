@@ -66,7 +66,7 @@ export default function LoginViaEmail() {
   };
 
   return (
-    <KeyboardAvoidingScreen style={styles.container} statusBarColor="#3C2610">
+    <KeyboardAvoidingScreen style={styles.container} statusBarColor="#17100A">
       <AuthCenteredLayout
         header={
           <View style={styles.logoContainer}>
@@ -82,7 +82,7 @@ export default function LoginViaEmail() {
           <Text
             style={[
               styles.title,
-              { fontFamily: "PlayfairDisplay_800ExtraBold" },
+              { fontFamily: "Inter_700Bold" },
             ]}
           >
             Login via Email
@@ -136,7 +136,7 @@ export default function LoginViaEmail() {
             disabled={isLoading}
           >
             {isLoading ? (
-              <ActivityIndicator color="#FFFFFF" />
+              <ActivityIndicator color="#17100A" />
             ) : (
               <Text style={styles.primaryText}>Send OTP</Text>
             )}
@@ -195,54 +195,49 @@ export default function LoginViaEmail() {
 
 // Same dark card look as Create Account (app/auth/createaccount.tsx).
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#3C2610" },
+  container: { flex: 1, backgroundColor: "#17100A" },
   logoContainer: { alignItems: "center" },
   // Box matches the wordmark's aspect ratio so the logo fills it exactly.
   logo: { width: width * 0.44, height: (width * 0.44) / BRAND_LOGO_RATIO },
   formContainer: {
     width: "100%",
-    backgroundColor: "#1A1A1A",
+    backgroundColor: "#241A11",
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: "rgba(236, 154, 21, 0.35)",
+    borderColor: "rgba(255, 228, 190, 0.08)",
     paddingHorizontal: 16,
     paddingTop: 20,
     paddingBottom: 6,
   },
-  title: { fontSize: 24, color: "#FFFFFF", marginBottom: 14, textAlign: "center", fontFamily: "PlayfairDisplay_800ExtraBold" },
+  title: { fontSize: 24, color: "#F7F1E8", marginBottom: 14, textAlign: "center", fontFamily: "Inter_700Bold" },
   primaryButton: {
     backgroundColor: "#EC9A15",
-    borderRadius: 12,
+    borderRadius: 999,
     height: 44,
     justifyContent: "center",
     alignItems: "center",
-    shadowColor: "#EC9A15",
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.25,
-    shadowRadius: 8,
-    elevation: 3,
   },
-  primaryText: { color: "#FFFFFF", fontSize: 16, fontFamily: "Inter_700Bold" },
+  primaryText: { color: "#17100A", fontSize: 16, fontFamily: "Inter_700Bold" },
   disabled: { opacity: 0.6 },
   continueWithContainer: { flexDirection: "row", alignItems: "center", marginVertical: 16 },
-  separatorLine: { flex: 1, height: 1, backgroundColor: "#3A3A3A" },
-  continueWithText: { marginHorizontal: 12, fontSize: 13, color: "#8A8F90", fontFamily: "Inter_500Medium" },
+  separatorLine: { flex: 1, height: 1, backgroundColor: "#3D2E1F" },
+  continueWithText: { marginHorizontal: 12, fontSize: 13, color: "#BBAA96", fontFamily: "Inter_500Medium" },
   socialIconsContainer: { flexDirection: "row", justifyContent: "center", alignItems: "center", gap: 20, marginBottom: 16 },
   socialIconButton: { justifyContent: "center", alignItems: "center" },
   createAccountContainer: { flexDirection: "row", justifyContent: "center", alignItems: "center", paddingVertical: 14 },
-  createAccountText: { fontSize: 13, color: "#CAD7D8", fontFamily: "Inter_400Regular" },
+  createAccountText: { fontSize: 13, color: "#E3D7C8", fontFamily: "Inter_400Regular" },
   createAccountLink: { color: "#EC9A15", fontSize: 13, fontFamily: "Inter_700Bold" },
   skipContainer: { alignItems: "center", paddingTop: 4, paddingBottom: 12 },
-  skipText: { fontSize: 13, color: "#8A8F90", fontFamily: "Inter_400Regular" },
+  skipText: { fontSize: 13, color: "#BBAA96", fontFamily: "Inter_400Regular" },
   skipLink: { color: "#EC9A15", fontFamily: "Inter_700Bold" },
   sendOtpButton: { marginBottom: 4 },
   sendOtpText: {},
   sendOtpButtonDisabled: {},
   orContainer: { alignItems: "center", marginTop: 6, marginBottom: 6 },
-  orText: { fontSize: 13, color: "#8A8F90", fontFamily: "Inter_400Regular" },
+  orText: { fontSize: 13, color: "#BBAA96", fontFamily: "Inter_400Regular" },
   loginViaContainer: { alignItems: "center", marginBottom: 16 },
   loginViaRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", flexWrap: "wrap" },
-  loginViaText: { fontSize: 14, color: "#CAD7D8", fontFamily: "Inter_400Regular" },
+  loginViaText: { fontSize: 14, color: "#E3D7C8", fontFamily: "Inter_400Regular" },
   passwordLinkText: { fontSize: 14, color: "#EC9A15", fontFamily: "Inter_700Bold" },
   otpLinkText: { fontSize: 14, color: "#EC9A15", fontFamily: "Inter_700Bold" },
 

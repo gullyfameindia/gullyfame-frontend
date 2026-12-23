@@ -28,7 +28,7 @@ import { colors, radius } from "@/theme/tokens";
 export const PLACEHOLDER = require("@assets/images/media-placeholder.png");
 const AVATAR = require("@assets/images/default-avatar.png");
 export const MEDAL = ["#F5C542", "#C9CED6", "#D08A4E"];
-export const LIVE_RED = "#FF3B30";
+export const LIVE_RED = "#FF4D4D";
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /* ---------- formatting ---------- */
@@ -157,7 +157,7 @@ export type Tone = "live" | "upcoming" | "ended";
 export function StatusTag({ tone, label }: { tone: Tone; label?: string }) {
     const text = label ?? (tone === "live" ? "Live" : tone === "upcoming" ? "Upcoming" : "Ended");
     return (
-        <View style={[kit.tag, tone === "live" && { backgroundColor: LIVE_RED }]}>
+        <View style={kit.tag}>
             {tone === "live" && <View style={kit.tagDot} />}
             <Text style={kit.tagText}>{text}</Text>
         </View>
@@ -169,7 +169,7 @@ export function Banner({ image, tone }: { image?: string | null; tone: Tone }) {
     return (
         <View style={kit.bannerWrap}>
             <Image source={uri ? { uri } : PLACEHOLDER} defaultSource={PLACEHOLDER} style={kit.fill} resizeMode="cover" />
-            <LinearGradient colors={["transparent", "rgba(0,0,0,0.45)"]} style={kit.bannerShade} />
+            <LinearGradient colors={["rgba(20,13,8,0)", "rgba(20,13,8,0.55)"]} style={kit.bannerShade} />
             <View style={kit.bannerTag}>
                 <StatusTag tone={tone} />
             </View>
@@ -213,7 +213,6 @@ export function Section({ title, hint, onHint, children }: { title: string; hint
                     (onHint ? (
                         <Pressable onPress={onHint} hitSlop={8} style={kit.hintRow} accessibilityRole="button">
                             <Text style={kit.hintLink}>{hint}</Text>
-                            <Ionicons name="chevron-forward" size={14} color={colors.textMuted} />
                         </Pressable>
                     ) : (
                         <Text style={kit.sectionHint}>{hint}</Text>
@@ -224,12 +223,36 @@ export function Section({ title, hint, onHint, children }: { title: string; hint
     );
 }
 
-export function Avatar({ uri, size }: { uri?: string; size: number }) {
-    const src: ImageSourcePropType = uri ? { uri } : AVATAR;
+const AVATAR_TINTS = [
+    { bg: "#3F2C12", fg: "#F5C46A" },
+    { bg: "#45281D", fg: "#F0A88C" },
+];
+
+/** Photo when there is one; otherwise the person's initials on a warm tint (or the default picture with no name). */
+export function Avatar({ uri, size, name, index = 0 }: { uri?: string; size: number; name?: string; index?: number }) {
+    const [failed, setFailed] = useState(false);
+    const initials = (name || "")
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((w) => w[0]?.toUpperCase() ?? "")
+        .join("");
+    if ((!uri || failed) && initials) {
+        const tint = AVATAR_TINTS[index % AVATAR_TINTS.length];
+        return (
+            <View
+                style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: tint.bg, alignItems: "center", justifyContent: "center" }}
+            >
+                <Text style={{ color: tint.fg, fontSize: Math.round(size * 0.35), fontFamily: "Inter_700Bold" }}>{initials}</Text>
+            </View>
+        );
+    }
+    const src: ImageSourcePropType = uri && !failed ? { uri } : AVATAR;
     return (
         <Image
             source={src}
             defaultSource={AVATAR}
+            onError={() => setFailed(true)}
             style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: colors.field }}
         />
     );
@@ -256,7 +279,7 @@ export function RankRow({ row, last }: { row: RankEntry; last?: boolean }) {
             accessibilityLabel={`Rank ${row.rank}, ${row.name}, ${votesLabel(row.votes)}`}
         >
             <Text style={[kit.rank, medal ? { color: medal } : null]}>{row.rank}</Text>
-            <Avatar uri={resolveMediaUrl(row.photo || "") || undefined} size={40} />
+            <Avatar uri={resolveMediaUrl(row.photo || "") || undefined} size={40} name={row.name} index={row.rank - 1} />
             <View style={kit.rowBody}>
                 <Text style={kit.rowName} numberOfLines={1}>
                     {row.name || "Participant"}
@@ -361,7 +384,7 @@ export function ActionButton({
     icon?: keyof typeof Ionicons.glyphMap;
 }) {
     const disabled = kind === "disabled" || busy || !onPress;
-    const fg = kind === "primary" ? "#1A1206" : kind === "secondary" ? colors.text : colors.textMuted;
+    const fg = kind === "primary" ? colors.page : kind === "secondary" ? colors.text : colors.textMuted;
     return (
         <Pressable
             onPress={onPress}
@@ -401,13 +424,13 @@ export const kit = StyleSheet.create({
         alignItems: "center",
         gap: 5,
         alignSelf: "flex-start",
-        backgroundColor: "rgba(0,0,0,0.6)",
+        backgroundColor: "rgba(0,0,0,0.72)",
         borderRadius: radius.pill,
         paddingHorizontal: 10,
-        paddingVertical: 4,
+        height: 24,
     },
-    tagDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: "#fff" },
-    tagText: { color: "#fff", fontSize: 12, fontFamily: "Inter_600SemiBold" },
+    tagDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: LIVE_RED },
+    tagText: { color: colors.text, fontSize: 11, letterSpacing: 0.6, textTransform: "uppercase", fontFamily: "Inter_700Bold" },
 
     bannerWrap: {
         marginHorizontal: 16,
@@ -421,7 +444,7 @@ export const kit = StyleSheet.create({
     bannerTag: { position: "absolute", left: 12, bottom: 12 },
 
     titleBlock: { paddingHorizontal: 16, paddingTop: 16 },
-    title: { color: colors.text, fontSize: 22, lineHeight: 28, fontFamily: "Inter_700Bold" },
+    title: { color: colors.text, fontSize: 24, lineHeight: 30, letterSpacing: -0.4, fontFamily: "Inter_700Bold" },
     subtitle: { color: colors.textMuted, fontSize: 13, marginTop: 4, fontFamily: "Inter_400Regular" },
 
     stats: { flexDirection: "row", marginHorizontal: 16, marginTop: 16, paddingVertical: 14, borderRadius: radius.md, backgroundColor: colors.card },
@@ -433,10 +456,10 @@ export const kit = StyleSheet.create({
 
     section: { marginTop: 24 },
     sectionHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, marginBottom: 10 },
-    sectionTitle: { color: colors.text, fontSize: 17, fontFamily: "Inter_600SemiBold" },
+    sectionTitle: { color: colors.text, fontSize: 20, letterSpacing: -0.3, fontFamily: "Inter_700Bold" },
     sectionHint: { color: colors.textMuted, fontSize: 13, fontFamily: "Inter_400Regular" },
     hintRow: { flexDirection: "row", alignItems: "center", gap: 2 },
-    hintLink: { color: colors.textMuted, fontSize: 13, fontFamily: "Inter_500Medium" },
+    hintLink: { color: colors.textMuted, fontSize: 13, fontFamily: "Inter_600SemiBold" },
     card: { marginHorizontal: 16, borderRadius: radius.md, backgroundColor: colors.card, overflow: "hidden" },
 
     row: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 14, paddingVertical: 12 },
@@ -444,7 +467,7 @@ export const kit = StyleSheet.create({
     rowMe: { backgroundColor: colors.accentSoft },
     rank: { width: 22, textAlign: "center", color: colors.textMuted, fontSize: 15, fontFamily: "Inter_700Bold" },
     rowBody: { flex: 1, minWidth: 0 },
-    rowName: { color: colors.text, fontSize: 15, fontFamily: "Inter_500Medium" },
+    rowName: { color: colors.text, fontSize: 15, fontFamily: "Inter_600SemiBold" },
     meTag: { color: colors.accent, fontSize: 13, fontFamily: "Inter_600SemiBold" },
     rowMeta: { color: colors.textMuted, fontSize: 13, marginTop: 2, fontFamily: "Inter_400Regular" },
     rowPrize: { color: colors.accent, fontSize: 14, fontFamily: "Inter_600SemiBold" },
@@ -474,11 +497,11 @@ export const kit = StyleSheet.create({
         paddingTop: 12,
         backgroundColor: colors.page,
         borderTopWidth: StyleSheet.hairlineWidth,
-        borderTopColor: colors.line,
+        borderTopColor: colors.cardBorder,
     },
-    btn: { flex: 1, height: 50, borderRadius: radius.md, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingHorizontal: 12 },
+    btn: { flex: 1, height: 50, borderRadius: radius.pill, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingHorizontal: 12 },
     btn_primary: { backgroundColor: colors.accent },
-    btn_secondary: { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line },
+    btn_secondary: { backgroundColor: colors.field },
     btn_disabled: { backgroundColor: colors.card },
-    btnText: { fontSize: 16, fontFamily: "Inter_600SemiBold" },
+    btnText: { fontSize: 16, fontFamily: "Inter_700Bold" },
 });

@@ -16,19 +16,19 @@ import { SkeletonCards } from "@/components/Skeleton/Skeleton";
 
 // Same brown + orange palette as the rest of the app.
 const C = {
-  bg: "#3C2610",
-  card: "#1A1A1A",
-  inner: "#252525",
-  border: "#2A2A2A",
+  bg: "#17100A",
+  card: "#241A11",
+  inner: "#2F2318",
+  border: "#2F2318",
   accent: "#EC9A15",
   accentSoft: "rgba(236, 154, 21, 0.15)",
   success: "#25D366",
   successSoft: "rgba(37, 211, 102, 0.15)",
   danger: "#FF5A4E",
   dangerSoft: "rgba(255, 90, 78, 0.15)",
-  text: "#FFFFFF",
-  muted: "#CAD7D8",
-  faint: "#8A8F90",
+  text: "#F7F1E8",
+  muted: "#E3D7C8",
+  faint: "#BBAA96",
 };
 
 type Status = "unverified" | "pending" | "verified" | "rejected";
@@ -413,7 +413,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     color: C.text,
     fontSize: 19,
-    fontFamily: "PlayfairDisplay_700Bold",
+    fontFamily: "Inter_700Bold",
   },
   stepLabel: {
     color: C.faint,
@@ -433,7 +433,7 @@ const styles = StyleSheet.create({
     color: C.text,
     fontSize: 24,
     textAlign: "center",
-    fontFamily: "PlayfairDisplay_700Bold",
+    fontFamily: "Inter_700Bold",
     marginTop: 8,
   },
   heroSub: {
@@ -656,13 +656,13 @@ const styles = StyleSheet.create({
   // Buttons
   primaryButton: {
     backgroundColor: C.accent,
-    borderRadius: 16,
+    borderRadius: 999,
     paddingVertical: 15,
     alignItems: "center",
     marginTop: 20,
   },
   primaryText: {
-    color: "#fff",
+    color: "#17100A",
     fontSize: 16,
     fontFamily: "Inter_700Bold",
   },
@@ -670,7 +670,7 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   secondaryButton: {
-    borderRadius: 16,
+    borderRadius: 999,
     borderWidth: 1,
     borderColor: C.accent,
     paddingVertical: 14,

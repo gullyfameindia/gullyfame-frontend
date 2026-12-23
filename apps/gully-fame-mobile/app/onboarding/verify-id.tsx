@@ -58,7 +58,7 @@ export default function OnboardingVerifyId() {
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor="#3C2610" />
+      <StatusBar barStyle="light-content" backgroundColor="#17100A" />
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={styles.headerRow}>
           <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" hitSlop={10} onPress={() => safeBack()} style={styles.headerBackButton}>
@@ -122,7 +122,7 @@ export default function OnboardingVerifyId() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#3C2610",
+    backgroundColor: "#17100A",
   },
   scrollContent: {
     paddingTop: Platform.OS === "android" ? 50 : 60,
@@ -133,9 +133,9 @@ const styles = StyleSheet.create({
   headerRow: { flexDirection: "row", alignItems: "flex-start", marginTop: 20 },
   headerBackButton: { width: 24, height: 16, justifyContent: "center", alignItems: "center" },
   headerTextBlock: { flex: 1, marginHorizontal: 12 },
-  headerEyebrow: { color: "#8A8F90", fontSize: 12, lineHeight: 16, letterSpacing: 0.5, textTransform: "uppercase", marginBottom: 4, fontFamily: "Inter_600SemiBold" },
+  headerEyebrow: { color: "#BBAA96", fontSize: 12, lineHeight: 16, letterSpacing: 0.5, textTransform: "uppercase", marginBottom: 4, fontFamily: "Inter_600SemiBold" },
   headerEyebrowNumber: { fontFamily: "Inter_600SemiBold" },
-  headerTitle: { color: "#FFFFFF", fontSize: 24, lineHeight: 30, textAlign: "center", fontFamily: "PlayfairDisplay_800ExtraBold" },
+  headerTitle: { color: "#F7F1E8", fontSize: 24, lineHeight: 30, textAlign: "center", fontFamily: "Inter_700Bold" },
   titleBlock: { alignItems: "center", paddingTop: 40 },
   welcomeCard: {
     backgroundColor: "#FFFFFF",
@@ -205,13 +205,13 @@ const styles = StyleSheet.create({
     marginTop: 24,
   },
   highlightTitle: {
-    color: "#CAD7D8",
+    color: "#E3D7C8",
     fontSize: 18,
     marginBottom: 5,
     fontFamily: "Inter_500Medium",
   },
   highlightText: {
-    color: "#CAD7D8",
+    color: "#E3D7C8",
     fontSize: 14,
     lineHeight: 20,
     fontFamily: "Inter_400Regular",
@@ -219,12 +219,12 @@ const styles = StyleSheet.create({
   primaryButton: {
     marginTop: 32,
     backgroundColor: "#EC9A15",
-    borderRadius: 50,
+    borderRadius: 999,
     paddingVertical: 16,
     alignItems: "center",
   },
   primaryButtonText: {
-    color: "#FFFFFF",
+    color: "#17100A",
     fontSize: 16,
     fontFamily: "Inter_700Bold",
   },
@@ -233,7 +233,7 @@ const styles = StyleSheet.create({
     marginTop: 15,
   },
   secondaryButtonText: {
-    color: "#CAD7D8",
+    color: "#E3D7C8",
     textDecorationLine: "underline",
     fontSize: 14,
     fontFamily: "Inter_400Regular",

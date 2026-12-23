@@ -33,14 +33,14 @@ import {
 
 // Same brown + orange palette as the rest of the app.
 const C = {
-  bg: "#3C2610",
-  card: "#1A1A1A",
-  border: "#2A2A2A",
+  bg: "#17100A",
+  card: "#241A11",
+  border: "#2F2318",
   accent: "#EC9A15",
   accentSoft: "rgba(236, 154, 21, 0.15)",
-  text: "#FFFFFF",
-  muted: "#CAD7D8",
-  faint: "#8A8F90",
+  text: "#F7F1E8",
+  muted: "#E3D7C8",
+  faint: "#BBAA96",
 };
 
 const STATE_LABEL: Record<RemovalState, { label: string; color: string; bg: string }> = {
@@ -48,7 +48,7 @@ const STATE_LABEL: Record<RemovalState, { label: string; color: string; bg: stri
   appealed: { label: "Appeal in review", color: "#FBBF24", bg: "rgba(251, 191, 36, 0.15)" },
   restored: { label: "Restored", color: "#4ADE80", bg: "rgba(74, 222, 128, 0.15)" },
   upheld: { label: "Appeal refused", color: "#F87171", bg: "rgba(248, 113, 113, 0.15)" },
-  expired: { label: "Appeal time over", color: C.faint, bg: "rgba(138, 143, 144, 0.15)" },
+  expired: { label: "Appeal time over", color: C.faint, bg: "rgba(187, 170, 150, 0.15)" },
 };
 
 const formatDate = (iso: string | null) =>
@@ -322,7 +322,7 @@ const styles = StyleSheet.create({
     paddingBottom: 8,
   },
   headerSide: { width: 44, height: 44, justifyContent: "center", alignItems: "center" },
-  headerTitle: { color: C.text, fontSize: 20, fontFamily: "PlayfairDisplay_700Bold" },
+  headerTitle: { color: C.text, fontSize: 20, fontFamily: "Inter_700Bold" },
   subtitle: {
     color: C.muted,
     fontSize: 14,
@@ -348,7 +348,7 @@ const styles = StyleSheet.create({
     width: 64,
     height: 96,
     borderRadius: 10,
-    backgroundColor: "#252525",
+    backgroundColor: "#2F2318",
     overflow: "hidden",
     alignItems: "center",
     justifyContent: "center",
@@ -366,7 +366,7 @@ const styles = StyleSheet.create({
   appealButton: {
     marginTop: 12,
     height: 46,
-    borderRadius: 12,
+    borderRadius: 999,
     backgroundColor: C.accent,
     flexDirection: "row",
     alignItems: "center",
@@ -391,7 +391,7 @@ const styles = StyleSheet.create({
     marginTop: 14,
     paddingHorizontal: 20,
     paddingVertical: 10,
-    borderRadius: 10,
+    borderRadius: 999,
     backgroundColor: C.accentSoft,
   },
   retryText: { color: C.accent, fontFamily: "Inter_600SemiBold" },
@@ -408,7 +408,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 4,
     borderRadius: 2,
-    backgroundColor: "#3A3A3A",
+    backgroundColor: "#3D2E1F",
     marginBottom: 14,
   },
   sheetTitle: { color: C.text, fontSize: 18, fontFamily: "Inter_600SemiBold", marginBottom: 6 },
@@ -421,12 +421,12 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 1,
     borderColor: C.border,
-    backgroundColor: "#232323",
+    backgroundColor: "#241A11",
     color: C.text,
     padding: 12,
     fontSize: 14,
     textAlignVertical: "top",
     fontFamily: "Inter_400Regular",
   },
-  counter: { color: C.faint, fontSize: 12, textAlign: "right", marginTop: 4 },
+  counter: { color: C.faint, fontSize: 12, fontFamily: "Inter_400Regular", textAlign: "right", marginTop: 4 },
 });

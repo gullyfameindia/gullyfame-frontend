@@ -98,7 +98,7 @@ export default function CompetitionListScreen({ status }: { status: ListStatus }
                                     <StatusTag tone={cfg.tone} />
                                 </View>
                                 <View style={styles.prize}>
-                                    <Text style={styles.prizeText}>{rupees(c.prize)}</Text>
+                                    <Text style={styles.prizeText}>{rupees(c.prize)} prize</Text>
                                 </View>
                             </View>
                             <View style={styles.body}>
@@ -110,7 +110,9 @@ export default function CompetitionListScreen({ status }: { status: ListStatus }
                                         {metaFor(status, c)}
                                     </Text>
                                 </View>
-                                <Text style={styles.action}>{cfg.action}</Text>
+                                <View style={styles.actionPill}>
+                                    <Text style={styles.action}>{cfg.action}</Text>
+                                </View>
                             </View>
                         </Pressable>
                     )}
@@ -131,13 +133,15 @@ const styles = StyleSheet.create({
         position: "absolute",
         right: 12,
         top: 12,
-        backgroundColor: "rgba(0,0,0,0.6)",
+        backgroundColor: "rgba(0,0,0,0.72)",
         borderRadius: radius.pill,
         paddingHorizontal: 10,
-        paddingVertical: 4,
+        height: 24,
+        justifyContent: "center",
     },
-    prizeText: { color: colors.accent, fontSize: 12, fontFamily: "Inter_700Bold" },
+    prizeText: { color: colors.text, fontSize: 12, fontFamily: "Inter_600SemiBold" },
     body: { flexDirection: "row", alignItems: "center", gap: 12, padding: 14 },
-    title: { color: colors.text, fontSize: 16, fontFamily: "Inter_600SemiBold" },
-    action: { color: colors.accent, fontSize: 15, fontFamily: "Inter_600SemiBold" },
+    title: { color: colors.text, fontSize: 17, fontFamily: "Inter_700Bold" },
+    actionPill: { height: 38, paddingHorizontal: 18, borderRadius: radius.pill, justifyContent: "center", backgroundColor: colors.accent },
+    action: { color: colors.page, fontSize: 14, fontFamily: "Inter_700Bold" },
 });

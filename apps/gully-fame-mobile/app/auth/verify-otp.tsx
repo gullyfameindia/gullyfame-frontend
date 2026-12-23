@@ -152,7 +152,7 @@ export default function VerifyOtp() {
   };
 
   return (
-    <KeyboardAvoidingScreen style={styles.container} statusBarColor="#3C2610">
+    <KeyboardAvoidingScreen style={styles.container} statusBarColor="#17100A">
       <AuthCenteredLayout
         header={
         <View style={styles.header}>
@@ -227,7 +227,7 @@ export default function VerifyOtp() {
             disabled={isLoading || otp.length !== OTP_LENGTH}
           >
             {isLoading ? (
-              <ActivityIndicator color="#FFFFFF" />
+              <ActivityIndicator color="#17100A" />
             ) : (
               <Text style={styles.validateButtonText}>Validate OTP</Text>
             )}
@@ -240,22 +240,22 @@ export default function VerifyOtp() {
 
 // Same dark card look as Create Account (app/auth/createaccount.tsx).
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#3C2610" },
+  container: { flex: 1, backgroundColor: "#17100A" },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   headerSide: { width: 44, height: 44, justifyContent: "center", alignItems: "center" },
   // Box matches the wordmark's aspect ratio so the logo fills it exactly.
   logo: { width: width * 0.44, height: (width * 0.44) / BRAND_LOGO_RATIO },
   card: {
     width: "100%",
-    backgroundColor: "#1A1A1A",
+    backgroundColor: "#241A11",
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: "rgba(236, 154, 21, 0.35)",
+    borderColor: "rgba(255, 228, 190, 0.08)",
     paddingHorizontal: 16,
     paddingTop: 20,
     paddingBottom: 20,
   },
-  title: { fontSize: 24, color: "#FFFFFF", textAlign: "center", fontFamily: "PlayfairDisplay_800ExtraBold", marginBottom: 16 },
+  title: { fontSize: 24, color: "#F7F1E8", textAlign: "center", fontFamily: "Inter_700Bold", marginBottom: 16 },
   iconContainer: { alignItems: "center", marginBottom: 14 },
   iconCircle: {
     width: 56,
@@ -265,26 +265,21 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-  subtitle: { fontSize: 13, color: "#CAD7D8", lineHeight: 20, textAlign: "center", marginBottom: 18, fontFamily: "Inter_400Regular" },
-  subtitleStrong: { color: "#FFFFFF", fontFamily: "Inter_600SemiBold" },
+  subtitle: { fontSize: 13, color: "#E3D7C8", lineHeight: 20, textAlign: "center", marginBottom: 18, fontFamily: "Inter_400Regular" },
+  subtitleStrong: { color: "#F7F1E8", fontFamily: "Inter_600SemiBold" },
   otpContainer: { position: "relative", marginBottom: 8 },
   resendButton: { alignSelf: "flex-end", marginBottom: 14, paddingVertical: 8 },
   resendButtonDisabled: { opacity: 0.6 },
   resendText: { color: "#EC9A15", fontSize: 13, fontFamily: "Inter_600SemiBold" },
   validateButton: {
     backgroundColor: "#EC9A15",
-    borderRadius: 12,
+    borderRadius: 999,
     height: 44,
     justifyContent: "center",
     alignItems: "center",
-    shadowColor: "#EC9A15",
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.25,
-    shadowRadius: 8,
-    elevation: 3,
   },
   validateButtonDisabled: { opacity: 0.5 },
-  validateButtonText: { color: "#FFFFFF", fontSize: 16, fontFamily: "Inter_700Bold" },
+  validateButtonText: { color: "#17100A", fontSize: 16, fontFamily: "Inter_700Bold" },
   errorContainer: {
     borderWidth: 1,
     padding: 12,

@@ -37,7 +37,7 @@ const STATUS_COLOR: Record<string, string> = {
   APPROVED: "#3B82F6",
   PAID: "#22C55E",
   REJECTED: "#EF4444",
-  CANCELLED: "#999",
+  CANCELLED: "#BBAA96",
 };
 
 /** Withdraw earned coins to UPI or a bank account (paid by Gully Fame within 24-48 hours). */
@@ -156,7 +156,7 @@ export default function WithdrawScreen() {
 
   return (
     <KeyboardAvoidingScreen style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor="#3C2610" />
+      <StatusBar barStyle="light-content" backgroundColor="#17100A" />
       <View style={styles.header}>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" hitSlop={10} onPress={() => safeBack("/(main)/home")} style={styles.backButton}>
           <BackIcon />
@@ -228,7 +228,7 @@ export default function WithdrawScreen() {
                   onChangeText={(t) => setCoins(t.replace(/\D/g, ""))}
                   keyboardType="number-pad"
                   placeholder={`${summary.minCoins} - ${summary.maxCoinsNow}`}
-                  placeholderTextColor="#777"
+                  placeholderTextColor="#BBAA96"
                   accessibilityLabel="Coins to withdraw"
                 />
                 <TouchableOpacity accessibilityRole="button" style={styles.maxButton} onPress={() => setCoins(String(summary.maxCoinsNow))}>
@@ -262,7 +262,7 @@ export default function WithdrawScreen() {
                     autoCapitalize="none"
                     autoCorrect={false}
                     placeholder="name@okbank"
-                    placeholderTextColor="#777"
+                    placeholderTextColor="#BBAA96"
                   />
                 </>
               ) : (
@@ -274,7 +274,7 @@ export default function WithdrawScreen() {
                     onChangeText={(t) => setAccountNumber(t.replace(/\D/g, ""))}
                     keyboardType="number-pad"
                     placeholder="9 to 18 digits"
-                    placeholderTextColor="#777"
+                    placeholderTextColor="#BBAA96"
                   />
                   <Text style={styles.label}>IFSC code</Text>
                   <TextInput
@@ -284,7 +284,7 @@ export default function WithdrawScreen() {
                     autoCapitalize="characters"
                     autoCorrect={false}
                     placeholder="SBIN0001234"
-                    placeholderTextColor="#777"
+                    placeholderTextColor="#BBAA96"
                     maxLength={11}
                   />
                 </>
@@ -297,7 +297,7 @@ export default function WithdrawScreen() {
                 onChangeText={setHolder}
                 autoCapitalize="words"
                 placeholder="As on your KYC document"
-                placeholderTextColor="#777"
+                placeholderTextColor="#BBAA96"
               />
               <Text style={styles.small}>The name must match your KYC document, or the request will be rejected and your coins returned.</Text>
 
@@ -340,7 +340,7 @@ export default function WithdrawScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#3C2610", paddingTop: Platform.OS === "android" ? 20 : 0 },
+  container: { flex: 1, backgroundColor: "#17100A", paddingTop: Platform.OS === "android" ? 20 : 0 },
   header: {
     flexDirection: "row",
     alignItems: "center",
@@ -350,39 +350,39 @@ const styles = StyleSheet.create({
     paddingBottom: 20,
   },
   backButton: { width: 44, height: 44, justifyContent: "center", alignItems: "center" },
-  headerTitle: { color: "#fff", fontSize: 20, fontWeight: "700" },
+  headerTitle: { color: "#F7F1E8", fontSize: 20, fontFamily: "Inter_700Bold", },
   center: { flex: 1, alignItems: "center", justifyContent: "center", padding: 24 },
   content: { padding: 16, gap: 16 },
-  card: { backgroundColor: "#252525", borderRadius: 16, padding: 16 },
-  big: { color: "#fff", fontSize: 36, fontWeight: "800", marginTop: 4 },
-  amount: { color: "#EC9A15", fontSize: 16, fontWeight: "700", marginTop: 4 },
-  muted: { color: "#999", fontSize: 14, textAlign: "left" },
-  small: { color: "#999", fontSize: 12, marginTop: 6, lineHeight: 17 },
-  link: { color: "#EC9A15", fontSize: 15, fontWeight: "600" },
-  sectionTitle: { color: "#fff", fontSize: 17, fontWeight: "700", marginBottom: 8 },
-  rowTitle: { color: "#fff", fontSize: 15, fontWeight: "600" },
-  status: { fontSize: 13, fontWeight: "700", marginTop: 4 },
+  card: { backgroundColor: "#2F2318", borderRadius: 16, padding: 16 },
+  big: { color: "#F7F1E8", fontSize: 36, fontFamily: "Inter_700Bold", marginTop: 4 },
+  amount: { color: "#EC9A15", fontSize: 16, fontFamily: "Inter_700Bold", marginTop: 4 },
+  muted: { color: "#BBAA96", fontSize: 14, fontFamily: "Inter_400Regular", textAlign: "left" },
+  small: { color: "#BBAA96", fontSize: 12, fontFamily: "Inter_400Regular", marginTop: 6, lineHeight: 17 },
+  link: { color: "#EC9A15", fontSize: 15, fontFamily: "Inter_600SemiBold", },
+  sectionTitle: { color: "#F7F1E8", fontSize: 17, fontFamily: "Inter_700Bold", marginBottom: 8 },
+  rowTitle: { color: "#F7F1E8", fontSize: 15, fontFamily: "Inter_600SemiBold", },
+  status: { fontSize: 13, fontFamily: "Inter_700Bold", marginTop: 4 },
   notice: { backgroundColor: "rgba(236,154,21,0.12)", borderColor: "#EC9A15", borderWidth: 1, borderRadius: 12, padding: 14 },
-  noticeText: { color: "#fff", fontSize: 14, lineHeight: 20 },
-  label: { color: "#ccc", fontSize: 13, marginTop: 14, marginBottom: 6 },
+  noticeText: { color: "#F7F1E8", fontSize: 14, fontFamily: "Inter_400Regular", lineHeight: 20 },
+  label: { color: "#E3D7C8", fontSize: 13, fontFamily: "Inter_400Regular", marginTop: 14, marginBottom: 6 },
   input: {
-    backgroundColor: "#1A1A1A",
+    backgroundColor: "#241A11",
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: "#444",
-    color: "#fff",
+    borderColor: "#4A3A2A",
+    color: "#F7F1E8",
     paddingHorizontal: 12,
     paddingVertical: Platform.OS === "ios" ? 12 : 8,
-    fontSize: 16,
+    fontSize: 16, fontFamily: "Inter_400Regular",
   },
   row: { flexDirection: "row", gap: 10, alignItems: "center" },
-  maxButton: { backgroundColor: "#3C2610", borderRadius: 10, paddingHorizontal: 16, paddingVertical: 12 },
+  maxButton: { backgroundColor: "#17100A", borderRadius: 999, paddingHorizontal: 16, paddingVertical: 12 },
   maxText: { color: "#EC9A15", fontWeight: "700" },
-  methodButton: { flex: 1, borderWidth: 1, borderColor: "#444", borderRadius: 10, paddingVertical: 12, alignItems: "center" },
+  methodButton: { flex: 1, borderWidth: 1, borderColor: "#4A3A2A", borderRadius: 999, paddingVertical: 12, alignItems: "center" },
   methodActive: { borderColor: "#EC9A15", backgroundColor: "rgba(236,154,21,0.15)" },
-  methodText: { color: "#ccc", fontWeight: "600" },
+  methodText: { color: "#E3D7C8", fontWeight: "600" },
   methodTextActive: { color: "#EC9A15" },
-  submit: { backgroundColor: "#EC9A15", borderRadius: 12, paddingVertical: 14, alignItems: "center", marginTop: 18 },
-  submitText: { color: "#fff", fontSize: 16, fontWeight: "700" },
-  historyRow: { flexDirection: "row", alignItems: "center", backgroundColor: "#252525", borderRadius: 12, padding: 14, gap: 10 },
+  submit: { backgroundColor: "#EC9A15", borderRadius: 999, paddingVertical: 14, alignItems: "center", marginTop: 18 },
+  submitText: { color: "#17100A", fontSize: 16, fontFamily: "Inter_700Bold", },
+  historyRow: { flexDirection: "row", alignItems: "center", backgroundColor: "#2F2318", borderRadius: 12, padding: 14, gap: 10 },
 });

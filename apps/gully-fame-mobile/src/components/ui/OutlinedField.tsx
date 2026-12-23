@@ -7,22 +7,22 @@ export const FIELD_COLORS = {
   focus: "#EC9A15",
   error: "#DC2626",
   label: "#6B5B45",
-  text: "#1F2937",
+  text: "#2F2318",
   placeholder: "#A8A29E",
   icon: "#9A7B55",
 };
 
 /** Dark look used by the in-app (hamburger menu) pages: dark card, brown/orange accents. */
 export const DARK_FIELD_COLORS = {
-  border: "#3A3A3A",
+  border: "#3D2E1F",
   focus: "#EC9A15",
   error: "#F87171",
-  label: "#CAD7D8",
-  text: "#FFFFFF",
-  placeholder: "#7C8283",
+  label: "#E3D7C8",
+  text: "#F7F1E8",
+  placeholder: "#95836F",
   icon: "#EC9A15",
-  box: "#252525",
-  surface: "#1A1A1A",
+  box: "#2F2318",
+  surface: "#241A11",
 };
 
 /**
@@ -78,7 +78,7 @@ export default function OutlinedField({
         </Text>
       </View>
       {helperText ? (
-        <Text style={[styles.helper, dark && { color: "#8A8F90" }, typeof error === "string" && error ? { color: P.error } : null]}>{helperText}</Text>
+        <Text style={[styles.helper, dark && { color: "#BBAA96" }, typeof error === "string" && error ? { color: P.error } : null]}>{helperText}</Text>
       ) : null}
     </View>
   );
@@ -140,7 +140,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
     marginLeft: 12,
     fontSize: 12,
-    color: "#6B7280",
+    color: "#95836F",
     fontFamily: "Inter_400Regular",
   },
   helperError: {

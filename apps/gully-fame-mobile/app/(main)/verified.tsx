@@ -126,7 +126,7 @@ export default function VerifiedScreen() {
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor="#3C2610" />
+      <StatusBar barStyle="light-content" backgroundColor="#17100A" />
 
       {}
       <View style={styles.header}>
@@ -196,7 +196,7 @@ export default function VerifiedScreen() {
                       cx="12"
                       cy="12"
                       r="10"
-                      stroke="#999"
+                      stroke="#BBAA96"
                       strokeWidth={2}
                     />
                   )}
@@ -228,7 +228,7 @@ export default function VerifiedScreen() {
                       cx="12"
                       cy="12"
                       r="10"
-                      stroke="#999"
+                      stroke="#BBAA96"
                       strokeWidth={2}
                     />
                   )}
@@ -262,7 +262,7 @@ export default function VerifiedScreen() {
                       cx="12"
                       cy="12"
                       r="10"
-                      stroke="#999"
+                      stroke="#BBAA96"
                       strokeWidth={2}
                     />
                   )}
@@ -296,7 +296,7 @@ export default function VerifiedScreen() {
                       cx="12"
                       cy="12"
                       r="10"
-                      stroke="#999"
+                      stroke="#BBAA96"
                       strokeWidth={2}
                     />
                   )}
@@ -336,7 +336,7 @@ export default function VerifiedScreen() {
                       cx="12"
                       cy="12"
                       r="10"
-                      stroke="#999"
+                      stroke="#BBAA96"
                       strokeWidth={2}
                     />
                   )}
@@ -385,7 +385,7 @@ export default function VerifiedScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#3C2610",
+    backgroundColor: "#17100A",
     paddingTop: Platform.OS === "android" ? 20 : 0,
   },
   header: {
@@ -403,9 +403,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   headerTitle: {
-    color: "#fff",
+    color: "#F7F1E8",
     fontSize: 20,
-    fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
   },
   scrollContent: {
     padding: 20,
@@ -416,27 +416,27 @@ const styles = StyleSheet.create({
     paddingVertical: 40,
   },
   verifiedTitle: {
-    color: "#fff",
+    color: "#F7F1E8",
     fontSize: 24,
-    fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
     marginTop: 20,
     marginBottom: 12,
   },
   verifiedSubtitle: {
-    color: "#999",
-    fontSize: 14,
+    color: "#BBAA96",
+    fontSize: 14, fontFamily: "Inter_400Regular",
     textAlign: "center",
     marginBottom: 30,
     paddingHorizontal: 20,
     lineHeight: 20,
   },
   statusCard: {
-    backgroundColor: "#252525",
+    backgroundColor: "#2F2318",
     borderRadius: 16,
     padding: 20,
     width: "100%",
     borderWidth: 1,
-    borderColor: "#333",
+    borderColor: "#3A2B1D",
   },
   statusItem: {
     flexDirection: "row",
@@ -445,17 +445,17 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   statusText: {
-    color: "#fff",
-    fontSize: 16,
+    color: "#F7F1E8",
+    fontSize: 16, fontFamily: "Inter_400Regular",
   },
   notVerifiedContainer: {
     alignItems: "center",
     width: "100%",
   },
   notVerifiedTitle: {
-    color: "#EC9A15",
+    color: "#F7F1E8",
     fontSize: 22,
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
     marginBottom: 20,
     textAlign: "center",
     letterSpacing: 0.3,
@@ -465,11 +465,11 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   stepCard: {
-    backgroundColor: "#252525",
+    backgroundColor: "#2F2318",
     borderRadius: 12,
     padding: 14,
     borderWidth: 1,
-    borderColor: "#333",
+    borderColor: "#3A2B1D",
   },
   stepCardComplete: {
     borderColor: "#EC9A15",
@@ -482,34 +482,34 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   stepTitle: {
-    color: "#fff",
+    color: "#F7F1E8",
     fontSize: 15,
-    fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
   },
   stepTitleComplete: {
     color: "#EC9A15",
   },
   stepDescription: {
-    color: "#999",
-    fontSize: 13,
+    color: "#BBAA96",
+    fontSize: 13, fontFamily: "Inter_400Regular",
     marginBottom: 4,
   },
   stepAction: {
     color: "#EC9A15",
     fontSize: 12,
-    fontWeight: "500",
+    fontFamily: "Inter_500Medium",
   },
   verifyButton: {
     backgroundColor: "#EC9A15",
-    borderRadius: 12,
+    borderRadius: 999,
     paddingVertical: 16,
     paddingHorizontal: 32,
     marginTop: 20,
     alignItems: "center",
   },
   verifyButtonText: {
-    color: "#fff",
+    color: "#17100A",
     fontSize: 16,
-    fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
   },
 });

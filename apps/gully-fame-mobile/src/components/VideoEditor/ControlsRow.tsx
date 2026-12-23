@@ -89,7 +89,7 @@ const styles = StyleSheet.create({
   side: { flex: 1, flexDirection: "row", alignItems: "center" },
   right: { justifyContent: "flex-end", gap: 4 },
   time: { color: "#fff", fontSize: 13, fontFamily: "Inter_600SemiBold", fontVariant: ["tabular-nums"] },
-  total: { color: "#7C8283", fontFamily: "Inter_400Regular" },
+  total: { color: "#95836F", fontFamily: "Inter_400Regular" },
   playButton: {
     width: 44,
     height: 44,

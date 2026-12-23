@@ -6,14 +6,14 @@ export function convertToFormattedString(views: number | string | undefined) {
   if (views < 1000) return views.toString();
   if (views < 10000) {
     const formatted = (views / 1000).toFixed(1);
-    return formatted.endsWith(".0") ? formatted.slice(0, -2) : formatted + "K";
+    return (formatted.endsWith(".0") ? formatted.slice(0, -2) : formatted) + "K";
   }
   if (views < 1000000) {
     return Math.floor(views / 1000) + "K";
   }
   if (views < 10000000) {
     const formatted = (views / 1000000).toFixed(1);
-    return formatted.endsWith(".0") ? formatted.slice(0, -2) : formatted + "M";
+    return (formatted.endsWith(".0") ? formatted.slice(0, -2) : formatted) + "M";
   }
   return Math.floor(views / 1000000) + "M";
 }

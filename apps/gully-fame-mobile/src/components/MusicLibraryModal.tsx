@@ -226,7 +226,7 @@ export const MusicLibraryModal: React.FC<MusicLibraryModalProps> = ({
             <SkeletonList rows={7} avatarSize={48} avatarRadius={8} trailing style={{ paddingHorizontal: 16 }} />
           ) : error ? (
             <View style={styles.centerContainer}>
-              <Ionicons name="cloud-offline-outline" size={48} color="#444" style={{ marginBottom: 12 }} />
+              <Ionicons name="cloud-offline-outline" size={48} color="#4A3A2A" style={{ marginBottom: 12 }} />
               <Text style={styles.noTracksTitle}>Couldn't load music</Text>
               <Text style={styles.noTracksSub}>{error}</Text>
               <TouchableOpacity style={styles.retryBtn} onPress={fetchTracks} accessibilityLabel="Retry loading music">
@@ -243,7 +243,7 @@ export const MusicLibraryModal: React.FC<MusicLibraryModalProps> = ({
             />
           ) : (
             <View style={styles.centerContainer}>
-              <Ionicons name="musical-notes-outline" size={48} color="#444" style={{ marginBottom: 12 }} />
+              <Ionicons name="musical-notes-outline" size={48} color="#4A3A2A" style={{ marginBottom: 12 }} />
               <Text style={styles.noTracksTitle}>No tracks found</Text>
               <Text style={styles.noTracksSub}>Try searching or select another tab</Text>
             </View>
@@ -264,15 +264,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#262626',
+    backgroundColor: '#241A11',
     borderRadius: 10,
     paddingHorizontal: 12,
     height: 40,
     marginBottom: 12,
   },
-  removeText: { flex: 1, color: '#FFF', fontSize: 14, fontWeight: '600' },
-  removeAction: { color: '#FF5A4F', fontSize: 13, fontWeight: '700' },
-  retryBtn: { marginTop: 16, paddingHorizontal: 22, paddingVertical: 10, borderRadius: 18, backgroundColor: '#EC9A15' },
+  removeText: { flex: 1, color: '#FFF', fontSize: 14, fontFamily: "Inter_600SemiBold", },
+  removeAction: { color: '#FF5A4F', fontSize: 13, fontFamily: "Inter_700Bold", },
+  retryBtn: { marginTop: 16, paddingHorizontal: 22, paddingVertical: 10, borderRadius: 999, backgroundColor: '#EC9A15' },
   retryText: { color: '#000', fontWeight: '700' },
   overlay: {
     flex: 1,
@@ -280,12 +280,12 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   modalContainer: {
-    backgroundColor: '#1A1A1A',
+    backgroundColor: '#241A11',
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     borderWidth: 1,
     borderBottomWidth: 0,
-    borderColor: 'rgba(236,154,21,0.35)',
+    borderColor: 'rgba(255, 228, 190, 0.08)',
     height: '80%',
     paddingHorizontal: 16,
     paddingTop: 8,
@@ -297,29 +297,29 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   title: { color: '#FFF', fontSize: 18, fontFamily: 'Inter_700Bold' },
-  subtitle: { color: '#8A8F90', fontSize: 13, fontFamily: 'Inter_400Regular', marginTop: 2 },
+  subtitle: { color: '#BBAA96', fontSize: 13, fontFamily: 'Inter_400Regular', marginTop: 2 },
   dragHandle: {
     alignSelf: 'center',
     width: 36,
     height: 4,
     borderRadius: 2,
-    backgroundColor: '#3A3A3A',
+    backgroundColor: '#3D2E1F',
     marginBottom: 10,
   },
   closeBtn: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: 999,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#2A2A2A',
+    backgroundColor: '#2F2318',
   },
   searchContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#252525',
+    backgroundColor: '#2F2318',
     borderWidth: 1,
-    borderColor: '#3A3A3A',
+    borderColor: '#3D2E1F',
     borderRadius: 12,
     paddingHorizontal: 12,
     height: 42,
@@ -341,17 +341,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     height: 32,
     justifyContent: 'center',
-    borderRadius: 16,
-    backgroundColor: '#252525',
+    borderRadius: 999,
+    backgroundColor: '#2F2318',
     borderWidth: 1,
-    borderColor: '#3A3A3A',
+    borderColor: '#3D2E1F',
   },
   tabPillActive: {
     borderColor: '#EC9A15',
     backgroundColor: 'rgba(236,154,21,0.15)',
   },
   tabText: {
-    color: '#CAD7D8',
+    color: '#E3D7C8',
     fontSize: 13,
     fontFamily: 'Inter_500Medium',
   },
@@ -371,8 +371,8 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   noTracksSub: {
-    color: '#888',
-    fontSize: 13,
+    color: "#BBAA96",
+    fontSize: 13, fontFamily: "Inter_400Regular",
   },
   listContent: {
     paddingBottom: 20,
@@ -381,11 +381,11 @@ const styles = StyleSheet.create({
   trackCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#222',
+    backgroundColor: '#241A11',
     padding: 10,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#2E2E2E',
+    borderColor: '#2F2318',
   },
   trackCardSelected: {
     borderColor: '#EC9A15',
@@ -395,7 +395,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 8,
-    backgroundColor: '#333',
+    backgroundColor: '#3A2B1D',
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 12,
@@ -410,7 +410,7 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   trackArtist: {
-    color: '#8A8F90',
+    color: '#BBAA96',
     fontSize: 12,
     fontFamily: 'Inter_400Regular',
   },
@@ -418,7 +418,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#EC9A15',
     paddingHorizontal: 16,
     paddingVertical: 6,
-    borderRadius: 16,
+    borderRadius: 999,
   },
   selectBtnText: {
     color: '#000',

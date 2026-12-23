@@ -68,7 +68,7 @@ export default function CommunityScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#3C2610",
+    backgroundColor: "#17100A",
     position: "relative",
   },
   
@@ -77,33 +77,33 @@ const styles = StyleSheet.create({
     marginTop: 28,
     padding: 24,
     borderRadius: 16,
-    backgroundColor: "#252525",
+    backgroundColor: "#241A11",
     borderWidth: 1,
-    borderColor: "rgba(236, 154, 21, 0.4)",
+    borderColor: "rgba(255, 228, 190, 0.08)",
     alignItems: "center",
     gap: 10,
   },
   comingSoonTitle: {
-    color: "white",
+    color: "#F7F1E8",
     fontSize: 18,
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
     textAlign: "center",
   },
   comingSoonText: {
-    color: "#bbb",
-    fontSize: 14,
+    color: "#BBAA96",
+    fontSize: 14, fontFamily: "Inter_400Regular",
     lineHeight: 20,
     textAlign: "center",
   },
   comingSoonButton: {
     marginTop: 6,
     backgroundColor: "#EC9A15",
-    borderRadius: 24,
+    borderRadius: 999,
     paddingHorizontal: 20,
     paddingVertical: 10,
   },
   comingSoonButtonText: {
-    color: "white",
+    color: "#17100A",
     fontWeight: "700",
   },
   mainScrollContainer: {
@@ -134,25 +134,25 @@ const styles = StyleSheet.create({
     paddingTop: 60, 
   },
   headerTitle: {
-    fontSize: 20,
-    color: "white",
+    fontSize: 20, fontFamily: "Inter_700Bold",
+    color: "#F7F1E8",
     textAlign: "center",
   },
   subtitle: {
-    fontSize: width * 0.05,
-    color: "white",
+    fontSize: width * 0.05, fontFamily: "Inter_400Regular",
+    color: "#F7F1E8",
     textAlign: "center",
     marginTop: height * 0.01,
     paddingHorizontal: width * 0.15,
   },
   sectionTitle: {
-    fontSize: width * 0.05,
-    color: "white",
+    fontSize: width * 0.05, fontFamily: "Inter_700Bold",
+    color: "#F7F1E8",
     marginTop: height * 0.05,
   },
   viewAll: {
-    fontSize: width * 0.035,
-    color: "white",
+    fontSize: width * 0.035, fontFamily: "Inter_400Regular",
+    color: "#F7F1E8",
     opacity: 0.8,
     marginTop: height * 0.05,
   },
@@ -185,7 +185,7 @@ const styles = StyleSheet.create({
     position: "absolute",
     right: -5,
     top: -5,
-    fontSize: 18,
+    fontSize: 18, fontFamily: "Inter_400Regular",
   },
   comingSoonOverlay: {
     position: "absolute",
@@ -199,8 +199,8 @@ const styles = StyleSheet.create({
     borderRadius: 35,
   },
   name: {
-    color: "white",
-    fontSize: width * 0.03,
+    color: "#F7F1E8",
+    fontSize: width * 0.03, fontFamily: "Inter_600SemiBold",
     marginTop: height * 0.01,
     textAlign: "center",
   },
@@ -222,7 +222,7 @@ const styles = StyleSheet.create({
     position: "relative", 
   },
   feedTabText: {
-    fontSize: width * 0.04,
+    fontSize: width * 0.04, fontFamily: "Inter_400Regular",
   },
   feedTabActiveText: {
     color: "#EC9A15", 
@@ -248,8 +248,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   feedContentText: {
-    color: "white",
-    fontSize: 16,
+    color: "#F7F1E8",
+    fontSize: 16, fontFamily: "Inter_400Regular",
     opacity: 0.7,
   },
 
@@ -285,16 +285,16 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   profileInitial: {
-    color: "white",
-    fontSize: width * 0.038,
+    color: "#F7F1E8",
+    fontSize: width * 0.038, fontFamily: "Inter_400Regular",
   },
   postInputContent: {
     flex: 1,
     gap: 20,
   },
   postPlaceholder: {
-    fontSize: 15,
-    color: "#9CA3AF",
+    fontSize: 15, fontFamily: "Inter_400Regular",
+    color: "#BBAA96",
     lineHeight: 22,
   },
   postActionsRow: {
@@ -310,11 +310,11 @@ const styles = StyleSheet.create({
     marginLeft: -25,
   },
   addPostText: {
-    fontSize: width * 0.035,
-    color: "#6B7280",
+    fontSize: width * 0.035, fontFamily: "Inter_400Regular",
+    color: "#95836F",
   },
   postInput: {
-    fontSize: width * 0.038,
+    fontSize: width * 0.038, fontFamily: "Inter_400Regular",
     color: "#111827",
     lineHeight: height * 0.027,
     borderWidth: 1,
@@ -325,11 +325,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: width * 0.06,
     paddingVertical: height * 0.015,
     borderRadius: width * 0.06,
-    color: "#ffffff",
+    color: "#F7F1E8",
   },
   publishButtonText: {
-    color: "#ffffff",
-    fontSize: width * 0.035,
+    color: "#F7F1E8",
+    fontSize: width * 0.035, fontFamily: "Inter_600SemiBold",
   },
   postdivider: {
     height: 1,

@@ -10,7 +10,7 @@ export const ONLINE_GREEN = "#22C55E";
 export default function PresenceDot({
   userId,
   size = 14,
-  ringColor = "#1A1A1A",
+  ringColor = "#241A11",
 }: {
   userId: string | null | undefined;
   /** Dot diameter, including the ring. */

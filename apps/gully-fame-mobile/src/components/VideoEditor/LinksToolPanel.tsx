@@ -62,7 +62,7 @@ export default function LinksToolPanel({ current, onSave, onRemove, onClose }: L
       <TextInput
         style={[styles.input, !!error && styles.inputError]}
         placeholder="example.com/my-page"
-        placeholderTextColor="#7C8283"
+        placeholderTextColor="#95836F"
         value={url}
         onChangeText={(t) => {
           setUrl(t);
@@ -78,7 +78,7 @@ export default function LinksToolPanel({ current, onSave, onRemove, onClose }: L
       <TextInput
         style={styles.input}
         placeholder={labels[0] ?? FALLBACK_LABEL}
-        placeholderTextColor="#7C8283"
+        placeholderTextColor="#95836F"
         value={label}
         onChangeText={setLabel}
         maxLength={MAX_LABEL}
@@ -115,12 +115,12 @@ export default function LinksToolPanel({ current, onSave, onRemove, onClose }: L
 }
 
 const styles = StyleSheet.create({
-  label: { color: "#8A8F90", fontSize: 12, fontFamily: "Inter_600SemiBold", marginTop: 4, marginBottom: 8 },
+  label: { color: "#BBAA96", fontSize: 12, fontFamily: "Inter_600SemiBold", marginTop: 4, marginBottom: 8 },
   input: {
-    backgroundColor: "#252525",
+    backgroundColor: "#2F2318",
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: "#3A3A3A",
+    borderColor: "#3D2E1F",
     paddingHorizontal: 14,
     height: 46,
     color: "#fff",

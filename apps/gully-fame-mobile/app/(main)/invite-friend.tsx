@@ -28,16 +28,16 @@ import { accountAgeText } from "@/config/remoteConfig";
 
 // Same brown + orange palette as the rest of the app.
 const C = {
-  bg: "#3C2610",
-  card: "#1A1A1A",
-  inner: "#252525",
-  border: "#2A2A2A",
+  bg: "#17100A",
+  card: "#241A11",
+  inner: "#2F2318",
+  border: "#2F2318",
   accent: "#EC9A15",
   accentLight: "#FFB84D",
   accentSoft: "rgba(236, 154, 21, 0.15)",
-  text: "#FFFFFF",
-  muted: "#CAD7D8",
-  faint: "#8A8F90",
+  text: "#F7F1E8",
+  muted: "#E3D7C8",
+  faint: "#BBAA96",
   success: "#25D366",
 };
 
@@ -352,7 +352,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     color: C.text,
     fontSize: 20,
-    fontFamily: "PlayfairDisplay_700Bold",
+    fontFamily: "Inter_700Bold",
   },
   scrollContent: {
     paddingHorizontal: 16,
@@ -383,7 +383,7 @@ const styles = StyleSheet.create({
   heroTitle: {
     color: C.text,
     fontSize: 20,
-    fontFamily: "PlayfairDisplay_700Bold",
+    fontFamily: "Inter_700Bold",
     marginBottom: 6,
   },
   heroBody: {
@@ -492,7 +492,7 @@ const styles = StyleSheet.create({
     backgroundColor: C.accentSoft,
     paddingVertical: 8,
     paddingHorizontal: 12,
-    borderRadius: 12,
+    borderRadius: 999,
   },
   copiedButton: {
     backgroundColor: "rgba(37, 211, 102, 0.2)",
@@ -542,7 +542,7 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_400Regular",
   },
   inviteButton: {
-    borderRadius: 16,
+    borderRadius: 999,
     paddingVertical: 15,
     alignItems: "center",
   },
@@ -584,7 +584,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: C.border,
     color: C.text,
-    fontSize: 18,
+    fontSize: 18, fontFamily: "Inter_400Regular",
     letterSpacing: 2,
     textAlign: "center",
     paddingVertical: 12,
@@ -592,12 +592,12 @@ const styles = StyleSheet.create({
   },
   applyButton: {
     backgroundColor: C.accent,
-    borderRadius: 12,
+    borderRadius: 999,
     paddingVertical: 14,
     alignItems: "center",
   },
   applyText: {
-    color: C.text,
+    color: "#17100A",
     fontSize: 15,
     fontFamily: "Inter_700Bold",
   },

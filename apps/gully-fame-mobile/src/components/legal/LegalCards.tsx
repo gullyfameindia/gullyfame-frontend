@@ -9,15 +9,15 @@ import type { LegalBlock, LegalSection } from "@/content/legal/types";
  */
 // Same brown + orange palette as the rest of the app.
 export const LEGAL_COLORS = {
-  bg: "#3C2610",
-  card: "#1A1A1A",
-  inner: "#252525",
-  border: "#2A2A2A",
+  bg: "#17100A",
+  card: "#241A11",
+  inner: "#2F2318",
+  border: "#2F2318",
   accent: "#EC9A15",
   accentSoft: "rgba(236, 154, 21, 0.15)",
-  text: "#FFFFFF",
-  muted: "#CAD7D8",
-  faint: "#8A8F90",
+  text: "#F7F1E8",
+  muted: "#E3D7C8",
+  faint: "#BBAA96",
 };
 const C = LEGAL_COLORS;
 
@@ -198,7 +198,7 @@ const styles = StyleSheet.create({
   },
   subHeading: {
     color: C.accent,
-    fontSize: 14,
+    fontSize: 14, fontFamily: "Inter_700Bold",
   },
   paragraph: {
     color: C.muted,

@@ -231,7 +231,7 @@ export default function OnboardingUploadAvatar() {
 
   return (
     <KeyboardAvoidingScreen style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor="#3C2610" />
+      <StatusBar barStyle="light-content" backgroundColor="#17100A" />
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
@@ -367,7 +367,7 @@ export default function OnboardingUploadAvatar() {
           disabled={saving}
         >
           {saving ? (
-            <ActivityIndicator color="#FFFFFF" />
+            <ActivityIndicator color="#17100A" />
           ) : (
             <Text style={styles.primaryButtonText}>{t("setup.continue")}</Text>
           )}
@@ -404,11 +404,11 @@ const styles = StyleSheet.create({
   headerRow: { flexDirection: "row", alignItems: "flex-start", marginTop: 20 },
   headerBackButton: { width: 24, height: 16, justifyContent: "center", alignItems: "center" },
   headerTextBlock: { flex: 1, marginHorizontal: 12 },
-  headerEyebrow: { color: "#8A8F90", fontSize: 12, lineHeight: 16, letterSpacing: 0.5, textTransform: "uppercase", marginBottom: 4, fontFamily: "Inter_600SemiBold" },
+  headerEyebrow: { color: "#BBAA96", fontSize: 12, lineHeight: 16, letterSpacing: 0.5, textTransform: "uppercase", marginBottom: 4, fontFamily: "Inter_600SemiBold" },
   headerEyebrowNumber: { fontFamily: "Inter_600SemiBold" },
-  headerTitle: { color: "#FFFFFF", fontSize: 24, lineHeight: 30, textAlign: "center", fontFamily: "PlayfairDisplay_800ExtraBold" },
+  headerTitle: { color: "#F7F1E8", fontSize: 24, lineHeight: 30, textAlign: "center", fontFamily: "Inter_700Bold" },
   welcomeCard: { paddingTop: 40, paddingBottom: 16, alignItems: "center" },
-  welcomeSubtitle: { color: "#CAD7D8", fontSize: 14, lineHeight: 20, textAlign: "center", fontFamily: "Inter_400Regular" },
+  welcomeSubtitle: { color: "#E3D7C8", fontSize: 14, lineHeight: 20, textAlign: "center", fontFamily: "Inter_400Regular" },
   card: {
     backgroundColor: colors.card,
     borderRadius: radius.lg,
@@ -424,7 +424,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.lg,
     height: 38,
     justifyContent: "center",
-    borderRadius: radius.md,
+    borderRadius: 999,
     borderWidth: 1,
     borderColor: colors.accent,
     backgroundColor: colors.accentSoft,
@@ -473,12 +473,12 @@ const styles = StyleSheet.create({
   primaryButton: {
     marginTop: space.xl,
     backgroundColor: colors.accent,
-    borderRadius: radius.md,
+    borderRadius: 999,
     height: 48,
     justifyContent: "center",
     alignItems: "center",
   },
-  primaryButtonText: { ...type.button, color: "#FFFFFF" },
+  primaryButtonText: { ...type.button, color: "#17100A" },
   secondaryButton: { alignSelf: "center", marginTop: space.lg, padding: space.sm },
   secondaryButtonText: { color: colors.textMuted, fontSize: 14, fontFamily: font.medium },
 });

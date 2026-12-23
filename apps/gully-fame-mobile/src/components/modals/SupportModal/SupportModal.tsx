@@ -207,7 +207,7 @@ export default function SupportModal({ visible, onClose, creatorName, reelId, on
                   testID="support-confirm"
                 >
                   <View style={[styles.box, confirmed && styles.boxOn]}>
-                    {confirmed ? <Check size={14} color="#1A1A1A" strokeWidth={3} /> : null}
+                    {confirmed ? <Check size={14} color="#241A11" strokeWidth={3} /> : null}
                   </View>
                   <Text style={styles.confirmText}>
                     Send {value} coins to @{handle}. This can&apos;t be undone.
@@ -223,7 +223,7 @@ export default function SupportModal({ visible, onClose, creatorName, reelId, on
         <View style={styles.footer}>
           {noCoins ? (
             <TouchableOpacity style={styles.primary} onPress={goEarn} accessibilityRole="button">
-              {COIN_PURCHASE_ENABLED ? <Wallet size={18} color="#1A1A1A" /> : <UserPlus size={18} color="#1A1A1A" />}
+              {COIN_PURCHASE_ENABLED ? <Wallet size={18} color="#241A11" /> : <UserPlus size={18} color="#241A11" />}
               <Text style={styles.primaryText}>{COIN_PURCHASE_ENABLED ? "Add coins" : "Invite friends to earn coins"}</Text>
             </TouchableOpacity>
           ) : (
@@ -235,10 +235,10 @@ export default function SupportModal({ visible, onClose, creatorName, reelId, on
               testID="support-send"
             >
               {sending ? (
-                <ActivityIndicator color="#1A1A1A" />
+                <ActivityIndicator color="#241A11" />
               ) : (
                 <>
-                  <Coins size={18} color="#1A1A1A" strokeWidth={2} />
+                  <Coins size={18} color="#241A11" strokeWidth={2} />
                   <Text style={styles.primaryText}>{value > 0 ? `Send ${value} coins` : "Send coins"}</Text>
                 </>
               )}
@@ -345,5 +345,5 @@ const styles = StyleSheet.create({
     gap: space.sm,
   },
   primaryDisabled: { opacity: 0.45 },
-  primaryText: { color: "#1A1A1A", fontSize: 16, fontFamily: font.bold },
+  primaryText: { color: "#241A11", fontSize: 16, fontFamily: font.bold },
 });

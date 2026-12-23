@@ -120,7 +120,7 @@ function AddMoneyScreen() {
 
   return (
     <KeyboardAvoidingScreen style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor="#3C2610" />
+      <StatusBar barStyle="light-content" backgroundColor="#17100A" />
 
       {/* Header */}
       <View style={styles.header}>
@@ -171,7 +171,7 @@ function AddMoneyScreen() {
               >
                 {pkg.popular && (
                   <LinearGradient
-                    colors={["#EC9A15", "#FF6B35"]}
+                    colors={["#EC9A15", "#EC9A15"]}
                     style={styles.popularBadge}
                   >
                     <Text style={styles.popularBadgeText}>Popular</Text>
@@ -194,7 +194,7 @@ function AddMoneyScreen() {
             onChangeText={handleCustomAmount}
             keyboardType="number-pad"
             placeholder={`₹${limits.min.toLocaleString("en-IN")} – ₹${limits.max.toLocaleString("en-IN")}`}
-            placeholderTextColor="#999"
+            placeholderTextColor="#BBAA96"
             editable={!processing}
           />
 
@@ -264,19 +264,19 @@ function AddMoneyScreen() {
 
 const styles = StyleSheet.create({
   customAmountInput: {
-    backgroundColor: "rgba(255,255,255,0.08)",
+    backgroundColor: "rgba(255, 228, 190, 0.08)",
     borderRadius: 12,
     borderWidth: 1,
     borderColor: "rgba(236,154,21,0.4)",
-    color: "#FFFFFF",
-    fontSize: 16,
+    color: "#F7F1E8",
+    fontSize: 16, fontFamily: "Inter_400Regular",
     paddingHorizontal: 16,
     paddingVertical: 12,
     marginBottom: 16,
   },
   container: {
     flex: 1,
-    backgroundColor: "#3C2610",
+    backgroundColor: "#17100A",
     paddingTop: Platform.OS === "android" ? 20 : 0,
   },
   header: {
@@ -294,9 +294,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   headerTitle: {
-    color: "#fff",
+    color: "#F7F1E8",
     fontSize: 20,
-    fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
   },
   scrollContent: {
     padding: 16,
@@ -313,15 +313,15 @@ const styles = StyleSheet.create({
     borderLeftColor: "#EC9A15",
   },
   infoText: {
-    color: "#CCCCCC",
-    fontSize: 14,
+    color: "#E3D7C8",
+    fontSize: 14, fontFamily: "Inter_400Regular",
     flex: 1,
     marginLeft: 12,
   },
   sectionTitle: {
-    color: "#fff",
+    color: "#F7F1E8",
     fontSize: 18,
-    fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
     marginBottom: 16,
   },
   packagesGrid: {
@@ -333,11 +333,11 @@ const styles = StyleSheet.create({
   },
   packageCard: {
     width: "48%",
-    backgroundColor: "#252525",
+    backgroundColor: "#2F2318",
     borderRadius: 16,
     padding: 16,
     borderWidth: 2,
-    borderColor: "#444",
+    borderColor: "#4A3A2A",
     alignItems: "center",
   },
   packageCardSelected: {
@@ -354,36 +354,36 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 14,
   },
   popularBadgeText: {
-    color: "#fff",
+    color: "#F7F1E8",
     fontSize: 11,
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
   },
   coinAmount: {
     color: "#EC9A15",
     fontSize: 28,
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
     marginTop: 8,
   },
   coinLabel: {
-    color: "#999",
-    fontSize: 12,
+    color: "#BBAA96",
+    fontSize: 12, fontFamily: "Inter_400Regular",
     marginBottom: 8,
   },
   originalPrice: {
-    color: "#999",
-    fontSize: 12,
+    color: "#BBAA96",
+    fontSize: 12, fontFamily: "Inter_400Regular",
     textDecorationLine: "line-through",
   },
   discountBadge: {
     color: "#22C55E",
     fontSize: 12,
-    fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
     marginVertical: 4,
   },
   finalPrice: {
-    color: "#fff",
+    color: "#F7F1E8",
     fontSize: 18,
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
     marginVertical: 8,
   },
   bonusBox: {
@@ -396,14 +396,14 @@ const styles = StyleSheet.create({
   bonusText: {
     color: "#22C55E",
     fontSize: 12,
-    fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
   },
   detailsCard: {
-    backgroundColor: "#252525",
+    backgroundColor: "#2F2318",
     borderRadius: 16,
     padding: 20,
     borderWidth: 1,
-    borderColor: "#444",
+    borderColor: "#4A3A2A",
     marginBottom: 20,
   },
   detailRow: {
@@ -413,31 +413,31 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   detailLabel: {
-    color: "#999",
+    color: "#BBAA96",
     fontSize: 14,
-    fontWeight: "500",
+    fontFamily: "Inter_500Medium",
   },
   detailValue: {
-    color: "#fff",
+    color: "#F7F1E8",
     fontSize: 16,
-    fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
   },
   detailDivider: {
     height: 1,
-    backgroundColor: "#444",
+    backgroundColor: "#4A3A2A",
   },
   paymentInfoCard: {
-    backgroundColor: "#252525",
+    backgroundColor: "#2F2318",
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: "#444",
+    borderColor: "#4A3A2A",
     marginBottom: 20,
   },
   paymentInfoTitle: {
-    color: "#fff",
+    color: "#F7F1E8",
     fontSize: 16,
-    fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
     marginBottom: 12,
   },
   paymentInfoItem: {
@@ -446,22 +446,22 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   paymentInfoLabel: {
-    color: "#999",
-    fontSize: 14,
+    color: "#BBAA96",
+    fontSize: 14, fontFamily: "Inter_400Regular",
   },
   paymentInfoValue: {
-    color: "#fff",
-    fontSize: 14,
+    color: "#F7F1E8",
+    fontSize: 14, fontFamily: "Inter_400Regular",
   },
   paymentNote: {
-    color: "#999",
-    fontSize: 12,
+    color: "#BBAA96",
+    fontSize: 12, fontFamily: "Inter_400Regular",
     marginTop: 12,
     fontStyle: "italic",
   },
   paymentButton: {
     backgroundColor: "#EC9A15",
-    borderRadius: 16,
+    borderRadius: 999,
     paddingVertical: 16,
     flexDirection: "row",
     alignItems: "center",
@@ -473,8 +473,8 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   paymentButtonText: {
-    color: "#fff",
+    color: "#17100A",
     fontSize: 16,
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
   },
 });

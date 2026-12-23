@@ -272,12 +272,12 @@ const styles = StyleSheet.create({
   primaryButton: {
     backgroundColor: colors.accent,
     height: 44,
-    borderRadius: radius.md,
+    borderRadius: 999,
     alignItems: "center",
     justifyContent: "center",
   },
   primaryButtonDisabled: { opacity: 0.6 },
-  primaryButtonText: { ...type.button, color: "#FFFFFF" },
+  primaryButtonText: { ...type.button, color: "#17100A" },
   errorContainer: {
     backgroundColor: colors.dangerSoft,
     borderColor: "rgba(248, 113, 113, 0.45)",

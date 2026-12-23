@@ -1,32 +1,32 @@
 import { StyleSheet } from "react-native";
 
 export const styles = StyleSheet.create({
-  section: { marginBottom: 28 },
+  section: { marginBottom: 32 },
   sectionTitle: {
-    color: "#FFFFFF",
-    fontSize: 17,
-    fontFamily: "Inter_600SemiBold",
+    color: "#F7F1E8",
+    fontSize: 22,
+    letterSpacing: -0.3,
+    fontFamily: "Inter_700Bold",
     paddingHorizontal: 16,
     marginBottom: 12,
   },
-  row: { paddingHorizontal: 16, gap: 14 },
-  item: { width: 64, alignItems: "center" },
-  circle: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    backgroundColor: "#1A1A1A",
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: "rgba(255,255,255,0.12)",
+  row: { paddingHorizontal: 16, gap: 8 },
+  // Compact chip: icon + name on one line.
+  item: {
+    height: 34,
+    flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 6,
+    gap: 6,
+    paddingLeft: 12,
+    paddingRight: 14,
+    borderRadius: 999,
+    backgroundColor: "#2F2318",
   },
+  itemOn: { backgroundColor: "#EC9A15" },
+  labelOn: { color: "#17100A", fontFamily: "Inter_600SemiBold" },
   label: {
-    color: "#CAD7D8",
-    fontSize: 11,
-    lineHeight: 14,
-    textAlign: "center",
+    color: "#F7F1E8",
+    fontSize: 14,
     fontFamily: "Inter_500Medium",
   },
 });

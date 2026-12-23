@@ -17,18 +17,18 @@ import { performLogout } from "@utils/logout";
 
 // Same brown + orange palette as the rest of the app.
 const C = {
-  bg: "#3C2610",
-  card: "#1A1A1A",
-  inner: "#252525",
-  border: "#2A2A2A",
+  bg: "#17100A",
+  card: "#241A11",
+  inner: "#2F2318",
+  border: "#2F2318",
   accent: "#EC9A15",
   accentSoft: "rgba(236, 154, 21, 0.15)",
   danger: "#FF6B6B",
   dangerSoft: "rgba(255, 107, 107, 0.12)",
   success: "#22C55E",
-  text: "#FFFFFF",
-  muted: "#CAD7D8",
-  faint: "#8A8F90",
+  text: "#F7F1E8",
+  muted: "#E3D7C8",
+  faint: "#BBAA96",
 };
 
 interface ProfileBurgerMenuModalProps {
@@ -207,14 +207,15 @@ function ProfileBurgerMenuModal({ isVisible, onClose = () => {}, profileData }: 
               {/* Profile header */}
               <View style={styles.profile}>
                 <View style={styles.avatarRing}>
-                  <Image
-                    source={
-                      profileData.profileImage
-                        ? { uri: profileData.profileImage }
-                        : require("@assets/images/default-avatar.png")
-                    }
-                    style={styles.avatar}
-                  />
+                  {profileData.profileImage ? (
+                    <Image source={{ uri: profileData.profileImage }} style={styles.avatar} />
+                  ) : (
+                    <View style={[styles.avatar, styles.avatarInitials]}>
+                      <Text style={styles.avatarInitialsText}>
+                        {(displayName || "?").trim().charAt(0).toUpperCase()}
+                      </Text>
+                    </View>
+                  )}
                 </View>
                 <View style={styles.nameRow}>
                   <Text style={styles.name} numberOfLines={1}>{displayName}</Text>
@@ -374,12 +375,12 @@ const styles = StyleSheet.create({
   drawerTitle: {
     color: C.text,
     fontSize: 18,
-    fontFamily: "PlayfairDisplay_700Bold",
+    fontFamily: "Inter_700Bold",
   },
   closeBtn: {
     width: 36,
     height: 36,
-    borderRadius: 18,
+    borderRadius: 999,
     backgroundColor: C.inner,
     justifyContent: "center",
     alignItems: "center",
@@ -411,6 +412,16 @@ const styles = StyleSheet.create({
     height: "100%",
     borderRadius: 40,
   },
+  avatarInitials: {
+    backgroundColor: "#3F2C12",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  avatarInitialsText: {
+    color: "#F5C46A",
+    fontSize: 30,
+    fontFamily: "Inter_700Bold",
+  },
   nameRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -420,7 +431,7 @@ const styles = StyleSheet.create({
   name: {
     color: C.text,
     fontSize: 18,
-    fontFamily: "PlayfairDisplay_700Bold",
+    fontFamily: "Inter_700Bold",
     flexShrink: 1,
   },
 

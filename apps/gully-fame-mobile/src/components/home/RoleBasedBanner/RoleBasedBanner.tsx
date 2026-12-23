@@ -33,7 +33,7 @@ const RoleBasedBanner = ({ onLayout }: { onLayout?: (event: any) => void }) => {
             }
           }}
         >
-          <Text style={styles.bannerButtonText}>{isParticipant ? "Enter" : "Switch"}</Text>
+          <Text style={styles.bannerButtonText}>{isParticipant ? "Enter a competition" : "Switch to participant"}</Text>
         </TouchableOpacity>
       </View>
     </View>

@@ -119,7 +119,7 @@ function ChatMessage({
           >
             {message.is_forwarded && !deleted ? (
               <View style={styles.forwardedRow}>
-                <CornerUpRight size={11} color={isSent ? "rgba(26,26,26,0.7)" : colors.textMuted} strokeWidth={2.2} />
+                <CornerUpRight size={11} color={isSent ? "rgba(36, 26, 17,0.7)" : colors.textMuted} strokeWidth={2.2} />
                 <Text style={[styles.forwardedText, isSent ? styles.forwardedTextSent : styles.forwardedTextReceived]}>
                   Forwarded
                 </Text>
@@ -132,9 +132,9 @@ function ChatMessage({
               <Text style={metaStyle}>{timeOf(message.createdAt)}</Text>
               {isSent && !deleted ? (
                 read ? (
-                  <CheckCheck size={13} color="#1A1A1A" strokeWidth={2.4} />
+                  <CheckCheck size={13} color="#241A11" strokeWidth={2.4} />
                 ) : (
-                  <Check size={13} color="rgba(26, 26, 26, 0.65)" strokeWidth={2.4} />
+                  <Check size={13} color="rgba(36, 26, 17, 0.65)" strokeWidth={2.4} />
                 )
               ) : null}
             </View>

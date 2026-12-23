@@ -155,11 +155,11 @@ export default function SoundFXToolPanel({ onClose, onAddSoundFX, currentTime }:
       padded={false}
     >
       <View style={styles.search}>
-        <Ionicons name="search" size={18} color="#7C8283" />
+        <Ionicons name="search" size={18} color="#95836F" />
         <TextInput
           style={styles.searchInput}
           placeholder="Search sounds"
-          placeholderTextColor="#7C8283"
+          placeholderTextColor="#95836F"
           value={query}
           onChangeText={setQuery}
           autoCorrect={false}
@@ -168,7 +168,7 @@ export default function SoundFXToolPanel({ onClose, onAddSoundFX, currentTime }:
         />
         {query.length > 0 && (
           <TouchableOpacity onPress={() => setQuery("")} hitSlop={10} accessibilityRole="button" accessibilityLabel="Clear search">
-            <Ionicons name="close-circle" size={18} color="#7C8283" />
+            <Ionicons name="close-circle" size={18} color="#95836F" />
           </TouchableOpacity>
         )}
       </View>
@@ -196,7 +196,7 @@ export default function SoundFXToolPanel({ onClose, onAddSoundFX, currentTime }:
         <SkeletonList rows={6} avatarSize={40} avatarRadius={20} trailing style={{ paddingHorizontal: 16 }} />
       ) : error && sounds.length === 0 ? (
         <View style={styles.center}>
-          <MaterialCommunityIcons name="wifi-off" size={40} color="#7C8283" />
+          <MaterialCommunityIcons name="wifi-off" size={40} color="#95836F" />
           <Text style={styles.centerText}>{error}</Text>
           <TouchableOpacity style={styles.retry} onPress={retry} accessibilityRole="button">
             <Text style={styles.retryText}>Try again</Text>
@@ -214,7 +214,7 @@ export default function SoundFXToolPanel({ onClose, onAddSoundFX, currentTime }:
           ListHeaderComponent={error ? <Text style={styles.inlineError}>{error}</Text> : null}
           ListEmptyComponent={
             <>
-              <MaterialCommunityIcons name="volume-off" size={40} color="#7C8283" />
+              <MaterialCommunityIcons name="volume-off" size={40} color="#95836F" />
               <Text style={styles.centerText}>{query ? `No sounds match “${query.trim()}”` : "No sound effects yet"}</Text>
             </>
           }
@@ -235,16 +235,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     height: 42,
     borderRadius: 12,
-    backgroundColor: "#252525",
+    backgroundColor: "#2F2318",
     borderWidth: 1,
-    borderColor: "#3A3A3A",
+    borderColor: "#3D2E1F",
   },
   searchInput: { flex: 1, color: "#fff", fontSize: 14, fontFamily: "Inter_400Regular", paddingVertical: 0 },
   chipsScroll: { flexGrow: 0, marginTop: 10 },
   chips: { paddingHorizontal: 16, gap: 8 },
-  chip: { paddingHorizontal: 14, height: 32, borderRadius: 16, justifyContent: "center", backgroundColor: "#252525", borderWidth: 1, borderColor: "#3A3A3A" },
+  chip: { paddingHorizontal: 14, height: 32, borderRadius: 16, justifyContent: "center", backgroundColor: "#2F2318", borderWidth: 1, borderColor: "#3D2E1F" },
   chipOn: { borderColor: EDITOR_ACCENT, backgroundColor: "rgba(236,154,21,0.15)" },
-  chipText: { color: "#CAD7D8", fontSize: 13, fontFamily: "Inter_500Medium" },
+  chipText: { color: "#E3D7C8", fontSize: 13, fontFamily: "Inter_500Medium" },
   chipTextOn: { color: EDITOR_ACCENT, fontFamily: "Inter_600SemiBold" },
   list: { flex: 1, marginTop: 10 },
   listContent: { paddingHorizontal: 16, paddingBottom: 8, gap: 8 },
@@ -254,9 +254,9 @@ const styles = StyleSheet.create({
     gap: 12,
     padding: 10,
     borderRadius: 12,
-    backgroundColor: "#222",
+    backgroundColor: "#241A11",
     borderWidth: 1,
-    borderColor: "#2E2E2E",
+    borderColor: "#2F2318",
   },
   rowPlaying: { borderColor: EDITOR_ACCENT, backgroundColor: "rgba(236,154,21,0.08)" },
   playIcon: {
@@ -270,7 +270,7 @@ const styles = StyleSheet.create({
   playIconOn: { backgroundColor: EDITOR_ACCENT },
   info: { flex: 1 },
   name: { color: "#fff", fontSize: 15, fontFamily: "Inter_600SemiBold" },
-  meta: { color: "#8A8F90", fontSize: 12, fontFamily: "Inter_400Regular", marginTop: 2 },
+  meta: { color: "#BBAA96", fontSize: 12, fontFamily: "Inter_400Regular", marginTop: 2 },
   addBtn: {
     flexDirection: "row",
     alignItems: "center",
@@ -282,9 +282,9 @@ const styles = StyleSheet.create({
   },
   addText: { color: "#000", fontSize: 13, fontFamily: "Inter_700Bold" },
   center: { flexGrow: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 24, gap: 10 },
-  centerText: { color: "#8A8F90", fontSize: 14, fontFamily: "Inter_500Medium", textAlign: "center" },
+  centerText: { color: "#BBAA96", fontSize: 14, fontFamily: "Inter_500Medium", textAlign: "center" },
   retry: { paddingHorizontal: 20, height: 40, borderRadius: 12, justifyContent: "center", backgroundColor: EDITOR_ACCENT },
   retryText: { color: "#000", fontSize: 14, fontFamily: "Inter_700Bold" },
   inlineError: { color: "#F87171", fontSize: 13, fontFamily: "Inter_500Medium", marginBottom: 4 },
-  hint: { color: "#7C8283", fontSize: 12, fontFamily: "Inter_400Regular", paddingHorizontal: 16, paddingTop: 8 },
+  hint: { color: "#95836F", fontSize: 12, fontFamily: "Inter_400Regular", paddingHorizontal: 16, paddingTop: 8 },
 });

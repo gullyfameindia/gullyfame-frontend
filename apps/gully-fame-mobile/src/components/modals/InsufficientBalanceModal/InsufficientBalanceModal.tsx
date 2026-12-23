@@ -95,7 +95,7 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   container: {
-    backgroundColor: "#3C2610",
+    backgroundColor: "#17100A",
     borderRadius: 24,
     padding: 24,
     width: "100%",
@@ -120,15 +120,15 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   title: {
-    color: "#fff",
+    color: "#F7F1E8",
     fontSize: 24,
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
     marginBottom: 12,
     textAlign: "center",
   },
   message: {
-    color: "#CCCCCC",
-    fontSize: 14,
+    color: "#E3D7C8",
+    fontSize: 14, fontFamily: "Inter_400Regular",
     lineHeight: 20,
     marginBottom: 24,
     textAlign: "center",
@@ -149,17 +149,17 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   infoLabel: {
-    color: "#999",
-    fontSize: 13,
+    color: "#BBAA96",
+    fontSize: 13, fontFamily: "Inter_400Regular",
   },
   infoValue: {
     color: "#EC9A15",
     fontSize: 20,
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
   },
   infoSubtext: {
-    color: "#999",
-    fontSize: 12,
+    color: "#BBAA96",
+    fontSize: 12, fontFamily: "Inter_400Regular",
   },
   buttonContainer: {
     width: "100%",
@@ -167,7 +167,7 @@ const styles = StyleSheet.create({
   },
   addFundsButton: {
     backgroundColor: "#EC9A15",
-    borderRadius: 12,
+    borderRadius: 999,
     paddingVertical: 14,
     flexDirection: "row",
     alignItems: "center",
@@ -175,19 +175,19 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   addFundsButtonText: {
-    color: "#fff",
+    color: "#17100A",
     fontSize: 16,
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
   },
   cancelButton: {
-    backgroundColor: "#444",
-    borderRadius: 12,
+    backgroundColor: "#4A3A2A",
+    borderRadius: 999,
     paddingVertical: 12,
     alignItems: "center",
   },
   cancelButtonText: {
-    color: "#fff",
+    color: "#F7F1E8",
     fontSize: 16,
-    fontWeight: "500",
+    fontFamily: "Inter_500Medium",
   },
 });

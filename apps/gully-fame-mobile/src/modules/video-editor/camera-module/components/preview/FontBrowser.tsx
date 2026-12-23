@@ -100,12 +100,12 @@ const FontBrowser: React.FC<FontBrowserProps> = ({ visible, onClose, onPick }) =
         </View>
 
         <View style={styles.search}>
-          <Ionicons name="search" size={18} color="#8A8F90" />
+          <Ionicons name="search" size={18} color="#BBAA96" />
           <TextInput
             value={query}
             onChangeText={setQuery}
             placeholder="Search 1,900+ fonts"
-            placeholderTextColor="#8A8F90"
+            placeholderTextColor="#BBAA96"
             style={styles.searchInput}
             autoCorrect={false}
             autoCapitalize="none"
@@ -178,7 +178,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: "#0B0B0C" },
   header: { flexDirection: "row", alignItems: "center", paddingHorizontal: 12, gap: 8 },
   title: { flex: 1, color: "#fff", fontSize: 18, fontWeight: "700" },
-  count: { color: "#8A8F90", fontSize: 13 },
+  count: { color: "#BBAA96", fontSize: 13 },
   search: {
     flexDirection: "row",
     alignItems: "center",
@@ -211,8 +211,8 @@ const styles = StyleSheet.create({
   },
   rowText: { flex: 1 },
   name: { color: "#fff", fontSize: 18, fontWeight: "600" },
-  meta: { color: "#8A8F90", fontSize: 12, marginTop: 2, textTransform: "capitalize" },
-  empty: { color: "#8A8F90", textAlign: "center", marginTop: 40 },
+  meta: { color: "#BBAA96", fontSize: 12, marginTop: 2, textTransform: "capitalize" },
+  empty: { color: "#BBAA96", textAlign: "center", marginTop: 40 },
 });
 
 export default FontBrowser;

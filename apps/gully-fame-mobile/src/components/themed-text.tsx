@@ -81,23 +81,23 @@ export function ThemedText({
 
 const styles = StyleSheet.create({
   default: {
-    fontSize: 16,
+    fontSize: 16, fontFamily: "Inter_400Regular",
     lineHeight: 24,
   },
   defaultSemiBold: {
-    fontSize: 16,
+    fontSize: 16, fontFamily: "Inter_600SemiBold",
     lineHeight: 24,
   },
   title: {
-    fontSize: 32,
+    fontSize: 32, fontFamily: "Inter_700Bold",
     lineHeight: 38,
   },
   subtitle: {
-    fontSize: 20,
+    fontSize: 20, fontFamily: "Inter_400Regular",
     lineHeight: 28,
   },
   link: {
-    fontSize: 16,
+    fontSize: 16, fontFamily: "Inter_400Regular",
     lineHeight: 30,
     color: "#0a7ea4",
   },

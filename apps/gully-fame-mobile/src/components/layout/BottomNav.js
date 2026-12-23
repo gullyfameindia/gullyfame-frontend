@@ -8,14 +8,21 @@ import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import UpgradeFanToParticipantModal from "@/components/modals/UpgradeFanToParticipantModal/UpgradeFanToParticipantModal";
 import { goToTab } from "./tabNavigation";
-import { BOTTOM_NAV_BAR_HEIGHT, BOTTOM_NAV_RAISE, useBottomNavPad } from "./bottomNavMetrics";
+import { BOTTOM_NAV_BAR_HEIGHT, useBottomNavPad } from "./bottomNavMetrics";
 
 const ACCENT = "#EC9A15";
-const BAR_BG = "#0E0E0E"; // = colors.bar (theme/tokens.ts); the profile posts section uses it too
-const IDLE = "rgba(255,255,255,0.72)";
-const CREATE_SIZE = 38;
-const ICON_SCALE = 0.8;
-const BAR_PAD_X = 4;
+/** Active icon and label: a lighter gold that reads well on the dark bar. */
+const ACTIVE = "#F2B74A";
+const BAR_BG = "#0F0A06";
+const IDLE = "#A8967F";
+const ICON_SCALE = 0.86;
+const BAR_PAD_X = 6;
+/** The floating bar: rounded, inset from the screen edges. */
+const BAR_INSET = 12;
+const BAR_HEIGHT = 58;
+const PILL_W = 54;
+const PILL_H = 46;
+const SPRING = { damping: 20, stiffness: 240, mass: 0.9 };
 /** A quick flick that stays on one tab still moves to the next one (points per second). */
 const FLICK_VELOCITY = 600;
 
@@ -108,6 +115,7 @@ export default function BottomNav({ activeTab, setActiveTab, tabs, onOpenDrawer 
   const handlePress = async (tabName) => {
     // Tapping the tab you are already on should do nothing (no remount, no flicker).
     if (tabName === activeTab) return;
+    Haptics.selectionAsync().catch(() => {});
     // MyFame is pushed on top of this screen, so this screen stays mounted underneath. Marking it
     // active would leave the highlight and the "already on this tab" check wrong after coming back.
     // The other tabs replace the screen, so they are safe to mark (only once it really opened).
@@ -169,15 +177,17 @@ export default function BottomNav({ activeTab, setActiveTab, tabs, onOpenDrawer 
       if (!success) runOnJS(setHoverIndex)(-1);
     });
 
-  // One sliding dot under the active (or hovered) tab.
-  const dotX = useSharedValue(0);
+  // A soft gold pill slides behind the active (or hovered) tab. It jumps the first time, so the
+  // bar never animates in from the left edge when a screen opens.
+  const pillX = useSharedValue(-1);
   useEffect(() => {
     if (slotWidth > 0 && shownIndex >= 0) {
-      dotX.value = withSpring(BAR_PAD_X + slotWidth * shownIndex + slotWidth / 2 - 2, { damping: 18, stiffness: 220 });
+      const x = BAR_PAD_X + slotWidth * shownIndex + slotWidth / 2 - PILL_W / 2;
+      pillX.value = pillX.value < 0 ? x : withSpring(x, SPRING);
     }
-  }, [slotWidth, shownIndex, dotX]);
-  const dotStyle = useAnimatedStyle(() => ({ transform: [{ translateX: dotX.value }] }));
-  const showDot = shownIndex >= 0 && tabs[shownIndex]?.name !== "Upload";
+  }, [slotWidth, shownIndex, pillX]);
+  const pillStyle = useAnimatedStyle(() => ({ opacity: pillX.value < 0 ? 0 : 1, transform: [{ translateX: Math.max(0, pillX.value) }] }));
+  const showPill = shownIndex >= 0 && tabs[shownIndex]?.name !== "Upload";
 
   // The nav stays anchored to the screen bottom, where the open keyboard covers it. Without this,
   // Android's window resize (softwareKeyboardLayoutMode "resize") and screens wrapped in
@@ -190,11 +200,10 @@ export default function BottomNav({ activeTab, setActiveTab, tabs, onOpenDrawer 
   const bottomPad = navPad;
 
   return (
+    <View pointerEvents="box-none" style={[styles.wrap, { height: BOTTOM_NAV_BAR_HEIGHT + bottomPad, paddingBottom: bottomPad }]}>
     <GestureDetector gesture={pan}>
-      <View
-        style={[styles.bar, { height: BOTTOM_NAV_BAR_HEIGHT + bottomPad, paddingBottom: bottomPad }]}
-        onLayout={(e) => setBarWidth(e.nativeEvent.layout.width)}
-      >
+      <View style={styles.bar} onLayout={(e) => setBarWidth(e.nativeEvent.layout.width)}>
+        {showPill && <Animated.View pointerEvents="none" style={[styles.pill, pillStyle]} />}
         {tabs.map((tab, index) => {
           const isActive = activeTab === tab.name;
           const lit = index === shownIndex;
@@ -213,11 +222,8 @@ export default function BottomNav({ activeTab, setActiveTab, tabs, onOpenDrawer 
                 {({ pressed }) => (
                   <>
                     <View style={[styles.create, (pressed || hovered) && styles.createPressed]}>
-                      <Ionicons name="add" size={22} color="#111" />
+                      <Ionicons name="add" size={24} color="#17100A" />
                     </View>
-                    <Text numberOfLines={1} style={[styles.label, styles.createLabel]}>
-                      {label}
-                    </Text>
                   </>
                 )}
               </Pressable>
@@ -236,12 +242,12 @@ export default function BottomNav({ activeTab, setActiveTab, tabs, onOpenDrawer 
               {...tabA11yProps(tab, isActive)}
               onPress={() => handlePress(tab.name)}
             >
-              <View style={[styles.iconBox, hovered && styles.iconHover]}>
+              <View style={[styles.iconBox, lit && styles.iconLit, hovered && styles.iconHover]}>
                 {showAvatar ? (
                   <Image source={{ uri: profileImage }} style={[styles.avatar, lit && styles.avatarActive]} />
                 ) : (
                   <View style={styles.iconScale}>
-                    <IconComponent color={lit ? ACCENT : IDLE} />
+                    <IconComponent color={lit ? ACTIVE : IDLE} />
                   </View>
                 )}
               </View>
@@ -256,95 +262,97 @@ export default function BottomNav({ activeTab, setActiveTab, tabs, onOpenDrawer 
             </Pressable>
           );
         })}
-        {showDot && <Animated.View pointerEvents="none" style={[styles.dot, dotStyle]} />}
         {upgradeModal}
       </View>
     </GestureDetector>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  bar: {
+  // Full-width transparent strip at the screen bottom; the bar floats inside it.
+  wrap: {
     position: "absolute",
     bottom: 0,
     left: 0,
     right: 0,
+    justifyContent: "flex-end",
+    paddingHorizontal: BAR_INSET,
+  },
+  bar: {
+    height: BAR_HEIGHT,
+    marginBottom: 6,
     flexDirection: "row",
-    alignItems: "flex-start",
+    alignItems: "center",
     backgroundColor: BAR_BG,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: "rgba(255,255,255,0.1)",
-    paddingTop: 5,
+    borderRadius: 22,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: "rgba(255, 228, 190, 0.14)",
     paddingHorizontal: BAR_PAD_X,
+    shadowColor: "#000",
+    shadowOpacity: 0.45,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 12,
+  },
+  pill: {
+    position: "absolute",
+    left: 0,
+    top: (BAR_HEIGHT - PILL_H) / 2 - StyleSheet.hairlineWidth,
+    width: PILL_W,
+    height: PILL_H,
+    borderRadius: 16,
+    backgroundColor: "rgba(236, 154, 21, 0.14)",
+    borderWidth: 1,
+    borderColor: "rgba(242, 183, 74, 0.25)",
   },
   item: {
     flex: 1,
+    height: BAR_HEIGHT,
     alignItems: "center",
-    justifyContent: "flex-start",
-    minHeight: 34,
+    justifyContent: "center",
   },
-  pressed: { opacity: 0.6 },
+  pressed: { opacity: 0.7 },
   iconBox: {
-    height: 20,
+    height: 24,
     alignItems: "center",
     justifyContent: "center",
   },
   iconScale: { transform: [{ scale: ICON_SCALE }] },
+  iconLit: { transform: [{ translateY: -1 }, { scale: 1.06 }] },
   iconHover: { transform: [{ scale: 1.15 }] },
   label: {
-    marginTop: 1,
-    fontSize: 9,
-    lineHeight: 11,
+    marginTop: 2,
+    fontSize: 10,
+    lineHeight: 12,
     fontFamily: "Inter_500Medium",
     color: IDLE,
     textAlign: "center",
     includeFontPadding: false,
   },
   labelActive: {
-    color: ACCENT,
+    color: ACTIVE,
     fontFamily: "Inter_600SemiBold",
   },
-  dot: {
-    position: "absolute",
-    left: 0,
-    top: 38,
-    width: 4,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: ACCENT,
-  },
   avatar: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
+    width: 22,
+    height: 22,
+    borderRadius: 11,
     borderWidth: 1.5,
     borderColor: IDLE,
   },
   avatarActive: {
-    borderColor: ACCENT,
+    borderColor: ACTIVE,
     borderWidth: 2,
   },
-  // Round button rising above the bar; the dark ring makes it look cut into the bar.
+  // Calm gold rounded square in the middle of the bar: no ring, no glow, no rise.
   create: {
-    width: CREATE_SIZE,
-    height: CREATE_SIZE,
-    borderRadius: CREATE_SIZE / 2,
-    marginTop: -(5 + BOTTOM_NAV_RAISE),
+    width: 46,
+    height: 40,
+    borderRadius: 14,
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: ACCENT,
-    borderWidth: 2.5,
-    borderColor: BAR_BG,
-    shadowColor: ACCENT,
-    shadowOpacity: 0.4,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 3 },
-    elevation: 6,
   },
   createPressed: { transform: [{ scale: 0.92 }] },
-  createLabel: {
-    marginTop: 1,
-    color: "#fff",
-    fontFamily: "Inter_600SemiBold",
-  },
 });

@@ -40,7 +40,7 @@ export default function VerifyIdentityScreen() {
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor="#3C2610" />
+      <StatusBar barStyle="light-content" backgroundColor="#17100A" />
       <ScrollView 
         contentContainerStyle={styles.scrollContent} 
         showsVerticalScrollIndicator={false}
@@ -89,7 +89,7 @@ export default function VerifyIdentityScreen() {
             onPress={handleVerification}
           >
             <LinearGradient
-              colors={hasVerified ? ["#22C55E", "#16A34A"] : ['#FF6B35', '#EC9A15']}
+              colors={hasVerified ? ["#34D399", "#34D399"] : ['#EC9A15', '#EC9A15']}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
               style={styles.verifyGradient}
@@ -108,7 +108,7 @@ export default function VerifyIdentityScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#3C2610",
+    backgroundColor: "#17100A",
     paddingTop: Platform.OS === "android" ? 20 : 0,
   },
   scrollContent: {
@@ -127,13 +127,13 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: "rgba(255,255,255,0.08)",
+    backgroundColor: "rgba(255, 228, 190, 0.08)",
     justifyContent: "center",
     alignItems: "center",
   },
   headerTitle: {
-    color: "#fff",
-    fontSize: 20,
+    color: "#F7F1E8",
+    fontSize: 20, fontFamily: "Inter_700Bold",
   },
   contentWrapper: {
     flex: 1,
@@ -149,47 +149,47 @@ const styles = StyleSheet.create({
     width: 120,
     height: 120,
     borderRadius: 60,
-    backgroundColor: "rgba(255,140,0,0.15)",
+    backgroundColor: "rgba(236, 154, 21,0.15)",
     justifyContent: "center",
     alignItems: "center",
     borderWidth: 2,
-    borderColor: "rgba(255,140,0,0.3)",
+    borderColor: "rgba(255, 228, 190, 0.08)",
   },
   titleText: {
-    color: "#fff",
-    fontSize: 24,
+    color: "#F7F1E8",
+    fontSize: 24, fontFamily: "Inter_700Bold",
     marginBottom: 8,
     textAlign: "center",
   },
   subtitleText: {
-    color: "#C7C7C7",
-    fontSize: 15,
+    color: "#E3D7C8",
+    fontSize: 15, fontFamily: "Inter_400Regular",
     textAlign: "center",
     marginBottom: 40,
   },
   competitionInfo: {
     width: "100%",
-    backgroundColor: "rgba(255,255,255,0.05)",
+    backgroundColor: "#241A11",
     borderRadius: 16,
     padding: 20,
     marginBottom: 40,
     alignItems: "center",
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.1)",
+    borderColor: "rgba(255, 228, 190, 0.06)",
   },
   competitionName: {
-    color: "#fff",
-    fontSize: 16,
+    color: "#F7F1E8",
+    fontSize: 16, fontFamily: "Inter_600SemiBold",
     marginBottom: 8,
     textAlign: "center",
   },
   entryFee: {
-    color: "#FFD700",
-    fontSize: 14,
+    color: "#F2B74A",
+    fontSize: 14, fontFamily: "Inter_400Regular",
   },
   verifyButton: {
     width: "100%",
-    borderRadius: 16,
+    borderRadius: 999,
     overflow: "hidden",
     marginTop: 20,
   },
@@ -199,8 +199,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   verifyButtonText: {
-    color: "#fff",
-    fontSize: 16,
+    color: "#17100A",
+    fontSize: 16, fontFamily: "Inter_600SemiBold",
     letterSpacing: 0.5,
   },
 });

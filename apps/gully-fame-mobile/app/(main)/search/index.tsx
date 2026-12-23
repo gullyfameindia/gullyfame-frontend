@@ -48,8 +48,8 @@ import { GestureDetector } from "react-native-gesture-handler";
 import { useTabSwipe } from "@components/layout/tabNavigation";
 
 const ACCENT = colors.accent;
-const GRID_SIDE = 0;
-const GRID_GAP = 2;
+const GRID_SIDE = 16;
+const GRID_GAP = 6;
 
 type SearchType = "all" | "users" | "competitions" | "reels";
 const SEARCH_TABS: { id: SearchType; label: string }[] = [
@@ -395,8 +395,7 @@ export default function SearchScreen() {
       <Text style={styles.sectionTitle}>{title}</Text>
       {onSeeAll ? (
         <TouchableOpacity onPress={onSeeAll} hitSlop={10} style={styles.seeAll} accessibilityRole="button">
-          <Text style={styles.seeAllText}>See all</Text>
-          <Ionicons name="chevron-forward" size={14} color={colors.textMuted} />
+          <Text style={styles.seeAllText}>Show all</Text>
         </TouchableOpacity>
       ) : null}
     </View>
@@ -488,7 +487,7 @@ export default function SearchScreen() {
       onPress={() => openReelFromSearch(id)}
     >
       <Image source={safeImageSource(image)} style={styles.tileImage} />
-      {typeof views === "number" ? (
+      {typeof views === "number" && views > 0 ? (
         <View style={styles.tileViews}>
           <Ionicons name="play" size={11} color="#fff" />
           <Text style={styles.tileViewsText}>{formatCount(views)}</Text>
@@ -525,7 +524,7 @@ export default function SearchScreen() {
               accessibilityRole="button"
               accessibilityLabel="Back"
             >
-              <Ionicons name="chevron-back" size={26} color="#fff" />
+              <Ionicons name="chevron-back" size={26} color={colors.text} />
             </TouchableOpacity>
             <View style={[styles.field, isSearchFocused && styles.fieldFocused]}>
               <Ionicons name="search" size={18} color={colors.textMuted} />
@@ -560,24 +559,29 @@ export default function SearchScreen() {
           </View>
 
           {hasQuery ? (
-            <View style={styles.tabs} accessibilityRole="tablist">
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
+              contentContainerStyle={styles.tabs}
+              accessibilityRole="tablist"
+            >
               {SEARCH_TABS.map((tab) => {
                 const selected = activeSearchType === tab.id;
                 return (
                   <TouchableOpacity
                     key={tab.id}
-                    style={styles.tab}
+                    style={[styles.tab, selected && styles.tabOn]}
                     onPress={() => setActiveSearchType(tab.id)}
                     testID={`search-type-${tab.id}`}
                     accessibilityRole="tab"
                     accessibilityState={{ selected }}
                   >
                     <Text style={[styles.tabText, selected && styles.tabTextOn]}>{tab.label}</Text>
-                    <View style={[styles.tabLine, selected && styles.tabLineOn]} />
                   </TouchableOpacity>
                 );
               })}
-            </View>
+            </ScrollView>
           ) : null}
         </View>
 
@@ -711,6 +715,7 @@ export default function SearchScreen() {
 
                 {(home?.trending?.length ?? 0) > 0 && (
                   <View style={styles.section}>
+                    {sectionHeader("Trending")}
                     <View style={styles.grid}>
                       {home!.trending.map((reel) => renderTile(reel.id, reel.image, reel.views))}
                     </View>
@@ -798,27 +803,27 @@ export default function SearchScreen() {
 
 const styles = StyleSheet.create({
   // Dark brand brown, the same as the profile posts section.
-  container: { flex: 1, backgroundColor: colors.pageDeep },
+  container: { flex: 1, backgroundColor: colors.page },
   flex: { flex: 1 },
 
   // Tight on the left: the back arrow sits near the edge and the search box starts right after it.
-  header: { paddingLeft: 4, paddingRight: 12, paddingBottom: 4 },
+  header: { paddingLeft: 4, paddingRight: 16, paddingBottom: 4 },
   topRow: { flexDirection: "row", alignItems: "center", gap: 2, marginBottom: 8 },
-  back: { width: 32, height: 42, alignItems: "center", justifyContent: "center" },
+  back: { width: 36, height: 44, alignItems: "center", justifyContent: "center" },
   field: {
     flex: 1,
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    height: 42,
-    paddingLeft: 10,
-    paddingRight: 12,
-    borderRadius: 12,
+    height: 44,
+    paddingLeft: 14,
+    paddingRight: 14,
+    borderRadius: 999,
     backgroundColor: colors.card,
     borderWidth: 1,
     borderColor: "transparent",
   },
-  fieldFocused: { borderColor: "rgba(236,154,21,0.5)" },
+  fieldFocused: { borderColor: "rgba(242, 183, 74, 0.45)" },
   input: {
     flex: 1,
     alignSelf: "stretch",
@@ -832,24 +837,24 @@ const styles = StyleSheet.create({
   },
 
   // paddingLeft 16 = the 8 they had + the 8 the header no longer adds on the left.
-  tabs: { flexDirection: "row", gap: 22, paddingLeft: 16, paddingRight: 8 },
-  tab: { alignItems: "center", paddingTop: 4 },
-  tabText: { color: colors.textMuted, fontSize: 14, fontFamily: "Inter_500Medium", paddingBottom: 8 },
-  tabTextOn: { color: colors.text, fontFamily: "Inter_600SemiBold" },
-  tabLine: { height: 2, borderRadius: 1, alignSelf: "stretch", backgroundColor: "transparent" },
-  tabLineOn: { backgroundColor: ACCENT },
+  // Filter chips, the same style as the Home categories: the selected one is solid gold.
+  tabs: { flexDirection: "row", gap: 8, paddingLeft: 16, paddingRight: 4, paddingTop: 4, paddingBottom: 6 },
+  tab: { height: 34, paddingHorizontal: 14, borderRadius: 999, justifyContent: "center", backgroundColor: colors.field },
+  tabOn: { backgroundColor: ACCENT },
+  tabText: { color: colors.text, fontSize: 14, fontFamily: "Inter_500Medium" },
+  tabTextOn: { color: colors.page, fontFamily: "Inter_600SemiBold" },
 
-  section: { marginTop: 20 },
+  section: { marginTop: 24 },
   sectionHeader: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: 16,
-    marginBottom: 8,
+    marginBottom: 12,
   },
-  sectionTitle: { color: colors.text, fontSize: 17, fontFamily: "Inter_600SemiBold" },
+  sectionTitle: { color: colors.text, fontSize: 20, letterSpacing: -0.3, fontFamily: "Inter_700Bold" },
   seeAll: { flexDirection: "row", alignItems: "center", gap: 2 },
-  seeAllText: { color: colors.textMuted, fontSize: 13, fontFamily: "Inter_500Medium" },
+  seeAllText: { color: colors.textMuted, fontSize: 13, fontFamily: "Inter_600SemiBold" },
 
   row: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingVertical: 8 },
   rowText: { flex: 1 },
@@ -869,19 +874,19 @@ const styles = StyleSheet.create({
     minWidth: 88,
     height: 32,
     paddingHorizontal: 14,
-    borderRadius: 16,
+    borderRadius: 999,
     backgroundColor: ACCENT,
     alignItems: "center",
     justifyContent: "center",
   },
-  following: { backgroundColor: "transparent", borderWidth: 1, borderColor: "rgba(255,255,255,0.25)" },
-  followText: { color: "#1A1A1A", fontSize: 13, fontFamily: "Inter_600SemiBold" },
+  following: { backgroundColor: colors.field },
+  followText: { color: colors.page, fontSize: 13, fontFamily: "Inter_600SemiBold" },
   followingText: { color: colors.text },
 
-  compThumb: { width: 56, height: 56, borderRadius: 10, backgroundColor: colors.card },
+  compThumb: { width: 56, height: 56, borderRadius: 8, backgroundColor: colors.card },
   compMeta: { flexDirection: "row", alignItems: "center", flexWrap: "wrap" },
   status: { color: colors.textBody, fontSize: 13, fontFamily: "Inter_600SemiBold", marginTop: 2 },
-  statusLive: { color: "#FF453A" },
+  statusLive: { color: "#FF4D4D" },
 
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8, paddingHorizontal: 16 },
   chip: {
@@ -896,7 +901,7 @@ const styles = StyleSheet.create({
   chipText: { color: colors.text, fontSize: 13, fontFamily: "Inter_500Medium" },
 
   grid: { flexDirection: "row", flexWrap: "wrap", gap: GRID_GAP, paddingHorizontal: GRID_SIDE },
-  tile: { overflow: "hidden", backgroundColor: colors.card },
+  tile: { overflow: "hidden", borderRadius: 8, backgroundColor: colors.field },
   tileImage: { width: "100%", height: "100%", resizeMode: "cover" },
   tileViews: { position: "absolute", left: 6, bottom: 6, flexDirection: "row", alignItems: "center", gap: 3 },
   tileViewsText: {

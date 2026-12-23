@@ -69,10 +69,10 @@ const styles = StyleSheet.create({
   button: {
     width: "100%",
     height: 48,
-    borderRadius: radius.md,
+    borderRadius: 999,
     backgroundColor: colors.accent,
     alignItems: "center",
     justifyContent: "center",
   },
-  buttonText: { color: "#FFFFFF", fontSize: 15, fontFamily: font.bold },
+  buttonText: { color: "#17100A", fontSize: 15, fontFamily: font.bold },
 });

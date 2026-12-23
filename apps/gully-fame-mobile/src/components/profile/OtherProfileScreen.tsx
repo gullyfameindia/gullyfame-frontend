@@ -37,21 +37,21 @@ const titleCase = (t: string) => t.charAt(0).toUpperCase() + t.slice(1).toLowerC
 const otherStyles = StyleSheet.create({
   topBar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 8, paddingBottom: 4 },
   topIcon: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
-  handle: { flex: 1, color: "#fff", fontSize: 16, fontFamily: "Inter_600SemiBold", textAlign: "center" },
+  handle: { flex: 1, color: "#F7F1E8", fontSize: 16, fontFamily: "Inter_600SemiBold", textAlign: "center" },
   identity: { paddingHorizontal: 16, paddingTop: 8 },
   identityRow: { flexDirection: "row", alignItems: "center", gap: 20 },
-  avatarRing: { width: 86, height: 86, borderRadius: 43, padding: 3, borderWidth: 2, borderColor: "#EC9A15" },
+  avatarRing: { width: 86, height: 86, borderRadius: 43, padding: 3, borderWidth: 1.5, borderColor: "#EC9A15" },
   avatarRingFan: { borderColor: "rgba(255, 255, 255, 0.35)" },
-  avatarImage: { width: "100%", height: "100%", borderRadius: 40, backgroundColor: "#5A3C1C" },
+  avatarImage: { width: "100%", height: "100%", borderRadius: 40, backgroundColor: "#3F2C12" },
   stats: { flex: 1, flexDirection: "row", justifyContent: "space-around" },
   stat: { alignItems: "center", minWidth: 64, paddingVertical: 4 },
-  statNumber: { color: "#fff", fontSize: 18, fontFamily: "Inter_700Bold" },
-  statLabel: { color: "#CAD7D8", fontSize: 13, fontFamily: "Inter_400Regular", marginTop: 1 },
-  name: { color: "#fff", fontSize: 20, fontFamily: "PlayfairDisplay_700Bold", marginTop: 12 },
+  statNumber: { color: "#F7F1E8", fontSize: 18, fontFamily: "Inter_700Bold" },
+  statLabel: { color: "#BBAA96", fontSize: 13, fontFamily: "Inter_400Regular", marginTop: 1 },
+  name: { color: "#F7F1E8", fontSize: 22, letterSpacing: -0.3, fontFamily: "Inter_700Bold", marginTop: 12 },
   metaRow: { flexDirection: "row", alignItems: "center", gap: 5, marginTop: 4 },
   rank: { color: "#EC9A15", fontSize: 13, fontFamily: "Inter_600SemiBold" },
   rankFan: { color: "#C9C2B8" },
-  bio: { color: "rgba(255,255,255,0.92)", fontSize: 14, lineHeight: 20, marginTop: 10, fontFamily: "Inter_400Regular" },
+  bio: { color: "#E3D7C8", fontSize: 14, lineHeight: 20, marginTop: 10, fontFamily: "Inter_400Regular" },
 });
 
 export default function OtherProfileScreen() {
@@ -156,7 +156,7 @@ export default function OtherProfileScreen() {
   const avatar = avatarUri ? (
     <Image source={{ uri: avatarUri }} style={avatarStyle} />
   ) : (
-    <View style={[avatarStyle, { backgroundColor: "#5A3C1C", alignItems: "center", justifyContent: "center" }]}>
+    <View style={[avatarStyle, { backgroundColor: "#3F2C12", alignItems: "center", justifyContent: "center" }]}>
       <Text style={{ color: "#EC9A15", fontSize: 34, fontFamily: "Inter_700Bold" }}>{(displayName || "?").charAt(0).toUpperCase()}</Text>
     </View>
   );
@@ -250,7 +250,7 @@ export default function OtherProfileScreen() {
   );
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#3C2610" }}>
+    <View style={{ flex: 1, backgroundColor: "#17100A" }}>
       <StatusBar barStyle="light-content" />
       <ProfileView
         loading={isLoading}

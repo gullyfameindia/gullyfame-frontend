@@ -73,7 +73,7 @@ function SliderRow({ label, value, min, max, step, format, onCommit }: SliderRow
           onCommit(Math.min(max, Math.max(min, v)));
         }}
         minimumTrackTintColor={EDITOR_ACCENT}
-        maximumTrackTintColor="#2a2a2a"
+        maximumTrackTintColor="#2F2318"
         thumbTintColor={EDITOR_ACCENT}
         accessibilityLabel={label}
       />
@@ -400,12 +400,12 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     maxHeight: "55%",
-    backgroundColor: "#1A1A1A",
+    backgroundColor: "#241A11",
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     borderWidth: 1,
     borderBottomWidth: 0,
-    borderColor: "rgba(236,154,21,0.35)",
+    borderColor: "rgba(255, 228, 190, 0.08)",
     paddingHorizontal: 16,
     paddingTop: 16,
     paddingBottom: 28,
@@ -414,11 +414,11 @@ const styles = StyleSheet.create({
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
   title: { color: "#fff", fontSize: 17, fontFamily: "Inter_700Bold", flexShrink: 1 },
   done: { color: EDITOR_ACCENT, fontSize: 15, fontFamily: "Inter_700Bold" },
-  subtitle: { color: "#8A8F90", fontSize: 13, fontFamily: "Inter_400Regular", marginTop: 4, marginBottom: 6 },
-  hint: { color: "#8A8F90", fontSize: 12, fontFamily: "Inter_400Regular", marginTop: -2, marginBottom: 4 },
+  subtitle: { color: "#BBAA96", fontSize: 13, fontFamily: "Inter_400Regular", marginTop: 4, marginBottom: 6 },
+  hint: { color: "#BBAA96", fontSize: 12, fontFamily: "Inter_400Regular", marginTop: -2, marginBottom: 4 },
   sliderRow: { marginTop: 10 },
   sliderHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  sliderLabel: { color: "#CAD7D8", fontSize: 13, fontFamily: "Inter_600SemiBold", marginTop: 4 },
+  sliderLabel: { color: "#E3D7C8", fontSize: 13, fontFamily: "Inter_600SemiBold", marginTop: 4 },
   sliderValue: { color: "#fff", fontSize: 13, fontFamily: "Inter_600SemiBold" },
   slider: { width: "100%", height: 36 },
   chips: { gap: 8, paddingVertical: 8 },
@@ -429,9 +429,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     height: 34,
     borderRadius: 17,
-    backgroundColor: "#252525",
+    backgroundColor: "#2F2318",
     borderWidth: 1,
-    borderColor: "#3A3A3A",
+    borderColor: "#3D2E1F",
   },
   chipOn: { borderColor: EDITOR_ACCENT, backgroundColor: "rgba(236,154,21,0.15)" },
   chipText: { color: "#fff", fontSize: 13, fontFamily: "Inter_500Medium" },
@@ -442,7 +442,7 @@ const styles = StyleSheet.create({
     height: 56,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: "#3A3A3A",
+    borderColor: "#3D2E1F",
     alignItems: "center",
     justifyContent: "center",
     gap: 2,

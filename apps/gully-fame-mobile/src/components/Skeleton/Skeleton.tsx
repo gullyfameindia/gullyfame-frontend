@@ -13,8 +13,8 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 
-const BASE = "rgba(255,255,255,0.08)";
-const HIGHLIGHT = "rgba(255,255,255,0.14)";
+const BASE = "rgba(255, 228, 190, 0.08)";
+const HIGHLIGHT = "rgba(255, 228, 190, 0.14)";
 const SWEEP_MS = 1200;
 const FADE_OUT_MS = 200;
 
@@ -146,7 +146,7 @@ export function SkeletonList({
           {avatar && (
             <View style={[styles.thumb, { width: avatarSize, height: avatarSize, borderRadius: avatarRadius }]}>
               <Skeleton width="100%" height="100%" radius={avatarRadius} />
-              <Ionicons name="image" size={avatarSize * 0.4} color="rgba(255,255,255,0.14)" style={styles.thumbIcon} />
+              <Ionicons name="image" size={avatarSize * 0.4} color="rgba(255, 228, 190, 0.14)" style={styles.thumbIcon} />
             </View>
           )}
           <View style={styles.rowText}>

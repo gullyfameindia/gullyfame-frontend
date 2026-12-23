@@ -67,7 +67,7 @@ export default function MainLayout() {
     <Stack
       screenOptions={{
         headerShown: false,
-        contentStyle: { backgroundColor: '#3C2610' },
+        contentStyle: { backgroundColor: '#17100A' },
       }}
     >
       {/* Bottom-nav destinations: switch with no animation so tabs cut instantly, no fade/slide flash */}

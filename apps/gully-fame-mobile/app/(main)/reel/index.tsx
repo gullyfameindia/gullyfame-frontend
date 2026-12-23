@@ -94,10 +94,15 @@ import { Ionicons } from "@expo/vector-icons";
 import { saveDownload } from "@/services/downloadsStore";
 import { saveToGallery } from "@/utils/saveToGallery";
 import UserAvatar from "@/components/UserAvatar";
+import { LinearGradient } from "expo-linear-gradient";
+import { convertToFormattedString } from "@/utils/convertToFormattedString";
 import { Skeleton, SkeletonList, SkeletonReel } from "@/components/Skeleton/Skeleton";
 import { useBottomNavHeight } from "@components/layout/bottomNavMetrics";
 import { GestureDetector } from "react-native-gesture-handler";
 import { useTabSwipe } from "@components/layout/tabNavigation";
+
+/** Count under a side button: "1.2K" style, and nothing at all for zero. */
+const countLabel = (n?: number) => (n && n > 0 ? String(convertToFormattedString(n)) : "");
 
 // Turns the backend's flat comment list into top-level comments with replies.
 function groupComments(list: ReelComment[], blockedIds: Set<string> = new Set()) {
@@ -1283,7 +1288,7 @@ export default function GullyReelScreen() {
                 videoRefs={videoRefs}
               />
             ) : (
-              <View style={[styles.reelImage, { backgroundColor: "#111" }]}>
+              <View style={[styles.reelImage, { backgroundColor: "#120C07" }]}>
                 {resolveMediaUrl(reel.thumbnail) ? (
                   <ReelPoster uri={resolveMediaUrl(reel.thumbnail) as string} />
                 ) : null}
@@ -1311,6 +1316,13 @@ export default function GullyReelScreen() {
           </TouchableOpacity>
 
           <View style={styles.overlay} pointerEvents="box-none">
+            {/* Warm shade behind the name, caption and buttons so they stay readable on bright videos. */}
+            <LinearGradient
+              colors={["rgba(15,10,6,0)", "rgba(15,10,6,0.35)", "rgba(15,10,6,0.75)"]}
+              locations={[0, 0.45, 1]}
+              style={styles.bottomShade}
+              pointerEvents="none"
+            />
             <TouchableOpacity accessibilityRole="button" accessibilityLabel="More options"
               style={styles.threeDotsButton}
               onPress={() => {
@@ -1380,7 +1392,7 @@ export default function GullyReelScreen() {
                         color={reel.hasVoted ? THEME_COLOR : votingState(reel) === "open" ? "#fff" : "rgba(255,255,255,0.45)"}
                         fill={reel.hasVoted ? THEME_COLOR : "transparent"}
                       />
-                      <Text style={styles.actionIconCount}>{reel.votes}</Text>
+                      {countLabel(reel.votes) ? <Text style={styles.actionIconCount}>{countLabel(reel.votes)}</Text> : null}
                     </TouchableOpacity>
                   </View>
                   {tippingOn && !(myUserId && reel.userId === myUserId) ? (
@@ -1410,7 +1422,7 @@ export default function GullyReelScreen() {
                     color={reel.isLiked ? "#FF3040" : "#fff"}
                     fill={reel.isLiked ? "#FF3040" : "transparent"}
                   />
-                  <Text style={styles.actionIconCount}>{reel.likes || 0}</Text>
+                  {countLabel(reel.likes) ? <Text style={styles.actionIconCount}>{countLabel(reel.likes)}</Text> : null}
                 </TouchableOpacity>
               )}
 
@@ -1433,7 +1445,7 @@ export default function GullyReelScreen() {
                 }}
               >
                 <MessageCircle color="#fff" size={30} strokeWidth={1.8} />
-                <Text style={styles.actionIconCount}>{reel.comments}</Text>
+                {countLabel(reel.comments) ? <Text style={styles.actionIconCount}>{countLabel(reel.comments)}</Text> : null}
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -1449,7 +1461,7 @@ export default function GullyReelScreen() {
                 }}
               >
                 <Send color="#fff" size={28} strokeWidth={1.8} />
-                <Text style={styles.actionIconCount}>{reel.shares || 0}</Text>
+                {countLabel(reel.shares) ? <Text style={styles.actionIconCount}>{countLabel(reel.shares)}</Text> : null}
               </TouchableOpacity>
 
               <TouchableOpacity accessibilityRole="button" accessibilityLabel="Download"
@@ -1474,7 +1486,7 @@ export default function GullyReelScreen() {
                   color={reel.isSaved ? THEME_COLOR : "#fff"}
                   fill={reel.isSaved ? THEME_COLOR : "transparent"}
                 />
-                <Text style={styles.actionIconCount}>{reel.saves || 0}</Text>
+                {countLabel(reel.saves) ? <Text style={styles.actionIconCount}>{countLabel(reel.saves)}</Text> : null}
               </TouchableOpacity>
             </View>
 
@@ -2563,7 +2575,7 @@ const styles = StyleSheet.create({
     padding: scale(14),
     marginBottom: scale(12),
     borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.06)",
+    borderColor: "rgba(255, 228, 190, 0.06)",
   },
   commentItemInner: {
     flexDirection: "row",
@@ -2577,18 +2589,18 @@ const styles = StyleSheet.create({
   viewRepliesText: {
     color: "#EC9A15", 
     fontSize: getFontSize(12),
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
   },
   levelText: {
     color: "#EC9A15",
     fontSize: getFontSize(11),
-    fontWeight: "800",
+    fontFamily: "Inter_700Bold",
     fontStyle: "italic",
   },
   levelTextSub: {
     color: "#888",
     fontSize: getFontSize(10),
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
     fontStyle: "italic",
   },
   repliesContainer: {
@@ -2612,11 +2624,11 @@ const styles = StyleSheet.create({
   replyUsername: {
     color: "#fff",
     fontSize: getFontSize(13),
-    fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
   },
   replyText: {
     color: "#fff",
-    fontSize: getFontSize(13),
+    fontSize: getFontSize(13), fontFamily: "Inter_400Regular",
     lineHeight: scale(18),
     marginTop: scale(2),
     marginBottom: scale(4),
@@ -2627,17 +2639,17 @@ const styles = StyleSheet.create({
     gap: spacing.lg,
   },
   levelBadgeSub: {
-    backgroundColor: "rgba(255, 255, 255, 0.08)",
+    backgroundColor: "rgba(255, 228, 190, 0.08)",
     paddingHorizontal: scale(6),
     paddingVertical: scale(2),
     borderRadius: scale(6),
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: "rgba(255, 255, 255, 0.15)",
+    borderColor: "rgba(255, 228, 190, 0.15)",
   },
   levelBadgeTextSub: {
     color: "#aaa",
     fontSize: getFontSize(9),
-    fontWeight: "800",
+    fontFamily: "Inter_700Bold",
     textTransform: "uppercase",
   },
 
@@ -2654,7 +2666,7 @@ const styles = StyleSheet.create({
     top: scale(-12), 
     bottom: scale(20), 
     width: 1.5,
-    backgroundColor: "rgba(255, 255, 255, 0.15)", 
+    backgroundColor: "rgba(255, 228, 190, 0.15)", 
   },
 
   replyThreadPeg: {
@@ -2663,7 +2675,7 @@ const styles = StyleSheet.create({
     top: scale(11), 
     width: scale(20), 
     height: 1.5,
-    backgroundColor: "rgba(255, 255, 255, 0.15)",
+    backgroundColor: "rgba(255, 228, 190, 0.15)",
   },
   cleanCommentRow: {
     paddingVertical: scale(14), 
@@ -2679,7 +2691,7 @@ const styles = StyleSheet.create({
     top: scale(12), 
     width: scale(12),
     height: 1.5,
-    backgroundColor: "rgba(255, 255, 255, 0.15)", 
+    backgroundColor: "rgba(255, 228, 190, 0.15)", 
   },
 
   gamifiedModal: {
@@ -2688,7 +2700,7 @@ const styles = StyleSheet.create({
     borderTopRightRadius: scale(24),
     height: height * 0.7,
     borderTopWidth: 1,
-    borderColor: "rgba(236, 154, 21, 0.3)", 
+    borderColor: "rgba(255, 228, 190, 0.08)", 
     shadowColor: "#EC9A15",
     shadowOffset: { width: 0, height: -5 },
     shadowOpacity: 0.15,
@@ -2730,7 +2742,7 @@ const styles = StyleSheet.create({
   levelBadgeText: {
     color: "#EC9A15",
     fontSize: getFontSize(9),
-    fontWeight: "800",
+    fontFamily: "Inter_700Bold",
     textTransform: "uppercase",
   },
   gamifiedInputWrapper: {
@@ -2753,7 +2765,7 @@ const styles = StyleSheet.create({
   gamifiedInput: {
     flex: 1,
     color: "#fff",
-    fontSize: getFontSize(14),
+    fontSize: getFontSize(14), fontFamily: "Inter_400Regular",
     paddingHorizontal: scale(12),
     maxHeight: scale(100),
   },
@@ -2772,7 +2784,7 @@ const styles = StyleSheet.create({
   gamifiedPostButtonText: {
     color: "#EC9A15",
     fontSize: getFontSize(12),
-    fontWeight: "800",
+    fontFamily: "Inter_700Bold",
     letterSpacing: 1,
   },
   gamifiedPostButtonTextDisabled: {
@@ -2822,14 +2834,14 @@ const styles = StyleSheet.create({
   },
   playbackFailed: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: "#111",
+    backgroundColor: "#120C07",
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 32,
     gap: 10,
   },
-  playbackFailedTitle: { color: "#fff", fontSize: 18, fontWeight: "700", textAlign: "center" },
-  playbackFailedText: { color: "#aaa", fontSize: 14, textAlign: "center", lineHeight: 20 },
+  playbackFailedTitle: { color: "#fff", fontSize: 18, fontFamily: "Inter_700Bold", textAlign: "center" },
+  playbackFailedText: { color: "#aaa", fontSize: 14, fontFamily: "Inter_400Regular", textAlign: "center", lineHeight: 20 },
   playbackFailedButton: {
     marginTop: 8,
     backgroundColor: "#EC9A15",
@@ -2837,7 +2849,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 28,
     paddingVertical: 10,
   },
-  playbackFailedButtonText: { color: "#fff", fontWeight: "700", fontSize: 15 },
+  playbackFailedButtonText: { color: "#fff", fontFamily: "Inter_700Bold", fontSize: 15 },
   reelBuffering: {
     ...StyleSheet.absoluteFill,
     alignItems: "center",
@@ -2898,7 +2910,7 @@ const styles = StyleSheet.create({
     padding: scale(12),
     marginBottom: scale(12),
     borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.08)",
+    borderColor: "rgba(255, 228, 190, 0.08)",
   },
 
   gamifiedReplyCard: {
@@ -2921,9 +2933,10 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     zIndex: 10,
-    backgroundColor: "rgba(0, 0, 0, 0.3)",
+    backgroundColor: "rgba(15, 10, 6, 0.35)",
     borderRadius: scale(22),
   },
+  bottomShade: { position: "absolute", left: 0, right: 0, bottom: 0, height: "45%" },
   
   actionIconsContainer: {
     position: "absolute",
@@ -2980,19 +2993,19 @@ const styles = StyleSheet.create({
     zIndex: 10,
   },
   questIcon: {
-    fontSize: getFontSize(18),
+    fontSize: getFontSize(18), fontFamily: "Inter_400Regular",
     marginRight: scale(6),
   },
   questTitle: {
     color: "#EC9A15",
     fontSize: getFontSize(10),
-    fontWeight: "800",
+    fontFamily: "Inter_700Bold",
     textTransform: "uppercase",
   },
   questProgress: {
     color: "#fff",
     fontSize: getFontSize(11),
-    fontWeight: "500",
+    fontFamily: "Inter_500Medium",
   },
   floatingXP: {
     position: "absolute",
@@ -3010,9 +3023,9 @@ const styles = StyleSheet.create({
     textShadowRadius: 3,
   },
   actionIconCount: {
-    color: "#fff",
-    fontSize: getFontSize(11), 
-    fontWeight: "600",
+    color: "#F7F1E8",
+    fontSize: getFontSize(12),
+    fontFamily: "Inter_600SemiBold",
     textShadowColor: "rgba(0, 0, 0, 0.8)",
     textShadowOffset: { width: 0, height: scale(1) },
     textShadowRadius: scale(3),
@@ -3055,7 +3068,7 @@ const styles = StyleSheet.create({
     textShadowRadius: scale(2),
   },
   threeDotsMenuModal: {
-    backgroundColor: "#3C2610",
+    backgroundColor: "#17100A",
     borderTopLeftRadius: scale(20),
     borderTopRightRadius: scale(20),
     paddingBottom: Platform.OS === "ios" ? scale(32) : scale(20),
@@ -3065,14 +3078,14 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.lg,
     paddingHorizontal: spacing.xl,
     borderBottomWidth: scale(1),
-    borderBottomColor: "#2a2a2a",
+    borderBottomColor: "#2F2318",
     borderWidth: scale(1),
     borderColor: "transparent",
     minHeight: scale(50),
   },
   menuItemText: {
     color: "#fff",
-    fontSize: getFontSize(16),
+    fontSize: getFontSize(16), fontFamily: "Inter_400Regular",
     textAlign: "center",
   },
   menuItemTextDanger: {
@@ -3090,18 +3103,20 @@ const styles = StyleSheet.create({
     gap: scale(10),
     flexWrap: "nowrap",
   },
+  // Outlined pill: quieter than a solid gold block next to the name.
   followButtonBox: {
-    backgroundColor: "#EC9A15",
-    paddingHorizontal: spacing.lg,
-    paddingVertical: scale(6),
-    borderRadius: scale(6),
-    marginLeft: spacing.sm,
-    minHeight: scale(28),
+    paddingHorizontal: scale(14),
+    height: scale(30),
+    justifyContent: "center",
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: "rgba(247, 241, 232, 0.7)",
+    marginLeft: spacing.xs,
   },
   followButtonBoxText: {
-    color: "#fff",
+    color: "#F7F1E8",
     fontSize: getFontSize(13),
-    fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
   },
   profileImageContainer: {
     position: "relative",
@@ -3110,8 +3125,8 @@ const styles = StyleSheet.create({
     width: scale(40),
     height: scale(40),
     borderRadius: scale(20),
-    borderWidth: scale(1),
-    borderColor: "#fff",
+    borderWidth: scale(1.5),
+    borderColor: "rgba(247, 241, 232, 0.9)",
   },
   commandPanelModal: {
     backgroundColor: "#2A1B0D", 
@@ -3120,7 +3135,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingBottom: Platform.OS === "ios" ? scale(40) : scale(24),
     borderTopWidth: 1,
-    borderColor: "rgba(236, 154, 21, 0.3)", 
+    borderColor: "rgba(255, 228, 190, 0.08)", 
     shadowColor: "#EC9A15",
     shadowOffset: { width: 0, height: -5 },
     shadowOpacity: 0.15,
@@ -3130,7 +3145,7 @@ const styles = StyleSheet.create({
   commandPanelTitle: {
     color: "#9CA3AF",
     fontSize: getFontSize(12),
-    fontWeight: "800",
+    fontFamily: "Inter_700Bold",
     letterSpacing: 1.5,
     marginBottom: scale(16),
     marginLeft: scale(4),
@@ -3145,7 +3160,7 @@ const styles = StyleSheet.create({
     borderRadius: scale(16),
     padding: scale(12),
     borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.08)",
+    borderColor: "rgba(255, 228, 190, 0.08)",
   },
   commandItemDanger: {
     backgroundColor: "rgba(255, 59, 48, 0.05)",
@@ -3163,7 +3178,7 @@ const styles = StyleSheet.create({
   commandItemText: {
     color: "#fff",
     fontSize: getFontSize(16),
-    fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
   },
   commandTextDanger: {
     color: "#FF3B30",
@@ -3183,17 +3198,17 @@ const styles = StyleSheet.create({
     padding: scale(20),
     alignItems: "center",
     borderWidth: 1,
-    borderColor: "rgba(236, 154, 21, 0.3)",
+    borderColor: "rgba(255, 228, 190, 0.08)",
   },
   downloadTitle: {
     color: "#fff",
     fontSize: getFontSize(18),
-    fontWeight: "bold",
+    fontFamily: "Inter_700Bold",
     marginBottom: scale(8),
   },
   downloadSubtitle: {
-    color: "#CAD7D8",
-    fontSize: getFontSize(13),
+    color: "#E3D7C8",
+    fontSize: getFontSize(13), fontFamily: "Inter_400Regular",
     textAlign: "center",
     marginBottom: scale(20),
   },
@@ -3205,7 +3220,7 @@ const styles = StyleSheet.create({
     color: "#EC9A15",
     marginTop: scale(12),
     fontSize: getFontSize(14),
-    fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
   },
   downloadButtonRow: {
     flexDirection: "row",
@@ -3228,18 +3243,18 @@ const styles = StyleSheet.create({
   },
   downloadCancelText: {
     color: "#fff",
-    fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
     fontSize: getFontSize(14),
   },
   downloadConfirmText: {
     color: "#fff",
-    fontWeight: "bold",
+    fontFamily: "Inter_700Bold",
     fontSize: getFontSize(14),
   },
   commandCancelText: {
     color: "#fff",
     fontSize: getFontSize(16),
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
   },
   followButton: {
     position: "absolute",
@@ -3251,18 +3266,18 @@ const styles = StyleSheet.create({
     backgroundColor: "#EC9A15",
     justifyContent: "center",
     alignItems: "center",
-    borderWidth: scale(1),
-    borderColor: "#000",
+    borderWidth: scale(1.5),
+    borderColor: "#17100A",
   },
   followButtonText: {
-    color: "#fff",
+    color: "#17100A",
     fontSize: getFontSize(14),
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
   },
   username: {
-    color: "#ffffff", 
+    color: "#F7F1E8",
     fontSize: getFontSize(15),
-    fontWeight: "600",
+    fontFamily: "Inter_700Bold",
     textShadowColor: "rgba(0, 0, 0, 0.8)", 
     textShadowOffset: { width: 0, height: scale(1) },
     textShadowRadius: scale(2),
@@ -3280,7 +3295,7 @@ const styles = StyleSheet.create({
   showMoreText: {
     color: "#EC9A15",
     fontSize: getFontSize(14),
-    fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
     marginTop: scale(4),
     marginBottom: scale(10),
   },
@@ -3307,14 +3322,14 @@ const styles = StyleSheet.create({
     justifyContent: "flex-end",
   },
   commentModal: {
-    backgroundColor: "#3C2610",
+    backgroundColor: "#17100A",
     borderTopLeftRadius: scale(20),
     borderTopRightRadius: scale(20),
     height: height * 0.7,
     paddingBottom: Platform.OS === "ios" ? scale(32) : scale(20),
   },
   shareModal: {
-    backgroundColor: "#3C2610",
+    backgroundColor: "#17100A",
     borderTopLeftRadius: scale(20),
     borderTopRightRadius: scale(20),
     maxHeight: height * 0.6,
@@ -3324,12 +3339,12 @@ const styles = StyleSheet.create({
   commentHeaderTitle: {
     color: "#fff",
     fontSize: getFontSize(18),
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
   },
   closeButton: {
     color: "#fff",
     fontSize: getFontSize(24),
-    fontWeight: "300",
+    fontFamily: "Inter_400Regular",
     minWidth: scale(44),
     minHeight: scale(44),
     textAlign: "center",
@@ -3344,7 +3359,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     paddingVertical: scale(12),
     borderBottomWidth: scale(1),
-    borderBottomColor: "#2a2a2a",
+    borderBottomColor: "#2F2318",
     minHeight: scale(60),
   },
   commentAvatar: {
@@ -3359,12 +3374,12 @@ const styles = StyleSheet.create({
   commentUsername: {
     color: "#fff",
     fontSize: getFontSize(14),
-    fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
     marginBottom: scale(4),
   },
   commentText: {
     color: "#fff",
-    fontSize: getFontSize(14),
+    fontSize: getFontSize(14), fontFamily: "Inter_400Regular",
     marginBottom: scale(6),
     lineHeight: scale(20),
   },
@@ -3375,12 +3390,12 @@ const styles = StyleSheet.create({
   },
   commentTime: {
     color: "#999",
-    fontSize: getFontSize(12),
+    fontSize: getFontSize(12), fontFamily: "Inter_400Regular",
   },
   commentReply: {
     color: "#999",
     fontSize: getFontSize(12),
-    fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
   },
   commentLikeButton: {
     flexDirection: "row",
@@ -3392,7 +3407,7 @@ const styles = StyleSheet.create({
   },
   commentLikeCount: {
     color: "#999",
-    fontSize: getFontSize(12),
+    fontSize: getFontSize(12), fontFamily: "Inter_400Regular",
   },
   commentInputContainer: {
     flexDirection: "row",
@@ -3400,7 +3415,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingTop: scale(12),
     borderTopWidth: scale(1),
-    borderTopColor: "#333",
+    borderTopColor: "#3A2B1D",
     gap: scale(12),
     minHeight: scale(60),
   },
@@ -3411,12 +3426,12 @@ const styles = StyleSheet.create({
   },
   commentInput: {
     flex: 1,
-    backgroundColor: "#2a2a2a",
+    backgroundColor: "#2F2318",
     borderRadius: scale(20),
     paddingHorizontal: spacing.lg,
     paddingVertical: scale(10),
     color: "#fff",
-    fontSize: getFontSize(14),
+    fontSize: getFontSize(14), fontFamily: "Inter_400Regular",
     maxHeight: scale(100),
     minHeight: scale(40),
   },
@@ -3432,7 +3447,7 @@ const styles = StyleSheet.create({
   sendCommentText: {
     color: "#000",
     fontSize: getFontSize(12),
-    fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
   },
   postButton: {
     paddingHorizontal: spacing.lg,
@@ -3447,7 +3462,7 @@ const styles = StyleSheet.create({
   postButtonText: {
     color: "#EC9A15",
     fontSize: getFontSize(14),
-    fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
   },
   postButtonTextDisabled: {
     color: "#999",
@@ -3459,23 +3474,23 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingBottom: spacing.lg,
     borderBottomWidth: scale(1),
-    borderBottomColor: "#333",
+    borderBottomColor: "#3A2B1D",
     minHeight: scale(50),
   },
   shareHeaderTitle: {
     color: "#fff",
     fontSize: getFontSize(18),
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
   },
   friendsSection: {
     paddingVertical: spacing.lg,
     borderBottomWidth: scale(1),
-    borderBottomColor: "#2a2a2a",
+    borderBottomColor: "#2F2318",
   },
   sectionTitle: {
     color: "#fff",
     fontSize: getFontSize(14),
-    fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
     paddingHorizontal: spacing.lg,
     marginBottom: scale(12),
   },
@@ -3495,7 +3510,7 @@ const styles = StyleSheet.create({
   },
   friendName: {
     color: "#fff",
-    fontSize: getFontSize(12),
+    fontSize: getFontSize(12), fontFamily: "Inter_600SemiBold",
     textAlign: "center",
   },
   shareOptionsSection: {
@@ -3518,12 +3533,12 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm,
   },
   shareOptionIconText: {
-    fontSize: getFontSize(28),
+    fontSize: getFontSize(28), fontFamily: "Inter_400Regular",
     color: "#fff",
   },
   shareOptionName: {
     color: "#fff",
-    fontSize: getFontSize(12),
+    fontSize: getFontSize(12), fontFamily: "Inter_600SemiBold",
     textAlign: "center",
   },
   shareIconImage: {
@@ -3536,7 +3551,7 @@ const styles = StyleSheet.create({
     paddingLeft: scale(44),
     marginTop: scale(8),
     borderTopWidth: scale(1),
-    borderTopColor: "#2a2a2a",
+    borderTopColor: "#2F2318",
   },
 
   rightActionContainer: {
@@ -3560,15 +3575,15 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 5,
     maxWidth: "85%",
-    paddingHorizontal: 8,
-    height: 24,
-    borderRadius: 6,
-    backgroundColor: "rgba(0, 0, 0, 0.45)",
-    borderWidth: 1,
-    borderColor: "rgba(236, 154, 21, 0.5)",
-    marginBottom: 6,
+    paddingLeft: 8,
+    paddingRight: 10,
+    height: 26,
+    borderRadius: 999,
+    backgroundColor: "rgba(15, 10, 6, 0.6)",
+    marginTop: 10,
+    marginBottom: 8,
   },
-  competitionTagText: { color: "#FFFFFF", fontSize: 12, fontFamily: "Inter_600SemiBold", flexShrink: 1 },
+  competitionTagText: { color: "#F7F1E8", fontSize: 12, fontFamily: "Inter_600SemiBold", flexShrink: 1 },
   ctaButton: {
     alignSelf: "flex-start",
     flexDirection: "row",
@@ -3607,7 +3622,7 @@ const feedStateStyles = StyleSheet.create({
   },
   title: {
     color: "#ccc",
-    fontSize: 15,
+    fontSize: 15, fontFamily: "Inter_700Bold",
     textAlign: "center",
   },
   retry: {

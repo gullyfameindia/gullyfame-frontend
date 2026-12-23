@@ -367,10 +367,10 @@ const styles = StyleSheet.create({
         marginLeft: 0,
     },
     levelUpText: {
-        color: "#fff",
+        color: "#F7F1E8",
         fontSize: 14,
         textAlign: "center",
-        fontWeight: "500",
+        fontFamily: "Inter_500Medium",
         marginTop: 4,
         textDecorationLine: "underline",
     },
@@ -390,7 +390,7 @@ const styles = StyleSheet.create({
         paddingHorizontal: 24,
         marginHorizontal: 8,
         marginVertical: 1,
-        borderRadius: 12,
+        borderRadius: 999,
     },
     statItem: {
         alignItems: "center",
@@ -400,13 +400,13 @@ const styles = StyleSheet.create({
         alignSelf: "stretch",
         textAlign: "center",
         minWidth: width * 0.18,
-        fontSize: width * 0.05,
-        color: "white",
+        fontSize: width * 0.05, fontFamily: "Inter_400Regular",
+        color: "#F7F1E8",
         marginBottom: height * 0.005,
     },
     statLabel: {
-        fontSize: width * 0.03,
-        color: "white",
+        fontSize: width * 0.03, fontFamily: "Inter_400Regular",
+        color: "#F7F1E8",
         opacity: 0.8,
     },
     userInfo: {
@@ -441,9 +441,9 @@ const styles = StyleSheet.create({
     },
     menuItemText: {
         fontSize: 16,
-        color: "#fff",
+        color: "#F7F1E8",
         marginLeft: 16,
-        fontWeight: "500",
+        fontFamily: "Inter_500Medium",
         letterSpacing: 0.2,
     },
     userNameWithBadge: {
@@ -459,8 +459,8 @@ const styles = StyleSheet.create({
         alignItems: "center",
     },
     userName: {
-        fontSize: width * 0.07,
-        color: "white",
+        fontSize: width * 0.07, fontFamily: "Inter_600SemiBold",
+        color: "#F7F1E8",
         textAlign: "center",
         flexShrink: 1,
     },
@@ -478,9 +478,9 @@ const styles = StyleSheet.create({
         fontWeight: "600",
     },
     userBio: {
-        fontSize: 14,
+        fontSize: 14, fontFamily: "Inter_400Regular",
         lineHeight: 20,
-        color: "white",
+        color: "#F7F1E8",
         opacity: 0.8,
         textAlign: "left",
         // Full width (not shrink-to-fit) so the hidden measuring copy wraps exactly like the visible bio.
@@ -494,7 +494,7 @@ const styles = StyleSheet.create({
     },
     threeWordsText: {
         fontSize: width * 0.035,
-        color: "white",
+        color: "#F7F1E8",
         opacity: 0.9,
         textAlign: "center",
         fontFamily: "Inter_500Medium",
@@ -508,7 +508,7 @@ const styles = StyleSheet.create({
         padding: 5,
     },
     threeWordsSeparator: {
-        color: "white",
+        color: "#F7F1E8",
         opacity: 0.6,
         fontFamily: "Inter_500Medium",
     },

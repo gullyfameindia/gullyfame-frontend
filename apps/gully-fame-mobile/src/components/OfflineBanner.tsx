@@ -45,5 +45,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     alignItems: "center",
   },
-  text: { color: "#fff", fontSize: 13, fontWeight: "600" },
+  text: { color: "#F7F1E8", fontSize: 13, fontFamily: "Inter_600SemiBold", },
 });

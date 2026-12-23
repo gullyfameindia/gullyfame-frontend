@@ -96,7 +96,7 @@ export default function PostDetailsScreen() {
 
   return (
     <KeyboardAvoidingScreen style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor="#3C2610" />
+      <StatusBar barStyle="light-content" backgroundColor="#17100A" />
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={styles.headerRow}>
           <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" hitSlop={10} onPress={() => safeBack("/(main)/home")} style={styles.headerBackButton}>
@@ -123,7 +123,7 @@ export default function PostDetailsScreen() {
             <TextInput
               style={styles.captionInput}
               placeholder="Write something about your amazing dance..."
-              placeholderTextColor="#9CA3AF"
+              placeholderTextColor="#BBAA96"
               multiline
               value={caption}
               onChangeText={setCaption}
@@ -214,7 +214,7 @@ export default function PostDetailsScreen() {
 
         <TouchableOpacity style={styles.submitButton} activeOpacity={0.85} onPress={handleSubmit}>
           <LinearGradient
-            colors={['#FF6B35', '#EC9A15']}
+            colors={['#EC9A15', '#EC9A15']}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={styles.submitGradient}
@@ -230,7 +230,7 @@ export default function PostDetailsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#3C2610",
+    backgroundColor: "#17100A",
     paddingTop: Platform.OS === "android" ? 20 : 0,
   },
   scrollContent: {
@@ -248,31 +248,31 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: "rgba(255,255,255,0.08)",
+    backgroundColor: "rgba(255, 228, 190, 0.08)",
     justifyContent: "center",
     alignItems: "center",
   },
   headerTitle: {
-    color: "#fff",
-    fontSize: 18,
+    color: "#F7F1E8",
+    fontSize: 18, fontFamily: "Inter_700Bold",
   },
   headerSpacer: {
     paddingHorizontal: 12,
     paddingVertical: 6,
-    backgroundColor: "rgba(255,108,54,0.2)",
+    backgroundColor: "rgba(236, 154, 21,0.2)",
     borderRadius: 16,
   },
   headerActionText: {
     color: "#EC9A15",
-    fontSize: 13,
+    fontSize: 13, fontFamily: "Inter_400Regular",
   },
   mediaCard: {
     marginHorizontal: 20,
     borderRadius: 18,
     overflow: "hidden",
-    backgroundColor: "#111",
+    backgroundColor: "#241A11",
     borderWidth: 1,
-    borderColor: "#222",
+    borderColor: "rgba(255, 228, 190, 0.06)",
   },
   mediaPreview: {
     width: "100%",
@@ -285,29 +285,29 @@ const styles = StyleSheet.create({
     height: width * 0.55,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#1f1f1f",
+    backgroundColor: "#2F2318",
   },
   emptyMediaText: {
-    color: "#999",
-    fontSize: 14,
+    color: "#BBAA96",
+    fontSize: 14, fontFamily: "Inter_400Regular",
   },
   captionContainer: {
     padding: 16,
-    backgroundColor: "#121212",
+    backgroundColor: "#241A11",
   },
   captionLabel: {
-    color: "#fff",
-    fontSize: 14,
+    color: "#F7F1E8",
+    fontSize: 14, fontFamily: "Inter_400Regular",
     marginBottom: 8,
   },
   captionInput: {
-    backgroundColor: "#1E1E1E",
+    backgroundColor: "#2F2318",
     borderRadius: 12,
     padding: 12,
-    color: "#fff",
+    color: "#F7F1E8",
     minHeight: 80,
     borderWidth: 1,
-    borderColor: "#2F2F2F",
+    borderColor: "#2F2318",
     textAlignVertical: "top",
   },
   captionHelper: {
@@ -319,8 +319,8 @@ const styles = StyleSheet.create({
     marginTop: 24,
   },
   sectionTitle: {
-    color: "#fff",
-    fontSize: 16,
+    color: "#F7F1E8",
+    fontSize: 16, fontFamily: "Inter_700Bold",
     marginBottom: 12,
   },
   categoriesRow: {
@@ -331,39 +331,39 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     paddingHorizontal: 16,
     paddingVertical: 8,
-    backgroundColor: "#1A1A1A",
+    backgroundColor: "#241A11",
     borderWidth: 1,
-    borderColor: "#2b2b2b",
+    borderColor: "#2F2318",
   },
   categoryChipActive: {
     borderColor: "#EC9A15",
-    backgroundColor: "rgba(255,108,54,0.18)",
+    backgroundColor: "rgba(236, 154, 21,0.18)",
   },
   categoryChipText: {
-    color: "#ccc",
-    fontSize: 13,
+    color: "#E3D7C8",
+    fontSize: 13, fontFamily: "Inter_400Regular",
   },
   categoryChipTextActive: {
     color: "#EC9A15",
   },
   toggleRow: {
-    backgroundColor: "#121212",
+    backgroundColor: "#241A11",
     borderRadius: 16,
     padding: 16,
     marginBottom: 12,
     borderWidth: 1,
-    borderColor: "#1f1f1f",
+    borderColor: "rgba(255, 228, 190, 0.06)",
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
   },
   toggleTitle: {
-    color: "#fff",
-    fontSize: 14,
+    color: "#F7F1E8",
+    fontSize: 14, fontFamily: "Inter_600SemiBold",
   },
   toggleSubtitle: {
-    color: "#888",
-    fontSize: 12,
+    color: "#BBAA96",
+    fontSize: 12, fontFamily: "Inter_400Regular",
     marginTop: 4,
     maxWidth: width * 0.55,
   },
@@ -376,21 +376,21 @@ const styles = StyleSheet.create({
   changeButton: {
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 12,
-    backgroundColor: "rgba(255,108,54,0.15)",
+    borderRadius: 999,
+    backgroundColor: "rgba(236, 154, 21,0.15)",
   },
   changeButtonText: {
     color: "#EC9A15",
-    fontSize: 12,
+    fontSize: 12, fontFamily: "Inter_600SemiBold",
   },
   linkCard: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#121212",
+    backgroundColor: "#241A11",
     borderRadius: 16,
     padding: 12,
     borderWidth: 1,
-    borderColor: "#1f1f1f",
+    borderColor: "rgba(255, 228, 190, 0.06)",
   },
   linkCardImageWrapper: {
     width: 56,
@@ -398,7 +398,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     overflow: "hidden",
     marginRight: 12,
-    backgroundColor: "#1f1f1f",
+    backgroundColor: "#2F2318",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -412,22 +412,22 @@ const styles = StyleSheet.create({
     height: "100%",
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#222",
+    backgroundColor: "#241A11",
   },
   linkCardPlaceholderText: {
     color: "#EC9A15",
-    fontSize: 16,
+    fontSize: 16, fontFamily: "Inter_400Regular",
   },
   linkCardContent: {
     flex: 1,
   },
   linkCardTitle: {
-    color: "#fff",
-    fontSize: 14,
+    color: "#F7F1E8",
+    fontSize: 14, fontFamily: "Inter_600SemiBold",
   },
   linkCardSubtitle: {
-    color: "#9CA3AF",
-    fontSize: 12,
+    color: "#BBAA96",
+    fontSize: 12, fontFamily: "Inter_400Regular",
     marginTop: 4,
   },
   guidelinesRow: {
@@ -451,15 +451,15 @@ const styles = StyleSheet.create({
     backgroundColor: "#EC9A15",
   },
   guidelinesText: {
-    color: "#fff",
-    fontSize: 13,
+    color: "#F7F1E8",
+    fontSize: 13, fontFamily: "Inter_400Regular",
     flex: 1,
     flexWrap: "wrap",
   },
   submitButton: {
     marginHorizontal: 20,
     marginTop: 28,
-    borderRadius: 16,
+    borderRadius: 999,
     overflow: "hidden",
   },
   submitGradient: {
@@ -467,8 +467,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   submitButtonText: {
-    color: "#fff",
-    fontSize: 15,
+    color: "#17100A",
+    fontSize: 15, fontFamily: "Inter_600SemiBold",
   },
 });
 

@@ -22,16 +22,16 @@ import { toastError } from "@/components/ui/Toast";
 
 // Same brown + orange palette as the rest of the app.
 const C = {
-  bg: "#3C2610",
-  card: "#1A1A1A",
-  inner: "#252525",
-  border: "#2A2A2A",
+  bg: "#17100A",
+  card: "#241A11",
+  inner: "#2F2318",
+  border: "#2F2318",
   accent: "#EC9A15",
   accentLight: "#FFB84D",
   accentSoft: "rgba(236, 154, 21, 0.15)",
-  text: "#FFFFFF",
-  muted: "#CAD7D8",
-  faint: "#8A8F90",
+  text: "#F7F1E8",
+  muted: "#E3D7C8",
+  faint: "#BBAA96",
   success: "#25D366",
   danger: "#FF6B6B",
 };
@@ -244,7 +244,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     color: C.text,
     fontSize: 20,
-    fontFamily: "PlayfairDisplay_700Bold",
+    fontFamily: "Inter_700Bold",
   },
   subtitle: {
     color: C.muted,
@@ -374,7 +374,7 @@ const styles = StyleSheet.create({
   deleteButton: {
     width: 36,
     height: 36,
-    borderRadius: 18,
+    borderRadius: 999,
     backgroundColor: "rgba(255, 107, 107, 0.12)",
     justifyContent: "center",
     alignItems: "center",
@@ -406,7 +406,7 @@ const styles = StyleSheet.create({
   emptyTitle: {
     color: C.text,
     fontSize: 18,
-    fontFamily: "PlayfairDisplay_700Bold",
+    fontFamily: "Inter_700Bold",
     marginBottom: 6,
   },
   emptyText: {

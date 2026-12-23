@@ -166,7 +166,7 @@ export default function OnboardingPersonalDetails() {
 
   return (
     <KeyboardAvoidingScreen style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor="#3C2610" />
+      <StatusBar barStyle="light-content" backgroundColor="#17100A" />
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={styles.headerRow}>
           <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" hitSlop={10} onPress={() => safeBack()} style={styles.headerBackButton}>
@@ -291,7 +291,7 @@ const styles = StyleSheet.create({
   headerTextBlock: { flex: 1, marginHorizontal: space.md },
   headerEyebrow: { color: colors.textMuted, fontSize: 12, lineHeight: 16, letterSpacing: 0.5, textTransform: "uppercase", marginBottom: 4, fontFamily: font.semibold },
   headerEyebrowNumber: { fontFamily: font.semibold },
-  headerTitle: { ...type.screenTitle, fontSize: 24, lineHeight: 30, textAlign: "center" },
+  headerTitle: { ...type.screenTitle, fontSize: 24, fontFamily: "Inter_700Bold", lineHeight: 30, textAlign: "center" },
   welcomeCard: { paddingTop: space.xl + space.lg, paddingBottom: space.md, alignItems: "center" },
   welcomeSubtitle: { ...type.body, textAlign: "center", marginTop: 0 },
   formCard: {
@@ -325,12 +325,12 @@ const styles = StyleSheet.create({
   primaryButton: {
     marginTop: space.xl,
     backgroundColor: colors.accent,
-    borderRadius: radius.md,
+    borderRadius: 999,
     height: 48,
     justifyContent: "center",
     alignItems: "center",
   },
-  primaryButtonText: { ...type.button, color: "#FFFFFF" },
+  primaryButtonText: { ...type.button, color: "#17100A" },
   secondaryButton: { alignSelf: "center", marginTop: space.lg, padding: space.sm },
   secondaryButtonText: { color: colors.textMuted, fontSize: 14, fontFamily: font.medium },
 });

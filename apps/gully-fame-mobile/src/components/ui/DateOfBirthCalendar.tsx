@@ -4,14 +4,14 @@ import { parseDob, type Ymd } from "@/utils/age";
 
 // Same brown + orange palette as the Account Center screen.
 const C = {
-  card: "#1A1A1A",
-  cardBorder: "#2A2A2A",
+  card: "#241A11",
+  cardBorder: "#2F2318",
   accent: "#EC9A15",
   accentSoft: "rgba(236, 154, 21, 0.15)",
-  text: "#FFFFFF",
-  muted: "#CAD7D8",
-  faint: "#8A8F90",
-  disabled: "#555",
+  text: "#F7F1E8",
+  muted: "#E3D7C8",
+  faint: "#BBAA96",
+  disabled: "#5C4A38",
 };
 
 const MONTHS = [
@@ -279,7 +279,7 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_400Regular",
   },
   selectedText: {
-    color: "#fff",
+    color: "#F7F1E8",
     fontFamily: "Inter_700Bold",
   },
   disabledText: {
@@ -315,11 +315,11 @@ const styles = StyleSheet.create({
   cancelBtn: {
     flex: 1,
     paddingVertical: 14,
-    borderRadius: 14,
+    borderRadius: 999,
     alignItems: "center",
     borderWidth: 1,
-    borderColor: "#3A3A3A",
-    backgroundColor: "#252525",
+    borderColor: "#3D2E1F",
+    backgroundColor: "#2F2318",
   },
   cancelText: {
     color: C.muted,
@@ -329,7 +329,7 @@ const styles = StyleSheet.create({
   okBtn: {
     flex: 1,
     paddingVertical: 14,
-    borderRadius: 14,
+    borderRadius: 999,
     alignItems: "center",
     backgroundColor: C.accent,
   },
@@ -337,7 +337,7 @@ const styles = StyleSheet.create({
     backgroundColor: C.disabled,
   },
   okText: {
-    color: "#fff",
+    color: "#17100A",
     fontSize: 15,
     fontFamily: "Inter_700Bold",
   },

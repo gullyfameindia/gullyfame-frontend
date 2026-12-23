@@ -115,7 +115,7 @@ export default function PastCompetitionScreen() {
                         accessibilityLabel={`Winner ${winner.name}`}
                     >
                         <View style={styles.winnerRing}>
-                            <Avatar uri={resolveMediaUrl(winner.profilePictureUrl) || undefined} size={56} />
+                            <Avatar uri={resolveMediaUrl(winner.profilePictureUrl) || undefined} size={56} name={winner.name} />
                         </View>
                         <View style={kit.rowBody}>
                             <View style={styles.winnerTag}>
@@ -199,18 +199,16 @@ const styles = StyleSheet.create({
         padding: 14,
         borderRadius: radius.md,
         backgroundColor: colors.card,
-        borderWidth: 1,
-        borderColor: colors.cardBorder,
     },
     winnerRing: { padding: 2, borderRadius: 32, borderWidth: 2, borderColor: MEDAL[0] },
     winnerTag: { flexDirection: "row", alignItems: "center", gap: 4 },
     winnerTagText: { color: MEDAL[0], fontSize: 12, fontFamily: "Inter_600SemiBold" },
-    winnerName: { color: colors.text, fontSize: 17, marginTop: 2, fontFamily: "Inter_600SemiBold" },
+    winnerName: { color: colors.text, fontSize: 17, marginTop: 2, fontFamily: "Inter_700Bold" },
 
     moreList: { paddingHorizontal: 16, gap: 12 },
     moreCard: { borderRadius: radius.md, backgroundColor: colors.card, overflow: "hidden" },
     moreImage: { width: "100%", aspectRatio: 16 / 9 },
     moreBody: { padding: 12 },
-    moreTitle: { color: colors.text, fontSize: 15, fontFamily: "Inter_600SemiBold" },
+    moreTitle: { color: colors.text, fontSize: 15, fontFamily: "Inter_700Bold" },
     morePrize: { color: colors.accent, fontSize: 14, marginTop: 6, fontFamily: "Inter_600SemiBold" },
 });

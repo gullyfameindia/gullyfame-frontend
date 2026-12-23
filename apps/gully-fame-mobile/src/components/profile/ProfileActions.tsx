@@ -4,7 +4,7 @@ import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { getProfileShareMessage } from "@/api/services/profileExtrasService";
 
-const SURFACE = "rgba(255,255,255,0.12)";
+const SURFACE = "#2F2318";
 const ACCENT = "#EC9A15";
 
 export interface ContactInfo {
@@ -192,22 +192,22 @@ const styles = StyleSheet.create({
   },
   button: {
     flex: 1,
-    minHeight: 38,
+    minHeight: 40,
     paddingHorizontal: 6,
     paddingVertical: 8,
-    borderRadius: 12,
+    borderRadius: 999,
     backgroundColor: SURFACE,
     alignItems: "center",
     justifyContent: "center",
   },
   buttonPrimary: { backgroundColor: ACCENT },
   buttonDisabled: { opacity: 0.6 },
-  buttonText: { alignSelf: "stretch", textAlign: "center", color: "#fff", fontSize: 14, fontWeight: "600" },
-  buttonTextPrimary: { color: "#1A1208" },
+  buttonText: { alignSelf: "stretch", textAlign: "center", color: "#F7F1E8", fontSize: 14, fontFamily: "Inter_600SemiBold" },
+  buttonTextPrimary: { color: "#17100A", fontFamily: "Inter_700Bold" },
 
   backdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.5)", justifyContent: "flex-end" },
   sheet: {
-    backgroundColor: "#2A1B0B",
+    backgroundColor: "#241A11",
     borderTopLeftRadius: 18,
     borderTopRightRadius: 18,
     paddingHorizontal: 18,
@@ -221,16 +221,16 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(255,255,255,0.3)",
     marginBottom: 12,
   },
-  sheetTitle: { color: "#fff", fontSize: 17, fontWeight: "700", marginBottom: 6 },
+  sheetTitle: { color: "#fff", fontSize: 17, fontFamily: "Inter_700Bold", marginBottom: 6 },
   option: {
     paddingVertical: 14,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: "rgba(255,255,255,0.12)",
+    borderBottomColor: "rgba(255, 228, 190, 0.12)",
   },
-  optionLabel: { color: ACCENT, fontSize: 13, fontWeight: "600" },
-  optionValue: { color: "#fff", fontSize: 15, marginTop: 2 },
+  optionLabel: { color: ACCENT, fontSize: 13, fontFamily: "Inter_600SemiBold", },
+  optionValue: { color: "#fff", fontSize: 15, fontFamily: "Inter_400Regular", marginTop: 2 },
   empty: { alignItems: "center", paddingVertical: 20 },
-  emptyText: { alignSelf: "stretch", textAlign: "center", color: "rgba(255,255,255,0.7)", fontSize: 14 },
+  emptyText: { alignSelf: "stretch", textAlign: "center", color: "rgba(255,255,255,0.7)", fontSize: 14 , fontFamily: "Inter_400Regular"},
   emptyButton: { marginTop: 14, backgroundColor: ACCENT, borderRadius: 12, paddingHorizontal: 18, paddingVertical: 10 },
-  emptyButtonText: { color: "#1A1208", fontWeight: "700", fontSize: 14 },
+  emptyButtonText: { color: "#1A1208", fontFamily: "Inter_700Bold", fontSize: 14 },
 });

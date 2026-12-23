@@ -302,7 +302,7 @@ const FollowersScreen: React.FC = () => {
         <TextInput
           style={styles.searchInput}
           placeholder="Search by name or username"
-          placeholderTextColor="#8A7A69"
+          placeholderTextColor="#BBAA96"
           value={query}
           onChangeText={setQuery}
           autoCapitalize="none"
@@ -348,7 +348,7 @@ const FollowersScreen: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#3C2610",
+    backgroundColor: "#17100A",
   },
   header: {
     flexDirection: "row",
@@ -372,18 +372,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     height: 40,
     borderRadius: 20,
-    backgroundColor: "rgba(255,255,255,0.08)",
+    backgroundColor: "rgba(255, 228, 190, 0.08)",
   },
   searchInput: {
     flex: 1,
-    color: "#fff",
-    fontSize: 14,
+    color: "#F7F1E8",
+    fontSize: 14, fontFamily: "Inter_400Regular",
     paddingVertical: 0,
   },
   tabRow: {
     flexDirection: "row",
     borderBottomWidth: 1,
-    borderBottomColor: "rgba(236,154,21,0.2)",
+    borderBottomColor: "rgba(255, 228, 190, 0.08)",
   },
   tab: {
     flex: 1,
@@ -392,12 +392,12 @@ const styles = StyleSheet.create({
   },
   tabText: {
     fontSize: 15,
-    fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
     color: "#C9B9A6",
     paddingBottom: 12,
   },
   tabTextActive: {
-    color: "#FFFFFF",
+    color: "#F7F1E8",
   },
   tabIndicator: {
     height: 3,
@@ -408,14 +408,14 @@ const styles = StyleSheet.create({
     backgroundColor: "#EC9A15",
   },
   catList: { paddingHorizontal: 16, paddingTop: 16, gap: 10 },
-  catHeading: { color: "#C9B9A6", fontSize: 13, marginBottom: 4 },
+  catHeading: { color: "#C9B9A6", fontSize: 13, fontFamily: "Inter_400Regular", marginBottom: 4 },
   catRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
     padding: 12,
     borderRadius: 14,
-    backgroundColor: "rgba(255,255,255,0.06)",
+    backgroundColor: "rgba(255, 228, 190, 0.06)",
   },
   catIcon: {
     width: 44,
@@ -425,15 +425,15 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  catName: { color: "#fff", fontSize: 15, fontWeight: "600" },
-  catTagline: { color: "#C9B9A6", fontSize: 12, marginTop: 2 },
+  catName: { color: "#F7F1E8", fontSize: 15, fontFamily: "Inter_600SemiBold", },
+  catTagline: { color: "#C9B9A6", fontSize: 12, fontFamily: "Inter_400Regular", marginTop: 2 },
   page: {
     flex: 1,
   },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
   listContent: { paddingBottom: 32 },
   listEmptyContent: { flexGrow: 1 },
-  countText: { color: "#C9B9A6", fontSize: 13, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 6 },
+  countText: { color: "#C9B9A6", fontSize: 13, fontFamily: "Inter_400Regular", paddingHorizontal: 16, paddingTop: 14, paddingBottom: 6 },
   userRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -443,11 +443,11 @@ const styles = StyleSheet.create({
   },
   avatar: { width: 46, height: 46, borderRadius: 23, backgroundColor: "#55402D" },
   avatarFallback: { alignItems: "center", justifyContent: "center" },
-  avatarLetter: { color: "#EC9A15", fontSize: 18, fontWeight: "700" },
-  userName: { color: "#fff", fontSize: 15, fontWeight: "600" },
-  userHandle: { color: "#C9B9A6", fontSize: 13, marginTop: 2 },
+  avatarLetter: { color: "#EC9A15", fontSize: 18, fontFamily: "Inter_700Bold", },
+  userName: { color: "#F7F1E8", fontSize: 15, fontFamily: "Inter_600SemiBold", },
+  userHandle: { color: "#C9B9A6", fontSize: 13, fontFamily: "Inter_400Regular", marginTop: 2 },
   retryButton: { marginTop: 8, paddingHorizontal: 22, paddingVertical: 10, borderRadius: 999, borderWidth: 1, borderColor: "#EC9A15" },
-  retryText: { color: "#EC9A15", fontSize: 15, fontWeight: "600" },
+  retryText: { color: "#EC9A15", fontSize: 15, fontFamily: "Inter_600SemiBold", },
   emptyContainer: {
     flex: 1,
     justifyContent: "center",
@@ -457,12 +457,12 @@ const styles = StyleSheet.create({
   },
   emptyTitle: {
     fontSize: 16,
-    fontWeight: "700",
-    color: "#FFFFFF",
+    fontFamily: "Inter_700Bold",
+    color: "#F7F1E8",
     textAlign: "center",
   },
   emptySubtitle: {
-    fontSize: 14,
+    fontSize: 14, fontFamily: "Inter_400Regular",
     color: "#C9B9A6",
     textAlign: "center",
     lineHeight: 20,

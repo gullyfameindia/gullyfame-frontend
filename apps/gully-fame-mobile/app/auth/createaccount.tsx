@@ -328,7 +328,7 @@ export default function CreateAccount() {
   };
 
   return (
-    <KeyboardAvoidingScreen style={styles.container} statusBarColor="#3C2610">
+    <KeyboardAvoidingScreen style={styles.container} statusBarColor="#17100A">
       <AuthCenteredLayout
         header={<Image source={brandLogo} style={styles.logo} resizeMode="contain" />}
       >
@@ -337,7 +337,7 @@ export default function CreateAccount() {
           <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}
             style={[
               styles.title,
-              { fontFamily: "PlayfairDisplay_800ExtraBold" },
+              { fontFamily: "Inter_700Bold" },
             ]}
           >
             {t("createaccount.title")}
@@ -611,7 +611,7 @@ export default function CreateAccount() {
             disabled={isLoading}
           >
             {isLoading ? (
-              <ActivityIndicator color="#FFFFFF" />
+              <ActivityIndicator color="#17100A" />
             ) : (
               <Text style={styles.primaryButtonText}>{t("createaccount.button")}</Text>
             )}
@@ -687,7 +687,7 @@ export default function CreateAccount() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#3C2610",
+    backgroundColor: "#17100A",
   },
   // Box matches the wordmark's aspect ratio so the logo fills it exactly.
   logo: {
@@ -702,17 +702,17 @@ const styles = StyleSheet.create({
     paddingTop: 20,
     paddingBottom: 6,
     paddingHorizontal: 16,
-    backgroundColor: "#1A1A1A",
+    backgroundColor: "#241A11",
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: "rgba(236, 154, 21, 0.35)",
+    borderColor: "rgba(255, 228, 190, 0.08)",
   },
   title: {
     fontSize: 21,
-    color: "#FFFFFF",
+    color: "#F7F1E8",
     textAlign: "center",
     marginBottom: 6,
-    fontFamily: "PlayfairDisplay_800ExtraBold",
+    fontFamily: "Inter_700Bold",
   },
   inputGroup: {
     marginBottom: 10,
@@ -764,7 +764,7 @@ const styles = StyleSheet.create({
   fieldDivider: {
     width: 1,
     height: 22,
-    backgroundColor: "#3A3A3A",
+    backgroundColor: "#3D2E1F",
     marginHorizontal: 10,
   },
   passwordRequirementsContainer: {
@@ -818,7 +818,7 @@ const styles = StyleSheet.create({
   },
   roleTitle: {
     fontSize: 13,
-    color: "#CAD7D8",
+    color: "#E3D7C8",
     marginTop: 4,
     marginBottom: 8,
     fontFamily: "Inter_700Bold",
@@ -831,13 +831,13 @@ const styles = StyleSheet.create({
   },
   roleButton: {
     flex: 1,
-    backgroundColor: "#252525",
+    backgroundColor: "#2F2318",
     paddingVertical: 0,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: 12,
+    borderRadius: 999,
     borderWidth: 1,
-    borderColor: "#3A3A3A",
+    borderColor: "#3D2E1F",
     height: 42,
   },
   roleButtonActive: {
@@ -846,7 +846,7 @@ const styles = StyleSheet.create({
   },
   roleButtonText: {
     fontSize: 14,
-    color: "#FFFFFF",
+    color: "#F7F1E8",
     fontFamily: "Inter_600SemiBold",
   },
   roleButtonTextActive: {
@@ -866,8 +866,8 @@ const styles = StyleSheet.create({
     height: 22,
     borderRadius: 6,
     borderWidth: 1.5,
-    borderColor: "#7C8283",
-    backgroundColor: "#252525",
+    borderColor: "#95836F",
+    backgroundColor: "#2F2318",
     justifyContent: "center",
     alignItems: "center",
   },
@@ -878,7 +878,7 @@ const styles = StyleSheet.create({
   termsText: {
     flexShrink: 1,
     textAlign: "center",
-    color: "#CAD7D8",
+    color: "#E3D7C8",
     fontSize: 13,
     fontFamily: "Inter_400Regular",
   },
@@ -889,21 +889,16 @@ const styles = StyleSheet.create({
   primaryButton: {
     paddingVertical: 0,
     backgroundColor: "#EC9A15",
-    borderRadius: 12,
+    borderRadius: 999,
     height: 44,
     justifyContent: "center",
     alignItems: "center",
-    shadowColor: "#EC9A15",
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.25,
-    shadowRadius: 8,
-    elevation: 3,
   },
   primaryButtonDisabled: {
     opacity: 0.6,
   },
   primaryButtonText: {
-    color: "#FFFFFF",
+    color: "#17100A",
     fontSize: 16,
     fontFamily: "Inter_700Bold",
   },
@@ -939,7 +934,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
     marginTop: 0,
     fontSize: 13,
-    color: "#CAD7D8",
+    color: "#E3D7C8",
     fontFamily: "Inter_400Regular",
   },
   footerLink: {
@@ -985,7 +980,7 @@ const styles = StyleSheet.create({
   },
   skipText: {
     fontSize: 13,
-    color: "#8A8F90",
+    color: "#BBAA96",
     textAlign: "center",
     fontFamily: "Inter_400Regular",
   },

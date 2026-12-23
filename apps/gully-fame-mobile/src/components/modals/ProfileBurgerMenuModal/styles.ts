@@ -10,12 +10,12 @@ export const styles = StyleSheet.create({
   rankBadgeText: {
     fontSize: 14,
     color: "#EC9A15",
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
     marginLeft: "auto",
   },
   menuDivider: {
     height: 1,
-    backgroundColor: "rgba(255, 255, 255, 0.08)",
+    backgroundColor: "rgba(255, 228, 190, 0.08)",
     marginVertical: 12,
     marginHorizontal: 24,
   },
@@ -28,7 +28,7 @@ export const styles = StyleSheet.create({
     color: "#FF6B6B",
   },
   menuContainer: {
-    backgroundColor: "#1a1a1a",
+    backgroundColor: "#241A11",
     width: width * 0.8,
     height: "100%",
     paddingTop: Platform.OS === "ios" ? 60 : 40,
@@ -38,7 +38,7 @@ export const styles = StyleSheet.create({
     shadowRadius: 15,
     elevation: 15,
     borderLeftWidth: 1,
-    borderLeftColor: "rgba(236, 154, 21, 0.2)",
+    borderLeftColor: "rgba(255, 228, 190, 0.08)",
   },
   menuScrollView: {
     flex: 1,
@@ -68,7 +68,7 @@ export const styles = StyleSheet.create({
   menuProfileName: {
     fontSize: 20,
     color: "#fff",
-    fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
     letterSpacing: 0.3,
   },
   menuVerifiedBadge: {
@@ -88,7 +88,7 @@ export const styles = StyleSheet.create({
     paddingVertical: 8,
     textTransform: "uppercase",
     letterSpacing: 1.5,
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
   },
   menuItem: {
     flexDirection: "row",
@@ -104,7 +104,7 @@ export const styles = StyleSheet.create({
     fontSize: 16,
     color: "#fff",
     marginLeft: 16,
-    fontWeight: "500",
+    fontFamily: "Inter_500Medium",
     letterSpacing: 0.2,
   },
   menuItemDisabled: {

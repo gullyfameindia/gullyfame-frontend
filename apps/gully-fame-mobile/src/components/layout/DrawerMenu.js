@@ -341,8 +341,8 @@ const styles = StyleSheet.create({
     height: (width * 0.42) / BRAND_LOGO_RATIO,
   },
   drawerSignupText: {
-    color: "white",
-    fontSize: width * 0.04,
+    color: "#F7F1E8",
+    fontSize: width * 0.04, fontFamily: "Inter_400Regular",
     textAlign: "left",
     paddingHorizontal: width * 0.075,
     marginBottom: height * 0.038,
@@ -365,11 +365,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   loginButtonText: {
-    color: "white",
-    fontSize: width * 0.04,
+    color: "#F7F1E8",
+    fontSize: width * 0.04, fontFamily: "Inter_600SemiBold",
   },
   createAccountButton: {
-    backgroundColor: "white",
+    backgroundColor: "#F7F1E8",
     paddingVertical: height * 0.012,
     paddingHorizontal: width * 0.025,
     borderRadius: width * 0.075,
@@ -378,8 +378,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   createAccountButtonText: {
-    color: "#000",
-    fontSize: width * 0.04,
+    color: "#17100A",
+    fontSize: width * 0.04, fontFamily: "Inter_600SemiBold",
   },
   menuItems: {
     paddingHorizontal: 30,
@@ -392,8 +392,8 @@ const styles = StyleSheet.create({
     gap: 16,
   },
   menuItemText: {
-    color: "white",
-    fontSize: width * 0.045,
+    color: "#F7F1E8",
+    fontSize: width * 0.045, fontFamily: "Inter_400Regular",
   },
   divider: {
     height: 1,
@@ -416,8 +416,8 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   loggedInMenuItemText: {
-    color: "white",
-    fontSize: width * 0.038,
+    color: "#F7F1E8",
+    fontSize: width * 0.038, fontFamily: "Inter_400Regular",
   },
   loggedInDivider: {
     height: 1,
@@ -450,20 +450,20 @@ const styles = StyleSheet.create({
     borderColor: "#EC9A15",
   },
   userProfileInitials: {
-    color: "#fff",
+    color: "#F7F1E8",
     fontSize: 32,
-    fontWeight: "bold",
+    fontFamily: "Inter_700Bold",
   },
   userProfileName: {
-    color: "#fff",
+    color: "#F7F1E8",
     fontSize: width * 0.04,
-    fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
     textAlign: "center",
   },
   userCoinsText: {
     color: "#EC9A15",
     fontSize: width * 0.035,
-    fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
     textAlign: "center",
     marginTop: 6,
   },

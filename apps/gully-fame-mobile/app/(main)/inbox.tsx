@@ -784,10 +784,10 @@ const styles = StyleSheet.create({
   searchInput: { flex: 1, height: "100%", color: colors.text, fontSize: 15, fontFamily: font.regular, paddingVertical: 0 },
 
   filters: { flexDirection: "row", gap: space.sm, paddingHorizontal: space.lg, paddingTop: space.xs, paddingBottom: space.sm },
-  chip: { paddingHorizontal: 14, height: 32, borderRadius: 16, justifyContent: "center", backgroundColor: "rgba(255,255,255,0.08)" },
+  chip: { paddingHorizontal: 14, height: 32, borderRadius: 16, justifyContent: "center", backgroundColor: "rgba(255, 228, 190, 0.08)" },
   chipOn: { backgroundColor: colors.accent },
   chipText: { color: colors.textBody, fontSize: 13, fontFamily: font.semibold },
-  chipTextOn: { color: "#1A1A1A" },
+  chipTextOn: { color: "#241A11" },
 
   sectionLabel: {
     color: colors.textMuted,
@@ -852,10 +852,10 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   badgeMuted: { backgroundColor: colors.textMuted },
-  badgeText: { color: "#1A1A1A", fontSize: 11, fontFamily: font.bold },
+  badgeText: { color: "#241A11", fontSize: 11, fontFamily: font.bold },
 
   sideAction: { width: 84, justifyContent: "center", alignItems: "center", gap: 4 },
-  sideActionText: { color: "#FFFFFF", fontSize: 12, fontFamily: font.semibold },
+  sideActionText: { color: "#F7F1E8", fontSize: 12, fontFamily: font.semibold },
 
   bar: {
     position: "absolute",
@@ -901,7 +901,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: "rgba(236, 154, 21, 0.25)",
+    borderColor: "rgba(255, 228, 190, 0.08)",
   },
   emptyIcon: {
     width: 44,
@@ -917,9 +917,9 @@ const styles = StyleSheet.create({
     marginTop: 10,
     paddingHorizontal: 12,
     height: 32,
-    borderRadius: radius.sm,
+    borderRadius: 999,
     backgroundColor: colors.accent,
     justifyContent: "center",
   },
-  emptyButtonText: { color: "#1A1A1A", fontSize: 13, fontFamily: font.semibold },
+  emptyButtonText: { color: "#241A11", fontSize: 13, fontFamily: font.semibold },
 });

@@ -17,7 +17,7 @@ import { SkeletonRoot } from "./Skeleton";
 // Off-white bones with a warm glow, for the app's dark brown background.
 const BONE = "#F3E9D6";
 const JOINT = "#D9C7A6";
-const SOCKET = "#3C2610";
+const SOCKET = "#17100A";
 const GLOW = "#FFE2A8";
 const TEXT = "#E8D9BF";
 
@@ -259,5 +259,5 @@ export function SkeletonLoader({ size = 160, style }: { size?: number; style?: S
 const styles = StyleSheet.create({
   root: { flex: 1, alignItems: "center", justifyContent: "center" },
   textRow: { flexDirection: "row", marginTop: 16 },
-  text: { color: TEXT, fontSize: 14, letterSpacing: 0.5, opacity: 0.85 },
+  text: { color: TEXT, fontSize: 14, fontFamily: "Inter_400Regular", letterSpacing: 0.5, opacity: 0.85 },
 });

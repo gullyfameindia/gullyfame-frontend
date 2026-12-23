@@ -113,7 +113,7 @@ export default function ResetPassword() {
   };
 
   return (
-    <KeyboardAvoidingScreen style={styles.container} statusBarColor="#3C2610">
+    <KeyboardAvoidingScreen style={styles.container} statusBarColor="#17100A">
       <AuthCenteredLayout
         header={
         <View style={styles.header}>
@@ -231,7 +231,7 @@ export default function ResetPassword() {
           disabled={isLoading}
         >
           {isLoading ? (
-            <ActivityIndicator color="#FFFFFF" />
+            <ActivityIndicator color="#17100A" />
           ) : (
             <Text style={styles.primaryButtonText}>Update Password</Text>
           )}
@@ -246,10 +246,10 @@ export default function ResetPassword() {
 const styles = StyleSheet.create({
   card: {
     width: "100%",
-    backgroundColor: "#1A1A1A",
+    backgroundColor: "#241A11",
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: "rgba(236, 154, 21, 0.35)",
+    borderColor: "rgba(255, 228, 190, 0.08)",
     paddingHorizontal: 16,
     paddingTop: 20,
     paddingBottom: 20,
@@ -262,7 +262,7 @@ const styles = StyleSheet.create({
   },
   container: {
     flex: 1,
-    backgroundColor: "#3C2610",
+    backgroundColor: "#17100A",
   },
   header: {
     flexDirection: "row",
@@ -272,14 +272,14 @@ const styles = StyleSheet.create({
   // Box matches the wordmark's aspect ratio so the logo fills it exactly.
   logo: { width: width * 0.44, height: (width * 0.44) / BRAND_LOGO_RATIO },
   title: {
-    color: "#FFFFFF",
+    color: "#F7F1E8",
     fontSize: 24,
-    fontFamily: "PlayfairDisplay_800ExtraBold",
+    fontFamily: "Inter_700Bold",
     textAlign: "center",
     marginBottom: 10,
   },
   subtitle: {
-    color: "#CAD7D8",
+    color: "#E3D7C8",
     fontSize: 13,
     lineHeight: 20,
     textAlign: "center",
@@ -289,18 +289,13 @@ const styles = StyleSheet.create({
   primaryButton: {
     marginTop: 10,
     backgroundColor: "#EC9A15",
-    borderRadius: 12,
+    borderRadius: 999,
     height: 44,
     justifyContent: "center",
     alignItems: "center",
-    shadowColor: "#EC9A15",
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.25,
-    shadowRadius: 8,
-    elevation: 3,
   },
   primaryButtonText: {
-    color: "#FFFFFF",
+    color: "#17100A",
     fontSize: 16,
     fontFamily: "Inter_700Bold",
   },

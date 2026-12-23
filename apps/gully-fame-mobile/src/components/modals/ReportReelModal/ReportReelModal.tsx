@@ -121,7 +121,7 @@ export default function ReportReelModal({ visible, reelId, kind = "reel", onClos
             disabled={!reason || sending}
             accessibilityRole="button"
           >
-            {sending ? <ActivityIndicator color="#3C2610" /> : <Text style={styles.submitText}>Submit report</Text>}
+            {sending ? <ActivityIndicator color="#17100A" /> : <Text style={styles.submitText}>Submit report</Text>}
           </TouchableOpacity>
         </View>
       </KeyboardAvoidingView>
@@ -133,7 +133,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1, justifyContent: "flex-end" },
   backdrop: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, backgroundColor: "rgba(0,0,0,0.55)" },
   sheet: {
-    backgroundColor: "#2A1A0B",
+    backgroundColor: "#241A11",
     borderTopLeftRadius: 22,
     borderTopRightRadius: 22,
     paddingHorizontal: 18,
@@ -142,8 +142,8 @@ const styles = StyleSheet.create({
   },
   handle: { alignSelf: "center", width: 40, height: 4, borderRadius: 2, backgroundColor: "#55402D", marginBottom: 10 },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  title: { color: "#fff", fontSize: 18, fontWeight: "700" },
-  subtitle: { color: "#C9B9A6", fontSize: 13, marginTop: 6, marginBottom: 10, lineHeight: 18 },
+  title: { color: "#F7F1E8", fontSize: 18, fontFamily: "Inter_700Bold", },
+  subtitle: { color: "#C9B9A6", fontSize: 13, fontFamily: "Inter_400Regular", marginTop: 6, marginBottom: 10, lineHeight: 18 },
   list: { flexGrow: 0 },
   reasonRow: {
     flexDirection: "row",
@@ -156,11 +156,11 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(255,255,255,0.05)",
   },
   reasonRowSelected: { backgroundColor: "rgba(236,154,21,0.15)" },
-  reasonText: { color: "#fff", fontSize: 15, flex: 1, marginRight: 10 },
+  reasonText: { color: "#F7F1E8", fontSize: 15, fontFamily: "Inter_400Regular", flex: 1, marginRight: 10 },
   details: {
     minHeight: 80,
-    color: "#fff",
-    fontSize: 14,
+    color: "#F7F1E8",
+    fontSize: 14, fontFamily: "Inter_400Regular",
     borderWidth: 1,
     borderColor: "#55402D",
     borderRadius: 12,
@@ -169,15 +169,15 @@ const styles = StyleSheet.create({
     marginBottom: 4,
     textAlignVertical: "top",
   },
-  error: { color: "#FF6B5E", fontSize: 13, marginTop: 8 },
+  error: { color: "#FF6B5E", fontSize: 13, fontFamily: "Inter_400Regular", marginTop: 8 },
   submit: {
     marginTop: 12,
     height: 48,
-    borderRadius: 24,
+    borderRadius: 999,
     backgroundColor: THEME,
     alignItems: "center",
     justifyContent: "center",
   },
   submitDisabled: { opacity: 0.5 },
-  submitText: { color: "#3C2610", fontSize: 16, fontWeight: "700" },
+  submitText: { color: "#17100A", fontSize: 16, fontFamily: "Inter_700Bold", },
 });

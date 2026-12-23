@@ -13,9 +13,9 @@ export const chatScreenStyles = StyleSheet.create({
     justifyContent: "space-between",
     paddingHorizontal: space.sm,
     // Darker than the page so the header reads as its own bar.
-    backgroundColor: "#2A1A0B",
+    backgroundColor: colors.page,
     borderBottomWidth: 1,
-    borderBottomColor: "rgba(236, 154, 21, 0.25)",
+    borderBottomColor: "rgba(255, 228, 190, 0.08)",
   },
   headerButton: {
     width: 44,
@@ -141,7 +141,7 @@ export const chatScreenStyles = StyleSheet.create({
     padding: 4,
   },
   reactionEmojiText: {
-    fontSize: 22,
+    fontSize: 22, fontFamily: "Inter_400Regular",
   },
 
   inputContainer: {
@@ -149,9 +149,9 @@ export const chatScreenStyles = StyleSheet.create({
     alignItems: "flex-end",
     paddingHorizontal: space.md,
     paddingTop: space.sm,
-    backgroundColor: "#2A1A0B",
+    backgroundColor: colors.page,
     borderTopWidth: 1,
-    borderTopColor: "rgba(236, 154, 21, 0.25)",
+    borderTopColor: "rgba(255, 228, 190, 0.08)",
     gap: space.sm,
   },
   inputWrapper: {
@@ -160,7 +160,7 @@ export const chatScreenStyles = StyleSheet.create({
     alignItems: "center",
     backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: "rgba(236, 154, 21, 0.3)",
+    borderColor: "rgba(255, 228, 190, 0.10)",
     borderRadius: radius.lg,
     paddingHorizontal: space.lg,
     minHeight: 44,
@@ -243,7 +243,7 @@ export const chatScreenStyles = StyleSheet.create({
     paddingHorizontal: space.sm,
     paddingBottom: space.sm,
     borderBottomWidth: 1,
-    borderBottomColor: "rgba(255, 255, 255, 0.08)",
+    borderBottomColor: "rgba(255, 228, 190, 0.08)",
   },
   forwardScreenTitle: {
     flex: 1,
@@ -285,7 +285,7 @@ export const chatScreenStyles = StyleSheet.create({
     paddingHorizontal: space.lg,
     paddingTop: space.md,
     borderTopWidth: 1,
-    borderTopColor: "rgba(255, 255, 255, 0.08)",
+    borderTopColor: "rgba(255, 228, 190, 0.08)",
   },
   forwardSendButton: {
     backgroundColor: colors.accent,
@@ -295,7 +295,7 @@ export const chatScreenStyles = StyleSheet.create({
     justifyContent: "center",
   },
   forwardSendButtonText: {
-    color: "#1A1A1A",
+    color: "#241A11",
     fontSize: 16,
     fontFamily: font.bold,
   },
@@ -314,7 +314,7 @@ export const chatScreenStyles = StyleSheet.create({
     borderRadius: radius.md,
     backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: "rgba(236, 154, 21, 0.25)",
+    borderColor: "rgba(255, 228, 190, 0.08)",
   },
   emptyIcon: {
     width: 44,
@@ -347,7 +347,7 @@ export const chatScreenStyles = StyleSheet.create({
     borderRadius: 12,
     backgroundColor: "rgba(0, 0, 0, 0.35)",
     borderWidth: 1,
-    borderColor: "rgba(236, 154, 21, 0.2)",
+    borderColor: "rgba(255, 228, 190, 0.08)",
   },
   dayText: {
     color: colors.textBody,

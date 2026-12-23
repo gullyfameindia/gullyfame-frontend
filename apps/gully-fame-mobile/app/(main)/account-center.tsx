@@ -703,7 +703,7 @@ export default function AccountCenterScreen() {
           { justifyContent: "center", alignItems: "center" },
         ]}
       >
-        <StatusBar barStyle="light-content" backgroundColor="#3C2610" />
+        <StatusBar barStyle="light-content" backgroundColor="#17100A" />
         <SkeletonDetail avatar style={{ alignSelf: "stretch" }} />
       </View>
     );
@@ -941,7 +941,7 @@ export default function AccountCenterScreen() {
             activeOpacity={0.8}
           >
             <LinearGradient
-              colors={!hasChanges || isSaving ? [C.disabled, C.disabled] : [C.accent, C.accentLight]}
+              colors={!hasChanges || isSaving ? ["#2F2318", "#2F2318"] : [C.accent, C.accent]}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 0 }}
               style={styles.saveButtonGradient}
@@ -1121,20 +1121,20 @@ export default function AccountCenterScreen() {
 
 // App theme (brown + orange) applied to the grouped-list layout.
 const C = {
-  bg: "#3C2610",
-  card: "#1A1A1A",
-  cardBorder: "#2A2A2A",
-  divider: "#2A2A2A",
-  inputBg: "#252525",
-  inputBorder: "#3A3A3A",
+  bg: "#17100A",
+  card: "#241A11",
+  cardBorder: "#2F2318",
+  divider: "#2F2318",
+  inputBg: "#2F2318",
+  inputBorder: "#3D2E1F",
   accent: "#EC9A15",
   accentLight: "#FFB84D",
   accentSoft: "rgba(236, 154, 21, 0.15)",
-  text: "#FFFFFF",
-  muted: "#CAD7D8",
-  faint: "#8A8F90",
-  placeholder: "#999",
-  disabled: "#555",
+  text: "#F7F1E8",
+  muted: "#E3D7C8",
+  faint: "#BBAA96",
+  placeholder: "#BBAA96",
+  disabled: "#5C4A38",
 };
 
 function Chevron() {
@@ -1319,7 +1319,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     color: C.text,
     fontSize: 20,
-    fontFamily: "PlayfairDisplay_700Bold",
+    fontFamily: "Inter_700Bold",
   },
   headerAction: {
     color: C.accent,
@@ -1342,7 +1342,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     color: C.text,
     fontSize: 19,
-    fontFamily: "PlayfairDisplay_700Bold",
+    fontFamily: "Inter_700Bold",
     marginBottom: 10,
     marginTop: 8,
   },
@@ -1372,7 +1372,7 @@ const styles = StyleSheet.create({
   avatarInitials: {
     fontSize: 24,
     color: C.text,
-    fontFamily: "PlayfairDisplay_700Bold",
+    fontFamily: "Inter_700Bold",
   },
   avatarBadge: {
     position: "absolute",
@@ -1407,7 +1407,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
     paddingHorizontal: 10,
     paddingVertical: 3,
-    borderRadius: 10,
+    borderRadius: 999,
     backgroundColor: C.accentSoft,
   },
   rolePillText: {
@@ -1593,10 +1593,10 @@ const styles = StyleSheet.create({
     paddingTop: 12,
     backgroundColor: C.bg,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: "rgba(255,255,255,0.08)",
+    borderTopColor: "rgba(255, 228, 190, 0.08)",
   },
   saveButton: {
-    borderRadius: 26,
+    borderRadius: 999,
     overflow: "hidden",
   },
   saveButtonGradient: {
@@ -1605,12 +1605,12 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   saveButtonText: {
-    color: "#fff",
+    color: "#17100A",
     fontSize: 16,
     fontFamily: "Inter_700Bold",
   },
   saveButtonTextDisabled: {
-    color: "#BBB",
+    color: "#BBAA96",
   },
 
   labelGroup: {
@@ -1622,7 +1622,7 @@ const styles = StyleSheet.create({
   privacyPill: {
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 10,
+    borderRadius: 999,
     borderWidth: 1,
   },
   privacyPublic: {
@@ -1717,7 +1717,7 @@ const styles = StyleSheet.create({
     justifyContent: "flex-end",
   },
   bottomSheet: {
-    backgroundColor: "#1a1a1a",
+    backgroundColor: "#241A11",
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     paddingBottom: Platform.OS === "ios" ? 34 : 20,
@@ -1741,27 +1741,27 @@ const styles = StyleSheet.create({
     backgroundColor: "transparent",
   },
   bottomSheetOptionText: {
-    color: "#FFFFFF",
+    color: "#F7F1E8",
     fontSize: 18,
     textAlign: "center",
-    fontWeight: "400",
+    fontFamily: "Inter_400Regular",
   },
   bottomSheetDivider: {
     height: 1,
-    backgroundColor: "#333",
+    backgroundColor: "#3A2B1D",
     marginHorizontal: 20,
   },
   bottomSheetCancel: {
     marginTop: 8,
     borderTopWidth: 8,
-    borderTopColor: "#333",
+    borderTopColor: "#3A2B1D",
     paddingTop: 20,
   },
   bottomSheetCancelText: {
     color: "#FF3B30",
     fontSize: 18,
     textAlign: "center",
-    fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
   },
   loadingOverlay: {
     flex: 1,
@@ -1770,14 +1770,14 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   loadingContainer: {
-    backgroundColor: "#1a1a1a",
+    backgroundColor: "#241A11",
     borderRadius: 12,
     padding: 24,
     alignItems: "center",
   },
   loadingText: {
-    color: "#FFFFFF",
+    color: "#F7F1E8",
     marginTop: 12,
-    fontSize: 16,
+    fontSize: 16, fontFamily: "Inter_400Regular",
   },
 });

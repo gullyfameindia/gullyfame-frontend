@@ -531,7 +531,7 @@ export default function ChatDetailScreen() {
             >
               <View>
                 <UserAvatar uri={chatUserAvatar} name={chatUserName} style={styles.headerAvatar} />
-                <PresenceDot userId={chatUserId} size={13} ringColor="#2A1A0B" />
+                <PresenceDot userId={chatUserId} size={13} ringColor={colors.page} />
               </View>
               <View style={styles.headerInfo}>
                 <Text style={styles.headerName} numberOfLines={1}>
@@ -704,9 +704,9 @@ export default function ChatDetailScreen() {
           disabled={!canSend}
         >
           {sending ? (
-            <ActivityIndicator size="small" color="#1A1A1A" />
+            <ActivityIndicator size="small" color="#241A11" />
           ) : (
-            <SendHorizontal size={20} color={canSend ? "#1A1A1A" : colors.textMuted} strokeWidth={2} />
+            <SendHorizontal size={20} color={canSend ? "#241A11" : colors.textMuted} strokeWidth={2} />
           )}
         </TouchableOpacity>
       </View>
@@ -775,7 +775,7 @@ export default function ChatDetailScreen() {
                   </Text>
                   {picked ? (
                     <View style={styles.forwardChatCheck}>
-                      <Check size={15} color="#1A1A1A" strokeWidth={3} />
+                      <Check size={15} color="#241A11" strokeWidth={3} />
                     </View>
                   ) : null}
                 </TouchableOpacity>

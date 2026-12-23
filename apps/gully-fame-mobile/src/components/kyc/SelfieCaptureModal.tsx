@@ -146,13 +146,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 48,
     paddingBottom: 12,
-    backgroundColor: "#3C2610",
+    backgroundColor: "#17100A",
   },
   close: { width: 40, height: 40, alignItems: "center", justifyContent: "center" },
-  title: { color: "#fff", fontSize: 18, fontWeight: "700" },
+  title: { color: "#F7F1E8", fontSize: 18, fontFamily: "Inter_700Bold", },
   fill: { flex: 1 },
   center: { flex: 1, alignItems: "center", justifyContent: "center", padding: 24, gap: 16 },
-  text: { color: "#E5DCD0", fontSize: 15, textAlign: "center", lineHeight: 22 },
+  text: { color: "#E5DCD0", fontSize: 15, fontFamily: "Inter_400Regular", textAlign: "center", lineHeight: 22 },
   guide: {
     position: "absolute",
     alignSelf: "center",
@@ -189,7 +189,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#EC9A15",
     alignItems: "center",
   },
-  primaryText: { color: "#000", fontSize: 16, fontWeight: "700" },
+  primaryText: { color: "#17100A", fontSize: 16, fontFamily: "Inter_700Bold", },
   secondary: {
     minWidth: 160,
     paddingVertical: 14,
@@ -200,9 +200,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     backgroundColor: "rgba(0,0,0,0.5)",
   },
-  secondaryText: { color: "#EC9A15", fontSize: 16, fontWeight: "700" },
-  link: { color: "#EC9A15", fontSize: 15, textDecorationLine: "underline" },
-  error: { color: "#FF6B6B", fontSize: 14, textAlign: "center" },
+  secondaryText: { color: "#EC9A15", fontSize: 16, fontFamily: "Inter_700Bold", },
+  link: { color: "#EC9A15", fontSize: 15, fontFamily: "Inter_400Regular", textDecorationLine: "underline" },
+  error: { color: "#FF6B6B", fontSize: 14, fontFamily: "Inter_400Regular", textAlign: "center" },
 });
 
 export default SelfieCaptureModal;

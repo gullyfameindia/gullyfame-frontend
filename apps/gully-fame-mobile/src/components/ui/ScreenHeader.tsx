@@ -5,7 +5,7 @@ import { safeBack } from "@/utils/safeBack";
 import { colors, type } from "@/theme/tokens";
 
 /**
- * Header used by in-app pages (settings, help, saved, ...): back chevron, centred Playfair title,
+ * Header used by in-app pages (settings, help, saved, ...): back chevron, centred title,
  * optional right-hand action. Same look as the existing settings pages.
  */
 export default function ScreenHeader({
@@ -49,5 +49,5 @@ const styles = StyleSheet.create({
     paddingBottom: 8,
   },
   side: { width: 44, height: 44, justifyContent: "center", alignItems: "center" },
-  title: { ...type.headerTitle, fontSize: 20, flex: 1, textAlign: "center" },
+  title: { ...type.headerTitle, fontSize: 20, fontFamily: "Inter_700Bold", flex: 1, textAlign: "center" },
 });

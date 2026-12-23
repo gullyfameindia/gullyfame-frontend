@@ -9,7 +9,7 @@ import { useBrandLogo } from "@/contexts/BrandingContext";
 // Shows the logo set in the admin panel (App Content -> App Logo), or the built-in
 // assets/images/brand/logo.png when none is set. The very first native splash, before this
 // screen, comes from app.json (expo-splash-screen) and can only change with a new build.
-const DEFAULT_BACKGROUND = "#3C2610";
+const DEFAULT_BACKGROUND = "#17100A";
 
 const MAX_NAV_ATTEMPTS = 5;
 const NAV_RETRY_MS = 1000;
@@ -103,7 +103,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "#3C2610",
+    backgroundColor: "#17100A",
   },
   logo: {
     width: wp(70),

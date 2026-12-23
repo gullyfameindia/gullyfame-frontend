@@ -175,14 +175,14 @@ export default function LiveCompetitionScreen() {
                 <Stats
                     items={[
                         { value: rupees(data.prizePool), label: "Prize pool", accent: true },
-                        { value: entryLabel((data as any).entryFee), label: "Entry" },
-                        { value: compact(data.totalEntries), label: data.totalEntries === 1 ? "Entry in" : "Entries in" },
+                        { value: entryLabel((data as any).entryFee), label: "Entry fee" },
+                        { value: compact(data.totalEntries), label: data.totalEntries === 1 ? "Entry" : "Entries" },
                     ]}
                 />
 
                 <Section
                     title="Leaderboard"
-                    hint={board.length ? "See all" : undefined}
+                    hint={board.length ? "Show all" : undefined}
                     onHint={() => router.push(`/(main)/leaderboard/${competitionId}` as any)}
                 >
                     {board.length ? <RankList rows={board} /> : <EmptyCard text="No entries yet. Votes show up here as they come in." />}

@@ -102,21 +102,21 @@ const styles = StyleSheet.create({
   title: {
     color: "#EC9A15",
     fontSize: 18,
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
     marginBottom: 6,
   },
   section: {
     marginTop: 18,
   },
   heading: {
-    color: "#FFFFFF",
+    color: "#F7F1E8",
     fontSize: 15,
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
     marginBottom: 8,
   },
   text: {
     color: "#E5DCD0",
-    fontSize: 14,
+    fontSize: 14, fontFamily: "Inter_400Regular",
     lineHeight: 21,
     marginBottom: 8,
   },
@@ -127,13 +127,13 @@ const styles = StyleSheet.create({
   },
   bulletDot: {
     color: "#EC9A15",
-    fontSize: 14,
+    fontSize: 14, fontFamily: "Inter_400Regular",
     width: 16,
     lineHeight: 21,
   },
   accordionItem: {
     borderBottomWidth: 1,
-    borderBottomColor: "rgba(236,154,21,0.2)",
+    borderBottomColor: "rgba(255, 228, 190, 0.08)",
   },
   accordionHeader: {
     flexDirection: "row",
@@ -144,9 +144,9 @@ const styles = StyleSheet.create({
   },
   accordionQuestion: {
     flex: 1,
-    color: "#FFFFFF",
+    color: "#F7F1E8",
     fontSize: 15,
-    fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
     lineHeight: 21,
   },
   accordionBody: {

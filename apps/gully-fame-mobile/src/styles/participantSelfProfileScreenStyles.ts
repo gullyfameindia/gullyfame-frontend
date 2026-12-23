@@ -3,7 +3,7 @@ const { width, height } = Dimensions.get("window");
 export const participantSelfProfileScreenStyles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: "#3C2610",
+        backgroundColor: "#17100A",
     },
     rankCardContainer: {
         backgroundColor: "rgba(255, 255, 255, 0.04)", // Changed from black to faint white
@@ -12,7 +12,7 @@ export const participantSelfProfileScreenStyles = StyleSheet.create({
         marginHorizontal: 20,
         marginBottom: 8,
         borderWidth: 1,
-        borderColor: "rgba(236, 154, 21, 0.3)",
+        borderColor: "rgba(255, 228, 190, 0.08)",
         // Remove the heavy black shadow so it blends smoother
         shadowColor: "#EC9A15",
         shadowOffset: { width: 0, height: 0 },
@@ -34,8 +34,8 @@ export const participantSelfProfileScreenStyles = StyleSheet.create({
         fontFamily: "Inter_500Medium", // Adjust if you use a different font family name
     },
     progressFraction: {
-        color: "#9CA3AF",
-        fontSize: 12,
+        color: "#BBAA96",
+        fontSize: 12, fontFamily: "Inter_400Regular",
     },
     progressBarBackground: {
         height: 8,
@@ -48,8 +48,8 @@ export const participantSelfProfileScreenStyles = StyleSheet.create({
         borderRadius: 4,
     },
     progressHint: {
-        color: "#9CA3AF",
-        fontSize: 11,
+        color: "#BBAA96",
+        fontSize: 11, fontFamily: "Inter_400Regular",
         fontStyle: "italic",
         marginTop: 8,
         textAlign: "center",
@@ -61,9 +61,9 @@ export const participantSelfProfileScreenStyles = StyleSheet.create({
         marginBottom: 24,
     },
     achievementsTitle: {
-        color: "#9CA3AF",
+        color: "#BBAA96",
         fontSize: 13,
-        fontWeight: "700",
+        fontFamily: "Inter_700Bold",
         letterSpacing: 1.2,
         textTransform: "uppercase",
         marginBottom: 12,
@@ -72,7 +72,7 @@ export const participantSelfProfileScreenStyles = StyleSheet.create({
         width: 54,
         height: 54,
         borderRadius: 27,
-        backgroundColor: "#2a2a2a",
+        backgroundColor: "#2F2318",
         borderWidth: 1,
         borderColor: "#EC9A15",
         alignItems: "center",
@@ -123,7 +123,7 @@ export const participantSelfProfileScreenStyles = StyleSheet.create({
         height: "100%",
         borderRadius: width * 0.21,
         borderWidth: 3,
-        borderColor: "#3C2610", // Gives separation between the gradient and the photo
+        borderColor: "#17100A", // Gives separation between the gradient and the photo
         resizeMode: "cover",
     },
     rankBadgeContainer: {
@@ -134,7 +134,7 @@ export const participantSelfProfileScreenStyles = StyleSheet.create({
         paddingVertical: 6,
         borderRadius: 12,
         borderWidth: 3,
-        borderColor: "#3C2610",
+        borderColor: "#17100A",
         alignItems: "center",
         justifyContent: "center",
         shadowColor: "#000",
@@ -144,39 +144,39 @@ export const participantSelfProfileScreenStyles = StyleSheet.create({
         elevation: 6,
     },
     rankBadgeText: {
-        color: "#3C2610",
+        color: "#17100A",
         fontSize: 12,
-        fontWeight: "900",
+        fontFamily: "Inter_700Bold",
         letterSpacing: 1.5,
     },
     socialPill: {
         flexDirection: "row",
         alignItems: "center",
-        backgroundColor: "rgba(255, 255, 255, 0.08)",
+        backgroundColor: "rgba(255, 228, 190, 0.08)",
         paddingHorizontal: 12,
         paddingVertical: 6,
-        borderRadius: 20,
+        borderRadius: 999,
         borderWidth: 1,
-        borderColor: "rgba(255, 255, 255, 0.15)",
+        borderColor: "rgba(255, 228, 190, 0.15)",
     },
     socialIcon: {
-        fontSize: 14,
+        fontSize: 14, fontFamily: "Inter_400Regular",
         marginRight: 6,
     },
     socialText: {
-        color: "#fff",
+        color: "#F7F1E8",
         fontSize: 13,
-        fontWeight: "600",
+        fontFamily: "Inter_600SemiBold",
     },
 
     // --- Edit Modal Social Inputs ---
     socialInputContainer: {
         flexDirection: "row",
         alignItems: "center",
-        backgroundColor: "#2a2a2a",
+        backgroundColor: "#2F2318",
         borderRadius: 10,
         borderWidth: 1,
-        borderColor: "#444",
+        borderColor: "#4A3A2A",
         paddingHorizontal: 12,
     },
     // --- Social Links ---
@@ -192,23 +192,23 @@ export const participantSelfProfileScreenStyles = StyleSheet.create({
         width: 44,
         height: 44,
         borderRadius: 22, // Makes it a perfect circle
-        backgroundColor: "rgba(255, 255, 255, 0.08)",
+        backgroundColor: "rgba(255, 228, 190, 0.08)",
         justifyContent: "center",
         alignItems: "center",
         borderWidth: 1,
-        borderColor: "rgba(255, 255, 255, 0.15)",
+        borderColor: "rgba(255, 228, 190, 0.15)",
     },
     socialInputPrefix: {
         color: "#EC9A15",
         fontSize: 16,
-        fontWeight: "700",
+        fontFamily: "Inter_700Bold",
         marginRight: 8,
     },
     socialInput: {
         flex: 1,
         paddingVertical: 12,
-        color: "#fff",
-        fontSize: 14,
+        color: "#F7F1E8",
+        fontSize: 14, fontFamily: "Inter_400Regular",
     },
     backButton: {
         width: 40,
@@ -280,8 +280,8 @@ export const participantSelfProfileScreenStyles = StyleSheet.create({
         alignItems: "center",
     },
     tabText: {
-        fontSize: width * 0.04,
-        color: "#9CA3AF",
+        fontSize: width * 0.04, fontFamily: "Inter_400Regular",
+        color: "#BBAA96",
     },
     activeTabText: {
         color: "#EC9A15",
@@ -311,7 +311,7 @@ export const participantSelfProfileScreenStyles = StyleSheet.create({
         padding: 20,
     },
     editBioContainer: {
-        backgroundColor: "#1a1a1a",
+        backgroundColor: "#241A11",
         borderRadius: 15,
         width: "100%",
         maxWidth: 400,
@@ -325,32 +325,32 @@ export const participantSelfProfileScreenStyles = StyleSheet.create({
     },
     editBioTitle: {
         flex: 1,
-        fontSize: 22,
-        color: "#fff",
+        fontSize: 22, fontFamily: "Inter_700Bold",
+        color: "#F7F1E8",
     },
     editBioClose: {
-        fontSize: 28,
-        color: "#999",
+        fontSize: 28, fontFamily: "Inter_400Regular",
+        color: "#BBAA96",
     },
     editBioInput: {
-        backgroundColor: "#2a2a2a",
+        backgroundColor: "#2F2318",
         borderRadius: 10,
         padding: 15,
-        color: "#fff",
-        fontSize: 16,
+        color: "#F7F1E8",
+        fontSize: 16, fontFamily: "Inter_400Regular",
         minHeight: 100,
         textAlignVertical: "top",
         borderWidth: 1,
-        borderColor: "#444",
+        borderColor: "#4A3A2A",
     },
     bioCharCount: {
-        color: "#999",
-        fontSize: 12,
+        color: "#BBAA96",
+        fontSize: 12, fontFamily: "Inter_400Regular",
         textAlign: "right",
         marginTop: 8,
     },
     editLabel: {
-        color: "#fff",
+        color: "#F7F1E8",
         fontSize: 14,
         marginBottom: 8,
         fontFamily: "Inter_500Medium",
@@ -358,10 +358,10 @@ export const participantSelfProfileScreenStyles = StyleSheet.create({
     threeWordsEditContainer: {
         flexDirection: "row",
         alignItems: "center",
-        backgroundColor: "#2a2a2a",
+        backgroundColor: "#2F2318",
         borderRadius: 10,
         borderWidth: 1,
-        borderColor: "#444",
+        borderColor: "#4A3A2A",
         paddingHorizontal: 8,
         paddingVertical: 4,
     },
@@ -369,8 +369,8 @@ export const participantSelfProfileScreenStyles = StyleSheet.create({
         flex: 1,
         paddingHorizontal: 8,
         paddingVertical: 12,
-        color: "#fff",
-        fontSize: 14,
+        color: "#F7F1E8",
+        fontSize: 14, fontFamily: "Inter_400Regular",
     },
     threeWordsEditSeparator: {
         color: "#EC9A15",
@@ -386,29 +386,29 @@ export const participantSelfProfileScreenStyles = StyleSheet.create({
     },
     cancelButton: {
         flex: 1,
-        backgroundColor: "#333",
+        backgroundColor: "#3A2B1D",
         paddingVertical: 12,
-        borderRadius: 8,
+        borderRadius: 999,
         alignItems: "center",
     },
     cancelButtonText: {
         alignSelf: "stretch",
         textAlign: "center",
-        color: "#fff",
-        fontSize: 16,
+        color: "#F7F1E8",
+        fontSize: 16, fontFamily: "Inter_600SemiBold",
     },
     saveButton: {
         flex: 1,
         backgroundColor: "#EC9A15",
         paddingVertical: 12,
-        borderRadius: 8,
+        borderRadius: 999,
         alignItems: "center",
     },
     saveButtonText: {
         alignSelf: "stretch",
         textAlign: "center",
-        color: "#fff",
-        fontSize: 16,
+        color: "#17100A",
+        fontSize: 16, fontFamily: "Inter_600SemiBold",
     },
 
     // --- Level-Up Modal Styles ---
@@ -423,7 +423,7 @@ export const participantSelfProfileScreenStyles = StyleSheet.create({
         maxWidth: 400,
     },
     levelUpModalContent: {
-        backgroundColor: "#3C2610",
+        backgroundColor: "#17100A",
         borderRadius: 20,
         padding: 24,
         borderWidth: 2,
@@ -432,7 +432,7 @@ export const participantSelfProfileScreenStyles = StyleSheet.create({
     levelUpModalTitle: {
         color: "#EC9A15",
         fontSize: 24,
-        fontWeight: "700",
+        fontFamily: "Inter_700Bold",
         textAlign: "center",
         marginBottom: 24,
     },
@@ -442,16 +442,16 @@ export const participantSelfProfileScreenStyles = StyleSheet.create({
     levelUpRuleItem: {
         paddingVertical: 12,
         borderBottomWidth: 1,
-        borderBottomColor: "rgba(236, 154, 21, 0.2)",
+        borderBottomColor: "rgba(255, 228, 190, 0.08)",
     },
     levelUpRuleText: {
-        color: "#fff",
+        color: "#F7F1E8",
         fontSize: 16,
-        fontWeight: "500",
+        fontFamily: "Inter_500Medium",
     },
     levelUpModalNote: {
         color: "#EC9A15",
-        fontSize: 14,
+        fontSize: 14, fontFamily: "Inter_400Regular",
         textAlign: "center",
         fontStyle: "italic",
         marginBottom: 24,
@@ -459,13 +459,13 @@ export const participantSelfProfileScreenStyles = StyleSheet.create({
     },
     levelUpModalCloseButton: {
         backgroundColor: "#EC9A15",
-        borderRadius: 10,
+        borderRadius: 999,
         paddingVertical: 14,
         alignItems: "center",
     },
     levelUpModalCloseButtonText: {
-        color: "#fff",
+        color: "#17100A",
         fontSize: 16,
-        fontWeight: "700",
+        fontFamily: "Inter_700Bold",
     },
 });

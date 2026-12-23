@@ -1,25 +1,27 @@
 /**
  * GullyFame design tokens. Use these instead of raw hex values / sizes in new code.
- * Look: warm brown page, near-black cards with a faint gold edge, one orange accent.
+ * Look: deep coffee-brown page, warm dark cards with a hairline edge, gold only on what you tap.
  */
 export const colors = {
-  page: "#3C2610",
-  /** Dark brand brown: the profile posts section (tabs + video grid) and the Search screen. */
-  pageDeep: "#241608",
+  page: "#17100A",
+  /** Darkest brown: the profile posts section (tabs + video grid) and the Search screen. */
+  pageDeep: "#120C07",
   /** Bottom bar background. */
-  bar: "#0E0E0E",
-  card: "#1A1A1A",
-  cardBorder: "rgba(236, 154, 21, 0.35)",
-  field: "#252525",
-  line: "#3A3A3A",
+  bar: "#0F0A06",
+  card: "#241A11",
+  /** Hairline edge on cards (no gold borders). */
+  cardBorder: "rgba(255, 228, 190, 0.08)",
+  field: "#2F2318",
+  line: "#3D2E1F",
 
   accent: "#EC9A15",
   accentSoft: "rgba(236, 154, 21, 0.15)",
 
-  text: "#FFFFFF",
-  textBody: "#CAD7D8",
-  textMuted: "#8A8F90",
-  placeholder: "#7C8283",
+  /** Warm white. */
+  text: "#F7F1E8",
+  textBody: "#E3D7C8",
+  textMuted: "#BBAA96",
+  placeholder: "#95836F",
 
   danger: "#F87171",
   dangerSolid: "#DC2626",
@@ -44,10 +46,10 @@ export const space = {
   xl: 24,
 } as const;
 
-/** Playfair for screen titles only; Inter for everything else. */
+/** Inter everywhere; titles use the bold weight. */
 export const font = {
-  title: "PlayfairDisplay_800ExtraBold",
-  titleMedium: "PlayfairDisplay_700Bold",
+  title: "Inter_700Bold",
+  titleMedium: "Inter_700Bold",
   regular: "Inter_400Regular",
   medium: "Inter_500Medium",
   semibold: "Inter_600SemiBold",

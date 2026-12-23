@@ -26,16 +26,16 @@ const PAGE_SIZE = 20;
 
 // Same brown + orange palette as the rest of the app.
 const C = {
-  bg: "#3C2610",
-  card: "#1A1A1A",
-  cardInner: "#252525",
-  border: "#2A2A2A",
+  bg: "#17100A",
+  card: "#241A11",
+  cardInner: "#2F2318",
+  border: "#2F2318",
   accent: "#EC9A15",
   accentLight: "#FFB84D",
   accentSoft: "rgba(236, 154, 21, 0.15)",
-  text: "#FFFFFF",
-  muted: "#CAD7D8",
-  faint: "#8A8F90",
+  text: "#F7F1E8",
+  muted: "#E3D7C8",
+  faint: "#BBAA96",
   credit: "#25D366",
   debit: "#FF4444",
 };
@@ -305,7 +305,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     color: C.text,
     fontSize: 20,
-    fontFamily: "PlayfairDisplay_700Bold",
+    fontFamily: "Inter_700Bold",
   },
   scrollContent: {
     paddingHorizontal: 16,
@@ -323,7 +323,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     color: C.text,
     fontSize: 19,
-    fontFamily: "PlayfairDisplay_700Bold",
+    fontFamily: "Inter_700Bold",
     marginBottom: 10,
     marginTop: 8,
   },
@@ -374,7 +374,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 6,
     paddingVertical: 12,
-    borderRadius: 12,
+    borderRadius: 999,
     backgroundColor: C.bg,
   },
   addMoneyText: {
@@ -389,8 +389,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 6,
     paddingVertical: 12,
-    borderRadius: 12,
-    backgroundColor: "rgba(255,255,255,0.18)",
+    borderRadius: 999,
+    backgroundColor: "rgba(15, 10, 6, 0.22)",
   },
   withdrawText: {
     color: C.text,
@@ -435,7 +435,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 6,
     paddingVertical: 14,
-    borderRadius: 14,
+    borderRadius: 999,
     borderWidth: 1,
     borderColor: C.accent,
     backgroundColor: C.accentSoft,
@@ -467,7 +467,7 @@ const styles = StyleSheet.create({
   historyTitle: {
     color: C.text,
     fontSize: 19,
-    fontFamily: "PlayfairDisplay_700Bold",
+    fontFamily: "Inter_700Bold",
   },
   historyCount: {
     color: C.faint,

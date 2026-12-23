@@ -219,7 +219,7 @@ function EntrySheetBody({
                     <MaterialCommunityIcons
                       name={c.icon}
                       size={15}
-                      color={selected ? "#1A1A1A" : colors.accent}
+                      color={selected ? "#241A11" : colors.accent}
                     />
                     <Text style={[styles.chipText, selected && styles.chipTextActive]}>
                       {c.name}
@@ -290,7 +290,7 @@ function EntrySheetBody({
           testID="competition-entry-join"
         >
           {busy ? (
-            <ActivityIndicator color="#1A1A1A" />
+            <ActivityIndicator color="#241A11" />
           ) : (
             <Text style={[styles.joinText, !canJoin && styles.joinTextDisabled]}>
               {confirmLabel}
@@ -358,13 +358,13 @@ const styles = StyleSheet.create({
     height: 34,
     paddingHorizontal: 12,
     borderRadius: radius.pill,
-    backgroundColor: "rgba(255,255,255,0.08)",
+    backgroundColor: "rgba(255, 228, 190, 0.08)",
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.06)",
+    borderColor: "rgba(255, 228, 190, 0.06)",
   },
   chipActive: { backgroundColor: colors.accent, borderColor: colors.accent },
   chipText: { color: colors.textBody, fontSize: 13, fontFamily: font.semibold },
-  chipTextActive: { color: "#1A1A1A" },
+  chipTextActive: { color: colors.page },
   retry: { alignItems: "center", gap: space.xs, paddingVertical: space.xl },
   retryText: { color: colors.accent, fontSize: 14, fontFamily: font.semibold },
   hint: { color: colors.textMuted, fontSize: 13, fontFamily: font.regular },
@@ -390,14 +390,14 @@ const styles = StyleSheet.create({
   },
   joinButton: {
     marginTop: space.lg,
-    height: 48,
-    borderRadius: radius.md,
+    height: 50,
+    borderRadius: radius.pill,
     backgroundColor: colors.accent,
     alignItems: "center",
     justifyContent: "center",
   },
-  joinButtonDisabled: { backgroundColor: "rgba(255,255,255,0.1)" },
-  joinText: { color: "#1A1A1A", fontSize: 16, fontFamily: font.bold },
+  joinButtonDisabled: { backgroundColor: colors.field },
+  joinText: { color: colors.page, fontSize: 16, fontFamily: font.bold },
   joinTextDisabled: { color: colors.textMuted },
   cancel: { marginTop: space.sm, height: 44, alignItems: "center", justifyContent: "center" },
   cancelText: { color: colors.textBody, fontSize: 15, fontFamily: font.semibold },

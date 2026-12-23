@@ -39,7 +39,7 @@ export default function OnboardingAllDone() {
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor="#3C2610" />
+      <StatusBar barStyle="light-content" backgroundColor="#17100A" />
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={styles.headerRow}>
           <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" hitSlop={10} onPress={() => safeBack()} style={styles.headerBackButton}>
@@ -80,7 +80,7 @@ export default function OnboardingAllDone() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#3C2610",
+    backgroundColor: "#17100A",
   },
   scrollContent: {
     flexGrow: 1,
@@ -104,8 +104,8 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 25,
-    color: "#FFFFFF",
-    fontFamily: "PlayfairDisplay_700Bold",
+    color: "#F7F1E8",
+    fontFamily: "Inter_700Bold",
   },
   content: {
     flex: 1,
@@ -125,8 +125,8 @@ const styles = StyleSheet.create({
   },
   mainTitle: {
     fontSize: 32,
-    color: "#FFFFFF",
-    fontFamily: "PlayfairDisplay_700Bold",
+    color: "#F7F1E8",
+    fontFamily: "Inter_700Bold",
     textAlign: "center",
     marginBottom: 16,
   },
@@ -141,7 +141,7 @@ const styles = StyleSheet.create({
   },
   exploreButton: {
     backgroundColor: "#EC9A15",
-    borderRadius: 12,
+    borderRadius: 999,
     height: 48,
     width: "100%",
     alignItems: "center",
@@ -149,7 +149,7 @@ const styles = StyleSheet.create({
   },
   exploreButtonText: {
     fontSize: 18,
-    color: "#FFFFFF",
+    color: "#17100A",
     fontFamily: "Inter_600SemiBold",
   },
 });

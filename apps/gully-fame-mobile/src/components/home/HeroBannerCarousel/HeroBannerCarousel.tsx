@@ -104,7 +104,7 @@ const HeroBannerCarousel = ({
               {slide.title || slide.subtitle ? (
                 <>
                   <LinearGradient
-                    colors={["rgba(0,0,0,0)", "rgba(0,0,0,0.75)"]}
+                    colors={["rgba(20,13,8,0.2)", "rgba(20,13,8,0.8)"]}
                     locations={[0.45, 1]}
                     style={styles.shade}
                     pointerEvents="none"
@@ -130,8 +130,8 @@ const HeroBannerCarousel = ({
             >
               <Image source={HERO_IMAGE} style={styles.image} />
               <LinearGradient
-                colors={["rgba(0,0,0,0)", "rgba(0,0,0,0.55)", "rgba(0,0,0,0.85)"]}
-                locations={[0.2, 0.6, 1]}
+                colors={["rgba(20,13,8,0.35)", "rgba(20,13,8,0.55)", "rgba(20,13,8,0.85)"]}
+                locations={[0, 0.5, 1]}
                 style={styles.shade}
                 pointerEvents="none"
               />

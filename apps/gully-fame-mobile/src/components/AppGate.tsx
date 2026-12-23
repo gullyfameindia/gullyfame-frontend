@@ -107,7 +107,7 @@ export default function AppGate() {
           disabled={checking}
           accessibilityRole="button"
         >
-          {checking ? <ActivityIndicator color="#1A1A1A" /> : <Text style={styles.buttonText}>{actionLabel}</Text>}
+          {checking ? <ActivityIndicator color="#241A11" /> : <Text style={styles.buttonText}>{actionLabel}</Text>}
         </Pressable>
       ) : (
         <Text style={styles.hint}>Open the App Store to update.</Text>
@@ -139,6 +139,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  buttonText: { color: "#1A1A1A", fontSize: 16, fontFamily: "Inter_600SemiBold" },
+  buttonText: { color: "#241A11", fontSize: 16, fontFamily: "Inter_600SemiBold" },
   hint: { color: colors.textMuted, fontSize: 13, fontFamily: "Inter_400Regular", textAlign: "center" },
 });

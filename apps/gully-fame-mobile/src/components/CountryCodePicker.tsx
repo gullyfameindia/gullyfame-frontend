@@ -48,7 +48,7 @@ export default function CountryCodePicker({
         testID="country-code-picker"
       >
         <Text style={styles.flag}>{value.flag}</Text>
-        <Text style={[styles.dial, dark && { color: "#FFFFFF" }]}>{value.dial}</Text>
+        <Text style={[styles.dial, dark && { color: "#F7F1E8" }]}>{value.dial}</Text>
         <Ionicons name="chevron-down" size={16} color={dark ? "#EC9A15" : "#9A7B55"} />
       </TouchableOpacity>
 
@@ -59,7 +59,7 @@ export default function CountryCodePicker({
           <View style={styles.sheetHeader}>
             <Text style={styles.sheetTitle}>Select country code</Text>
             <TouchableOpacity onPress={close} hitSlop={10} accessibilityLabel="Close">
-              <Ionicons name="close" size={24} color="#1F2937" />
+              <Ionicons name="close" size={24} color="#2F2318" />
             </TouchableOpacity>
           </View>
           <View style={styles.search}>
@@ -127,8 +127,8 @@ const styles = StyleSheet.create({
   triggerError: {
     borderColor: "#DC2626",
   },
-  flag: { fontSize: 17 },
-  dial: { fontSize: 14, color: "#1F2937", fontFamily: "Inter_600SemiBold" },
+  flag: { fontSize: 17 , fontFamily: "Inter_400Regular"},
+  dial: { fontSize: 14, color: "#2F2318", fontFamily: "Inter_600SemiBold" },
   backdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.45)" },
   sheet: {
     maxHeight: "75%",
@@ -147,7 +147,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   sheetHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12 },
-  sheetTitle: { fontSize: 18, color: "#1F2937", fontFamily: "Inter_700Bold" },
+  sheetTitle: { fontSize: 18, color: "#2F2318", fontFamily: "Inter_700Bold" },
   search: {
     flexDirection: "row",
     alignItems: "center",
@@ -160,7 +160,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     marginBottom: 8,
   },
-  searchInput: { flex: 1, fontSize: 15, color: "#1F2937", fontFamily: "Inter_400Regular", paddingVertical: 0 },
+  searchInput: { flex: 1, fontSize: 15, color: "#2F2318", fontFamily: "Inter_400Regular", paddingVertical: 0 },
   list: { flexGrow: 0 },
   row: {
     flexDirection: "row",
@@ -171,8 +171,8 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   rowSelected: { backgroundColor: "rgba(236, 154, 21, 0.12)" },
-  rowFlag: { fontSize: 22 },
-  rowName: { flex: 1, fontSize: 15, color: "#1F2937", fontFamily: "Inter_500Medium" },
-  rowDial: { fontSize: 15, color: "#6B7280", fontFamily: "Inter_600SemiBold" },
-  empty: { textAlign: "center", color: "#6B7280", paddingVertical: 24, fontFamily: "Inter_400Regular" },
+  rowFlag: { fontSize: 22 , fontFamily: "Inter_400Regular"},
+  rowName: { flex: 1, fontSize: 15, color: "#2F2318", fontFamily: "Inter_500Medium" },
+  rowDial: { fontSize: 15, color: "#95836F", fontFamily: "Inter_600SemiBold" },
+  empty: { textAlign: "center", color: "#95836F", paddingVertical: 24, fontFamily: "Inter_400Regular" },
 });

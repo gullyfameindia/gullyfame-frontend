@@ -21,7 +21,7 @@ interface CategoriesCarouselProps {
   categories: ServerCategory[];
 }
 
-/** The fixed talent categories as one scrollable row. */
+/** The fixed talent categories as one scrollable row of compact chips (icon + name). */
 function CategoriesCarousel({ categories }: CategoriesCarouselProps) {
   return (
     <View style={styles.section}>
@@ -32,6 +32,17 @@ function CategoriesCarousel({ categories }: CategoriesCarouselProps) {
         contentContainerStyle={styles.row}
         nestedScrollEnabled
       >
+        {/* "All" opens Search, where every category and reel can be browsed. */}
+        <Pressable
+          style={({ pressed }) => [styles.item, styles.itemOn, pressed && { opacity: 0.7 }]}
+          onPress={() => router.push("/(main)/search" as any)}
+          accessibilityRole="button"
+          accessibilityLabel="All categories"
+          testID="home-category-all"
+        >
+          <MaterialCommunityIcons name="view-grid-outline" size={16} color="#17100A" />
+          <Text style={[styles.label, styles.labelOn]}>All</Text>
+        </Pressable>
         {TALENT_CATEGORIES.map((c) => (
           <Pressable
             key={c.key}
@@ -40,10 +51,8 @@ function CategoriesCarousel({ categories }: CategoriesCarouselProps) {
             accessibilityRole="button"
             accessibilityLabel={c.name}
           >
-            <View style={styles.circle}>
-              <MaterialCommunityIcons name={c.icon} size={26} color="#EC9A15" />
-            </View>
-            <Text style={styles.label} numberOfLines={2}>
+            <MaterialCommunityIcons name={c.icon} size={16} color="#F2B74A" />
+            <Text style={styles.label} numberOfLines={1}>
               {c.name}
             </Text>
           </Pressable>

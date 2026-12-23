@@ -1,9 +1,9 @@
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-/** Height of the bar itself, above the phone's bottom safe area (home indicator / gesture bar). */
-export const BOTTOM_NAV_BAR_HEIGHT = 42;
-/** How far the round Create button rises above the bar. */
-export const BOTTOM_NAV_RAISE = 8;
+/** Height the floating bar takes above the phone's bottom safe area: the 58 pt bar plus the gap under it. */
+export const BOTTOM_NAV_BAR_HEIGHT = 66;
+/** Extra space above the bar (the Create button no longer rises above it). */
+export const BOTTOM_NAV_RAISE = 0;
 /** Bottom padding when the phone reports no safe area (3-button Android navigation). */
 export const BOTTOM_NAV_MIN_PAD = 4;
 

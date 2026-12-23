@@ -88,7 +88,7 @@ export default function ProfileRouter() {
   }, [profileId, role, firstName, lastName, bio, avatar, username, refresh]);
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#3C2610" }}>
+    <View style={{ flex: 1, backgroundColor: "#17100A" }}>
       <StatusBar barStyle="light-content" />
       <SkeletonDetail avatar />
     </View>

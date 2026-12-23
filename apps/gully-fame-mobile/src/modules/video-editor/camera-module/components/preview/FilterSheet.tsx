@@ -100,7 +100,7 @@ const FilterSheet: React.FC<FilterSheetProps> = ({ mediaType, sourceUri, filter,
           value={filter?.intensity ?? DEFAULT_FILTER_INTENSITY}
           onValueChange={(intensity) => filter && onChange({ ...filter, intensity })}
           minimumTrackTintColor={ACCENT}
-          maximumTrackTintColor="#3A3A3A"
+          maximumTrackTintColor="#3D2E1F"
           thumbTintColor={ACCENT}
           accessibilityLabel="Filter intensity"
         />
@@ -145,7 +145,7 @@ const FilterSheet: React.FC<FilterSheetProps> = ({ mediaType, sourceUri, filter,
 const styles = StyleSheet.create({
   sliderRow: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16 },
   disabled: { opacity: 0.35 },
-  sliderLabel: { color: "#CAD7D8", fontSize: 13, fontFamily: "Inter_600SemiBold", width: 64 },
+  sliderLabel: { color: "#E3D7C8", fontSize: 13, fontFamily: "Inter_600SemiBold", width: 64 },
   slider: { flex: 1, height: 36 },
   sliderValue: { color: "#fff", fontSize: 13, fontFamily: "Inter_600SemiBold", width: 32, textAlign: "right", fontVariant: ["tabular-nums"] },
   strip: { paddingHorizontal: 16, gap: 10, paddingTop: 8 },
@@ -162,15 +162,15 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   thumbSelected: { borderColor: ACCENT },
-  label: { color: "#CAD7D8", fontSize: 12, fontFamily: "Inter_500Medium", marginTop: 6 },
+  label: { color: "#E3D7C8", fontSize: 12, fontFamily: "Inter_500Medium", marginTop: 6 },
   labelSelected: { color: ACCENT, fontFamily: "Inter_700Bold" },
   chips: { paddingHorizontal: 16, gap: 8, paddingTop: 4 },
   chip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 14, backgroundColor: "#222" },
   chipOn: { backgroundColor: ACCENT },
-  chipText: { color: "#CAD7D8", fontSize: 12, fontFamily: "Inter_600SemiBold" },
+  chipText: { color: "#E3D7C8", fontSize: 12, fontFamily: "Inter_600SemiBold" },
   chipTextOn: { color: "#000" },
   state: { height: 110, alignItems: "center", justifyContent: "center", paddingHorizontal: 24 },
-  stateText: { color: "#CAD7D8", fontSize: 13, fontFamily: "Inter_500Medium", textAlign: "center" },
+  stateText: { color: "#E3D7C8", fontSize: 13, fontFamily: "Inter_500Medium", textAlign: "center" },
   retry: { color: ACCENT, fontSize: 13, fontFamily: "Inter_600SemiBold", marginTop: 6 },
 });
 

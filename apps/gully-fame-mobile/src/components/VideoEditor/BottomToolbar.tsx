@@ -134,14 +134,14 @@ const styles = StyleSheet.create({
   container: {
     backgroundColor: "#000",
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: "#2A2A2A",
+    borderTopColor: "#2F2318",
     paddingTop: 10,
   },
   // No flex here: a flexed horizontal ScrollView collapsed to zero height.
   scrollView: { flexGrow: 0 },
   content: { paddingHorizontal: 6 },
   group: { flexDirection: "row", alignItems: "flex-start" },
-  separator: { width: StyleSheet.hairlineWidth, height: 36, backgroundColor: "#333", marginHorizontal: 6, marginTop: 6 },
+  separator: { width: StyleSheet.hairlineWidth, height: 36, backgroundColor: "#3A2B1D", marginHorizontal: 6, marginTop: 6 },
   toolButton: { alignItems: "center", width: 62, paddingTop: 2 },
   toolLabel: {
     color: "#B8C0C1",

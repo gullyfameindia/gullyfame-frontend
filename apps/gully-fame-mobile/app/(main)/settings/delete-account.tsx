@@ -13,16 +13,16 @@ const WEB_DELETION_URL = "https://gullyfame.com/delete-account";
 
 // Same brown + orange palette as the rest of the app.
 const C = {
-  bg: "#3C2610",
-  card: "#1A1A1A",
-  border: "#2A2A2A",
+  bg: "#17100A",
+  card: "#241A11",
+  border: "#2F2318",
   accent: "#EC9A15",
   accentSoft: "rgba(236, 154, 21, 0.15)",
   danger: "#FF3B30",
   dangerSoft: "rgba(255, 59, 48, 0.15)",
-  text: "#FFFFFF",
-  muted: "#CAD7D8",
-  faint: "#8A8F90",
+  text: "#F7F1E8",
+  muted: "#E3D7C8",
+  faint: "#BBAA96",
 };
 
 const CONSEQUENCES = [
@@ -196,7 +196,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     color: C.text,
     fontSize: 20,
-    fontFamily: "PlayfairDisplay_700Bold",
+    fontFamily: "Inter_700Bold",
   },
   scrollContent: {
     paddingHorizontal: 16,
@@ -220,7 +220,7 @@ const styles = StyleSheet.create({
     fontSize: 20,
     lineHeight: 26,
     textAlign: "center",
-    fontFamily: "PlayfairDisplay_700Bold",
+    fontFamily: "Inter_700Bold",
     paddingHorizontal: 12,
   },
   subtext: {
@@ -285,7 +285,7 @@ const styles = StyleSheet.create({
   // Buttons
   dangerButton: {
     backgroundColor: C.danger,
-    borderRadius: 16,
+    borderRadius: 999,
     paddingVertical: 15,
     alignItems: "center",
   },
@@ -293,12 +293,12 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   dangerText: {
-    color: "#fff",
+    color: "#F7F1E8",
     fontSize: 16,
     fontFamily: "Inter_700Bold",
   },
   keepButton: {
-    borderRadius: 16,
+    borderRadius: 999,
     borderWidth: 1,
     borderColor: C.accent,
     paddingVertical: 14,

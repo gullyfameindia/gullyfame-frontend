@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useMemo, useCallback } from "react";
 import { displayCaption } from "@api/services/reelsService";
-import { Bell, MessageCircle, Trophy } from "lucide-react-native";
+import { Bell, MessageSquareText, Trophy } from "lucide-react-native";
 import { Ionicons } from "@expo/vector-icons";
 import {
   Animated,
@@ -12,6 +12,7 @@ import {
   Text,
   TouchableOpacity,
   View,
+  useWindowDimensions,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router, useFocusEffect } from "expo-router";
@@ -28,6 +29,7 @@ import SafeImage from "@/components/SafeImage";
 import HeroBannerCarousel from "@/components/home/HeroBannerCarousel/HeroBannerCarousel";
 import { Skeleton, SkeletonList, SkeletonRoot } from "@/components/Skeleton/Skeleton";
 import CategoriesCarousel from "@/components/home/CategoriesCarousel/CategoriesCarousel";
+import SegmentedTabs from "@/components/ui/SegmentedTabs";
 import { getAuthToken, getErrorMessage } from "@/api/client";
 import { getCachedHomeScreen, getHomeScreen, HomeScreenData } from "@/api/services/homeService";
 import { listReels, FeedReel, type ReelsPage } from "@/api/services/reelsService";
@@ -47,7 +49,7 @@ import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 import { getMyCompetitions } from "@/api/services/competitionService";
 import { useBottomNavSpace } from "@components/layout/bottomNavMetrics";
 import { GestureDetector, ScrollView as GHScrollView } from "react-native-gesture-handler";
-import { useTabSwipe } from "@components/layout/tabNavigation";
+import { goToTab, useTabSwipe } from "@components/layout/tabNavigation";
 import { useAppText } from "@/hooks/useAppText";
 
 const PLACEHOLDER = require("@assets/images/media-placeholder.png");
@@ -76,6 +78,8 @@ interface FeedCard {
   image: string;
   /** Not shown; the Popular tab sorts by it. */
   votes: number;
+  /** Small line under the title: the creator, or the vote count for Trending. */
+  sub?: string;
 }
 
 const reelToCard = (reel: FeedReel): FeedCard => ({
@@ -83,6 +87,7 @@ const reelToCard = (reel: FeedReel): FeedCard => ({
   title: displayCaption(reel.caption) || reel.author?.username || "",
   image: reel.thumbnail_url || "",
   votes: reel.stats?.votes || 0,
+  sub: reel.author?.username ? `@${reel.author.username}` : undefined,
 });
 
 /** Section title on the left, optional "See all" on the right. */
@@ -104,12 +109,125 @@ function SectionHeader({
         <Text style={s.sectionTitle}>{title}</Text>
       </View>
       {onSeeAll ? (
-        <TouchableOpacity onPress={onSeeAll} hitSlop={10} style={s.seeAll} testID={testID}>
-          <Text style={s.seeAllText}>See all</Text>
-          <Ionicons name="chevron-forward" size={14} color={colors.textMuted} />
+        <TouchableOpacity onPress={onSeeAll} hitSlop={10} style={s.seeAll} testID={testID} accessibilityRole="link">
+          <Text style={s.seeAllText}>Show all</Text>
         </TouchableOpacity>
       ) : null}
     </View>
+  );
+}
+
+/** First letters of up to two words ("Vikas Saxena" -> "VS"). */
+const initialsOf = (name?: string) =>
+  (name || "?")
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase() ?? "")
+    .join("") || "?";
+
+// Two warm tints, alternated so neighbouring rows don't look identical.
+const AVATAR_TINTS = [
+  { bg: "#3F2C12", fg: "#F5C46A" },
+  { bg: "#45281D", fg: "#F0A88C" },
+];
+
+/** Round avatar: the photo when there is one, otherwise the person's initials on a warm tint. */
+function InitialsAvatar({ image, name, index, style }: { image?: string; name?: string; index: number; style: any }) {
+  const url = resolveMediaUrl(image) || undefined;
+  const [failedUrl, setFailedUrl] = useState<string>();
+  if (url && failedUrl !== url) {
+    return <SafeImage style={style} imageUrl={url} defaultImage={PLACEHOLDER} onError={() => setFailedUrl(url)} />;
+  }
+  const tint = AVATAR_TINTS[index % AVATAR_TINTS.length];
+  return (
+    <View style={[style, s.initials, { backgroundColor: tint.bg }]}>
+      <Text style={[s.initialsText, { color: tint.fg }]}>{initialsOf(name)}</Text>
+    </View>
+  );
+}
+
+/** One finished competition as a compact row: thumbnail, title, winner, chevron. */
+function ResultRow({ image, title, meta, first, onPress }: { image?: string; title: string; meta?: string; first: boolean; onPress: () => void }) {
+  const url = resolveMediaUrl(image) || undefined;
+  const [failedUrl, setFailedUrl] = useState<string>();
+  return (
+    <TouchableOpacity style={[s.resultRow, !first && { marginTop: 8 }]} activeOpacity={0.8} onPress={onPress} accessibilityRole="button">
+      {url && failedUrl !== url ? (
+        <SafeImage style={s.resultThumb} imageUrl={url} defaultImage={PLACEHOLDER} resizeMode="cover" onError={() => setFailedUrl(url)} />
+      ) : (
+        <View style={[s.resultThumb, s.resultThumbFallback]}>
+          <Trophy size={20} color={ACCENT} strokeWidth={1.6} />
+        </View>
+      )}
+      <View style={{ flex: 1 }}>
+        <Text style={s.resultTitle} numberOfLines={1}>
+          {title}
+        </Text>
+        {meta ? (
+          <Text style={s.resultMeta} numberOfLines={1}>
+            {meta}
+          </Text>
+        ) : null}
+      </View>
+      <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+    </TouchableOpacity>
+  );
+}
+
+/** Live competition: a large image with LIVE and prize badges, title, meta and a gold Vote button. */
+function LiveCard({
+  image,
+  title,
+  meta,
+  prize,
+  width,
+  onPress,
+}: {
+  image?: string;
+  title: string;
+  meta: string;
+  /** Prize pool, shown as a badge on the image. */
+  prize?: string;
+  width: number;
+  onPress: () => void;
+}) {
+  const url = resolveMediaUrl(image) || undefined;
+  const [failedUrl, setFailedUrl] = useState<string>();
+  return (
+    <TouchableOpacity style={[s.liveCard, { width }]} activeOpacity={0.9} onPress={onPress} accessibilityRole="button" accessibilityLabel={`${title}, live. ${meta}`}>
+      <View style={s.liveImageWrap}>
+        {url && failedUrl !== url ? (
+          <SafeImage style={s.compImage} imageUrl={url} defaultImage={PLACEHOLDER} resizeMode="cover" onError={() => setFailedUrl(url)} />
+        ) : (
+          <View style={s.compFallback}>
+            <Trophy size={40} color={ACCENT} strokeWidth={1.6} />
+          </View>
+        )}
+        <View style={[s.badge, s.badgeLeft]}>
+          <View style={s.badgeDot} />
+          <Text style={s.badgeLive}>LIVE</Text>
+        </View>
+        {prize ? (
+          <View style={[s.badge, s.badgeRight]}>
+            <Text style={s.badgeText}>{prize} prize</Text>
+          </View>
+        ) : null}
+      </View>
+      <View style={s.liveBody}>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text style={s.liveTitle} numberOfLines={1}>
+            {title}
+          </Text>
+          <Text style={s.liveMeta} numberOfLines={1}>
+            {meta}
+          </Text>
+        </View>
+        <View style={s.voteButton}>
+          <Text style={s.voteButtonText}>Vote</Text>
+        </View>
+      </View>
+    </TouchableOpacity>
   );
 }
 
@@ -198,6 +316,7 @@ export default function GullyFameHome() {
   const openDrawer = useCallback(() => setDrawerVisible(true), []);
   const tabSwipe = useTabSwipe("Home", { onNeedLogin: openDrawer });
   const insets = useSafeAreaInsets();
+  const { width: windowWidth } = useWindowDimensions();
   const bottomNavSpace = useBottomNavSpace();
 
   const [feedTab, setFeedTab] = useState<FeedTab>("trending");
@@ -232,7 +351,16 @@ export default function GullyFameHome() {
       data.categories.map((c) => ({ id: c.id, name: c.name, imageUrl: c.icon, icon: categoryIconKey(c.name) }))
     );
     setBanners(Array.isArray(data.banners) ? data.banners : []);
-    setTrendingData(data.trending.map((t) => ({ id: t.id, title: t.title, image: t.image, votes: t.views })));
+    setTrendingData(
+      data.trending.map((t) => ({
+        id: t.id,
+        title: t.title,
+        image: t.image,
+        votes: t.views,
+        // Zero counts are left out instead of printing "0 votes".
+        sub: t.views > 0 ? `${convertToFormattedString(t.views)} ${t.views === 1 ? "vote" : "votes"}` : undefined,
+      }))
+    );
     setLiveCompetitions(data.liveCompetitions);
     setPastCompetitions(data.pastCompetitions);
     setUpcomingCompetitions(data.upcomingCompetitions);
@@ -434,17 +562,20 @@ export default function GullyFameHome() {
     }
   };
 
+  // Same order as the approved design: banner, categories, live, reels, then the rest.
   const homeSections = [
     { id: "hero" },
     { id: "progress" },
     { id: "categories" },
-    { id: "feed" },
     { id: "live" },
+    { id: "feed" },
     { id: "upcoming" },
-    { id: "past" },
     { id: "top_competitors" },
+    { id: "past" },
     { id: "role_banner" },
   ];
+  // One live competition fills the row; with more, the next card peeks in from the right.
+  const liveCardWidth = liveCompetitions.length > 1 ? windowWidth - 56 : windowWidth - 32;
 
   const renderFeed = () => {
     if (feedLoading || !homeReady) {
@@ -498,16 +629,27 @@ export default function GullyFameHome() {
             accessibilityLabel={reel.title || "Open reel"}
           >
             <View style={s.reelThumb}>
-              <SafeImage
-                style={StyleSheet.absoluteFill}
-                imageUrl={resolveMediaUrl(reel.image) || undefined}
-                defaultImage={PLACEHOLDER}
-                resizeMode="cover"
-              />
+              {resolveMediaUrl(reel.image) ? (
+                <SafeImage
+                  style={StyleSheet.absoluteFill}
+                  imageUrl={resolveMediaUrl(reel.image) || undefined}
+                  defaultImage={PLACEHOLDER}
+                  resizeMode="cover"
+                />
+              ) : (
+                <View style={s.reelPlaceholder}>
+                  <Ionicons name="play-outline" size={28} color={colors.placeholder} />
+                </View>
+              )}
             </View>
-            <Text style={s.reelTitle} numberOfLines={2}>
+            <Text style={s.reelTitle} numberOfLines={1}>
               {reel.title}
             </Text>
+            {reel.sub ? (
+              <Text style={s.reelSub} numberOfLines={1}>
+                {reel.sub}
+              </Text>
+            ) : null}
           </TouchableOpacity>
         ))}
       </GHScrollView>
@@ -576,25 +718,19 @@ export default function GullyFameHome() {
         return (
           <View style={s.section}>
             <View style={s.feedHeader}>
-              <Text style={s.sectionTitle}>{t("home.reels.title")}</Text>
-              <View style={s.tabs} accessibilityRole="tablist">
-                {FEED_TABS.map((tab) => {
-                  const selected = feedTab === tab.id;
-                  return (
-                    <TouchableOpacity
-                      key={tab.id}
-                      onPress={() => setFeedTab(tab.id)}
-                      testID={`home-feed-tab-${tab.id}`}
-                      accessibilityRole="tab"
-                      accessibilityState={{ selected }}
-                      hitSlop={{ top: 8, bottom: 8 }}
-                      style={s.tab}
-                    >
-                      <Text style={[s.tabText, selected && s.tabTextOn]}>{tab.label}</Text>
-                      <View style={[s.tabLine, selected && s.tabLineOn]} />
-                    </TouchableOpacity>
-                  );
-                })}
+              <View style={s.feedTitleRow}>
+                <Text style={s.sectionTitle}>{t("home.reels.title")}</Text>
+                <TouchableOpacity
+                  onPress={() => goToTab("Reel", { onNeedLogin: openDrawer })}
+                  hitSlop={10}
+                  testID="home-reels-view-all"
+                  accessibilityRole="link"
+                >
+                  <Text style={s.seeAllText}>Show all</Text>
+                </TouchableOpacity>
+              </View>
+              <View style={s.tabs}>
+                <SegmentedTabs tabs={FEED_TABS} value={feedTab} onChange={setFeedTab} testIDPrefix="home-feed-tab-" />
               </View>
             </View>
             {renderFeed()}
@@ -607,21 +743,26 @@ export default function GullyFameHome() {
           <View style={s.section}>
             <SectionHeader
               title={t("home.live.title")}
-              live
               onSeeAll={() => checkAuthAndNavigate("/(main)/competitions/live")}
               testID="home-live-view-all"
             />
-            <GHScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.hRow} nestedScrollEnabled>
+            <GHScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={s.hRow}
+              nestedScrollEnabled
+              snapToInterval={liveCardWidth + 12}
+              decelerationRate="fast"
+              scrollEnabled={liveCompetitions.length > 1}
+            >
               {liveCompetitions.map((comp) => (
-                <CompetitionCard
+                <LiveCard
                   key={`live-${comp.id}`}
+                  width={liveCardWidth}
                   image={comp.image}
                   title={comp.title}
-                  tag="LIVE"
-                  tagTone="live"
-                  prize={convertToFormattedPrize(comp.prize)}
+                  prize={comp.prize ? convertToFormattedPrize(comp.prize) : undefined}
                   meta={`${daysLeftLabel(comp.endDate)} · ${joinedLabel(Number(comp.participants ?? 0), { joinedByMe: myCompetitionIds.has(String(comp.id)) })}`}
-                  action="Vote"
                   onPress={() => router.push(`/(main)/competition/live/${comp.id}` as any)}
                 />
               ))}
@@ -630,7 +771,8 @@ export default function GullyFameHome() {
         );
 
       case "upcoming":
-        // Always shown; with nothing scheduled it says so instead of disappearing.
+        // Hidden when nothing is scheduled, so Home doesn't show an empty card.
+        if (!upcomingCompetitions.length) return null;
         return (
           <View style={s.section}>
             <SectionHeader
@@ -672,24 +814,21 @@ export default function GullyFameHome() {
               onSeeAll={() => checkAuthAndNavigate("/(main)/competitions/past")}
               testID="home-past-view-all"
             />
-            <GHScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.hRow} nestedScrollEnabled>
-              {pastCompetitions.map((comp) => (
-                <CompetitionCard
-                  key={`past-${comp.id}`}
-                  image={comp.image}
-                  title={comp.title}
-                  tag="Ended"
-                  tagTone="plain"
-                  meta={
-                    comp.winner
-                      ? `Won by ${comp.winner}`
-                      : `${convertToFormattedString(Number(comp.views ?? 0))} views`
-                  }
-                  action="Results"
-                  onPress={() => router.push(`/(main)/competition/past/${comp.id}` as any)}
-                />
-              ))}
-            </GHScrollView>
+            <View style={s.resultList}>
+              {pastCompetitions.slice(0, 3).map((comp, i) => {
+                const views = Number(comp.views ?? 0);
+                return (
+                  <ResultRow
+                    key={`past-${comp.id}`}
+                    first={i === 0}
+                    image={comp.image}
+                    title={comp.title}
+                    meta={comp.winner ? `Won by ${comp.winner}` : views > 0 ? `${convertToFormattedString(views)} views` : "Ended"}
+                    onPress={() => router.push(`/(main)/competition/past/${comp.id}` as any)}
+                  />
+                );
+              })}
+            </View>
           </View>
         );
 
@@ -753,21 +892,19 @@ export default function GullyFameHome() {
         return (
           <View style={s.section}>
             <SectionHeader title={t("home.hallOfFame.title")} />
-            <Text style={s.sectionSub}>Most points across all Gully Fame competitions.</Text>
-            <View style={s.board}>
+            <Text style={s.sectionSub}>Most points across all competitions</Text>
+            <View style={s.hof}>
               {topCompetitors.slice(0, 5).map((competitor, i) => (
-                <View key={`top-${competitor.rank}`} style={[s.boardRow, i > 0 && s.boardRowLine]}>
+                <View key={`top-${competitor.rank}`} style={s.boardRow}>
                   <Text style={[s.boardRank, competitor.rank === 1 && { color: ACCENT }]}>{competitor.rank}</Text>
-                  <SafeImage
-                    style={s.boardAvatar}
-                    imageUrl={resolveMediaUrl(competitor.image) || undefined}
-                    defaultImage={PLACEHOLDER}
-                  />
+                  <InitialsAvatar style={s.boardAvatar} image={competitor.image} name={competitor.name} index={i} />
                   <Text style={s.boardName} numberOfLines={1}>
                     {competitor.name}
                   </Text>
                   <Text style={s.boardPoints}>
-                    {convertToFormattedString(Number(competitor.points ?? 0))} pts
+                    {Number(competitor.points ?? 0) > 0
+                      ? `${convertToFormattedString(Number(competitor.points))} ${Number(competitor.points) === 1 ? "pt" : "pts"}`
+                      : "—"}
                   </Text>
                 </View>
               ))}
@@ -816,7 +953,7 @@ export default function GullyFameHome() {
             accessibilityLabel={unreadCount > 0 ? "Notifications, unread" : "Notifications"}
             hitSlop={4}
           >
-            <Bell size={23} color="#FFFFFF" strokeWidth={1.8} />
+            <Bell size={22} color="#F7F1E8" strokeWidth={1.8} />
             {unreadCount > 0 && <View style={s.unreadDot} />}
           </TouchableOpacity>
           <TouchableOpacity
@@ -827,7 +964,7 @@ export default function GullyFameHome() {
             accessibilityLabel={unreadChats > 0 ? `Messages, ${unreadChats} unread` : "Messages"}
             hitSlop={4}
           >
-            <MessageCircle size={23} color="#FFFFFF" strokeWidth={1.8} />
+            <MessageSquareText size={22} color="#F7F1E8" strokeWidth={1.8} />
             {unreadChats > 0 && (
               <View style={s.countBadge} testID="home-inbox-unread">
                 <Text style={s.countBadgeText}>{unreadChats > 9 ? "9+" : unreadChats}</Text>
@@ -861,8 +998,8 @@ export default function GullyFameHome() {
   );
 }
 
-const REEL_W = 120;
-const REEL_H = 213;
+const REEL_W = 128;
+const REEL_H = 200;
 const COMP_W = 264;
 const COMP_IMG_H = 148;
 
@@ -882,7 +1019,7 @@ const s = StyleSheet.create({
   },
   logo: { width: 36 * BRAND_LOGO_RATIO, height: 36 },
   headerIcons: { flexDirection: "row", alignItems: "center", gap: 4 },
-  headerIcon: { width: 40, height: 40, alignItems: "center", justifyContent: "center" },
+  headerIcon: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   unreadDot: {
     position: "absolute",
     top: 8,
@@ -890,7 +1027,7 @@ const s = StyleSheet.create({
     width: 9,
     height: 9,
     borderRadius: 4.5,
-    backgroundColor: LIVE_RED,
+    backgroundColor: ACCENT,
     borderWidth: 1.5,
     borderColor: colors.page,
   },
@@ -911,7 +1048,7 @@ const s = StyleSheet.create({
   },
   countBadgeText: { color: "#FFFFFF", fontSize: 10, lineHeight: 12, fontFamily: "Inter_700Bold" },
 
-  section: { marginBottom: 28 },
+  section: { marginBottom: 32 },
   sectionHeader: {
     flexDirection: "row",
     alignItems: "center",
@@ -920,39 +1057,61 @@ const s = StyleSheet.create({
     marginBottom: 12,
   },
   sectionTitleRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-  sectionTitle: { color: colors.text, fontSize: 17, fontFamily: "Inter_600SemiBold" },
+  sectionTitle: { color: colors.text, fontSize: 22, letterSpacing: -0.3, fontFamily: "Inter_700Bold" },
   sectionSub: {
     color: colors.textMuted,
     fontSize: 13,
     fontFamily: "Inter_400Regular",
     paddingHorizontal: 16,
-    marginTop: -6,
-    marginBottom: 12,
+    marginTop: -8,
+    marginBottom: 8,
   },
   liveDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: LIVE_RED },
   seeAll: { flexDirection: "row", alignItems: "center", gap: 2 },
-  seeAllText: { color: colors.textMuted, fontSize: 13, fontFamily: "Inter_500Medium" },
+  seeAllText: { color: colors.textMuted, fontSize: 13, fontFamily: "Inter_600SemiBold" },
   hRow: { paddingHorizontal: 16, gap: 12, flexDirection: "row" },
   // Reels sit closer together than the wider competition and category cards.
-  reelRow: { paddingHorizontal: 16, gap: 6, flexDirection: "row" },
+  reelRow: { paddingHorizontal: 16, gap: 12, flexDirection: "row" },
 
   feedHeader: { paddingHorizontal: 16, marginBottom: 12 },
-  tabs: { flexDirection: "row", gap: 20, marginTop: 10 },
-  tab: { alignItems: "center" },
-  tabText: { color: colors.textMuted, fontSize: 14, fontFamily: "Inter_500Medium", paddingBottom: 6 },
-  tabTextOn: { color: colors.text, fontFamily: "Inter_600SemiBold" },
-  tabLine: { height: 2, borderRadius: 1, alignSelf: "stretch", backgroundColor: "transparent" },
-  tabLineOn: { backgroundColor: ACCENT },
+  feedTitleRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  tabs: { marginTop: 12 },
 
   reelCard: { width: REEL_W },
   reelThumb: {
     width: REEL_W,
     height: REEL_H,
-    borderRadius: 12,
+    borderRadius: 8,
     overflow: "hidden",
-    backgroundColor: colors.card,
+    backgroundColor: colors.field,
   },
-  reelTitle: { color: colors.textBody, fontSize: 12, lineHeight: 16, fontFamily: "Inter_500Medium", marginTop: 6 },
+  reelPlaceholder: { flex: 1, alignItems: "center", justifyContent: "center" },
+  reelTitle: { color: colors.text, fontSize: 14, lineHeight: 18, fontFamily: "Inter_600SemiBold", marginTop: 8 },
+  reelSub: { color: colors.textMuted, fontSize: 12, lineHeight: 16, fontFamily: "Inter_400Regular", marginTop: 2 },
+
+  liveCard: { borderRadius: 12, overflow: "hidden", backgroundColor: colors.card },
+  liveImageWrap: { height: 190, backgroundColor: colors.field },
+  badge: {
+    position: "absolute",
+    top: 12,
+    height: 24,
+    paddingHorizontal: 10,
+    borderRadius: 999,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    backgroundColor: "rgba(0,0,0,0.72)",
+  },
+  badgeLeft: { left: 12 },
+  badgeRight: { right: 12 },
+  badgeDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: "#FF4D4D" },
+  badgeLive: { color: colors.text, fontSize: 11, letterSpacing: 0.6, fontFamily: "Inter_700Bold" },
+  badgeText: { color: colors.text, fontSize: 12, fontFamily: "Inter_600SemiBold" },
+  liveBody: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 16 },
+  liveTitle: { color: colors.text, fontSize: 17, fontFamily: "Inter_700Bold" },
+  liveMeta: { color: colors.textMuted, fontSize: 13, marginTop: 4, fontFamily: "Inter_400Regular" },
+  voteButton: { height: 40, paddingHorizontal: 20, borderRadius: 999, justifyContent: "center", backgroundColor: ACCENT },
+  voteButtonText: { color: colors.page, fontSize: 14, fontFamily: "Inter_700Bold" },
 
   // Framed card (near-black with a faint gold edge) so it stands out from the brown page.
   compCard: {
@@ -1009,12 +1168,21 @@ const s = StyleSheet.create({
   compAction: { color: ACCENT, fontSize: 13, fontFamily: "Inter_600SemiBold" },
 
   board: { marginHorizontal: 16, borderRadius: 14, backgroundColor: colors.card, paddingHorizontal: 14 },
-  boardRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10 },
-  boardRowLine: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "rgba(255,255,255,0.08)" },
-  boardRank: { width: 18, color: colors.textMuted, fontSize: 14, fontFamily: "Inter_700Bold", textAlign: "center" },
-  boardAvatar: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.field },
-  boardName: { flex: 1, color: colors.text, fontSize: 14, fontFamily: "Inter_500Medium" },
-  boardPoints: { color: colors.textBody, fontSize: 13, fontFamily: "Inter_600SemiBold" },
+  hof: { paddingHorizontal: 16 },
+  boardRow: { flexDirection: "row", alignItems: "center", gap: 12, height: 60 },
+  boardRowLine: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "rgba(255, 228, 190, 0.08)" },
+  boardRank: { width: 20, color: colors.textMuted, fontSize: 15, fontFamily: "Inter_700Bold", textAlign: "center" },
+  boardAvatar: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.field },
+  boardName: { flex: 1, color: colors.text, fontSize: 15, fontFamily: "Inter_600SemiBold" },
+  boardPoints: { color: colors.textMuted, fontSize: 14, fontFamily: "Inter_400Regular" },
+  initials: { alignItems: "center", justifyContent: "center" },
+  initialsText: { fontSize: 14, fontFamily: "Inter_700Bold" },
+  resultList: { paddingHorizontal: 16 },
+  resultRow: { flexDirection: "row", alignItems: "center", gap: 12, padding: 10, borderRadius: 12, backgroundColor: colors.card },
+  resultThumb: { width: 56, height: 56, borderRadius: 8, backgroundColor: colors.field },
+  resultThumbFallback: { alignItems: "center", justifyContent: "center" },
+  resultTitle: { color: colors.text, fontSize: 15, fontFamily: "Inter_600SemiBold" },
+  resultMeta: { color: colors.textMuted, fontSize: 13, marginTop: 2, fontFamily: "Inter_400Regular" },
 
   empty: { marginHorizontal: 16, padding: 16, borderRadius: 14, backgroundColor: colors.card },
   emptyTitle: { color: colors.text, fontSize: 15, fontFamily: "Inter_600SemiBold" },
@@ -1028,7 +1196,7 @@ const s = StyleSheet.create({
     justifyContent: "center",
     backgroundColor: ACCENT,
   },
-  emptyButtonText: { color: "#1A1A1A", fontSize: 13, fontFamily: "Inter_600SemiBold" },
+  emptyButtonText: { color: "#241A11", fontSize: 13, fontFamily: "Inter_600SemiBold" },
 
   card: { marginHorizontal: 16, marginBottom: 24, padding: 16, borderRadius: 14, backgroundColor: colors.card },
   cardRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 8 },
@@ -1039,7 +1207,7 @@ const s = StyleSheet.create({
     marginTop: 12,
     paddingTop: 12,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: "rgba(255,255,255,0.08)",
+    borderTopColor: "rgba(255, 228, 190, 0.08)",
   },
   retry: { alignItems: "center", paddingVertical: 24, gap: 6 },
   muted: { color: colors.textMuted, fontSize: 13, fontFamily: "Inter_400Regular" },

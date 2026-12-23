@@ -517,7 +517,7 @@ export default function EditScreen() {
             />
           ) : (
             <View style={styles.videoPlaceholder}>
-              <MaterialIcons name="videocam" size={48} color="#666" />
+              <MaterialIcons name="videocam" size={48} color="#95836F" />
               <Text style={styles.videoPlaceholderText}>No video</Text>
             </View>
           )}
@@ -764,7 +764,7 @@ const styles = StyleSheet.create({
   closeButton: {
     width: 40,
     height: 40,
-    borderRadius: 20,
+    borderRadius: 999,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -774,12 +774,12 @@ const styles = StyleSheet.create({
     marginHorizontal: 12,
   },
   titleText: {
-    color: "#fff",
+    color: "#F7F1E8",
     fontSize: 16,
     fontFamily: "Inter_600SemiBold",
   },
   titleMeta: {
-    color: "#7C8283",
+    color: "#95836F",
     fontSize: 12,
     fontFamily: "Inter_400Regular",
     marginTop: 1,
@@ -795,11 +795,11 @@ const styles = StyleSheet.create({
     backgroundColor: EDITOR_ACCENT,
     height: 36,
     paddingHorizontal: 18,
-    borderRadius: 18,
+    borderRadius: 999,
     minWidth: 72,
   },
   nextButtonText: {
-    color: "#000",
+    color: "#17100A",
     fontSize: 14,
     fontFamily: "Inter_700Bold",
   },
@@ -817,7 +817,7 @@ const styles = StyleSheet.create({
     aspectRatio: 9 / 16,
     borderRadius: PREVIEW_RADIUS,
     overflow: "hidden",
-    backgroundColor: "#1a1a1a",
+    backgroundColor: "#241A11",
   },
   video: {
     width: "100%",
@@ -830,8 +830,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   videoPlaceholderText: {
-    color: "#999",
-    fontSize: 14,
+    color: "#BBAA96",
+    fontSize: 14, fontFamily: "Inter_400Regular",
     marginTop: 8,
   },
 
@@ -848,27 +848,27 @@ const styles = StyleSheet.create({
     zIndex: 1000,
   },
   exportModalContent: {
-    backgroundColor: "#1a1a1a",
+    backgroundColor: "#241A11",
     borderRadius: 20,
     padding: 24,
     width: "80%",
     alignItems: "center",
   },
   exportModalTitle: {
-    color: "#fff",
+    color: "#F7F1E8",
     fontSize: 18,
-    fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
     marginBottom: 12,
   },
   exportModalMessage: {
-    color: "#888",
-    fontSize: 14,
+    color: "#BBAA96",
+    fontSize: 14, fontFamily: "Inter_400Regular",
     marginBottom: 16,
   },
   progressBarContainer: {
     width: "100%",
     height: 8,
-    backgroundColor: "#333",
+    backgroundColor: "#3A2B1D",
     borderRadius: 4,
     overflow: "hidden",
     marginBottom: 12,
@@ -880,6 +880,6 @@ const styles = StyleSheet.create({
   progressText: {
     color: "#EC9A15",
     fontSize: 14,
-    fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
   },
 });

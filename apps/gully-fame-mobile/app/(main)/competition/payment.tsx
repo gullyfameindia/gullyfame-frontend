@@ -99,7 +99,7 @@ export default function CompetitionPaymentScreen() {
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor="#3C2610" />
+      <StatusBar barStyle="light-content" backgroundColor="#17100A" />
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={styles.headerRow}>
           <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" hitSlop={10} onPress={() => safeBack("/(main)/home")} style={styles.headerBackButton}>
@@ -116,7 +116,7 @@ export default function CompetitionPaymentScreen() {
           <Text style={styles.summaryValue}>{competitionName}</Text>
           <View style={styles.summaryDivider} />
           <Text style={styles.summaryLabel}>Entry Fee</Text>
-          <Text style={[styles.summaryValue, { color: "#FFD700" }]}>{entryFee}</Text>
+          <Text style={[styles.summaryValue, { color: "#F2B74A" }]}>{entryFee}</Text>
           <Text style={styles.summaryHint}>
             Entry-fee payments aren&apos;t available yet, so joining is free for now.
           </Text>
@@ -162,7 +162,7 @@ export default function CompetitionPaymentScreen() {
         </View>
 
         <LinearGradient
-          colors={['#1F1F1F', '#121212']}
+          colors={['#241A11', '#241A11']}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={styles.breakdownCard}
@@ -189,14 +189,14 @@ export default function CompetitionPaymentScreen() {
           disabled={isProcessing}
         >
           <LinearGradient
-            colors={isProcessing ? ['#666', '#555'] : ['#FF6B35', '#EC9A15']}
+            colors={isProcessing ? ['#A36B12', '#A36B12'] : ['#EC9A15', '#EC9A15']}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={styles.payGradient}
           >
             {isProcessing ? (
               <View style={styles.payButtonLoading}>
-                <ActivityIndicator color="#fff" size="small" />
+                <ActivityIndicator color="#17100A" size="small" />
                 <Text style={styles.payButtonText}>Processing...</Text>
               </View>
             ) : (
@@ -254,7 +254,7 @@ export default function CompetitionPaymentScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#3C2610",
+    backgroundColor: "#17100A",
     paddingTop: Platform.OS === "android" ? 20 : 0,
   },
   scrollContent: {
@@ -272,41 +272,41 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: "rgba(255,255,255,0.08)",
+    backgroundColor: "rgba(255, 228, 190, 0.08)",
     justifyContent: "center",
     alignItems: "center",
   },
   headerTitle: {
-    color: "#fff",
-    fontSize: 18,
+    color: "#F7F1E8",
+    fontSize: 18, fontFamily: "Inter_700Bold",
   },
   summaryCard: {
     marginHorizontal: 20,
-    backgroundColor: "#121212",
+    backgroundColor: "#241A11",
     borderRadius: 18,
     padding: 20,
     borderWidth: 1,
-    borderColor: "#1f1f1f",
+    borderColor: "rgba(255, 228, 190, 0.06)",
   },
   summaryLabel: {
-    color: "#8C8C8C",
-    fontSize: 12,
+    color: "#BBAA96",
+    fontSize: 12, fontFamily: "Inter_400Regular",
     letterSpacing: 1,
     textTransform: "uppercase",
   },
   summaryValue: {
-    color: "#fff",
-    fontSize: 16,
+    color: "#F7F1E8",
+    fontSize: 16, fontFamily: "Inter_400Regular",
     marginTop: 4,
   },
   summaryDivider: {
     height: 1,
-    backgroundColor: "#1f1f1f",
+    backgroundColor: "#2F2318",
     marginVertical: 16,
   },
   summaryHint: {
-    color: "#8F8F8F",
-    fontSize: 12,
+    color: "#BBAA96",
+    fontSize: 12, fontFamily: "Inter_400Regular",
     marginTop: 16,
     lineHeight: 18,
   },
@@ -315,8 +315,8 @@ const styles = StyleSheet.create({
     marginTop: 28,
   },
   sectionTitle: {
-    color: "#fff",
-    fontSize: 16,
+    color: "#F7F1E8",
+    fontSize: 16, fontFamily: "Inter_700Bold",
     marginBottom: 16,
   },
   methodCard: {
@@ -325,25 +325,25 @@ const styles = StyleSheet.create({
     alignItems: "center",
     padding: 16,
     borderRadius: 16,
-    backgroundColor: "#101010",
+    backgroundColor: "#241A11",
     borderWidth: 1,
-    borderColor: "#1f1f1f",
+    borderColor: "rgba(255, 228, 190, 0.06)",
     marginBottom: 12,
   },
   methodCardActive: {
-    borderColor: "rgba(255,108,54,0.6)",
-    backgroundColor: "rgba(255,108,54,0.12)",
+    borderColor: "rgba(236, 154, 21,0.6)",
+    backgroundColor: "rgba(236, 154, 21,0.12)",
   },
   methodLabel: {
-    color: "#F5F5F5",
-    fontSize: 14,
+    color: "#F7F1E8",
+    fontSize: 14, fontFamily: "Inter_400Regular",
   },
   methodLabelActive: {
     color: "#EC9A15",
   },
   methodHelper: {
-    color: "#8A8A8A",
-    fontSize: 12,
+    color: "#BBAA96",
+    fontSize: 12, fontFamily: "Inter_400Regular",
     marginTop: 4,
   },
   radioOuter: {
@@ -351,13 +351,13 @@ const styles = StyleSheet.create({
     height: 22,
     borderRadius: 11,
     borderWidth: 2,
-    borderColor: "#2f2f2f",
+    borderColor: "#2F2318",
     alignItems: "center",
     justifyContent: "center",
   },
   radioOuterActive: {
     borderColor: "#EC9A15",
-    backgroundColor: "rgba(255,108,54,0.1)",
+    backgroundColor: "rgba(236, 154, 21,0.1)",
   },
   radioInner: {
     width: 10,
@@ -368,31 +368,31 @@ const styles = StyleSheet.create({
   walletCard: {
     marginHorizontal: 20,
     marginTop: 24,
-    backgroundColor: "#121212",
+    backgroundColor: "#241A11",
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: "#1f1f1f",
+    borderColor: "rgba(255, 228, 190, 0.06)",
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
   },
   walletLabel: {
-    color: "#8A8A8A",
-    fontSize: 12,
+    color: "#BBAA96",
+    fontSize: 12, fontFamily: "Inter_400Regular",
     textTransform: "uppercase",
     letterSpacing: 1,
   },
   walletValue: {
-    color: "#fff",
-    fontSize: 16,
+    color: "#F7F1E8",
+    fontSize: 16, fontFamily: "Inter_400Regular",
     marginTop: 4,
   },
   walletButton: {
     paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 14,
-    backgroundColor: "rgba(255,108,54,0.15)",
+    borderRadius: 999,
+    backgroundColor: "rgba(236, 154, 21,0.15)",
   },
   walletButtonText: {
     color: "#EC9A15",
@@ -403,7 +403,7 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     padding: 20,
     borderWidth: 1,
-    borderColor: "#1f1f1f",
+    borderColor: "rgba(255, 228, 190, 0.06)",
   },
   breakdownRow: {
     flexDirection: "row",
@@ -412,26 +412,26 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   breakdownLabel: {
-    color: "#B0B0B0",
-    fontSize: 13,
+    color: "#E3D7C8",
+    fontSize: 13, fontFamily: "Inter_400Regular",
   },
   breakdownValue: {
-    color: "#F8F8F8",
-    fontSize: 13,
+    color: "#F7F1E8",
+    fontSize: 13, fontFamily: "Inter_400Regular",
   },
   breakdownDivider: {
     height: 1,
-    backgroundColor: "#1f1f1f",
+    backgroundColor: "#2F2318",
     marginVertical: 8,
   },
   breakdownTotal: {
-    color: "#FFD700",
-    fontSize: 15,
+    color: "#F2B74A",
+    fontSize: 15, fontFamily: "Inter_400Regular",
   },
   payButton: {
     marginHorizontal: 20,
     marginTop: 28,
-    borderRadius: 18,
+    borderRadius: 999,
     overflow: "hidden",
   },
   payGradient: {
@@ -439,8 +439,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   payButtonText: {
-    color: "#fff",
-    fontSize: 15,
+    color: "#17100A",
+    fontSize: 15, fontFamily: "Inter_600SemiBold",
   },
   payButtonDisabled: {
     opacity: 0.7,
@@ -455,8 +455,8 @@ const styles = StyleSheet.create({
     marginTop: 24,
   },
   supportText: {
-    color: "#9CA3AF",
-    fontSize: 13,
+    color: "#BBAA96",
+    fontSize: 13, fontFamily: "Inter_400Regular",
     textDecorationLine: "underline",
   },
   modalOverlay: {
@@ -467,20 +467,20 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   modalContent: {
-    backgroundColor: "#252525",
+    backgroundColor: "#2F2318",
     borderRadius: 24,
     padding: 32,
     alignItems: "center",
     width: "100%",
     maxWidth: 400,
     borderWidth: 1,
-    borderColor: "#333",
+    borderColor: "#3A2B1D",
   },
   modalIconContainer: {
     width: 100,
     height: 100,
     borderRadius: 50,
-    backgroundColor: "rgba(255,140,0,0.1)",
+    backgroundColor: "rgba(236, 154, 21,0.1)",
     justifyContent: "center",
     alignItems: "center",
     marginBottom: 24,
@@ -489,14 +489,14 @@ const styles = StyleSheet.create({
     position: "absolute",
   },
   modalTitle: {
-    color: "#fff",
-    fontSize: 24,
+    color: "#F7F1E8",
+    fontSize: 24, fontFamily: "Inter_700Bold",
     marginBottom: 12,
     textAlign: "center",
   },
   modalSubtitle: {
-    color: "#C7C7C7",
-    fontSize: 15,
+    color: "#E3D7C8",
+    fontSize: 15, fontFamily: "Inter_400Regular",
     lineHeight: 22,
     textAlign: "center",
     marginBottom: 24,
@@ -505,16 +505,16 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    backgroundColor: "rgba(255,140,0,0.15)",
+    backgroundColor: "rgba(236, 154, 21,0.15)",
     paddingHorizontal: 16,
     paddingVertical: 10,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: "rgba(255,140,0,0.3)",
+    borderColor: "rgba(255, 228, 190, 0.08)",
   },
   modalBadgeText: {
     color: "#EC9A15",
-    fontSize: 14,
+    fontSize: 14, fontFamily: "Inter_400Regular",
   },
 });
 

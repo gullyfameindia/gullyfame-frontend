@@ -156,7 +156,7 @@ export function ErrorToast({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#3C2610',
+    backgroundColor: '#17100A',
   },
   scrollContent: {
     flexGrow: 1,
@@ -168,18 +168,18 @@ const styles = StyleSheet.create({
     paddingVertical: 40,
   },
   emoji: {
-    fontSize: 64,
+    fontSize: 64, fontFamily: "Inter_400Regular",
     marginBottom: 16,
   },
   title: {
     fontSize: 24,
-    fontWeight: '700',
+    fontFamily: "Inter_700Bold",
     color: '#FFF',
     marginBottom: 8,
     textAlign: 'center',
   },
   message: {
-    fontSize: 16,
+    fontSize: 16, fontFamily: "Inter_400Regular",
     color: '#CCC',
     textAlign: 'center',
     marginBottom: 24,
@@ -195,12 +195,12 @@ const styles = StyleSheet.create({
   },
   errorTitle: {
     fontSize: 14,
-    fontWeight: '600',
+    fontFamily: "Inter_600SemiBold",
     color: '#FF6B6B',
     marginBottom: 8,
   },
   errorText: {
-    fontSize: 13,
+    fontSize: 13, fontFamily: "Inter_400Regular",
     color: '#CCC',
     lineHeight: 20,
   },
@@ -211,7 +211,7 @@ const styles = StyleSheet.create({
   },
   button: {
     paddingVertical: 14,
-    borderRadius: 8,
+    borderRadius: 999,
     alignItems: 'center',
   },
   retryButton: {
@@ -219,7 +219,7 @@ const styles = StyleSheet.create({
   },
   retryButtonText: {
     fontSize: 16,
-    fontWeight: '600',
+    fontFamily: "Inter_600SemiBold",
     color: '#000',
   },
   homeButton: {
@@ -229,7 +229,7 @@ const styles = StyleSheet.create({
   },
   homeButtonText: {
     fontSize: 16,
-    fontWeight: '600',
+    fontFamily: "Inter_600SemiBold",
     color: '#EC9A15',
   },
   toast: {
@@ -256,7 +256,7 @@ const styles = StyleSheet.create({
   toastMessage: {
     fontSize: 13,
     color: '#FFF',
-    fontWeight: '500',
+    fontFamily: "Inter_500Medium",
     marginBottom: 4,
   },
   toastRetryButton: {
@@ -265,7 +265,7 @@ const styles = StyleSheet.create({
   toastRetryText: {
     fontSize: 12,
     color: '#FFF',
-    fontWeight: '600',
+    fontFamily: "Inter_600SemiBold",
     textDecorationLine: 'underline',
   },
   toastClose: {
@@ -274,7 +274,7 @@ const styles = StyleSheet.create({
   toastCloseText: {
     fontSize: 18,
     color: '#FFF',
-    fontWeight: 'bold',
+    fontFamily: "Inter_700Bold",
   },
 });
 

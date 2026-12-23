@@ -102,58 +102,58 @@ const ownStyles = StyleSheet.create({
   },
   topIcon: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   topActions: { flexDirection: "row", alignItems: "center" },
-  handle: { flex: 1, color: "#fff", fontSize: 16, fontFamily: "Inter_600SemiBold", textAlign: "center" },
+  handle: { flex: 1, color: "#F7F1E8", fontSize: 16, fontFamily: "Inter_600SemiBold", textAlign: "center" },
   handleWrap: { flex: 1, alignItems: "center" },
   handleEmpty: { flex: 0, color: "#EC9A15" },
   identity: { paddingHorizontal: 16, paddingTop: 8 },
   identityRow: { flexDirection: "row", alignItems: "center", gap: 20 },
-  avatarRing: { width: 86, height: 86, borderRadius: 43, padding: 3, borderWidth: 2, borderColor: "#EC9A15" },
+  avatarRing: { width: 86, height: 86, borderRadius: 43, padding: 3, borderWidth: 1.5, borderColor: "#EC9A15" },
   avatarRingFan: { borderColor: "rgba(255, 255, 255, 0.35)" },
-  avatarImage: { width: "100%", height: "100%", borderRadius: 40, backgroundColor: "#5A3C1C" },
+  avatarImage: { width: "100%", height: "100%", borderRadius: 40, backgroundColor: "#3F2C12" },
   stats: { flex: 1, flexDirection: "row", justifyContent: "space-around" },
   stat: { alignItems: "center", minWidth: 64, paddingVertical: 4 },
-  statNumber: { color: "#fff", fontSize: 18, fontFamily: "Inter_700Bold" },
-  statLabel: { color: "#CAD7D8", fontSize: 13, fontFamily: "Inter_400Regular", marginTop: 1 },
+  statNumber: { color: "#F7F1E8", fontSize: 18, fontFamily: "Inter_700Bold" },
+  statLabel: { color: "#BBAA96", fontSize: 13, fontFamily: "Inter_400Regular", marginTop: 1 },
   nameRow: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 12 },
-  name: { color: "#fff", fontSize: 20, fontFamily: "PlayfairDisplay_700Bold", flexShrink: 1 },
+  name: { color: "#F7F1E8", fontSize: 22, letterSpacing: -0.3, fontFamily: "Inter_700Bold", flexShrink: 1 },
   metaRow: { flexDirection: "row", alignItems: "center", gap: 5, marginTop: 4 },
   rank: { color: "#EC9A15", fontSize: 13, fontFamily: "Inter_600SemiBold" },
   rankFan: { color: "#C9C2B8" },
-  words: { flexShrink: 1, color: "#CAD7D8", fontSize: 13, fontFamily: "Inter_400Regular" },
-  bio: { color: "rgba(255,255,255,0.92)", fontSize: 14, lineHeight: 20, marginTop: 10, fontFamily: "Inter_400Regular" },
+  words: { flexShrink: 1, color: "#E3D7C8", fontSize: 13, fontFamily: "Inter_400Regular" },
+  bio: { color: "#E3D7C8", fontSize: 14, lineHeight: 20, marginTop: 10, fontFamily: "Inter_400Regular" },
   upgradeButton: {
     alignSelf: "flex-start",
     marginTop: 10,
     paddingHorizontal: 12,
     height: 32,
     justifyContent: "center",
-    borderRadius: 8,
-    backgroundColor: "rgba(236,154,21,0.18)",
+    borderRadius: 999,
+    backgroundColor: "rgba(236,154,21,0.16)",
   },
   upgradeText: { color: "#EC9A15", fontSize: 13, fontFamily: "Inter_600SemiBold" },
   link: { color: "#EC9A15", fontSize: 14, fontFamily: "Inter_500Medium", marginTop: 6 },
   insights: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 16, marginTop: 2, marginBottom: 10 },
-  insightsText: { color: "#8A8F90", fontSize: 13, fontFamily: "Inter_400Regular" },
+  insightsText: { color: "#BBAA96", fontSize: 13, fontFamily: "Inter_400Regular" },
 });
 
 const editStyles = StyleSheet.create({
   overlay: { flex: 1, backgroundColor: "rgba(0, 0, 0, 0.55)" },
   sheet: {
     maxHeight: "92%",
-    backgroundColor: "#1A1A1A",
+    backgroundColor: "#241A11",
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     borderTopWidth: 1,
-    borderColor: "rgba(236, 154, 21, 0.35)",
+    borderColor: "rgba(255, 228, 190, 0.08)",
     paddingTop: 8,
   },
-  grabber: { alignSelf: "center", width: 40, height: 4, borderRadius: 2, backgroundColor: "#3A3A3A", marginBottom: 8 },
+  grabber: { alignSelf: "center", width: 40, height: 4, borderRadius: 2, backgroundColor: "#3D2E1F", marginBottom: 8 },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 20, paddingBottom: 8 },
-  title: { color: "#fff", fontSize: 20, fontFamily: "PlayfairDisplay_700Bold" },
+  title: { color: "#F7F1E8", fontSize: 22, letterSpacing: -0.3, fontFamily: "Inter_700Bold" },
   body: { paddingHorizontal: 20, paddingBottom: 12 },
   photoRow: { alignItems: "center", paddingVertical: 8 },
   photoWrap: { width: 84, height: 84 },
-  photo: { width: 84, height: 84, borderRadius: 42, backgroundColor: "#5A3C1C" },
+  photo: { width: 84, height: 84, borderRadius: 42, backgroundColor: "#3F2C12" },
   photoEmpty: { alignItems: "center", justifyContent: "center" },
   photoLetter: { color: "#EC9A15", fontSize: 32, fontFamily: "Inter_700Bold" },
   photoBadge: {
@@ -165,7 +165,7 @@ const editStyles = StyleSheet.create({
     borderRadius: 14,
     backgroundColor: "#EC9A15",
     borderWidth: 2,
-    borderColor: "#1A1A1A",
+    borderColor: "#241A11",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -178,14 +178,14 @@ const editStyles = StyleSheet.create({
     paddingBottom: 6,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: "#3A3A3A",
-    backgroundColor: "#252525",
+    borderColor: "#3D2E1F",
+    backgroundColor: "#2F2318",
   },
   boxFocused: { borderColor: "#EC9A15" },
-  boxLabel: { color: "#CAD7D8", fontSize: 12, fontFamily: "Inter_600SemiBold" },
+  boxLabel: { color: "#E3D7C8", fontSize: 12, fontFamily: "Inter_600SemiBold" },
   bioInput: {
     minHeight: 70,
-    color: "#fff",
+    color: "#F7F1E8",
     fontSize: 14,
     lineHeight: 20,
     fontFamily: "Inter_400Regular",
@@ -193,8 +193,8 @@ const editStyles = StyleSheet.create({
     paddingVertical: 4,
     paddingHorizontal: 0,
   },
-  counter: { alignSelf: "flex-end", color: "#8A8F90", fontSize: 11, fontFamily: "Inter_400Regular" },
-  sectionLabel: { color: "#CAD7D8", fontSize: 13, fontFamily: "Inter_600SemiBold", marginTop: 18, marginBottom: 6 },
+  counter: { alignSelf: "flex-end", color: "#BBAA96", fontSize: 11, fontFamily: "Inter_400Regular" },
+  sectionLabel: { color: "#E3D7C8", fontSize: 13, fontFamily: "Inter_600SemiBold", marginTop: 18, marginBottom: 6 },
   wordsRow: { flexDirection: "row", gap: 8 },
   wordInput: {
     flex: 1,
@@ -202,18 +202,18 @@ const editStyles = StyleSheet.create({
     paddingHorizontal: 12,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: "#3A3A3A",
-    backgroundColor: "#252525",
-    color: "#fff",
+    borderColor: "#3D2E1F",
+    backgroundColor: "#2F2318",
+    color: "#F7F1E8",
     fontSize: 14,
     fontFamily: "Inter_400Regular",
   },
-  at: { color: "#8A8F90", fontSize: 14, fontFamily: "Inter_500Medium", marginLeft: 8, marginRight: 2 },
-  note: { color: "#8A8F90", fontSize: 12, fontFamily: "Inter_400Regular", marginTop: 6 },
+  at: { color: "#BBAA96", fontSize: 14, fontFamily: "Inter_500Medium", marginLeft: 8, marginRight: 2 },
+  note: { color: "#BBAA96", fontSize: 12, fontFamily: "Inter_400Regular", marginTop: 6 },
   error: { color: "#F87171", fontSize: 13, fontFamily: "Inter_500Medium", marginTop: 10 },
   footer: { paddingHorizontal: 20, paddingTop: 10 },
   save: { height: 48, borderRadius: 12, backgroundColor: "#EC9A15", alignItems: "center", justifyContent: "center" },
-  saveText: { color: "#1A1A1A", fontSize: 16, fontFamily: "Inter_700Bold" },
+  saveText: { color: "#241A11", fontSize: 16, fontFamily: "Inter_700Bold" },
 });
 
 const titleCase = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
@@ -659,7 +659,7 @@ export default function OwnProfileScreen({ role }: { role: "fan" | "participant"
           style={ownStyles.insights}
           accessibilityLabel={`${insights.views} profile views in the last ${insights.days} days`}
         >
-          <Eye size={15} color="#8A8F90" strokeWidth={2} />
+          <Eye size={15} color="#BBAA96" strokeWidth={2} />
           <Text style={ownStyles.insightsText} numberOfLines={1}>
             {formatCount(insights.views)} profile {insights.views === 1 ? "view" : "views"} · last {insights.days} days
           </Text>
@@ -726,7 +726,7 @@ export default function OwnProfileScreen({ role }: { role: "fan" | "participant"
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#3C2610" }}>
+    <View style={{ flex: 1, backgroundColor: "#17100A" }}>
       <StatusBar barStyle="light-content" />
       <ProfileView loading={isLoading} top={isLoading ? topLoading : top} tabs={tabs}
         canCreatePost
@@ -831,7 +831,7 @@ export default function OwnProfileScreen({ role }: { role: "fan" | "participant"
                     </View>
                   )}
                   <View style={editStyles.photoBadge}>
-                    <Camera size={14} color="#1A1A1A" strokeWidth={2.2} />
+                    <Camera size={14} color="#241A11" strokeWidth={2.2} />
                   </View>
                 </View>
                 <Text style={editStyles.photoText}>{tempPhoto ? "New photo selected" : "Change photo"}</Text>
@@ -888,7 +888,7 @@ export default function OwnProfileScreen({ role }: { role: "fan" | "participant"
                   onFocus={() => setEditFocus("username")}
                   onBlur={() => setEditFocus(null)}
                   placeholder="e.g. john.dances"
-                  placeholderTextColor="#7C8283"
+                  placeholderTextColor="#95836F"
                   autoCapitalize="none"
                   autoCorrect={false}
                   maxLength={USERNAME_MAX}
@@ -906,7 +906,7 @@ export default function OwnProfileScreen({ role }: { role: "fan" | "participant"
                   onFocus={() => setEditFocus("bio")}
                   onBlur={() => setEditFocus(null)}
                   placeholder="What do you perform? Where are you from?"
-                  placeholderTextColor="#7C8283"
+                  placeholderTextColor="#95836F"
                   multiline
                   maxLength={BIO_MAX_LENGTH}
                 />
@@ -922,7 +922,7 @@ export default function OwnProfileScreen({ role }: { role: "fan" | "participant"
                     key={i}
                     style={[editStyles.wordInput, editFocus === `w${i}` && editStyles.boxFocused]}
                     placeholder={["Bold", "Creative", "Fearless"][i]}
-                    placeholderTextColor="#7C8283"
+                    placeholderTextColor="#95836F"
                     value={tempThreeWords[i]}
                     maxLength={20}
                     testID={`profile-edit-word-${i + 1}`}
@@ -944,7 +944,7 @@ export default function OwnProfileScreen({ role }: { role: "fan" | "participant"
                 <TextInput
                   style={darkFieldInputStyle}
                   placeholder="username"
-                  placeholderTextColor="#7C8283"
+                  placeholderTextColor="#95836F"
                   value={tempInsta}
                   testID="profile-edit-instagram"
                   autoCapitalize="none"
@@ -960,7 +960,7 @@ export default function OwnProfileScreen({ role }: { role: "fan" | "participant"
                 <TextInput
                   style={darkFieldInputStyle}
                   placeholder="username"
-                  placeholderTextColor="#7C8283"
+                  placeholderTextColor="#95836F"
                   value={tempX}
                   testID="profile-edit-x"
                   autoCapitalize="none"
@@ -982,7 +982,7 @@ export default function OwnProfileScreen({ role }: { role: "fan" | "participant"
                 disabled={savingEdit}
                 testID="profile-edit-save"
               >
-                {savingEdit ? <ActivityIndicator color="#1A1A1A" /> : <Text style={editStyles.saveText}>Save</Text>}
+                {savingEdit ? <ActivityIndicator color="#241A11" /> : <Text style={editStyles.saveText}>Save</Text>}
               </TouchableOpacity>
             </View>
           </View>

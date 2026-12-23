@@ -214,7 +214,7 @@ const TimelineContainer: React.FC<TimelineContainerProps> = ({
             <View style={[styles.row, { height: OVERLAY_ROW }]}>
               {overlays.length === 0 && layers.length === 0 && onAddText && (
                 <TouchableOpacity style={[styles.placeholder, { width: placeholderWidth }]} onPress={onAddText} accessibilityRole="button">
-                  <Ionicons name="add" size={14} color="#8A8F90" />
+                  <Ionicons name="add" size={14} color="#BBAA96" />
                   <Text style={styles.placeholderText}>Add text</Text>
                 </TouchableOpacity>
               )}
@@ -287,7 +287,7 @@ const TimelineContainer: React.FC<TimelineContainerProps> = ({
             <View style={[styles.row, { height: AUDIO_ROW }]}>
               {audioTracks.length === 0 && onAddAudio && (
                 <TouchableOpacity style={[styles.placeholder, { width: placeholderWidth }]} onPress={onAddAudio} accessibilityRole="button">
-                  <Ionicons name="add" size={14} color="#8A8F90" />
+                  <Ionicons name="add" size={14} color="#BBAA96" />
                   <Text style={styles.placeholderText}>Add music</Text>
                 </TouchableOpacity>
               )}
@@ -342,7 +342,7 @@ const styles = StyleSheet.create({
   },
   row: { marginBottom: ROW_GAP },
   mark: { position: "absolute", top: 0, flexDirection: "row", alignItems: "flex-start" },
-  tick: { width: 1, height: 6, backgroundColor: "#3A3A3A" },
+  tick: { width: 1, height: 6, backgroundColor: "#3D2E1F" },
   markText: { color: "#5E6466", fontSize: 10, fontFamily: "Inter_500Medium", marginLeft: 3, marginTop: -1, fontVariant: ["tabular-nums"] },
   block: {
     position: "absolute",
@@ -363,8 +363,8 @@ const styles = StyleSheet.create({
     bottom: 2,
     borderRadius: 6,
     borderWidth: 1,
-    borderColor: "#4A4A4A",
-    backgroundColor: "#2A2A2A",
+    borderColor: "#4A3A2A",
+    backgroundColor: "#2F2318",
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: 6,
@@ -381,13 +381,13 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     borderWidth: 1,
     borderStyle: "dashed",
-    borderColor: "#3A3A3A",
+    borderColor: "#3D2E1F",
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: 8,
     gap: 4,
   },
-  placeholderText: { color: "#8A8F90", fontSize: 11, fontFamily: "Inter_500Medium" },
+  placeholderText: { color: "#BBAA96", fontSize: 11, fontFamily: "Inter_500Medium" },
   // A thin dark line where one clip ends and the next starts.
   clipJoin: {
     position: "absolute",
@@ -404,9 +404,9 @@ const styles = StyleSheet.create({
     width: 44,
     height: VIDEO_ROW - 16,
     borderRadius: 8,
-    backgroundColor: "#1F1F1F",
+    backgroundColor: "#1C140D",
     borderWidth: 1,
-    borderColor: "#3A3A3A",
+    borderColor: "#3D2E1F",
     alignItems: "center",
     justifyContent: "center",
   },

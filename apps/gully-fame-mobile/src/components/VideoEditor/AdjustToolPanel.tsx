@@ -152,7 +152,7 @@ export default function AdjustToolPanel({
         value={value}
         onValueChange={(v) => apply({ ...adjustments, [config.key]: Math.round(v) })}
         minimumTrackTintColor={EDITOR_ACCENT}
-        maximumTrackTintColor="#3A3A3A"
+        maximumTrackTintColor="#3D2E1F"
         thumbTintColor={EDITOR_ACCENT}
         accessibilityLabel={config.label}
       />
@@ -189,11 +189,11 @@ const styles = StyleSheet.create({
   sheet: { paddingTop: 12 },
   topRow: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 16 },
   name: { color: "#fff", fontSize: 15, fontFamily: "Inter_600SemiBold" },
-  value: { color: "#8A8F90", fontSize: 15, fontFamily: "Inter_600SemiBold", fontVariant: ["tabular-nums"], minWidth: 36 },
+  value: { color: "#BBAA96", fontSize: 15, fontFamily: "Inter_600SemiBold", fontVariant: ["tabular-nums"], minWidth: 36 },
   valueChanged: { color: EDITOR_ACCENT },
   flex: { flex: 1 },
   resetAll: { paddingHorizontal: 6 },
-  resetAllText: { color: "#CAD7D8", fontSize: 13, fontFamily: "Inter_500Medium" },
+  resetAllText: { color: "#E3D7C8", fontSize: 13, fontFamily: "Inter_500Medium" },
   slider: { marginHorizontal: 8, height: 36 },
   toolsScroll: { flexGrow: 0 },
   tools: { paddingHorizontal: 10, gap: 2 },
@@ -204,7 +204,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#252525",
+    backgroundColor: "#2F2318",
   },
   toolIconOn: { backgroundColor: EDITOR_ACCENT },
   toolLabel: { color: "#B8C0C1", fontSize: 11, fontFamily: "Inter_500Medium", marginTop: 4 },

@@ -142,7 +142,7 @@ const PostingBanner: React.FC = () => {
                   <Ionicons
                     name={finished ? "checkmark-circle" : active ? (phase === "failed" ? "alert-circle" : "ellipse") : "ellipse-outline"}
                     size={18}
-                    color={finished ? GREEN : active ? (phase === "failed" ? RED : ACCENT) : "#666"}
+                    color={finished ? GREEN : active ? (phase === "failed" ? RED : ACCENT) : "#95836F"}
                   />
                   <Text style={[styles.stageText, active && styles.stageActive]}>{label}</Text>
                   {active && phase === "running" && <Text style={styles.stagePct}>{progress}%</Text>}
@@ -173,35 +173,35 @@ const PostingBanner: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
-  note: { color: "rgba(255,255,255,0.85)", fontSize: 12, marginTop: 6 },
-  reason: { color: "rgba(255,255,255,0.9)", fontSize: 12, marginTop: 2 },
+  note: { color: "rgba(255,255,255,0.85)", fontSize: 12, fontFamily: "Inter_400Regular", marginTop: 6 },
+  reason: { color: "rgba(255,255,255,0.9)", fontSize: 12, fontFamily: "Inter_400Regular", marginTop: 2 },
   wrap: { position: "absolute", left: 12, right: 12, zIndex: 9999, elevation: 9999 },
-  banner: { backgroundColor: "#262626", borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10 },
+  banner: { backgroundColor: "#241A11", borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10 },
   failed: { backgroundColor: RED },
   done: { backgroundColor: GREEN },
   row: { flexDirection: "row", alignItems: "center", gap: 10 },
   flex: { flex: 1 },
-  title: { color: "#fff", fontSize: 14, fontWeight: "700", flexShrink: 1 },
-  sub: { color: "rgba(255,255,255,0.7)", fontSize: 12, textAlign: "right" },
-  cancelIcon: { width: 26, height: 26, borderRadius: 13, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.15)" },
+  title: { color: "#F7F1E8", fontSize: 14, fontFamily: "Inter_700Bold", flexShrink: 1 },
+  sub: { color: "rgba(255,255,255,0.7)", fontSize: 12, fontFamily: "Inter_400Regular", textAlign: "right" },
+  cancelIcon: { width: 26, height: 26, borderRadius: 13, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255, 228, 190, 0.15)" },
   cancelWide: { flex: 0, marginTop: 14 },
   track: { height: 4, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.2)", marginTop: 8, overflow: "hidden" },
   fill: { height: "100%", backgroundColor: ACCENT },
-  action: { color: "#fff", fontSize: 14, fontWeight: "800", textDecorationLine: "underline" },
-  actionDim: { color: "rgba(255,255,255,0.85)", fontSize: 14, fontWeight: "600" },
+  action: { color: "#F7F1E8", fontSize: 14, fontFamily: "Inter_700Bold", textDecorationLine: "underline" },
+  actionDim: { color: "rgba(255,255,255,0.85)", fontSize: 14, fontFamily: "Inter_600SemiBold", },
   backdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.5)", paddingHorizontal: 12 },
-  sheet: { backgroundColor: "#1c1c1c", borderRadius: 14, padding: 18 },
-  sheetTitle: { color: "#fff", fontSize: 16, fontWeight: "800", marginBottom: 12 },
+  sheet: { backgroundColor: "#1C140D", borderRadius: 14, padding: 18 },
+  sheetTitle: { color: "#F7F1E8", fontSize: 16, fontFamily: "Inter_700Bold", marginBottom: 12 },
   stageRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 6 },
-  stageText: { color: "#aaa", fontSize: 14 },
-  stageActive: { color: "#fff", fontWeight: "700" },
+  stageText: { color: "#BBAA96", fontSize: 14 , fontFamily: "Inter_400Regular"},
+  stageActive: { color: "#F7F1E8", fontWeight: "700" },
   stagePct: { color: ACCENT, marginLeft: "auto", fontWeight: "700" },
-  error: { color: "#ff8a80", fontSize: 13, marginTop: 10 },
+  error: { color: "#ff8a80", fontSize: 13, fontFamily: "Inter_400Regular", marginTop: 10 },
   sheetActions: { flexDirection: "row", gap: 10, marginTop: 14 },
-  retryBtn: { flex: 1, backgroundColor: ACCENT, borderRadius: 10, paddingVertical: 11, alignItems: "center" },
-  retryText: { color: "#000", fontWeight: "800" },
-  cancelBtn: { flex: 1, backgroundColor: "#333", borderRadius: 10, paddingVertical: 11, alignItems: "center" },
-  cancelText: { color: "#fff", fontWeight: "700" },
+  retryBtn: { flex: 1, backgroundColor: ACCENT, borderRadius: 999, paddingVertical: 11, alignItems: "center" },
+  retryText: { color: "#17100A", fontWeight: "800" },
+  cancelBtn: { flex: 1, backgroundColor: "#3A2B1D", borderRadius: 999, paddingVertical: 11, alignItems: "center" },
+  cancelText: { color: "#F7F1E8", fontWeight: "700" },
 });
 
 export default PostingBanner;

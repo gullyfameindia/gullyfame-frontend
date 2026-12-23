@@ -23,13 +23,13 @@ import { usePopupError } from "@/components/ui/AppPopup";
 
 // Same dark card look as Create Account (app/auth/createaccount.tsx).
 const C = {
-  brown: "#3C2610",
+  brown: "#17100A",
   orange: "#EC9A15",
-  card: "#1A1A1A",
-  box: "#252525",
-  text: "#FFFFFF",
-  muted: "#CAD7D8",
-  border: "#3A3A3A",
+  card: "#241A11",
+  box: "#2F2318",
+  text: "#F7F1E8",
+  muted: "#E3D7C8",
+  border: "#3D2E1F",
   green: "#34D399",
 };
 
@@ -272,7 +272,7 @@ export default function VerifySignup() {
           testID="signup-verify"
         >
           {isLoading ? (
-            <ActivityIndicator color="#FFFFFF" />
+            <ActivityIndicator color="#17100A" />
           ) : (
             <Text style={styles.primaryButtonText}>Verify & Create Account</Text>
           )}
@@ -295,7 +295,7 @@ const styles = StyleSheet.create({
     paddingBottom: 16,
   },
   headerSide: { width: 44, height: 44, justifyContent: "center", alignItems: "center" },
-  headerTitle: { color: "#FFFFFF", fontSize: 20, fontFamily: "PlayfairDisplay_700Bold" },
+  headerTitle: { color: "#F7F1E8", fontSize: 20, fontFamily: "Inter_700Bold" },
   card: { flex: 1 },
   cardContent: {
     marginHorizontal: 16,
@@ -303,12 +303,12 @@ const styles = StyleSheet.create({
     backgroundColor: C.card,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: "rgba(236, 154, 21, 0.35)",
+    borderColor: "rgba(255, 228, 190, 0.08)",
     paddingHorizontal: 16,
     paddingTop: 20,
     paddingBottom: 20,
   },
-  title: { fontSize: 24, color: C.text, textAlign: "center", fontFamily: "PlayfairDisplay_800ExtraBold" },
+  title: { fontSize: 24, color: C.text, textAlign: "center", fontFamily: "Inter_700Bold" },
   subtitle: { fontSize: 13, lineHeight: 20, color: C.muted, textAlign: "center", fontFamily: "Inter_400Regular", marginTop: 6, marginBottom: 18 },
   section: {
     backgroundColor: C.box,
@@ -329,10 +329,10 @@ const styles = StyleSheet.create({
   },
   sectionIconDone: { backgroundColor: "#059669" },
   sectionTitle: { fontSize: 16, color: C.text, fontFamily: "Inter_600SemiBold" },
-  sectionSub: { fontSize: 13, color: "#8A8F90", fontFamily: "Inter_400Regular", marginTop: 2 },
+  sectionSub: { fontSize: 13, color: "#BBAA96", fontFamily: "Inter_400Regular", marginTop: 2 },
   resend: { alignSelf: "flex-end", marginTop: 12, minHeight: 20, justifyContent: "center" },
   resendText: { fontSize: 14, color: C.orange, fontFamily: "Inter_600SemiBold" },
-  resendTextDisabled: { color: "#7C8283" },
+  resendTextDisabled: { color: "#95836F" },
   errorBox: {
     flexDirection: "row",
     alignItems: "center",
@@ -359,18 +359,13 @@ const styles = StyleSheet.create({
   infoText: { flex: 1, color: "#34D399", fontSize: 13, fontFamily: "Inter_500Medium" },
   primaryButton: {
     backgroundColor: C.orange,
-    borderRadius: 12,
+    borderRadius: 999,
     height: 44,
     justifyContent: "center",
     alignItems: "center",
     marginTop: 6,
-    shadowColor: C.orange,
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.25,
-    shadowRadius: 8,
-    elevation: 3,
   },
   primaryButtonDisabled: { opacity: 0.6 },
-  primaryButtonText: { color: "#FFFFFF", fontSize: 16, fontFamily: "Inter_700Bold" },
-  footnote: { textAlign: "center", color: "#8A8F90", fontSize: 13, marginTop: 16, fontFamily: "Inter_400Regular" },
+  primaryButtonText: { color: "#17100A", fontSize: 16, fontFamily: "Inter_700Bold" },
+  footnote: { textAlign: "center", color: "#BBAA96", fontSize: 13, marginTop: 16, fontFamily: "Inter_400Regular" },
 });

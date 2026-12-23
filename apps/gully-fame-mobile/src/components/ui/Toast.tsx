@@ -31,7 +31,7 @@ export const toastError = (text: string) => showToast(text, "error");
 const COLORS: Record<ToastType, string> = {
   success: "#EC9A15",
   error: "#C0392B",
-  info: "#3C2610",
+  info: "#17100A",
 };
 
 /** Mounted once at the app root. */
@@ -84,7 +84,7 @@ const styles = StyleSheet.create({
     elevation: 12,
   },
   text: {
-    color: "#FFFFFF",
+    color: "#F7F1E8",
     fontSize: 14,
     fontFamily: "Inter_500Medium",
     textAlign: "center",

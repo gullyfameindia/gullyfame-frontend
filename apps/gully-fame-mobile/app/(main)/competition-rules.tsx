@@ -27,7 +27,7 @@ export default function CompetitionRulesScreen() {
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor="#3C2610" />
+      <StatusBar barStyle="light-content" backgroundColor="#17100A" />
 
       <View style={styles.header}>
         <TouchableOpacity onPress={() => safeBack("/(main)/home")} style={styles.backButton} accessibilityLabel="Back">
@@ -53,7 +53,7 @@ export default function CompetitionRulesScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#3C2610",
+    backgroundColor: "#17100A",
     paddingTop: Platform.OS === "android" ? 20 : 0,
   },
   header: {
@@ -71,9 +71,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   headerTitle: {
-    color: "#fff",
+    color: "#F7F1E8",
     fontSize: 20,
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
     letterSpacing: 0.5,
   },
   scrollContent: {
@@ -82,7 +82,7 @@ const styles = StyleSheet.create({
   },
   empty: {
     color: "#C9B9A6",
-    fontSize: 15,
+    fontSize: 15, fontFamily: "Inter_400Regular",
     lineHeight: 22,
     textAlign: "center",
     marginTop: 40,

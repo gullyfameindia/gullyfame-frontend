@@ -334,7 +334,7 @@ export default function CategoryDetailScreen() {
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor="#3C2610" />
+      <StatusBar barStyle="light-content" backgroundColor="#17100A" />
       
       <ScrollView showsVerticalScrollIndicator={false}>
         {}
@@ -365,7 +365,7 @@ export default function CategoryDetailScreen() {
         >
           {/* Darkens slightly for the text, then melts into the page colour (no hard edge). */}
           <LinearGradient
-            colors={["rgba(60, 38, 16, 0.15)", "rgba(60, 38, 16, 0.55)", "#3C2610"]}
+            colors={["rgba(60, 38, 16, 0.15)", "rgba(60, 38, 16, 0.55)", "#17100A"]}
             locations={[0, 0.55, 1]}
             style={styles.heroOverlay}
           >
@@ -387,7 +387,7 @@ export default function CategoryDetailScreen() {
                 {isFollowing ? (
                   <Check size={16} color={colors.text} strokeWidth={2.4} />
                 ) : (
-                  <Plus size={16} color="#1A1A1A" strokeWidth={2.4} />
+                  <Plus size={16} color="#241A11" strokeWidth={2.4} />
                 )}
                 <Text style={[styles.followBtnText, isFollowing && styles.followingBtnText]} numberOfLines={1}>
                   {isFollowing ? "Following" : "Follow"}
@@ -905,7 +905,7 @@ export default function CategoryDetailScreen() {
                   accessibilityState={{ selected: active }}
                 >
                   <View style={[styles.filterOptionIcon, active && styles.filterOptionIconActive]}>
-                    <MaterialCommunityIcons name={t.icon} size={22} color={active ? "#1A1A1A" : colors.accent} />
+                    <MaterialCommunityIcons name={t.icon} size={22} color={active ? "#241A11" : colors.accent} />
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={[styles.filterOptionText, active && styles.filterOptionTextActive]}>{t.name}</Text>
@@ -950,14 +950,14 @@ const styles = StyleSheet.create({
     marginTop: 10,
     paddingHorizontal: 12,
     height: 32,
-    borderRadius: radius.sm,
+    borderRadius: 999,
     backgroundColor: colors.accent,
     justifyContent: "center",
   },
-  emptyButtonText: { color: "#1A1A1A", fontSize: 13, fontFamily: font.semibold },
+  emptyButtonText: { color: "#241A11", fontSize: 13, fontFamily: font.semibold },
   container: {
     flex: 1,
-    backgroundColor: "#3C2610",
+    backgroundColor: "#17100A",
   },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: space.sm, paddingTop: 44, paddingBottom: space.sm },
   backButton: { width: 44, height: 44, justifyContent: "center", alignItems: "center" },
@@ -968,9 +968,9 @@ const styles = StyleSheet.create({
   heroContent: { alignItems: "flex-start" },
   heroTitle: { alignSelf: "stretch", fontSize: 30, color: colors.text, fontFamily: font.title },
   heroTagline: { fontSize: 14, lineHeight: 20, color: colors.textBody, fontFamily: font.regular, marginTop: 2, marginBottom: space.md },
-  followBtn: { flexDirection: "row", alignItems: "center", gap: 6, height: 34, paddingHorizontal: 14, borderRadius: radius.sm, backgroundColor: colors.accent, borderWidth: 1, borderColor: colors.accent },
+  followBtn: { flexDirection: "row", alignItems: "center", gap: 6, height: 34, paddingHorizontal: 14, borderRadius: 999, backgroundColor: colors.accent, borderWidth: 1, borderColor: colors.accent },
   followingBtn: { backgroundColor: "rgba(0, 0, 0, 0.35)", borderColor: "rgba(255, 255, 255, 0.35)" },
-  followBtnText: { color: "#1A1A1A", fontSize: 14, fontFamily: font.semibold, includeFontPadding: false },
+  followBtnText: { color: "#241A11", fontSize: 14, fontFamily: font.semibold, includeFontPadding: false },
   statsSection: {
     flexDirection: "row",
     backgroundColor: "#40301F",
@@ -984,19 +984,19 @@ const styles = StyleSheet.create({
   statItemCenter: {
     borderLeftWidth: 1,
     borderRightWidth: 1,
-    borderColor: "#3a3a3a",
+    borderColor: "#3D2E1F",
   },
   statNumber: {
-    fontSize: 15,
+    fontSize: 15, fontFamily: "Inter_400Regular",
     color: "#EC9A15",
     marginTop: 5,
   },
   statLabel: {
-    fontSize: 10,
-    color: "#999",
+    fontSize: 10, fontFamily: "Inter_400Regular",
+    color: "#BBAA96",
     marginTop: 2,
   },
-  tabButtons: { flexDirection: "row", paddingHorizontal: space.lg, gap: space.xl, borderBottomWidth: 1, borderBottomColor: "rgba(255, 255, 255, 0.08)" },
+  tabButtons: { flexDirection: "row", paddingHorizontal: space.lg, gap: space.xl, borderBottomWidth: 1, borderBottomColor: "rgba(255, 228, 190, 0.08)" },
   tabButton: { alignItems: "center", paddingTop: space.sm },
   tabButtonActive: {},
   tabButtonText: { fontSize: 15, color: colors.textMuted, fontFamily: font.semibold, includeFontPadding: false, paddingBottom: 10 },
@@ -1039,11 +1039,11 @@ const styles = StyleSheet.create({
   },
   compCardTitle: {
     fontSize: 20,
-    color: "#fff",
+    color: "#F7F1E8",
     marginBottom: 7,
     marginTop: 7,
     lineHeight: 26,
-    fontWeight: "bold",
+    fontFamily: "Inter_700Bold",
   },
   compCardDetails: {
     flexDirection: "row",
@@ -1057,8 +1057,8 @@ const styles = StyleSheet.create({
     gap: 5,
   },
   compDetailText: {
-    fontSize: 11,
-    color: "#ccc",
+    fontSize: 11, fontFamily: "Inter_400Regular",
+    color: "#E3D7C8",
   },
   compCardFooter: {
     flexDirection: "row",
@@ -1076,7 +1076,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   prizeText: {
-    fontSize: 13,
+    fontSize: 13, fontFamily: "Inter_400Regular",
     color: "#FFD700",
   },
   voteBtn: {
@@ -1085,18 +1085,13 @@ const styles = StyleSheet.create({
     backgroundColor: "#EC9A15",
     paddingHorizontal: 14,
     paddingVertical: 6,
-    borderRadius: 12,
-    shadowColor: "#EC9A15",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.3,
-    shadowRadius: 3,
-    elevation: 3,
+    borderRadius: 999,
   },
   voteBtnText: {
     textAlign: "center",
     includeFontPadding: false,
-    color: "#fff",
-    fontSize: 13,
+    color: "#17100A",
+    fontSize: 13, fontFamily: "Inter_600SemiBold",
   },
   joinBtn: {
     alignItems: "center",
@@ -1106,13 +1101,13 @@ const styles = StyleSheet.create({
     borderColor: "#EC9A15",
     paddingHorizontal: 14,
     paddingVertical: 6,
-    borderRadius: 12,
+    borderRadius: 999,
   },
   joinBtnText: {
     textAlign: "center",
     includeFontPadding: false,
     color: "#EC9A15",
-    fontSize: 13,
+    fontSize: 13, fontFamily: "Inter_600SemiBold",
   },
   pastCompScroll: { gap: space.md, paddingRight: space.lg },
   pastCompCard: {
@@ -1120,7 +1115,7 @@ const styles = StyleSheet.create({
     height: 280,
     borderRadius: 16,
     overflow: "hidden",
-    backgroundColor: "#2a2a2a",
+    backgroundColor: "#2F2318",
   },
   pastCompImage: {
     width: "100%",
@@ -1137,8 +1132,8 @@ const styles = StyleSheet.create({
     justifyContent: "flex-end",
   },
   pastCompTitle: {
-    fontSize: 16,
-    color: "#fff",
+    fontSize: 16, fontFamily: "Inter_700Bold",
+    color: "#F7F1E8",
     marginBottom: 8,
   },
   winnerRow: {
@@ -1148,8 +1143,8 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   winnerText: {
-    fontSize: 13,
-    color: "#ccc",
+    fontSize: 13, fontFamily: "Inter_400Regular",
+    color: "#E3D7C8",
   },
   prizeRow: {
     flexDirection: "row",
@@ -1158,18 +1153,18 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   pastCompPrize: {
-    fontSize: 15,
+    fontSize: 15, fontFamily: "Inter_400Regular",
     color: "#EC9A15",
   },
   resultsBtn: {
     backgroundColor: "rgba(255, 255, 255, 0.2)",
     paddingVertical: 8,
-    borderRadius: 8,
+    borderRadius: 999,
     alignItems: "center",
   },
   resultsBtnText: {
-    color: "#fff",
-    fontSize: 13,
+    color: "#F7F1E8",
+    fontSize: 13, fontFamily: "Inter_600SemiBold",
   },
   
   topDancersContainer: {
@@ -1243,70 +1238,70 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   rankBadgeText: {
-    color: "#fff",
+    color: "#F7F1E8",
     fontSize: width * 0.028,
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
   },
   rankBadgeTextLarge: {
-    color: "#fff",
+    color: "#F7F1E8",
     fontSize: width * 0.035,
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
   },
   dancerName: {
-    color: "#fff",
+    color: "#F7F1E8",
     fontSize: 13,
     textAlign: "center",
     marginTop: 10,
     marginBottom: 2,
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
   },
   dancerNameCenter: {
-    color: "#fff",
+    color: "#F7F1E8",
     fontSize: 15,
     textAlign: "center",
     marginTop: 10,
     marginBottom: 2,
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
   },
   dancerPoints: {
-    color: "#fff",
+    color: "#F7F1E8",
     fontSize: 11,
     textAlign: "center",
     marginBottom: 6,
-    fontWeight: "400",
+    fontFamily: "Inter_400Regular",
   },
   dancerPointsCenter: {
-    color: "#fff",
+    color: "#F7F1E8",
     fontSize: 12,
     textAlign: "center",
     marginBottom: 8,
-    fontWeight: "400",
+    fontFamily: "Inter_400Regular",
   },
   followButtonSmall: {
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 12,
     paddingVertical: 4,
-    borderRadius: 10,
+    borderRadius: 999,
   },
   followButtonSmallText: {
     textAlign: "center",
     includeFontPadding: false,
-    color: "#fff",
-    fontSize: width * 0.025,
+    color: "#F7F1E8",
+    fontSize: width * 0.025, fontFamily: "Inter_400Regular",
   },
   followButtonCenter: {
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 16,
     paddingVertical: 6,
-    borderRadius: 12,
+    borderRadius: 999,
   },
   followButtonCenterText: {
     textAlign: "center",
     includeFontPadding: false,
-    color: "#000",
-    fontSize: width * 0.028,
+    color: "#17100A",
+    fontSize: width * 0.028, fontFamily: "Inter_400Regular",
   },
   reelsGrid: {
     flexDirection: "row",
@@ -1319,7 +1314,7 @@ const styles = StyleSheet.create({
     height: 260,
     borderRadius: 16,
     overflow: "hidden",
-    backgroundColor: "#2a2a2a",
+    backgroundColor: "#2F2318",
     marginBottom: 10,
   },
   reelImage: {
@@ -1345,12 +1340,12 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   reelStatText: {
-    fontSize: 11,
-    color: "#fff",
+    fontSize: 11, fontFamily: "Inter_400Regular",
+    color: "#F7F1E8",
   },
   reelCreator: {
-    fontSize: 12,
-    color: "#fff",
+    fontSize: 12, fontFamily: "Inter_400Regular",
+    color: "#F7F1E8",
   },
   modalOverlay: { flex: 1, backgroundColor: "rgba(0, 0, 0, 0.55)" },
   filterPopup: { position: "absolute", left: 0, right: 0, bottom: 0, maxHeight: "75%", backgroundColor: colors.card, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, borderTopWidth: 1, borderColor: colors.cardBorder, paddingTop: space.sm, paddingBottom: space.xl },
@@ -1362,16 +1357,16 @@ const styles = StyleSheet.create({
   filterOptionTextActive: { color: colors.accent },
   filterContainer: { paddingTop: space.md, paddingHorizontal: space.lg },
   filterRow: { flexDirection: "row", alignItems: "center", gap: space.sm },
-  filterChip: { flexDirection: "row", alignItems: "center", gap: 6, height: 32, paddingHorizontal: 14, borderRadius: 16, backgroundColor: "rgba(255, 255, 255, 0.08)" },
+  filterChip: { flexDirection: "row", alignItems: "center", gap: 6, height: 32, paddingHorizontal: 14, borderRadius: 16, backgroundColor: "rgba(255, 228, 190, 0.08)" },
   filterChipActive: { backgroundColor: colors.accent },
   filterChipText: { fontSize: 13, color: colors.textBody, fontFamily: font.semibold, includeFontPadding: false },
-  filterChipTextActive: { color: "#1A1A1A" },
+  filterChipTextActive: { color: "#241A11" },
   liveIndicator: { width: 6, height: 6, borderRadius: 3, backgroundColor: "#FF3B30" },
-  emptyState: { flexDirection: "row", gap: space.md, marginHorizontal: space.lg, padding: 14, borderRadius: radius.md, backgroundColor: colors.card, borderWidth: 1, borderColor: "rgba(236, 154, 21, 0.25)" },
+  emptyState: { flexDirection: "row", gap: space.md, marginHorizontal: space.lg, padding: 14, borderRadius: radius.md, backgroundColor: colors.card, borderWidth: 1, borderColor: "rgba(255, 228, 190, 0.08)" },
   emptyStateText: { fontSize: 15, color: colors.text, fontFamily: font.semibold },
   emptyStateSubtext: { fontSize: 13, lineHeight: 18, color: colors.textBody, fontFamily: font.regular, marginTop: 2 },
   
-  compCardNew: { width: width * 0.72, borderRadius: 16, overflow: "hidden", backgroundColor: colors.card, borderWidth: 1, borderColor: "rgba(255, 255, 255, 0.06)" },
+  compCardNew: { width: width * 0.72, borderRadius: 16, overflow: "hidden", backgroundColor: colors.card, borderWidth: 1, borderColor: "rgba(255, 228, 190, 0.06)" },
   compCardImageNew: { width: "100%", height: 190, borderTopLeftRadius: 16, borderTopRightRadius: 16 },
   compCardContentNew: { padding: space.md },
   compCardTitleNew: { fontSize: 16, lineHeight: 21, color: colors.text, fontFamily: font.semibold, marginBottom: 6 },
@@ -1381,10 +1376,10 @@ const styles = StyleSheet.create({
   compCardFooterNew: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   prizeRowNew: { flexDirection: "row", alignItems: "center", gap: 6, flexShrink: 1 },
   compPrizeTextNew: { fontSize: 14, color: colors.accent, fontFamily: font.semibold },
-  voteBtnNew: { alignItems: "center", justifyContent: "center", height: 32, paddingHorizontal: 16, borderRadius: radius.sm, backgroundColor: colors.accent },
-  voteBtnTextNew: { color: "#1A1A1A", fontSize: 13, fontFamily: font.semibold, includeFontPadding: false },
-  joinBtnNew: { alignItems: "center", justifyContent: "center", height: 32, paddingHorizontal: 16, borderRadius: radius.sm, backgroundColor: colors.accent },
-  joinBtnTextNew: { color: "#1A1A1A", fontSize: 13, fontFamily: font.semibold, includeFontPadding: false },
-  resultsBtnNew: { alignItems: "center", justifyContent: "center", height: 32, paddingHorizontal: 16, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.line },
+  voteBtnNew: { alignItems: "center", justifyContent: "center", height: 32, paddingHorizontal: 16, borderRadius: 999, backgroundColor: colors.accent },
+  voteBtnTextNew: { color: "#241A11", fontSize: 13, fontFamily: font.semibold, includeFontPadding: false },
+  joinBtnNew: { alignItems: "center", justifyContent: "center", height: 32, paddingHorizontal: 16, borderRadius: 999, backgroundColor: colors.accent },
+  joinBtnTextNew: { color: "#241A11", fontSize: 13, fontFamily: font.semibold, includeFontPadding: false },
+  resultsBtnNew: { alignItems: "center", justifyContent: "center", height: 32, paddingHorizontal: 16, borderRadius: 999, borderWidth: 1, borderColor: colors.line },
   resultsBtnTextNew: { color: colors.text, fontSize: 13, fontFamily: font.semibold, includeFontPadding: false },
 });

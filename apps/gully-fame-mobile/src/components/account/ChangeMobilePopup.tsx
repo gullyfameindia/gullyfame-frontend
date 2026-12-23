@@ -17,14 +17,14 @@ import { usePopupError } from "@/components/ui/AppPopup";
 
 // Same brown + orange palette as the rest of the app.
 const C = {
-  card: "#1A1A1A",
-  inner: "#252525",
-  inputBorder: "#3A3A3A",
-  border: "#2A2A2A",
+  card: "#241A11",
+  inner: "#2F2318",
+  inputBorder: "#3D2E1F",
+  border: "#2F2318",
   accent: "#EC9A15",
-  text: "#FFFFFF",
-  muted: "#CAD7D8",
-  faint: "#8A8F90",
+  text: "#F7F1E8",
+  muted: "#E3D7C8",
+  faint: "#BBAA96",
   danger: "#FF6B6B",
 };
 
@@ -222,7 +222,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 4,
     borderRadius: 2,
-    backgroundColor: "#555",
+    backgroundColor: "#5C4A38",
     alignSelf: "center",
     marginBottom: 12,
   },
@@ -235,7 +235,7 @@ const styles = StyleSheet.create({
   title: {
     color: C.text,
     fontSize: 20,
-    fontFamily: "PlayfairDisplay_700Bold",
+    fontFamily: "Inter_700Bold",
   },
   desc: {
     color: C.muted,
@@ -299,13 +299,13 @@ const styles = StyleSheet.create({
   },
   primaryButton: {
     backgroundColor: C.accent,
-    borderRadius: 14,
+    borderRadius: 999,
     paddingVertical: 15,
     alignItems: "center",
     marginTop: 18,
   },
   primaryText: {
-    color: "#fff",
+    color: "#17100A",
     fontSize: 16,
     fontFamily: "Inter_700Bold",
   },

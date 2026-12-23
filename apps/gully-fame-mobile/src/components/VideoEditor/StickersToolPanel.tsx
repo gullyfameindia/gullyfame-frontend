@@ -84,11 +84,11 @@ export default function StickersToolPanel({ onClose, onAddSticker, currentTime, 
       padded={false}
     >
       <View style={styles.search}>
-        <Ionicons name="search" size={18} color="#7C8283" />
+        <Ionicons name="search" size={18} color="#95836F" />
         <TextInput
           style={styles.searchInput}
           placeholder="Search stickers"
-          placeholderTextColor="#7C8283"
+          placeholderTextColor="#95836F"
           value={query}
           onChangeText={setQuery}
           autoCorrect={false}
@@ -97,7 +97,7 @@ export default function StickersToolPanel({ onClose, onAddSticker, currentTime, 
         />
         {query.length > 0 && (
           <TouchableOpacity onPress={() => setQuery("")} hitSlop={10} accessibilityRole="button" accessibilityLabel="Clear search">
-            <Ionicons name="close-circle" size={18} color="#7C8283" />
+            <Ionicons name="close-circle" size={18} color="#95836F" />
           </TouchableOpacity>
         )}
       </View>
@@ -125,7 +125,7 @@ export default function StickersToolPanel({ onClose, onAddSticker, currentTime, 
         <SkeletonGrid count={8} columns={COLUMNS} aspectRatio={1} gap={GAP} style={{ padding: 16 }} />
       ) : error && stickers.length === 0 ? (
         <View style={styles.center}>
-          <MaterialCommunityIcons name="wifi-off" size={40} color="#7C8283" />
+          <MaterialCommunityIcons name="wifi-off" size={40} color="#95836F" />
           <Text style={styles.centerText}>{error}</Text>
           <TouchableOpacity style={[panel.secondaryButton, styles.retry]} onPress={retry} accessibilityRole="button">
             <Text style={panel.secondaryButtonText}>Try again</Text>
@@ -155,7 +155,7 @@ export default function StickersToolPanel({ onClose, onAddSticker, currentTime, 
           )}
           ListEmptyComponent={
             <>
-              <Ionicons name="happy-outline" size={40} color="#7C8283" />
+              <Ionicons name="happy-outline" size={40} color="#95836F" />
               <Text style={styles.centerText}>{query ? `No stickers match “${query.trim()}”` : "No stickers yet"}</Text>
             </>
           }
@@ -184,9 +184,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     height: 42,
     borderRadius: 12,
-    backgroundColor: "#252525",
+    backgroundColor: "#2F2318",
     borderWidth: 1,
-    borderColor: "#3A3A3A",
+    borderColor: "#3D2E1F",
   },
   searchInput: { flex: 1, color: "#fff", fontSize: 14, fontFamily: "Inter_400Regular", paddingVertical: 0 },
   chipsScroll: { flexGrow: 0, marginTop: 10 },
@@ -194,9 +194,9 @@ const styles = StyleSheet.create({
   grid: { flex: 1, marginTop: 12 },
   gridContent: { paddingHorizontal: 16, paddingBottom: 8, gap: GAP },
   gridRow: { gap: GAP },
-  cell: { borderRadius: 12, padding: 8, backgroundColor: "#222", borderWidth: 1, borderColor: "#2E2E2E" },
+  cell: { borderRadius: 12, padding: 8, backgroundColor: "#241A11", borderWidth: 1, borderColor: "#2F2318" },
   image: { width: "100%", height: "100%" },
   center: { flexGrow: 1, alignItems: "center", justifyContent: "center", gap: 10, paddingHorizontal: 24 },
-  centerText: { color: "#8A8F90", fontSize: 14, fontFamily: "Inter_500Medium", textAlign: "center" },
+  centerText: { color: "#BBAA96", fontSize: 14, fontFamily: "Inter_500Medium", textAlign: "center" },
   retry: { height: 40, paddingHorizontal: 20 },
 });

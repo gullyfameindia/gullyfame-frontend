@@ -6,21 +6,28 @@ export const HERO_SIDE = 16;
 export const HERO_GAP = 10;
 
 export const styles = StyleSheet.create({
-  wrap: { marginBottom: 24 },
+  wrap: { marginBottom: 32 },
   card: {
     height: 196,
-    borderRadius: 16,
+    borderRadius: 14,
     overflow: "hidden",
-    backgroundColor: "#1A1A1A",
+    backgroundColor: "#2F2318",
     justifyContent: "flex-end",
   },
   image: { ...FILL, width: "100%", height: "100%", resizeMode: "cover" },
   shade: FILL,
   text: { padding: 16 },
-  kicker: { color: "#EC9A15", fontSize: 12, fontFamily: "Inter_600SemiBold", marginBottom: 2 },
-  title: { color: "#FFFFFF", fontSize: 22, fontFamily: "Inter_700Bold", marginBottom: 4 },
-  body: { color: "rgba(255,255,255,0.8)", fontSize: 13, lineHeight: 18, fontFamily: "Inter_400Regular" },
-  dots: { flexDirection: "row", justifyContent: "center", gap: 4, marginTop: 10 },
-  dot: { width: 5, height: 5, borderRadius: 3, backgroundColor: "rgba(255,255,255,0.25)" },
-  dotOn: { width: 14, backgroundColor: "#FFFFFF" },
+  kicker: {
+    color: "#F2B74A",
+    fontSize: 11,
+    letterSpacing: 0.8,
+    textTransform: "uppercase",
+    fontFamily: "Inter_700Bold",
+    marginBottom: 4,
+  },
+  title: { color: "#F7F1E8", fontSize: 22, letterSpacing: -0.4, fontFamily: "Inter_700Bold", marginBottom: 4 },
+  body: { color: "#E3D7C8", fontSize: 13, lineHeight: 18, fontFamily: "Inter_400Regular" },
+  dots: { flexDirection: "row", justifyContent: "center", gap: 5, marginTop: 10 },
+  dot: { width: 5, height: 5, borderRadius: 3, backgroundColor: "#4A3A2A" },
+  dotOn: { width: 16, backgroundColor: "#EC9A15" },
 });

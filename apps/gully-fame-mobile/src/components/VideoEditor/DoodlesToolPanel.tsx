@@ -145,7 +145,7 @@ export default function DoodlesToolPanel({
             accessibilityLabel={`${b.label} brush`}
             accessibilityState={{ selected: on }}
           >
-            <View style={[styles.dot, { width: Math.max(4, b.value), height: Math.max(4, b.value), backgroundColor: on ? color : "#8A8F90" }]} />
+            <View style={[styles.dot, { width: Math.max(4, b.value), height: Math.max(4, b.value), backgroundColor: on ? color : "#BBAA96" }]} />
           </TouchableOpacity>
         );
       })}
@@ -238,7 +238,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 2,
-    borderColor: "#3A3A3A",
+    borderColor: "#3D2E1F",
   },
   swatchOn: { borderColor: "#fff", transform: [{ scale: 1.08 }] },
   sizes: { flexDirection: "row", alignItems: "center", gap: 8 },
@@ -248,12 +248,12 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#252525",
+    backgroundColor: "#2F2318",
     borderWidth: 1,
-    borderColor: "#3A3A3A",
+    borderColor: "#3D2E1F",
   },
   dot: { borderRadius: 10 },
-  iconButton: { width: 40, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: "#2A2A2A" },
+  iconButton: { width: 40, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: "#2F2318" },
   wrap: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   gap: { height: 12 },
   flex: { flex: 1 },

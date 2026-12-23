@@ -490,7 +490,7 @@ export default function PostReelScreen() {
               <PostVideoPreview videoUri={clipsFromParams[0].uri} playerRef={videoPlayer} musicUrl={bakedAudio ? undefined : musicTrack?.url} />
             ) : (
               <View style={[styles.video, styles.videoEmpty]}>
-                <Ionicons name="videocam-off-outline" size={22} color="#7C8283" />
+                <Ionicons name="videocam-off-outline" size={22} color="#95836F" />
               </View>
             )}
           </View>
@@ -499,7 +499,7 @@ export default function PostReelScreen() {
               style={styles.captionInput}
               placeholder="Write a caption…"
               testID="upload-caption"
-              placeholderTextColor="#7C8283"
+              placeholderTextColor="#95836F"
               value={caption}
               onChangeText={setCaption}
               multiline
@@ -515,12 +515,12 @@ export default function PostReelScreen() {
         {/* Hashtags */}
         <View style={styles.section}>
           <View style={styles.hashtagField}>
-            <Hash size={18} color="#8A8F90" />
+            <Hash size={18} color="#BBAA96" />
             <TextInput
               style={styles.hashtagInput}
               placeholder="Add hashtags"
               testID="upload-hashtag-input"
-              placeholderTextColor="#7C8283"
+              placeholderTextColor="#95836F"
               value={hashtagInput}
               onChangeText={handleHashtagInputChange}
               onSubmitEditing={handleAddHashtag}
@@ -584,7 +584,7 @@ export default function PostReelScreen() {
               <Text style={styles.rowValue} numberOfLines={1}>{selectedMusic || "Add"}</Text>
               {selectedMusic ? (
                 <TouchableOpacity onPress={removeMusic} hitSlop={10} accessibilityLabel="Remove music">
-                  <X size={18} color="#8A8F90" />
+                  <X size={18} color="#BBAA96" />
                 </TouchableOpacity>
               ) : (
                 <ChevronRight size={18} color="#5E6466" />
@@ -617,7 +617,7 @@ export default function PostReelScreen() {
             <Text style={styles.rowValue} numberOfLines={1}>{location ? location.name : "Add"}</Text>
             {location ? (
               <TouchableOpacity onPress={() => setLocation(null)} hitSlop={10} accessibilityLabel="Remove location">
-                <X size={18} color="#8A8F90" />
+                <X size={18} color="#BBAA96" />
               </TouchableOpacity>
             ) : (
               <ChevronRight size={18} color="#5E6466" />
@@ -670,7 +670,7 @@ export default function PostReelScreen() {
               </View>
               {pickedCompetition ? (
                 <TouchableOpacity onPress={() => setPickedCompetition(null)} hitSlop={10} accessibilityLabel="Post without a competition">
-                  <X size={18} color="#8A8F90" />
+                  <X size={18} color="#BBAA96" />
                 </TouchableOpacity>
               ) : (
                 <ChevronRight size={18} color="#5E6466" />
@@ -691,11 +691,11 @@ export default function PostReelScreen() {
         <View style={styles.card}>
           <View style={styles.row}>
             <Text style={styles.switchLabel}>Let others share this reel</Text>
-            <Switch value={allowShare} onValueChange={setAllowShare} trackColor={{ false: "#3A3A3A", true: "#EC9A15" }} thumbColor="#fff" />
+            <Switch value={allowShare} onValueChange={setAllowShare} trackColor={{ false: "#3D2E1F", true: "#EC9A15" }} thumbColor="#fff" />
           </View>
           <View style={[styles.row, !canSaveCopy && styles.rowLast]}>
             <Text style={styles.switchLabel}>Let others save this reel</Text>
-            <Switch value={allowSave} onValueChange={setAllowSave} trackColor={{ false: "#3A3A3A", true: "#EC9A15" }} thumbColor="#fff" />
+            <Switch value={allowSave} onValueChange={setAllowSave} trackColor={{ false: "#3D2E1F", true: "#EC9A15" }} thumbColor="#fff" />
           </View>
           {canSaveCopy && (
             <View style={[styles.row, styles.rowLast]}>
@@ -703,7 +703,7 @@ export default function PostReelScreen() {
               <Switch
                 value={saveCopy}
                 onValueChange={setSaveCopy}
-                trackColor={{ false: "#3A3A3A", true: "#EC9A15" }}
+                trackColor={{ false: "#3D2E1F", true: "#EC9A15" }}
                 thumbColor="#fff"
                 accessibilityLabel="Save a copy to my phone"
               />
@@ -910,7 +910,7 @@ export default function PostReelScreen() {
                     <Text style={styles.rowTitle}>{option.value}</Text>
                     <Text style={styles.entryMeta}>{option.note}</Text>
                   </View>
-                  <Ionicons name={on ? "radio-button-on" : "radio-button-off"} size={22} color={on ? "#EC9A15" : "#4A4A4A"} />
+                  <Ionicons name={on ? "radio-button-on" : "radio-button-off"} size={22} color={on ? "#EC9A15" : "#4A3A2A"} />
                 </TouchableOpacity>
               );
             })}
@@ -942,7 +942,7 @@ export default function PostReelScreen() {
             <TextInput
               style={styles.searchInput}
               placeholder="Search people..."
-              placeholderTextColor="#999"
+              placeholderTextColor="#BBAA96"
             />
             {[
               {
@@ -1005,19 +1005,19 @@ const styles = StyleSheet.create({
     backgroundColor: "#000",
   },
   headerButton: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
-  headerTitle: { color: "#fff", fontSize: 17, fontFamily: "Inter_600SemiBold" },
+  headerTitle: { color: "#F7F1E8", fontSize: 17, fontFamily: "Inter_600SemiBold" },
   scrollView: { flex: 1 },
   scrollContent: { paddingTop: 8 },
 
   // Video thumbnail + caption, side by side
   composer: { flexDirection: "row", gap: 12, paddingHorizontal: 16, marginBottom: 16 },
-  videoPreview: { width: 112, aspectRatio: 9 / 16, borderRadius: 12, overflow: "hidden", backgroundColor: "#1A1A1A" },
+  videoPreview: { width: 112, aspectRatio: 9 / 16, borderRadius: 12, overflow: "hidden", backgroundColor: "#241A11" },
   video: { width: "100%", height: "100%" },
   videoEmpty: { alignItems: "center", justifyContent: "center" },
   captionBox: { flex: 1 },
   captionInput: {
     flex: 1,
-    color: "#fff",
+    color: "#F7F1E8",
     fontSize: 15,
     fontFamily: "Inter_400Regular",
     lineHeight: 21,
@@ -1035,24 +1035,24 @@ const styles = StyleSheet.create({
     paddingLeft: 12,
     paddingRight: 6,
     borderRadius: 12,
-    backgroundColor: "#141414",
+    backgroundColor: "#120C07",
     borderWidth: 1,
-    borderColor: "#262626",
+    borderColor: "#241A11",
   },
-  hashtagInput: { flex: 1, color: "#fff", fontSize: 14, fontFamily: "Inter_400Regular", paddingVertical: 0 },
-  addHashtagButton: { height: 32, paddingHorizontal: 14, borderRadius: 16, justifyContent: "center", backgroundColor: "#EC9A15" },
-  addHashtagText: { color: "#000", fontSize: 13, fontFamily: "Inter_700Bold" },
+  hashtagInput: { flex: 1, color: "#F7F1E8", fontSize: 14, fontFamily: "Inter_400Regular", paddingVertical: 0 },
+  addHashtagButton: { height: 32, paddingHorizontal: 14, borderRadius: 999, justifyContent: "center", backgroundColor: "#EC9A15" },
+  addHashtagText: { color: "#17100A", fontSize: 13, fontFamily: "Inter_700Bold" },
   chipRow: { gap: 8, paddingTop: 10 },
   suggestionChip: {
     height: 30,
     paddingHorizontal: 12,
     borderRadius: 15,
     justifyContent: "center",
-    backgroundColor: "#1A1A1A",
+    backgroundColor: "#241A11",
     borderWidth: 1,
-    borderColor: "#333",
+    borderColor: "#3A2B1D",
   },
-  suggestionText: { color: "#CAD7D8", fontSize: 13, fontFamily: "Inter_500Medium" },
+  suggestionText: { color: "#E3D7C8", fontSize: 13, fontFamily: "Inter_500Medium" },
   hashtagChips: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 10 },
   hashtagChip: {
     flexDirection: "row",
@@ -1069,14 +1069,14 @@ const styles = StyleSheet.create({
   hashtagChipText: { color: "#EC9A15", fontSize: 13, fontFamily: "Inter_600SemiBold" },
 
   // Grouped settings card
-  groupLabel: { color: "#8A8F90", fontSize: 12, fontFamily: "Inter_600SemiBold", marginHorizontal: 20, marginBottom: 8 },
+  groupLabel: { color: "#BBAA96", fontSize: 12, fontFamily: "Inter_600SemiBold", marginHorizontal: 20, marginBottom: 8 },
   card: {
     marginHorizontal: 16,
     marginBottom: 20,
     borderRadius: 14,
-    backgroundColor: "#141414",
+    backgroundColor: "#120C07",
     borderWidth: 1,
-    borderColor: "#222",
+    borderColor: "#241A11",
     overflow: "hidden",
   },
   row: {
@@ -1087,32 +1087,32 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 10,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: "#262626",
+    borderBottomColor: "#241A11",
   },
   rowLast: { borderBottomWidth: 0 },
-  rowLabel: { color: "#fff", fontSize: 15, fontFamily: "Inter_500Medium" },
-  rowValue: { flex: 1, color: "#8A8F90", fontSize: 14, fontFamily: "Inter_400Regular", textAlign: "right" },
+  rowLabel: { color: "#F7F1E8", fontSize: 15, fontFamily: "Inter_500Medium" },
+  rowValue: { flex: 1, color: "#BBAA96", fontSize: 14, fontFamily: "Inter_400Regular", textAlign: "right" },
   rowValueAccent: { color: "#EC9A15", fontFamily: "Inter_500Medium" },
   rowText: { flex: 1 },
-  rowTitle: { color: "#fff", fontSize: 15, fontFamily: "Inter_500Medium" },
-  switchLabel: { flex: 1, color: "#fff", fontSize: 15, fontFamily: "Inter_400Regular" },
-  entryMeta: { color: "#8A8F90", fontSize: 12, fontFamily: "Inter_400Regular", marginTop: 2 },
+  rowTitle: { color: "#F7F1E8", fontSize: 15, fontFamily: "Inter_500Medium" },
+  switchLabel: { flex: 1, color: "#F7F1E8", fontSize: 15, fontFamily: "Inter_400Regular" },
+  entryMeta: { color: "#BBAA96", fontSize: 12, fontFamily: "Inter_400Regular", marginTop: 2 },
   entryMetaRequired: { color: "#EC9A15", fontFamily: "Inter_600SemiBold" },
   competitionOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.65)", justifyContent: "flex-end" },
   competitionSheet: {
-    backgroundColor: "#1A1A1A",
+    backgroundColor: "#241A11",
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     borderWidth: 1,
     borderBottomWidth: 0,
-    borderColor: "rgba(236, 154, 21, 0.35)",
+    borderColor: "rgba(255, 228, 190, 0.08)",
     paddingHorizontal: 16,
     paddingTop: 20,
     paddingBottom: 32,
   },
-  competitionSheetTitle: { color: "#fff", fontSize: 18, fontFamily: "Inter_700Bold", textAlign: "center" },
+  competitionSheetTitle: { color: "#F7F1E8", fontSize: 18, fontFamily: "Inter_700Bold", textAlign: "center" },
   competitionSheetSubtitle: {
-    color: "#8A8F90",
+    color: "#BBAA96",
     fontSize: 13,
     fontFamily: "Inter_400Regular",
     textAlign: "center",
@@ -1123,17 +1123,17 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
-    backgroundColor: "#252525",
+    backgroundColor: "#2F2318",
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: "#3A3A3A",
+    borderColor: "#3D2E1F",
     padding: 14,
     marginBottom: 8,
   },
-  competitionItemText: { flex: 1, color: "#fff", fontSize: 15, fontFamily: "Inter_600SemiBold" },
+  competitionItemText: { flex: 1, color: "#F7F1E8", fontSize: 15, fontFamily: "Inter_600SemiBold" },
   competitionCheck: { color: "#EC9A15", fontSize: 16, fontFamily: "Inter_700Bold" },
-  competitionEmpty: { color: "#8A8F90", fontSize: 14, textAlign: "center", marginVertical: 20 },
-  placeSuggestRow: { flexDirection: "row", paddingHorizontal: 14, paddingBottom: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: "#262626" },
+  competitionEmpty: { color: "#BBAA96", fontSize: 14, fontFamily: "Inter_400Regular", textAlign: "center", marginVertical: 20 },
+  placeSuggestRow: { flexDirection: "row", paddingHorizontal: 14, paddingBottom: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: "#241A11" },
   placeChip: {
     flexDirection: "row",
     alignItems: "center",
@@ -1154,23 +1154,23 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     paddingHorizontal: 16,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: "#262626",
+    borderBottomColor: "#241A11",
   },
   toggleLeft: { flexDirection: "row", alignItems: "center", gap: 12, flex: 1 },
   toggleIcon: { opacity: 0.9 },
-  toggleLabel: { color: "#fff", fontSize: 15, fontFamily: "Inter_400Regular" },
+  toggleLabel: { color: "#F7F1E8", fontSize: 15, fontFamily: "Inter_400Regular" },
   taggedContainer: { flexDirection: "row", flexWrap: "wrap", paddingHorizontal: 14, paddingVertical: 10, gap: 8 },
   taggedChip: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#1A1A1A",
+    backgroundColor: "#241A11",
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 20,
     gap: 8,
   },
   taggedAvatar: { width: 22, height: 22, borderRadius: 11 },
-  taggedName: { color: "#fff", fontSize: 13, fontFamily: "Inter_500Medium" },
+  taggedName: { color: "#F7F1E8", fontSize: 13, fontFamily: "Inter_500Medium" },
 
   actionBar: {
     position: "absolute",
@@ -1183,37 +1183,37 @@ const styles = StyleSheet.create({
     paddingTop: 10,
     backgroundColor: "#000",
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: "#262626",
+    borderTopColor: "#241A11",
   },
   saveDraftButton: {
     flex: 1,
     height: 48,
-    borderRadius: 24,
+    borderRadius: 999,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#1A1A1A",
+    backgroundColor: "#241A11",
     borderWidth: 1,
-    borderColor: "#333",
+    borderColor: "#3A2B1D",
   },
-  saveDraftText: { color: "#fff", fontSize: 15, fontFamily: "Inter_600SemiBold" },
-  postButton: { flex: 2, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: "#EC9A15" },
-  postButtonText: { color: "#000", fontSize: 15, fontFamily: "Inter_700Bold" },
+  saveDraftText: { color: "#F7F1E8", fontSize: 15, fontFamily: "Inter_600SemiBold" },
+  postButton: { flex: 2, height: 48, borderRadius: 999, alignItems: "center", justifyContent: "center", backgroundColor: "#EC9A15" },
+  postButtonText: { color: "#17100A", fontSize: 15, fontFamily: "Inter_700Bold" },
   postButtonDisabled: { opacity: 0.5 },
 
   // Bottom sheets (privacy, more options)
   sheet: {
-    backgroundColor: "#1A1A1A",
+    backgroundColor: "#241A11",
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     borderWidth: 1,
     borderBottomWidth: 0,
-    borderColor: "rgba(236,154,21,0.35)",
+    borderColor: "rgba(255, 228, 190, 0.08)",
     paddingHorizontal: 16,
     paddingTop: 8,
   },
-  sheetHandle: { alignSelf: "center", width: 36, height: 4, borderRadius: 2, backgroundColor: "#3A3A3A", marginTop: 8, marginBottom: 10 },
-  sheetTitle: { color: "#fff", fontSize: 18, fontFamily: "Inter_700Bold", marginBottom: 14 },
-  sheetClose: { width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: "#2A2A2A" },
+  sheetHandle: { alignSelf: "center", width: 36, height: 4, borderRadius: 2, backgroundColor: "#3D2E1F", marginTop: 8, marginBottom: 10 },
+  sheetTitle: { color: "#F7F1E8", fontSize: 18, fontFamily: "Inter_700Bold", marginBottom: 14 },
+  sheetClose: { width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: "#2F2318" },
   choiceRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -1221,9 +1221,9 @@ const styles = StyleSheet.create({
     padding: 14,
     borderRadius: 12,
     marginBottom: 8,
-    backgroundColor: "#222",
+    backgroundColor: "#241A11",
     borderWidth: 1,
-    borderColor: "#2E2E2E",
+    borderColor: "#2F2318",
   },
   choiceRowOn: { borderColor: "#EC9A15", backgroundColor: "rgba(236,154,21,0.1)" },
   modalOverlay: {
@@ -1232,13 +1232,13 @@ const styles = StyleSheet.create({
     justifyContent: "flex-end",
   },
   moreOptionsModal: {
-    backgroundColor: "#1A1A1A",
+    backgroundColor: "#241A11",
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     maxHeight: height * 0.85,
     borderWidth: 1,
     borderBottomWidth: 0,
-    borderColor: "rgba(236,154,21,0.35)",
+    borderColor: "rgba(255, 228, 190, 0.08)",
     shadowColor: "#000",
     shadowOffset: { width: 0, height: -4 },
     shadowOpacity: 0.5,
@@ -1253,7 +1253,7 @@ const styles = StyleSheet.create({
     paddingBottom: 8,
   },
   modalTitle: {
-    color: "#fff",
+    color: "#F7F1E8",
     fontSize: 18,
     fontFamily: "Inter_700Bold",
   },
@@ -1265,21 +1265,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: 0,
   },
   simpleModal: {
-    backgroundColor: "#1a1a1a",
+    backgroundColor: "#241A11",
     borderRadius: 20,
     margin: 20,
     paddingVertical: 8,
     borderWidth: 0.5,
-    borderColor: "#333",
+    borderColor: "#3A2B1D",
   },
   simpleModalTitle: {
-    color: "#fff",
+    color: "#F7F1E8",
     fontSize: 18,
-    fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
     paddingHorizontal: 16,
     paddingVertical: 16,
     borderBottomWidth: 0.5,
-    borderBottomColor: "#333",
+    borderBottomColor: "#3A2B1D",
   },
   modalOption: {
     flexDirection: "row",
@@ -1288,39 +1288,39 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 16,
     borderBottomWidth: 0.5,
-    borderBottomColor: "#333",
+    borderBottomColor: "#3A2B1D",
   },
   modalOptionText: {
-    color: "#fff",
-    fontSize: 16,
+    color: "#F7F1E8",
+    fontSize: 16, fontFamily: "Inter_400Regular",
   },
   checkmark: {
     color: "#EC9A15",
     fontSize: 20,
-    fontWeight: "bold",
+    fontFamily: "Inter_700Bold",
   },
   modalCancel: {
     paddingHorizontal: 16,
     paddingVertical: 16,
     borderTopWidth: 0.5,
-    borderTopColor: "#333",
+    borderTopColor: "#3A2B1D",
   },
   modalCancelText: {
     color: "#EC9A15",
     fontSize: 16,
-    fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
     textAlign: "center",
   },
   searchInput: {
     backgroundColor: "#000",
     borderRadius: 12,
     padding: 12,
-    color: "#fff",
-    fontSize: 14,
+    color: "#F7F1E8",
+    fontSize: 14, fontFamily: "Inter_400Regular",
     marginHorizontal: 16,
     marginVertical: 12,
     borderWidth: 0.5,
-    borderColor: "#333",
+    borderColor: "#3A2B1D",
   },
   modalAvatar: {
     width: 32,

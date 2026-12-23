@@ -63,7 +63,7 @@ function WebColumn({ children }: { children: ReactNode }) {
     if (Platform.OS !== "web") return <>{children}</>;
     return (
         <View style={{ flex: 1, backgroundColor: "#000000", alignItems: "center" }}>
-            <View style={{ flex: 1, width: "100%", maxWidth: WEB_MAX_WIDTH, overflow: "hidden", backgroundColor: "#3C2610" }}>
+            <View style={{ flex: 1, width: "100%", maxWidth: WEB_MAX_WIDTH, overflow: "hidden", backgroundColor: "#17100A" }}>
                 {children}
             </View>
         </View>
@@ -118,7 +118,7 @@ export default function RootLayout() {
                             <Stack
                                 screenOptions={{
                                     headerShown: false,
-                                    /* 🚀 CRITICAL FIX: Changed from "#3C2610" to "transparent".
+                                    /* 🚀 CRITICAL FIX: Changed from "#17100A" to "transparent".
                                        Global solid background on Root Stack was forcing Android's
                                        SurfaceFlinger compositor to hide the underlying camera SurfaceView. */
                                     contentStyle: { backgroundColor: "transparent" },

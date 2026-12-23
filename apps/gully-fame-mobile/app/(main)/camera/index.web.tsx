@@ -137,10 +137,10 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingVertical: 32,
     paddingHorizontal: 24,
-    backgroundColor: "#1A1A1A",
+    backgroundColor: "#241A11",
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: "rgba(236, 154, 21, 0.35)",
+    borderColor: "rgba(255, 228, 190, 0.08)",
     gap: 12,
   },
   title: {

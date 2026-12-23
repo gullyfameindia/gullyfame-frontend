@@ -154,7 +154,7 @@ const styles = StyleSheet.create({
     alignSelf: "stretch",
     textAlign: "center",
     color: "rgba(255,255,255,0.6)",
-    fontSize: 11,
+    fontSize: 11, fontFamily: "Inter_400Regular",
     paddingHorizontal: 4,
   },
   badge: {
@@ -177,13 +177,13 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   viewsText: {
-    color: "#fff",
+    color: "#F7F1E8",
     fontSize: 12,
-    fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
     flexShrink: 1,
   },
   viewsTextReference: {
     fontSize: 16,
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
   },
 });

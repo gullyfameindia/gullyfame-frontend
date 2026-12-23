@@ -177,7 +177,7 @@ export default function UpcomingCompetitionScreen() {
                 <Stats
                     items={[
                         { value: rupees(data.prizePool), label: "Prize pool", accent: true },
-                        { value: entryLabel(data.entryFee), label: "Entry" },
+                        { value: entryLabel(data.entryFee), label: "Entry fee" },
                         {
                             value: compact(data.totalParticipantsJoined),
                             label: registeredLabel(data.totalParticipantsJoined, data.is_current_user_joined),

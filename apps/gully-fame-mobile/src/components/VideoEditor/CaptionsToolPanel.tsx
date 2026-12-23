@@ -152,7 +152,7 @@ export default function CaptionsToolPanel({
       <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         {!hasLines && (
           <View style={styles.empty}>
-            <MaterialCommunityIcons name="closed-caption-outline" size={44} color="#7C8283" />
+            <MaterialCommunityIcons name="closed-caption-outline" size={44} color="#95836F" />
             <Text style={styles.emptyText}>No captions yet</Text>
           </View>
         )}
@@ -204,7 +204,7 @@ export default function CaptionsToolPanel({
                     value={c.text}
                     onChangeText={(text) => update(c.id, (x) => ({ ...x, text }))}
                     placeholder="What's said here"
-                    placeholderTextColor="#7C8283"
+                    placeholderTextColor="#95836F"
                     multiline
                     autoFocus={!c.text}
                   />
@@ -320,7 +320,7 @@ export default function CaptionsToolPanel({
 const styles = StyleSheet.create({
   body: { paddingHorizontal: 16, paddingBottom: 12, gap: 8 },
   empty: { alignItems: "center", gap: 6, paddingVertical: 18 },
-  emptyText: { color: "#8A8F90", fontSize: 14, fontFamily: "Inter_500Medium" },
+  emptyText: { color: "#BBAA96", fontSize: 14, fontFamily: "Inter_500Medium" },
   actions: { flexDirection: "row", gap: 10 },
   flex: { flex: 1 },
   message: { marginTop: 0 },
@@ -329,30 +329,30 @@ const styles = StyleSheet.create({
   lineHeader: { flexDirection: "row", alignItems: "center", gap: 10 },
   time: { color: EDITOR_ACCENT, fontSize: 12, fontFamily: "Inter_600SemiBold", fontVariant: ["tabular-nums"] },
   lineText: { flex: 1, color: "#fff", fontSize: 14, fontFamily: "Inter_500Medium" },
-  placeholder: { color: "#7C8283", fontStyle: "italic" },
+  placeholder: { color: "#95836F", fontStyle: "italic" },
   input: {
     marginTop: 10,
     minHeight: 44,
     color: "#fff",
     fontSize: 15,
     fontFamily: "Inter_500Medium",
-    backgroundColor: "#1A1A1A",
+    backgroundColor: "#241A11",
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: "#3A3A3A",
+    borderColor: "#3D2E1F",
     paddingHorizontal: 12,
     paddingVertical: 10,
     textAlignVertical: "top",
   },
   timing: { flexDirection: "row", gap: 10, marginTop: 10 },
   stepper: { flex: 1, flexDirection: "row", alignItems: "center", gap: 6 },
-  stepLabel: { color: "#8A8F90", fontSize: 12, fontFamily: "Inter_500Medium", width: 34 },
-  stepButton: { width: 30, height: 30, borderRadius: 15, alignItems: "center", justifyContent: "center", backgroundColor: "#2E2E2E" },
+  stepLabel: { color: "#BBAA96", fontSize: 12, fontFamily: "Inter_500Medium", width: 34 },
+  stepButton: { width: 30, height: 30, borderRadius: 15, alignItems: "center", justifyContent: "center", backgroundColor: "#2F2318" },
   stepValue: { flex: 1, color: "#fff", fontSize: 13, fontFamily: "Inter_600SemiBold", textAlign: "center", fontVariant: ["tabular-nums"] },
   section: { marginTop: 10, marginBottom: 0 },
   row: { flexDirection: "row", alignItems: "center", gap: 8 },
   rowGap: { marginTop: 4 },
   sizeChip: { minWidth: 40, paddingHorizontal: 10 },
-  swatch: { width: 30, height: 30, borderRadius: 15, borderWidth: 2, borderColor: "#3A3A3A" },
+  swatch: { width: 30, height: 30, borderRadius: 15, borderWidth: 2, borderColor: "#3D2E1F" },
   swatchOn: { borderColor: "#fff", transform: [{ scale: 1.1 }] },
 });

@@ -6,7 +6,7 @@ const { width, height } = Dimensions.get("window");
 export const otherProfileStyles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#3C2610",
+    backgroundColor: "#17100A",
   },
   scrollContent: {
     paddingBottom: 100,
@@ -88,8 +88,8 @@ export const otherProfileStyles = StyleSheet.create({
     borderColor: "#EC9A15",
   },
   outlineButtonText: {
-    color: "#FFFFFF",
-    fontSize: width * 0.042,
+    color: "#F7F1E8",
+    fontSize: width * 0.042, fontFamily: "Inter_600SemiBold",
   },
   tipButton: {
     paddingVertical: height * 0.008,
@@ -98,9 +98,9 @@ export const otherProfileStyles = StyleSheet.create({
     backgroundColor: "#EC9A15",
   },
   tipButtonText: {
-    color: "#FFFFFF",
+    color: "#F7F1E8",
     fontSize: width * 0.042,
-    fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
   },
   tabContainer: {
     flexDirection: "row",
@@ -117,8 +117,8 @@ export const otherProfileStyles = StyleSheet.create({
     alignItems: "center",
   },
   tabText: {
-    fontSize: width * 0.04,
-    color: "#9CA3AF",
+    fontSize: width * 0.04, fontFamily: "Inter_400Regular",
+    color: "#BBAA96",
   },
   activeTabText: {
     color: "#EC9A15",
@@ -149,7 +149,7 @@ export const otherProfileStyles = StyleSheet.create({
     maxWidth: 400,
   },
   levelUpModalContent: {
-    backgroundColor: "#3C2610",
+    backgroundColor: "#17100A",
     borderRadius: 20,
     padding: 24,
     borderWidth: 2,
@@ -158,7 +158,7 @@ export const otherProfileStyles = StyleSheet.create({
   levelUpModalTitle: {
     color: "#EC9A15",
     fontSize: 24,
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
     textAlign: "center",
     marginBottom: 24,
   },
@@ -168,16 +168,16 @@ export const otherProfileStyles = StyleSheet.create({
   levelUpRuleItem: {
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: "rgba(236, 154, 21, 0.2)",
+    borderBottomColor: "rgba(255, 228, 190, 0.08)",
   },
   levelUpRuleText: {
-    color: "#fff",
+    color: "#F7F1E8",
     fontSize: 16,
-    fontWeight: "500",
+    fontFamily: "Inter_500Medium",
   },
   levelUpModalNote: {
     color: "#EC9A15",
-    fontSize: 14,
+    fontSize: 14, fontFamily: "Inter_400Regular",
     textAlign: "center",
     fontStyle: "italic",
     marginBottom: 24,
@@ -185,14 +185,14 @@ export const otherProfileStyles = StyleSheet.create({
   },
   levelUpModalCloseButton: {
     backgroundColor: "#EC9A15",
-    borderRadius: 10,
+    borderRadius: 999,
     paddingVertical: 14,
     alignItems: "center",
   },
   levelUpModalCloseButtonText: {
-    color: "#fff",
+    color: "#17100A",
     fontSize: 16,
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
   },
   levelDisplayContainer: {
     marginHorizontal: 20,
@@ -221,16 +221,16 @@ export const otherProfileStyles = StyleSheet.create({
     justifyContent: "center",
   },
   levelDisplayText: {
-    color: "#FFFFFF",
+    color: "#F7F1E8",
     fontSize: width * 0.045,
-    fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
   },
   shareModal: {
     position: "absolute",
     bottom: 0,
     left: 0,
     right: 0,
-    backgroundColor: "#1a1a1a",
+    backgroundColor: "#241A11",
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     paddingBottom: 40,
@@ -239,7 +239,7 @@ export const otherProfileStyles = StyleSheet.create({
   handleBar: {
     width: 40,
     height: 4,
-    backgroundColor: "#666",
+    backgroundColor: "#95836F",
     borderRadius: 2,
     alignSelf: "center",
     marginTop: 8,
@@ -253,14 +253,14 @@ export const otherProfileStyles = StyleSheet.create({
     paddingBottom: 16,
   },
   shareHeaderTitle: {
-    color: "#fff",
+    color: "#F7F1E8",
     fontSize: 18,
-    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
   },
   closeButton: {
-    color: "#fff",
+    color: "#F7F1E8",
     fontSize: 24,
-    fontWeight: "300",
+    fontFamily: "Inter_400Regular",
   },
   shareOptionsSection: {
     paddingVertical: 10,
@@ -282,8 +282,8 @@ export const otherProfileStyles = StyleSheet.create({
     marginBottom: 8,
   },
   shareOptionName: {
-    color: "#fff",
-    fontSize: 12,
+    color: "#F7F1E8",
+    fontSize: 12, fontFamily: "Inter_600SemiBold",
     textAlign: "center",
   },
   shareIconImage: {
