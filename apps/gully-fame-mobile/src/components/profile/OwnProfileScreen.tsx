@@ -213,7 +213,7 @@ const editStyles = StyleSheet.create({
   error: { color: "#F87171", fontSize: 13, fontFamily: "Inter_500Medium", marginTop: 10 },
   footer: { paddingHorizontal: 20, paddingTop: 10 },
   save: { height: 48, borderRadius: 12, backgroundColor: "#EC9A15", alignItems: "center", justifyContent: "center" },
-  saveText: { color: "#241A11", fontSize: 16, fontFamily: "Inter_700Bold" },
+  saveText: { color: "#17100A", fontSize: 16, fontFamily: "Inter_700Bold" },
 });
 
 const titleCase = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
@@ -510,7 +510,7 @@ export default function OwnProfileScreen({ role }: { role: "fan" | "participant"
     <View>
       <View style={[ownStyles.topBar, { paddingTop: insets.top + 6 }]}>
         <TouchableOpacity onPress={() => router.replace("/(main)" as any)} style={ownStyles.topIcon} accessibilityLabel="Back">
-          <BackIcon color="white" size={22} />
+          <BackIcon />
         </TouchableOpacity>
         <View style={ownStyles.topActions} />
       </View>

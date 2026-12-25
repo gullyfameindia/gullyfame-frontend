@@ -510,7 +510,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-  actionButtonText: { color: "#241A11", fontSize: 13, fontFamily: font.semibold },
+  actionButtonText: { color: "#17100A", fontSize: 13, fontFamily: font.semibold },
 
   deleteAction: {
     width: 76,

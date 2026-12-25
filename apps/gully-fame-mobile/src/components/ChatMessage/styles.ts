@@ -84,7 +84,7 @@ export const chatMessageStyles = StyleSheet.create({
     fontFamily: font.regular,
   },
   messageTextSent: {
-    color: "#241A11",
+    color: "#17100A",
   },
   messageTextReceived: {
     color: colors.text,

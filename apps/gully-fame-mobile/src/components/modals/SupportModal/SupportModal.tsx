@@ -345,5 +345,5 @@ const styles = StyleSheet.create({
     gap: space.sm,
   },
   primaryDisabled: { opacity: 0.45 },
-  primaryText: { color: "#241A11", fontSize: 16, fontFamily: font.bold },
+  primaryText: { color: "#17100A", fontSize: 16, fontFamily: font.bold },
 });

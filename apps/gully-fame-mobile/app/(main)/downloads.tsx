@@ -28,7 +28,7 @@ const C = {
   inner: "#2F2318",
   border: "#2F2318",
   accent: "#EC9A15",
-  accentLight: "#FFB84D",
+  accentLight: "#F2B74A",
   accentSoft: "rgba(236, 154, 21, 0.15)",
   text: "#F7F1E8",
   muted: "#E3D7C8",

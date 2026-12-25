@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import SegmentedTabs from "@/components/ui/SegmentedTabs";
 import {
   ActivityIndicator,
   Alert,
@@ -444,14 +445,15 @@ export default function InboxScreen() {
     <>
       {!selecting ? (
         <View style={styles.filters}>
-          {(["All", "Unread", "Archived"] as Filter[]).map((f) => (
-            <TouchableOpacity key={f} onPress={() => setFilter(f)} style={[styles.chip, filter === f && styles.chipOn]}>
-              <Text style={[styles.chipText, filter === f && styles.chipTextOn]}>
-                {f}
-                {f === "Unread" && unreadTotal > 0 ? ` ${unreadTotal}` : ""}
-              </Text>
-            </TouchableOpacity>
-          ))}
+          <SegmentedTabs
+            tabs={(["All", "Unread", "Archived"] as Filter[]).map((f) => ({
+              id: f,
+              label: f === "Unread" && unreadTotal > 0 ? `Unread ${unreadTotal}` : f,
+            }))}
+            value={filter}
+            onChange={setFilter}
+            testIDPrefix="inbox-filter-"
+          />
         </View>
       ) : null}
       {showMessageHits && visibleChats.length > 0 ? <Text style={styles.sectionLabel}>Chats</Text> : null}
@@ -772,11 +774,7 @@ const styles = StyleSheet.create({
   },
   searchInput: { flex: 1, height: "100%", color: colors.text, fontSize: 15, fontFamily: font.regular, paddingVertical: 0 },
 
-  filters: { flexDirection: "row", gap: space.sm, paddingHorizontal: space.lg, paddingTop: space.xs, paddingBottom: space.sm },
-  chip: { paddingHorizontal: 14, height: 32, borderRadius: 16, justifyContent: "center", backgroundColor: "rgba(255, 228, 190, 0.08)" },
-  chipOn: { backgroundColor: colors.accent },
-  chipText: { color: colors.textBody, fontSize: 13, fontFamily: font.semibold },
-  chipTextOn: { color: "#241A11" },
+  filters: { paddingHorizontal: space.lg, paddingTop: space.xs, paddingBottom: space.sm },
 
   sectionLabel: {
     color: colors.textMuted,
@@ -841,7 +839,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   badgeMuted: { backgroundColor: colors.textMuted },
-  badgeText: { color: "#241A11", fontSize: 11, fontFamily: font.bold },
+  badgeText: { color: "#17100A", fontSize: 11, fontFamily: font.bold },
 
   sideAction: { width: 84, justifyContent: "center", alignItems: "center", gap: 4 },
   sideActionText: { color: "#F7F1E8", fontSize: 12, fontFamily: font.semibold },
@@ -882,4 +880,36 @@ const styles = StyleSheet.create({
   popupItem: { flexDirection: "row", alignItems: "center", gap: 14, paddingHorizontal: space.lg, height: 50 },
   popupText: { color: colors.text, fontSize: 15, fontFamily: font.medium },
 
+<<<<<<< HEAD
+=======
+  empty: {
+    flexDirection: "row",
+    gap: space.md,
+    margin: space.lg,
+    padding: 14,
+    borderRadius: radius.md,
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: "rgba(255, 228, 190, 0.08)",
+  },
+  emptyIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: 10,
+    backgroundColor: colors.accentSoft,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  emptyText: { color: colors.textBody, fontSize: 13, lineHeight: 18, marginTop: 2, fontFamily: font.regular },
+  emptyButton: {
+    alignSelf: "flex-start",
+    marginTop: 10,
+    paddingHorizontal: 12,
+    height: 32,
+    borderRadius: 999,
+    backgroundColor: colors.accent,
+    justifyContent: "center",
+  },
+  emptyButtonText: { color: "#17100A", fontSize: 13, fontFamily: font.semibold },
+>>>>>>> 63c4ea3e561070ced4ae8dfe0fa6cf9c5588236e
 });

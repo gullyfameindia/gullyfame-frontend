@@ -58,8 +58,6 @@ const handleSkip = () => finish();
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.leftLine} />
-      <View style={styles.rightLine} />
 
       <View style={styles.content}>
         <View style={styles.imageContainer}>
@@ -82,7 +80,7 @@ const handleSkip = () => finish();
         >
           {loading ? (
             <View style={styles.buttonLoading}>
-              <ActivityIndicator color="white" />
+              <ActivityIndicator color="#17100A" />
               <Text style={styles.buttonText}>Enabling...</Text>
             </View>
           ) : (
@@ -105,59 +103,41 @@ const handleSkip = () => finish();
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#fff",
+    backgroundColor: "#17100A",
     justifyContent: "center",
     alignItems: "center",
   },
   content: { alignItems: "center", justifyContent: "center", flex: 1 },
-  leftLine: {
-    position: "absolute",
-    left: 20,
-    top: 0,
-    bottom: 0,
-    width: 1,
-    backgroundColor: "red",
-    opacity: 0.4,
-  },
-  rightLine: {
-    position: "absolute",
-    right: 20,
-    top: 0,
-    bottom: 0,
-    width: 1,
-    backgroundColor: "red",
-    opacity: 0.4,
-  },
   imageContainer: { marginBottom: 30, marginTop: 80 },
   image: { width: 450, height: 450 },
-  title: { fontSize: 22, fontFamily: "Inter_700Bold", color: "#000", marginBottom: 10 },
+  title: { fontSize: 22, fontFamily: "Inter_700Bold", color: "#F7F1E8", marginBottom: 10 },
   subtitle: {
     fontSize: 14, fontFamily: "Inter_400Regular",
-    color: "#666",
+    color: "#BBAA96",
     textAlign: "center",
     lineHeight: 20,
     marginBottom: 30,
     marginHorizontal: 24,
   },
   button: {
-    backgroundColor: "#17100A",
+    backgroundColor: "#EC9A15",
     paddingVertical: 14,
     paddingHorizontal: 140,
-    borderRadius: 30,
+    borderRadius: 999,
     marginTop: 20,
     alignItems: "center",
     justifyContent: "center",
   },
-  buttonText: { color: "white", fontSize: 16, fontFamily: "Inter_600SemiBold", textAlign: "center" },
+  buttonText: { color: "#17100A", fontSize: 16, fontFamily: "Inter_600SemiBold", textAlign: "center" },
   buttonLoading: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10 },
-  loadingText: { marginTop: 10, color: "#17100A", fontSize: 14 , fontFamily: "Inter_400Regular"},
+  loadingText: { marginTop: 10, color: "#BBAA96", fontSize: 14 , fontFamily: "Inter_400Regular"},
   skipButton: {
     marginTop: 20,
     paddingVertical: 10,
     paddingHorizontal: 30,
   },
   skipButtonText: {
-    color: "#666",
+    color: "#BBAA96",
     fontSize: 14,
     fontFamily: "Inter_500Medium",
     textDecorationLine: "underline",

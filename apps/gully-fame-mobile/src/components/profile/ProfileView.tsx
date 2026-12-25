@@ -383,4 +383,12 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(236,154,21,0.18)",
   },
   offlineText: { color: "#FFD9A0", fontSize: 13 , fontFamily: "Inter_400Regular"},
+<<<<<<< HEAD
+=======
+  state: { alignItems: "center", paddingHorizontal: 32, paddingVertical: 48 },
+  stateTitle: { alignSelf: "stretch", color: "#F7F1E8", fontSize: 17, fontFamily: "Inter_700Bold", textAlign: "center" },
+  stateText: { alignSelf: "stretch", color: TEXT_MUTED, fontSize: 14, fontFamily: "Inter_400Regular", textAlign: "center", marginTop: 6, lineHeight: 20 },
+  stateButton: { marginTop: 16, backgroundColor: ACCENT, borderRadius: 999, paddingHorizontal: 18, paddingVertical: 10 },
+  stateButtonText: { color: "#17100A", fontFamily: "Inter_700Bold", fontSize: 14 },
+>>>>>>> 63c4ea3e561070ced4ae8dfe0fa6cf9c5588236e
 });

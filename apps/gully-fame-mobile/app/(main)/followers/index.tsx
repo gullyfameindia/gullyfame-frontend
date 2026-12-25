@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import SegmentedTabs from "@/components/ui/SegmentedTabs";
 import {
   View,
   Text,
@@ -283,24 +284,12 @@ const FollowersScreen: React.FC = () => {
       </View>
 
       <View style={styles.tabRow}>
-        {TABS.map((tab, index) => {
-          const active = activeIndex === index;
-          return (
-            <TouchableOpacity
-              key={tab}
-              style={styles.tab}
-              onPress={() => goToTab(index)}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: active }}
-              testID={`followers-tab-${tab}`}
-            >
-              <Text style={[styles.tabText, active && styles.tabTextActive]}>
-                {tab === "followers" ? "Followers" : "Following"}
-              </Text>
-              <View style={[styles.tabIndicator, active && styles.tabIndicatorActive]} />
-            </TouchableOpacity>
-          );
-        })}
+        <SegmentedTabs
+          tabs={TABS.map((tab) => ({ id: tab, label: tab === "followers" ? "Followers" : "Following" }))}
+          value={TABS[activeIndex]}
+          onChange={(id) => goToTab(TABS.indexOf(id))}
+          testIDPrefix="followers-tab-"
+        />
       </View>
 
       <View style={styles.searchBox}>
@@ -391,6 +380,7 @@ const styles = StyleSheet.create({
     paddingVertical: 0,
   },
   tabRow: {
+<<<<<<< HEAD
     flexDirection: "row",
     borderBottomWidth: 1,
     borderBottomColor: "rgba(255, 228, 190, 0.08)",
@@ -416,6 +406,11 @@ const styles = StyleSheet.create({
   },
   tabIndicatorActive: {
     backgroundColor: "#EC9A15",
+=======
+    paddingHorizontal: 16,
+    paddingTop: 4,
+    paddingBottom: 4,
+>>>>>>> 63c4ea3e561070ced4ae8dfe0fa6cf9c5588236e
   },
   catList: { paddingHorizontal: 16, paddingTop: 16, gap: 10 },
   catHeading: { color: "#C9B9A6", fontSize: 13, fontFamily: "Inter_400Regular", marginBottom: 4 },

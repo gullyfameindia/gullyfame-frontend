@@ -134,11 +134,11 @@ const styles = StyleSheet.create({
   body: { color: colors.textBody, fontSize: 15, lineHeight: 22, fontFamily: "Inter_400Regular", textAlign: "center" },
   button: {
     height: 50,
-    borderRadius: 25,
+    borderRadius: 999,
     backgroundColor: colors.accent,
     alignItems: "center",
     justifyContent: "center",
   },
-  buttonText: { color: "#241A11", fontSize: 16, fontFamily: "Inter_600SemiBold" },
+  buttonText: { color: "#17100A", fontSize: 16, fontFamily: "Inter_600SemiBold" },
   hint: { color: colors.textMuted, fontSize: 13, fontFamily: "Inter_400Regular", textAlign: "center" },
 });

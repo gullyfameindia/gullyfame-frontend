@@ -98,7 +98,7 @@ export default function ReportReelModal({ visible, reelId, kind = "reel", onClos
                   accessibilityState={{ selected }}
                 >
                   <Text style={styles.reasonText}>{r.label}</Text>
-                  <Ionicons name={selected ? "radio-button-on" : "radio-button-off"} size={20} color={selected ? THEME : "#8A7A69"} />
+                  <Ionicons name={selected ? "radio-button-on" : "radio-button-off"} size={20} color={selected ? THEME : "#95836F"} />
                 </TouchableOpacity>
               );
             })}
@@ -106,7 +106,7 @@ export default function ReportReelModal({ visible, reelId, kind = "reel", onClos
               <TextInput
                 style={styles.details}
                 placeholder="Add details (optional)"
-                placeholderTextColor="#8A7A69"
+                placeholderTextColor="#95836F"
                 value={details}
                 onChangeText={(t) => setDetails(t.slice(0, REPORT_DETAILS_MAX_LENGTH))}
                 multiline

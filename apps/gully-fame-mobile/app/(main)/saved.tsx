@@ -12,6 +12,7 @@ import {
 import { Image } from "expo-image";
 import { router } from "expo-router";
 import { safeBack } from "@/utils/safeBack";
+import SegmentedTabs from "@/components/ui/SegmentedTabs";
 import { Ionicons } from "@expo/vector-icons";
 import { useInteractionReels } from "@/hooks/useInteractionReels";
 import { reelsService } from "@/api/services/reelsService";
@@ -95,21 +96,12 @@ export default function SavedScreen() {
 
       {/* Tabs */}
       <View style={styles.tabRow}>
-        {tabs.map((tab) => {
-          const active = filter === tab.key;
-          return (
-            <TouchableOpacity
-              key={tab.key}
-              style={styles.tab}
-              onPress={() => setFilter(tab.key)}
-              activeOpacity={0.8}
-              accessibilityRole="button"
-            >
-              <Text style={[styles.tabText, active && styles.tabTextActive]}>{tab.label}</Text>
-              {active && <View style={styles.tabUnderline} />}
-            </TouchableOpacity>
-          );
-        })}
+        <SegmentedTabs
+          tabs={tabs.map((t) => ({ id: t.key, label: t.label }))}
+          value={filter}
+          onChange={setFilter}
+          testIDPrefix="saved-tab-"
+        />
       </View>
 
       {saved.loading ? (
@@ -216,33 +208,8 @@ const styles = StyleSheet.create({
 
   // Tabs
   tabRow: {
-    flexDirection: "row",
-    paddingHorizontal: 20,
-    gap: 24,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: C.border,
-    marginBottom: 8,
-  },
-  tab: {
-    paddingVertical: 12,
-    alignItems: "center",
-  },
-  tabText: {
-    color: C.faint,
-    fontSize: 15,
-    fontFamily: "Inter_500Medium",
-  },
-  tabTextActive: {
-    color: C.accent,
-    fontFamily: "Inter_600SemiBold",
-  },
-  tabUnderline: {
-    position: "absolute",
-    bottom: -1,
-    height: 2,
-    width: "100%",
-    backgroundColor: C.accent,
-    borderRadius: 1,
+    paddingHorizontal: 16,
+    marginBottom: 12,
   },
 
   // List

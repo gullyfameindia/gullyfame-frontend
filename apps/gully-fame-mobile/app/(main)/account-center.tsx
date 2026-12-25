@@ -788,7 +788,7 @@ export default function AccountCenterScreen() {
                 onError={() => setProfileImage(null)}
               />
             ) : (
-              <LinearGradient colors={[C.accent, C.accentLight]} style={styles.avatar}>
+              <LinearGradient colors={["#3F2C12", "#3F2C12"]} style={styles.avatar}>
                 <Text style={styles.avatarInitials}>
                   {firstName.charAt(0).toUpperCase()}
                   {lastName.charAt(0).toUpperCase()}
@@ -1128,7 +1128,7 @@ const C = {
   inputBg: "#2F2318",
   inputBorder: "#3D2E1F",
   accent: "#EC9A15",
-  accentLight: "#FFB84D",
+  accentLight: "#F2B74A",
   accentSoft: "rgba(236, 154, 21, 0.15)",
   text: "#F7F1E8",
   muted: "#E3D7C8",
@@ -1371,7 +1371,7 @@ const styles = StyleSheet.create({
   },
   avatarInitials: {
     fontSize: 24,
-    color: C.text,
+    color: "#F5C46A",
     fontFamily: "Inter_700Bold",
   },
   avatarBadge: {
@@ -1726,7 +1726,7 @@ const styles = StyleSheet.create({
   handleBar: {
     width: 40,
     height: 4,
-    backgroundColor: "#666",
+    backgroundColor: "#4A3A2A",
     borderRadius: 2,
     alignSelf: "center",
     marginTop: 12,

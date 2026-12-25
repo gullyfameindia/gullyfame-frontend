@@ -205,7 +205,7 @@ export default function RemovedReelsScreen() {
               accessibilityRole="button"
               accessibilityLabel="Appeal this removal"
             >
-              <Ionicons name="chatbox-ellipses-outline" size={18} color="#1A1206" />
+              <Ionicons name="chatbox-ellipses-outline" size={18} color="#17100A" />
               <Text style={styles.appealButtonText}>Appeal</Text>
             </TouchableOpacity>
           </>
@@ -270,7 +270,7 @@ export default function RemovedReelsScreen() {
             <TextInput
               style={styles.input}
               placeholder="Why should this reel be restored?"
-              placeholderTextColor="#8A7A69"
+              placeholderTextColor="#95836F"
               value={message}
               onChangeText={(t) => setMessage(t.slice(0, APPEAL_MESSAGE_MAX_LENGTH))}
               multiline
@@ -289,7 +289,7 @@ export default function RemovedReelsScreen() {
               accessibilityRole="button"
               accessibilityLabel="Send appeal"
             >
-              {sending ? <ActivityIndicator color="#1A1206" /> : <Text style={styles.appealButtonText}>Send appeal</Text>}
+              {sending ? <ActivityIndicator color="#17100A" /> : <Text style={styles.appealButtonText}>Send appeal</Text>}
             </TouchableOpacity>
           </View>
         </KeyboardAvoidingView>
@@ -365,7 +365,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 8,
   },
-  appealButtonText: { color: "#1A1206", fontSize: 15, fontFamily: "Inter_600SemiBold" },
+  appealButtonText: { color: "#17100A", fontSize: 15, fontFamily: "Inter_600SemiBold" },
   disabled: { opacity: 0.5 },
   backdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.6)" },
   sheet: {

@@ -67,7 +67,7 @@ export const styles = StyleSheet.create({
   },
   menuProfileName: {
     fontSize: 20,
-    color: "#fff",
+    color: "#F7F1E8",
     fontFamily: "Inter_600SemiBold",
     letterSpacing: 0.3,
   },
@@ -102,7 +102,7 @@ export const styles = StyleSheet.create({
   },
   menuItemText: {
     fontSize: 16,
-    color: "#fff",
+    color: "#F7F1E8",
     marginLeft: 16,
     fontFamily: "Inter_500Medium",
     letterSpacing: 0.2,
@@ -111,7 +111,7 @@ export const styles = StyleSheet.create({
     opacity: 0.5,
   },
   menuItemTextDisabled: {
-    color: "#999",
+    color: "#BBAA96",
   },
   menuIconContainer: {
     width: 40,

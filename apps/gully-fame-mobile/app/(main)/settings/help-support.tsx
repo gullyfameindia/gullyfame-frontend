@@ -181,7 +181,7 @@ export default function HelpSupportScreen() {
             <Text style={styles.sectionTitle}>{query.trim() ? "Search results" : "Help & support FAQs"}</Text>
           </View>
           <TouchableOpacity onPress={() => router.push("/(main)/faq" as any)} accessibilityRole="button">
-            <Text style={styles.viewAll}>View all</Text>
+            <Text style={styles.viewAll}>Show all</Text>
           </TouchableOpacity>
         </View>
 
@@ -379,8 +379,8 @@ const styles = StyleSheet.create({
     marginTop: -6,
   },
   viewAll: {
-    color: C.accent,
-    fontSize: 14,
+    color: "#BBAA96",
+    fontSize: 13,
     fontFamily: "Inter_600SemiBold",
     marginBottom: 2,
   },

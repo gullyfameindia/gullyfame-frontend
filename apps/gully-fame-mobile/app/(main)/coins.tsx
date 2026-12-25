@@ -31,12 +31,12 @@ const C = {
   inner: "#2F2318",
   border: "#2F2318",
   accent: "#EC9A15",
-  accentLight: "#FFB84D",
+  accentLight: "#F2B74A",
   accentSoft: "rgba(236, 154, 21, 0.15)",
   text: "#F7F1E8",
   muted: "#E3D7C8",
   faint: "#BBAA96",
-  credit: "#FFB84D",
+  credit: "#F2B74A",
   debit: "#FF6B6B",
 };
 
@@ -190,7 +190,7 @@ export default function CoinsScreen() {
             <View style={styles.cardHeader}>
               <Text style={styles.cardTitle}>Earnings History</Text>
               <TouchableOpacity onPress={() => router.push("/(main)/history" as any)} accessibilityRole="button">
-                <Text style={styles.viewAll}>View all</Text>
+                <Text style={styles.viewAll}>Show all</Text>
               </TouchableOpacity>
             </View>
 
@@ -363,8 +363,8 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_700Bold",
   },
   viewAll: {
-    color: C.accent,
-    fontSize: 14,
+    color: "#BBAA96",
+    fontSize: 13,
     fontFamily: "Inter_600SemiBold",
   },
   row: {

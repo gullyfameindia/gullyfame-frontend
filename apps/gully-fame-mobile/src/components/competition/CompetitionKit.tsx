@@ -114,7 +114,7 @@ export function DetailHeader({
                 accessibilityRole="button"
                 accessibilityLabel="Go back"
             >
-                <Ionicons name="arrow-back" size={24} color={colors.text} />
+                <Ionicons name="chevron-back" size={28} color={colors.text} />
             </Pressable>
             <Text style={kit.headerTitle} numberOfLines={1}>
                 {title}
@@ -412,7 +412,7 @@ export const kit = StyleSheet.create({
 
     header: { flexDirection: "row", alignItems: "center", paddingHorizontal: 8, backgroundColor: colors.page },
     headerBtn: { width: 44, height: 52, alignItems: "center", justifyContent: "center" },
-    headerTitle: { flex: 1, textAlign: "center", color: colors.text, fontSize: 17, fontFamily: "Inter_600SemiBold" },
+    headerTitle: { flex: 1, textAlign: "center", color: colors.text, fontSize: 20, fontFamily: "Inter_700Bold" },
 
     tag: {
         flexDirection: "row",

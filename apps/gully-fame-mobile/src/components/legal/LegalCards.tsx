@@ -120,7 +120,7 @@ const styles = StyleSheet.create({
     backgroundColor: C.card,
     borderRadius: 18,
     borderWidth: 1,
-    borderColor: C.accent,
+    borderColor: C.border,
     padding: 18,
     alignItems: "center",
     marginBottom: 14,
