@@ -186,17 +186,17 @@ export const MusicLibraryModal: React.FC<MusicLibraryModalProps> = ({
 
           {/* Search Box */}
           <View style={styles.searchContainer}>
-            <Ionicons name="search" size={18} color="#888" style={{ marginRight: 8 }} />
+            <Ionicons name="search" size={18} color="#95836F" style={{ marginRight: 8 }} />
             <TextInput
               style={styles.searchInput}
               placeholder="Search audio tracks..."
-              placeholderTextColor="#888"
+              placeholderTextColor="#95836F"
               value={searchQuery}
               onChangeText={setSearchQuery}
             />
             {searchQuery.length > 0 && (
               <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear search" hitSlop={10} onPress={() => setSearchQuery('')}>
-                <Ionicons name="close-circle" size={18} color="#888" />
+                <Ionicons name="close-circle" size={18} color="#95836F" />
               </TouchableOpacity>
             )}
           </View>
@@ -270,7 +270,7 @@ const styles = StyleSheet.create({
     height: 40,
     marginBottom: 12,
   },
-  removeText: { flex: 1, color: '#FFF', fontSize: 14, fontFamily: "Inter_600SemiBold", },
+  removeText: { flex: 1, color: "#F7F1E8", fontSize: 14, fontFamily: "Inter_600SemiBold", },
   removeAction: { color: '#FF5A4F', fontSize: 13, fontFamily: "Inter_700Bold", },
   retryBtn: { marginTop: 16, paddingHorizontal: 22, paddingVertical: 10, borderRadius: 999, backgroundColor: '#EC9A15' },
   retryText: { color: '#000', fontWeight: '700' },
@@ -296,7 +296,7 @@ const styles = StyleSheet.create({
     gap: 10,
     marginBottom: 12,
   },
-  title: { color: '#FFF', fontSize: 18, fontFamily: 'Inter_700Bold' },
+  title: { color: "#F7F1E8", fontSize: 18, fontFamily: 'Inter_700Bold' },
   subtitle: { color: '#BBAA96', fontSize: 13, fontFamily: 'Inter_400Regular', marginTop: 2 },
   dragHandle: {
     alignSelf: 'center',
@@ -327,7 +327,7 @@ const styles = StyleSheet.create({
   },
   searchInput: {
     flex: 1,
-    color: '#FFF',
+    color: "#F7F1E8",
     fontSize: 14,
     fontFamily: 'Inter_400Regular',
     paddingVertical: 0,
@@ -365,7 +365,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   noTracksTitle: {
-    color: '#FFF',
+    color: "#F7F1E8",
     fontSize: 18,
     fontFamily: 'Inter_700Bold',
     marginBottom: 4,
@@ -404,7 +404,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   trackTitle: {
-    color: '#FFF',
+    color: "#F7F1E8",
     fontSize: 15,
     fontFamily: 'Inter_600SemiBold',
     marginBottom: 2,

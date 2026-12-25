@@ -954,7 +954,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.accent,
     justifyContent: "center",
   },
-  emptyButtonText: { color: "#241A11", fontSize: 13, fontFamily: font.semibold },
+  emptyButtonText: { color: "#17100A", fontSize: 13, fontFamily: font.semibold },
   container: {
     flex: 1,
     backgroundColor: "#17100A",
@@ -970,7 +970,7 @@ const styles = StyleSheet.create({
   heroTagline: { fontSize: 14, lineHeight: 20, color: colors.textBody, fontFamily: font.regular, marginTop: 2, marginBottom: space.md },
   followBtn: { flexDirection: "row", alignItems: "center", gap: 6, height: 34, paddingHorizontal: 14, borderRadius: 999, backgroundColor: colors.accent, borderWidth: 1, borderColor: colors.accent },
   followingBtn: { backgroundColor: "rgba(0, 0, 0, 0.35)", borderColor: "rgba(255, 255, 255, 0.35)" },
-  followBtnText: { color: "#241A11", fontSize: 14, fontFamily: font.semibold, includeFontPadding: false },
+  followBtnText: { color: "#17100A", fontSize: 14, fontFamily: font.semibold, includeFontPadding: false },
   statsSection: {
     flexDirection: "row",
     backgroundColor: "#40301F",
@@ -1360,7 +1360,7 @@ const styles = StyleSheet.create({
   filterChip: { flexDirection: "row", alignItems: "center", gap: 6, height: 32, paddingHorizontal: 14, borderRadius: 16, backgroundColor: "rgba(255, 228, 190, 0.08)" },
   filterChipActive: { backgroundColor: colors.accent },
   filterChipText: { fontSize: 13, color: colors.textBody, fontFamily: font.semibold, includeFontPadding: false },
-  filterChipTextActive: { color: "#241A11" },
+  filterChipTextActive: { color: "#17100A" },
   liveIndicator: { width: 6, height: 6, borderRadius: 3, backgroundColor: "#FF3B30" },
   emptyState: { flexDirection: "row", gap: space.md, marginHorizontal: space.lg, padding: 14, borderRadius: radius.md, backgroundColor: colors.card, borderWidth: 1, borderColor: "rgba(255, 228, 190, 0.08)" },
   emptyStateText: { fontSize: 15, color: colors.text, fontFamily: font.semibold },
@@ -1377,9 +1377,9 @@ const styles = StyleSheet.create({
   prizeRowNew: { flexDirection: "row", alignItems: "center", gap: 6, flexShrink: 1 },
   compPrizeTextNew: { fontSize: 14, color: colors.accent, fontFamily: font.semibold },
   voteBtnNew: { alignItems: "center", justifyContent: "center", height: 32, paddingHorizontal: 16, borderRadius: 999, backgroundColor: colors.accent },
-  voteBtnTextNew: { color: "#241A11", fontSize: 13, fontFamily: font.semibold, includeFontPadding: false },
+  voteBtnTextNew: { color: "#17100A", fontSize: 13, fontFamily: font.semibold, includeFontPadding: false },
   joinBtnNew: { alignItems: "center", justifyContent: "center", height: 32, paddingHorizontal: 16, borderRadius: 999, backgroundColor: colors.accent },
-  joinBtnTextNew: { color: "#241A11", fontSize: 13, fontFamily: font.semibold, includeFontPadding: false },
+  joinBtnTextNew: { color: "#17100A", fontSize: 13, fontFamily: font.semibold, includeFontPadding: false },
   resultsBtnNew: { alignItems: "center", justifyContent: "center", height: 32, paddingHorizontal: 16, borderRadius: 999, borderWidth: 1, borderColor: colors.line },
   resultsBtnTextNew: { color: colors.text, fontSize: 13, fontFamily: font.semibold, includeFontPadding: false },
 });

@@ -1790,7 +1790,7 @@ export default function GullyReelScreen() {
                       <SkeletonList rows={6} avatarSize={36} />
                     ) : comments.length === 0 ? (
                       <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-                        <Text style={{ color: "#999", fontSize: 14 }}>No comments yet</Text>
+                        <Text style={{ color: "#BBAA96", fontSize: 14 }}>No comments yet</Text>
                       </View>
                     ) : (
                       <>
@@ -1872,7 +1872,7 @@ export default function GullyReelScreen() {
                             >
                               <StarIcon
                                 filled={commentLikeData.isLiked}
-                                color="#666"
+                                color="#95836F"
                                 size={16}
                                 themeColor={THEME_COLOR}
                               />
@@ -1931,7 +1931,7 @@ export default function GullyReelScreen() {
                                       >
                                         <StarIcon
                                           filled={replyLikeData.isLiked}
-                                          color="#666"
+                                          color="#95836F"
                                           size={14}
                                           themeColor={THEME_COLOR}
                                         />
@@ -1978,7 +1978,7 @@ export default function GullyReelScreen() {
                       <TextInput
                         style={styles.commentInput}
                         placeholder="Add a comment..."
-                        placeholderTextColor="#999"
+                        placeholderTextColor="#BBAA96"
                         autoFocus
                         value={commentText}
                         onChangeText={setCommentText}
@@ -2598,7 +2598,7 @@ const styles = StyleSheet.create({
     fontStyle: "italic",
   },
   levelTextSub: {
-    color: "#888",
+    color: "#BBAA96",
     fontSize: getFontSize(10),
     fontFamily: "Inter_700Bold",
     fontStyle: "italic",
@@ -2647,7 +2647,7 @@ const styles = StyleSheet.create({
     borderColor: "rgba(255, 228, 190, 0.15)",
   },
   levelBadgeTextSub: {
-    color: "#aaa",
+    color: "#BBAA96",
     fontSize: getFontSize(9),
     fontFamily: "Inter_700Bold",
     textTransform: "uppercase",
@@ -2788,7 +2788,7 @@ const styles = StyleSheet.create({
     letterSpacing: 1,
   },
   gamifiedPostButtonTextDisabled: {
-    color: "#999",
+    color: "#BBAA96",
   },
   container: {
     flex: 1,
@@ -2841,7 +2841,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   playbackFailedTitle: { color: "#fff", fontSize: 18, fontFamily: "Inter_700Bold", textAlign: "center" },
-  playbackFailedText: { color: "#aaa", fontSize: 14, fontFamily: "Inter_400Regular", textAlign: "center", lineHeight: 20 },
+  playbackFailedText: { color: "#BBAA96", fontSize: 14, fontFamily: "Inter_400Regular", textAlign: "center", lineHeight: 20 },
   playbackFailedButton: {
     marginTop: 8,
     backgroundColor: "#EC9A15",
@@ -3389,11 +3389,11 @@ const styles = StyleSheet.create({
     gap: spacing.lg,
   },
   commentTime: {
-    color: "#999",
+    color: "#BBAA96",
     fontSize: getFontSize(12), fontFamily: "Inter_400Regular",
   },
   commentReply: {
-    color: "#999",
+    color: "#BBAA96",
     fontSize: getFontSize(12),
     fontFamily: "Inter_600SemiBold",
   },
@@ -3406,7 +3406,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   commentLikeCount: {
-    color: "#999",
+    color: "#BBAA96",
     fontSize: getFontSize(12), fontFamily: "Inter_400Regular",
   },
   commentInputContainer: {
@@ -3465,7 +3465,7 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_600SemiBold",
   },
   postButtonTextDisabled: {
-    color: "#999",
+    color: "#BBAA96",
   },
   shareHeader: {
     flexDirection: "row",
@@ -3621,7 +3621,7 @@ const feedStateStyles = StyleSheet.create({
     zIndex: 1,
   },
   title: {
-    color: "#ccc",
+    color: "#E3D7C8",
     fontSize: 15, fontFamily: "Inter_700Bold",
     textAlign: "center",
   },

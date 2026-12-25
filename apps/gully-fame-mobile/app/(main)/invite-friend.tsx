@@ -33,7 +33,7 @@ const C = {
   inner: "#2F2318",
   border: "#2F2318",
   accent: "#EC9A15",
-  accentLight: "#FFB84D",
+  accentLight: "#F2B74A",
   accentSoft: "rgba(236, 154, 21, 0.15)",
   text: "#F7F1E8",
   muted: "#E3D7C8",
@@ -243,7 +243,7 @@ export default function InviteFriendScreen() {
 
         <TouchableOpacity onPress={() => handleShare("More")} activeOpacity={0.8} accessibilityRole="button">
           <LinearGradient
-            colors={[C.accent, C.accentLight]}
+            colors={[C.accent, C.accent]}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 0 }}
             style={styles.inviteButton}
@@ -547,7 +547,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   inviteButtonText: {
-    color: C.text,
+    color: "#17100A",
     fontSize: 16,
     fontFamily: "Inter_700Bold",
   },

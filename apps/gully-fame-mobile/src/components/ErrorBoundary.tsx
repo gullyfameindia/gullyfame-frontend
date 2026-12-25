@@ -174,7 +174,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 24,
     fontFamily: "Inter_700Bold",
-    color: '#FFF',
+    color: '#F7F1E8',
     marginBottom: 8,
     textAlign: 'center',
   },
@@ -255,7 +255,7 @@ const styles = StyleSheet.create({
   },
   toastMessage: {
     fontSize: 13,
-    color: '#FFF',
+    color: '#F7F1E8',
     fontFamily: "Inter_500Medium",
     marginBottom: 4,
   },
@@ -264,7 +264,7 @@ const styles = StyleSheet.create({
   },
   toastRetryText: {
     fontSize: 12,
-    color: '#FFF',
+    color: '#F7F1E8',
     fontFamily: "Inter_600SemiBold",
     textDecorationLine: 'underline',
   },
@@ -273,7 +273,7 @@ const styles = StyleSheet.create({
   },
   toastCloseText: {
     fontSize: 18,
-    color: '#FFF',
+    color: '#F7F1E8',
     fontFamily: "Inter_700Bold",
   },
 });

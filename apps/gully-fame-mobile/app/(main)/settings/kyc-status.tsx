@@ -240,7 +240,7 @@ export default function KYCStatusScreen() {
           <Ionicons name="chevron-back" size={28} color={C.text} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>KYC Verification</Text>
-        <Text style={styles.stepLabel}>Step {currentStep} of 3</Text>
+        <Text style={styles.stepLabel} numberOfLines={1}>{currentStep} of 3</Text>
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
@@ -412,7 +412,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     color: C.text,
-    fontSize: 19,
+    fontSize: 20,
     fontFamily: "Inter_700Bold",
   },
   stepLabel: {

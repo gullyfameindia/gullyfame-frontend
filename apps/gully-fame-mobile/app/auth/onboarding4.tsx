@@ -144,14 +144,14 @@ const styles = StyleSheet.create({
   title: {
     fontSize: width * 0.11,
     fontWeight: "bold",
-    color: "white",
+    color: "#F7F1E8",
     lineHeight: height * 0.05,
     marginBottom: height * 0.03,
     fontFamily: "Inter_700Bold",
   },
   subtitle: {
     fontSize: width * 0.04,
-    color: "white",
+    color: "#F7F1E8",
     lineHeight: height * 0.03,
     fontFamily: "Inter_400Regular",
   },
@@ -165,7 +165,7 @@ const styles = StyleSheet.create({
     marginLeft: width * 0.05,
   },
   skip: {
-    color: "white",
+    color: "#F7F1E8",
     fontSize: width * 0.035,
     fontWeight: "400",
     fontFamily: "Inter_400Regular",

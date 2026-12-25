@@ -1,4 +1,5 @@
 import { useState, useCallback, useRef } from "react";
+import SegmentedTabs from "@/components/ui/SegmentedTabs";
 import {
   View,
   Text,
@@ -31,7 +32,7 @@ const C = {
   cardInner: "#2F2318",
   border: "#2F2318",
   accent: "#EC9A15",
-  accentLight: "#FFB84D",
+  accentLight: "#F2B74A",
   accentSoft: "rgba(236, 154, 21, 0.15)",
   text: "#F7F1E8",
   muted: "#E3D7C8",
@@ -210,21 +211,12 @@ export default function HistoryScreen() {
                     {filteredTransactions.length} {filteredTransactions.length === 1 ? "item" : "items"}
                   </Text>
                 </View>
-                <View style={styles.filterContainer}>
-                  {filterTabs.map((tab) => {
-                    const active = filter === tab.key;
-                    return (
-                      <TouchableOpacity
-                        key={tab.key}
-                        style={[styles.filterTab, active && styles.activeFilterTab]}
-                        onPress={() => setFilter(tab.key)}
-                        accessibilityRole="button"
-                      >
-                        <Text style={[styles.filterText, active && styles.activeFilterText]}>{tab.label}</Text>
-                      </TouchableOpacity>
-                    );
-                  })}
-                </View>
+                <SegmentedTabs
+                  tabs={filterTabs.map((t) => ({ id: t.key, label: t.label }))}
+                  value={filter}
+                  onChange={setFilter}
+                  testIDPrefix="history-filter-"
+                />
               </View>
             </>
           }
@@ -473,29 +465,6 @@ const styles = StyleSheet.create({
     color: C.faint,
     fontSize: 13,
     fontFamily: "Inter_400Regular",
-  },
-  filterContainer: {
-    flexDirection: "row",
-    backgroundColor: C.cardInner,
-    borderRadius: 12,
-    padding: 4,
-  },
-  filterTab: {
-    flex: 1,
-    paddingVertical: 9,
-    alignItems: "center",
-    borderRadius: 8,
-  },
-  activeFilterTab: {
-    backgroundColor: C.accentSoft,
-  },
-  filterText: {
-    color: C.faint,
-    fontSize: 14,
-    fontFamily: "Inter_600SemiBold",
-  },
-  activeFilterText: {
-    color: C.accent,
   },
   txRow: {
     flexDirection: "row",

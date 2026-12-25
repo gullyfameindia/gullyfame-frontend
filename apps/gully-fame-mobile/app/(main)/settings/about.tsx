@@ -130,7 +130,7 @@ const styles = StyleSheet.create({
     backgroundColor: C.card,
     borderRadius: 18,
     borderWidth: 1,
-    borderColor: C.accent,
+    borderColor: C.border,
     paddingVertical: 24,
     paddingHorizontal: 18,
     marginBottom: 14,

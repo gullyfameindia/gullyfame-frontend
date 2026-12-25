@@ -395,8 +395,8 @@ const styles = StyleSheet.create({
   },
   offlineText: { color: "#FFD9A0", fontSize: 13 , fontFamily: "Inter_400Regular"},
   state: { alignItems: "center", paddingHorizontal: 32, paddingVertical: 48 },
-  stateTitle: { alignSelf: "stretch", color: "#fff", fontSize: 17, fontFamily: "Inter_700Bold", textAlign: "center" },
+  stateTitle: { alignSelf: "stretch", color: "#F7F1E8", fontSize: 17, fontFamily: "Inter_700Bold", textAlign: "center" },
   stateText: { alignSelf: "stretch", color: TEXT_MUTED, fontSize: 14, fontFamily: "Inter_400Regular", textAlign: "center", marginTop: 6, lineHeight: 20 },
-  stateButton: { marginTop: 16, backgroundColor: ACCENT, borderRadius: 12, paddingHorizontal: 18, paddingVertical: 10 },
-  stateButtonText: { color: "#1A1208", fontFamily: "Inter_700Bold", fontSize: 14 },
+  stateButton: { marginTop: 16, backgroundColor: ACCENT, borderRadius: 999, paddingHorizontal: 18, paddingVertical: 10 },
+  stateButtonText: { color: "#17100A", fontFamily: "Inter_700Bold", fontSize: 14 },
 });

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import SegmentedTabs from "@/components/ui/SegmentedTabs";
 import {
   View,
   Text,
@@ -272,29 +273,17 @@ const FollowersScreen: React.FC = () => {
     <View style={[styles.container, { paddingTop: insets.top }]}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => safeBack("/(main)/home")} style={styles.backButton} accessibilityLabel="Back" testID="followers-back">
-          <Ionicons name="chevron-back" size={28} color="#fff" />
+          <Ionicons name="chevron-back" size={28} color="#F7F1E8" />
         </TouchableOpacity>
       </View>
 
       <View style={styles.tabRow}>
-        {TABS.map((tab, index) => {
-          const active = activeIndex === index;
-          return (
-            <TouchableOpacity
-              key={tab}
-              style={styles.tab}
-              onPress={() => goToTab(index)}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: active }}
-              testID={`followers-tab-${tab}`}
-            >
-              <Text style={[styles.tabText, active && styles.tabTextActive]}>
-                {tab === "followers" ? "Followers" : "Following"}
-              </Text>
-              <View style={[styles.tabIndicator, active && styles.tabIndicatorActive]} />
-            </TouchableOpacity>
-          );
-        })}
+        <SegmentedTabs
+          tabs={TABS.map((tab) => ({ id: tab, label: tab === "followers" ? "Followers" : "Following" }))}
+          value={TABS[activeIndex]}
+          onChange={(id) => goToTab(TABS.indexOf(id))}
+          testIDPrefix="followers-tab-"
+        />
       </View>
 
       <View style={styles.searchBox}>
@@ -381,31 +370,9 @@ const styles = StyleSheet.create({
     paddingVertical: 0,
   },
   tabRow: {
-    flexDirection: "row",
-    borderBottomWidth: 1,
-    borderBottomColor: "rgba(255, 228, 190, 0.08)",
-  },
-  tab: {
-    flex: 1,
-    alignItems: "center",
-    paddingTop: 12,
-  },
-  tabText: {
-    fontSize: 15,
-    fontFamily: "Inter_600SemiBold",
-    color: "#C9B9A6",
-    paddingBottom: 12,
-  },
-  tabTextActive: {
-    color: "#F7F1E8",
-  },
-  tabIndicator: {
-    height: 3,
-    width: "100%",
-    backgroundColor: "transparent",
-  },
-  tabIndicatorActive: {
-    backgroundColor: "#EC9A15",
+    paddingHorizontal: 16,
+    paddingTop: 4,
+    paddingBottom: 4,
   },
   catList: { paddingHorizontal: 16, paddingTop: 16, gap: 10 },
   catHeading: { color: "#C9B9A6", fontSize: 13, fontFamily: "Inter_400Regular", marginBottom: 4 },

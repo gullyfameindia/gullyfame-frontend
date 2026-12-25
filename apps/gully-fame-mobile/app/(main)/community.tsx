@@ -3,7 +3,8 @@ import KeyboardAvoidingScreen from "@/components/KeyboardAvoidingScreen";
 import { useState } from "react";
 import { Dimensions, ScrollView, StatusBar, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import BottomNav from "@components/layout/BottomNav";
-import { BackIcon, CommunityIcon, UserIconSVG as UserIcon, HomeIconSVG } from "@/icons";
+import { BackIcon, CommunityIcon, UserIconSVG as UserIcon, HomeIconSVG, SearchIconSVG } from "@/icons";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ReelIconSVG as ReelIcon } from "@/icons";
 
 const { width, height } = Dimensions.get("window");
@@ -12,12 +13,14 @@ const tabs = [
   { name: "Home", icon: HomeIconSVG, label: "" },
   { name: "Reel", icon: ReelIcon, label: "GullyReel" },
   { name: "Upload", icon: null, label: "UPLOAD" },
-  { name: "Community", icon: CommunityIcon, label: "" },
+  { name: "Search", icon: SearchIconSVG, label: "" },
   { name: "MyFame", icon: UserIcon, label: "" },
 ];
 
 export default function CommunityScreen() {
-  const [activeTab, setActiveTab] = useState("Community");
+  // Community is not one of the bar's tabs, so no tab is lit here.
+  const [activeTab, setActiveTab] = useState("");
+  const insets = useSafeAreaInsets();
 
   return (
     <KeyboardAvoidingScreen style={styles.container}>
@@ -26,13 +29,13 @@ export default function CommunityScreen() {
       {}
       <ScrollView contentContainerStyle={styles.mainScrollContainer}>
         {}
-        <View style={styles.header}>
+        <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
           <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" hitSlop={10}
             onPress={() => router.push("/(main)")}
             style={styles.backButton}
             testID="community-back"
           >
-            <BackIcon color="white" size={26} />
+            <BackIcon />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Communities</Text>
         </View>
@@ -116,8 +119,8 @@ const styles = StyleSheet.create({
     position: "relative",
     paddingHorizontal: 20,
     marginBottom: 12,
-    marginTop: 12,
-    paddingTop: 60, 
+    marginTop: 4,
+    paddingTop: 0, 
   },
   sectionHeader: {
     flexDirection: "row",

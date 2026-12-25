@@ -39,7 +39,7 @@ import { resolveMediaUrl } from "@/utils/mediaUrl";
 import { categoryIconKey } from "@/utils/categoryDisplay";
 import { convertToFormattedString } from "@/utils/convertToFormattedString";
 import { convertToFormattedPrize } from "@/utils/convertToFormattedPrize";
-import { convertDateToDaysLeft } from "@/utils/convertDateToDaysLeft";
+import { timeUntil } from "@/components/competition/CompetitionKit";
 import { XP_AND_MISSIONS_ENABLED } from "@/config/features";
 import { colors } from "@/theme/tokens";
 import { BRAND_LOGO_RATIO } from "@/constants/brand";
@@ -57,10 +57,10 @@ const HEADER_HEIGHT = 52;
 const ACCENT = colors.accent;
 const LIVE_RED = "#FF3B30";
 
-/** "1 day left" / "5 days left"; non-numeric values pass through unchanged. */
+/** "4 days left" / "5 hrs left" — same countdown as the competition screens. */
 const daysLeftLabel = (endDate: unknown) => {
-  const days = convertDateToDaysLeft(endDate ? String(endDate) : "");
-  return typeof days === "number" ? `${days} ${days === 1 ? "day" : "days"} left` : String(days ?? "");
+  const left = timeUntil(endDate ? String(endDate) : null);
+  return left ? `${left} left` : "Ended";
 };
 
 type FeedTab = "trending" | "for-you" | "popular" | "saved";
@@ -1192,11 +1192,11 @@ const s = StyleSheet.create({
     marginTop: 12,
     paddingHorizontal: 14,
     height: 32,
-    borderRadius: 16,
+    borderRadius: 999,
     justifyContent: "center",
     backgroundColor: ACCENT,
   },
-  emptyButtonText: { color: "#241A11", fontSize: 13, fontFamily: "Inter_600SemiBold" },
+  emptyButtonText: { color: "#17100A", fontSize: 13, fontFamily: "Inter_600SemiBold" },
 
   card: { marginHorizontal: 16, marginBottom: 24, padding: 16, borderRadius: 14, backgroundColor: colors.card },
   cardRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 8 },

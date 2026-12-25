@@ -1,11 +1,12 @@
 import Svg, { Path } from "react-native-svg";
 
-export const BackIcon = ({ color = "#fff", size = 24 }) => (
+/** Back chevron used in every screen header (matches Ionicons "chevron-back"). */
+export const BackIcon = ({ color = "#F7F1E8", size = 28 }) => (
   <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
     <Path
-      d="M19 12H5M12 19l-7-7 7-7"
+      d="M15 5l-7 7 7 7"
       stroke={color}
-      strokeWidth={2}
+      strokeWidth={2.4}
       strokeLinecap="round"
       strokeLinejoin="round"
     />

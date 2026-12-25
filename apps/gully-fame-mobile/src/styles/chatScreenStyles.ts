@@ -290,12 +290,12 @@ export const chatScreenStyles = StyleSheet.create({
   forwardSendButton: {
     backgroundColor: colors.accent,
     height: 48,
-    borderRadius: radius.md,
+    borderRadius: 999,
     alignItems: "center",
     justifyContent: "center",
   },
   forwardSendButtonText: {
-    color: "#241A11",
+    color: "#17100A",
     fontSize: 16,
     fontFamily: font.bold,
   },
