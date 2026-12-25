@@ -17,6 +17,8 @@ import { CAN_DELETE_POSTS, deletePost } from "@/api/services/profileExtrasServic
 import { resolveMediaUrl } from "@/utils/mediaUrl";
 import { Skeleton, SkeletonGrid, SkeletonRoot } from "@/components/Skeleton/Skeleton";
 import { colors } from "@/theme/tokens";
+import { useWideColumn } from "@components/layout/wideColumn";
+import { useSideNavWidth } from "@components/layout/sideNav";
 import { useBottomNavSpace } from "@components/layout/bottomNavMetrics";
 import SegmentedTabs from "@/components/ui/SegmentedTabs";
 import EmptyState from "@/components/ui/EmptyState";
@@ -92,10 +94,12 @@ export default function ProfileView({
 }: Props) {
   const insets = useSafeAreaInsets();
   const bottomNavSpace = useBottomNavSpace();
-  const { width, height: windowHeight } = useWindowDimensions();
+  const { height: windowHeight } = useWindowDimensions();
+  const width = useWideColumn();
   const tileSize = Math.floor((width - GAP * 2) / 3);
   // Tall 9:16 tiles, the same shape as the reels themselves.
-  const tileHeight = Math.round((tileSize * 16) / 9);
+  const computer = useSideNavWidth() > 0;
+  const tileHeight = Math.round(computer ? (tileSize * 4) / 3 : (tileSize * 16) / 9);
 
   const [tabKey, setTabKey] = useState(tabs[0]?.key ?? "");
   const tab = tabs.find((t) => t.key === tabKey) ?? tabs[0];
@@ -383,12 +387,4 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(236,154,21,0.18)",
   },
   offlineText: { color: "#FFD9A0", fontSize: 13 , fontFamily: "Inter_400Regular"},
-<<<<<<< HEAD
-=======
-  state: { alignItems: "center", paddingHorizontal: 32, paddingVertical: 48 },
-  stateTitle: { alignSelf: "stretch", color: "#F7F1E8", fontSize: 17, fontFamily: "Inter_700Bold", textAlign: "center" },
-  stateText: { alignSelf: "stretch", color: TEXT_MUTED, fontSize: 14, fontFamily: "Inter_400Regular", textAlign: "center", marginTop: 6, lineHeight: 20 },
-  stateButton: { marginTop: 16, backgroundColor: ACCENT, borderRadius: 999, paddingHorizontal: 18, paddingVertical: 10 },
-  stateButtonText: { color: "#17100A", fontFamily: "Inter_700Bold", fontSize: 14 },
->>>>>>> 63c4ea3e561070ced4ae8dfe0fa6cf9c5588236e
 });

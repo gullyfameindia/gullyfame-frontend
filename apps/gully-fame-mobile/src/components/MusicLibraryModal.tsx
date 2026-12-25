@@ -12,6 +12,7 @@ import {
 import { SkeletonList } from "@/components/Skeleton/Skeleton";
 import { showError } from "@/components/ui/AppPopup";
 import EmptyState from "@/components/ui/EmptyState";
+import { popup } from "@/theme/popup";
 
 interface MusicLibraryModalProps {
   visible: boolean;
@@ -117,7 +118,7 @@ export const MusicLibraryModal: React.FC<MusicLibraryModalProps> = ({
 
     return (
       <TouchableOpacity
-        style={[styles.trackCard, isSelected && styles.trackCardSelected]}
+        style={styles.trackCard}
         onPress={handleSelectTrack}
         activeOpacity={0.7}
       >
@@ -126,7 +127,7 @@ export const MusicLibraryModal: React.FC<MusicLibraryModalProps> = ({
         </View>
 
         <View style={styles.trackInfo}>
-          <Text style={styles.trackTitle} numberOfLines={1}>
+          <Text style={[styles.trackTitle, isSelected && { color: '#EC9A15' }]} numberOfLines={1}>
             {title}
           </Text>
           <Text style={styles.trackArtist} numberOfLines={1}>
@@ -171,7 +172,7 @@ export const MusicLibraryModal: React.FC<MusicLibraryModalProps> = ({
               <Text style={styles.subtitle}>Pick a track to add it to your video.</Text>
             </View>
             <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" hitSlop={10} onPress={onCancel} style={styles.closeBtn}>
-              <Ionicons name="close" size={20} color="#FFF" />
+              <Ionicons name="close" size={22} color="#F7F1E8" />
             </TouchableOpacity>
           </View>
 
@@ -259,60 +260,23 @@ const styles = StyleSheet.create({
     padding: 8,
     marginRight: 4,
   },
-  removeRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    backgroundColor: '#241A11',
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    height: 40,
-    marginBottom: 12,
-  },
+  removeRow: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 40, marginBottom: 8 },
   removeText: { flex: 1, color: "#F7F1E8", fontSize: 14, fontFamily: "Inter_600SemiBold", },
-  removeAction: { color: '#FF5A4F', fontSize: 13, fontFamily: "Inter_700Bold", },
+  removeAction: { color: "#F87171", fontSize: 13, fontFamily: "Inter_600SemiBold" },
   retryBtn: { marginTop: 16, paddingHorizontal: 22, paddingVertical: 10, borderRadius: 999, backgroundColor: '#EC9A15' },
   retryText: { color: '#000', fontWeight: '700' },
-  overlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.75)',
-    justifyContent: 'flex-end',
-  },
-  modalContainer: {
-    backgroundColor: '#241A11',
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-    borderWidth: 1,
-    borderBottomWidth: 0,
-    borderColor: 'rgba(255, 228, 190, 0.08)',
-    height: '80%',
-    paddingHorizontal: 16,
-    paddingTop: 8,
-  },
+  overlay: { ...popup.backdrop, justifyContent: 'flex-end' },
+  modalContainer: { ...popup.sheet, height: '80%', paddingHorizontal: 20 },
   header: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 10,
     marginBottom: 12,
   },
-  title: { color: "#F7F1E8", fontSize: 18, fontFamily: 'Inter_700Bold' },
-  subtitle: { color: '#BBAA96', fontSize: 13, fontFamily: 'Inter_400Regular', marginTop: 2 },
-  dragHandle: {
-    alignSelf: 'center',
-    width: 36,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: '#3D2E1F',
-    marginBottom: 10,
-  },
-  closeBtn: {
-    width: 32,
-    height: 32,
-    borderRadius: 999,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#2F2318',
-  },
+  title: popup.title,
+  subtitle: { ...popup.subtitle, marginTop: 2 },
+  dragHandle: popup.handle,
+  closeBtn: popup.close,
   searchContainer: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -373,23 +337,8 @@ const styles = StyleSheet.create({
     color: "#BBAA96",
     fontSize: 13, fontFamily: "Inter_400Regular",
   },
-  listContent: {
-    paddingBottom: 20,
-    gap: 12,
-  },
-  trackCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#241A11',
-    padding: 10,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#2F2318',
-  },
-  trackCardSelected: {
-    borderColor: '#EC9A15',
-    backgroundColor: 'rgba(236, 154, 21, 0.1)',
-  },
+  listContent: { paddingBottom: 20 },
+  trackCard: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8 },
   trackImageBase: {
     width: 44,
     height: 44,
@@ -419,11 +368,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: 999,
   },
-  selectBtnText: {
-    color: '#000',
-    fontFamily: 'Inter_700Bold',
-    fontSize: 12,
-  },
+  selectBtnText: { color: '#17100A', fontFamily: 'Inter_700Bold', fontSize: 12 },
 });
 
 export default MusicLibraryModal;

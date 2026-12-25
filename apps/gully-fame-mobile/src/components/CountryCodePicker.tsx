@@ -3,6 +3,8 @@ import { FlatList, Modal, Pressable, StyleSheet, Text, TextInput, TouchableOpaci
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { COUNTRIES, type Country } from "@/constants/countries";
+import { popup } from "@/theme/popup";
+import { colors } from "@/theme/tokens";
 
 /** Flag + dialling code button; tapping it opens a searchable country list. */
 export default function CountryCodePicker({
@@ -59,15 +61,15 @@ export default function CountryCodePicker({
           <View style={styles.sheetHeader}>
             <Text style={styles.sheetTitle}>Select country code</Text>
             <TouchableOpacity onPress={close} hitSlop={10} accessibilityLabel="Close">
-              <Ionicons name="close" size={24} color="#2F2318" />
+              <Ionicons name="close" size={22} color={colors.text} />
             </TouchableOpacity>
           </View>
           <View style={styles.search}>
-            <Ionicons name="search" size={18} color="#9A7B55" />
+            <Ionicons name="search" size={18} color={colors.textMuted} />
             <TextInput
               style={styles.searchInput}
               placeholder="Search country or code"
-              placeholderTextColor="#A8A29E"
+              placeholderTextColor={colors.placeholder}
               value={query}
               onChangeText={setQuery}
               autoCorrect={false}
@@ -83,7 +85,7 @@ export default function CountryCodePicker({
               const selected = item.iso === value.iso;
               return (
                 <TouchableOpacity
-                  style={[styles.row, selected && styles.rowSelected]}
+                  style={styles.row}
                   onPress={() => {
                     onChange(item);
                     close();
@@ -95,7 +97,7 @@ export default function CountryCodePicker({
                     {item.name}
                   </Text>
                   <Text style={styles.rowDial}>{item.dial}</Text>
-                  {selected ? <Ionicons name="checkmark-circle" size={20} color="#EC9A15" /> : null}
+                  {selected ? <Ionicons name="checkmark" size={20} color={colors.accent} /> : null}
                 </TouchableOpacity>
               );
             }}
@@ -129,50 +131,28 @@ const styles = StyleSheet.create({
   },
   flag: { fontSize: 17 , fontFamily: "Inter_400Regular"},
   dial: { fontSize: 14, color: "#2F2318", fontFamily: "Inter_600SemiBold" },
-  backdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.45)" },
-  sheet: {
-    maxHeight: "75%",
-    backgroundColor: "#FFF9F1",
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    paddingHorizontal: 16,
-    paddingTop: 8,
-  },
-  handle: {
-    alignSelf: "center",
-    width: 40,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: "#D6C7B0",
-    marginBottom: 10,
-  },
-  sheetHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12 },
-  sheetTitle: { fontSize: 18, color: "#2F2318", fontFamily: "Inter_700Bold" },
+  backdrop: popup.backdrop,
+  sheet: { ...popup.sheet, maxHeight: "75%", paddingHorizontal: 20 },
+  handle: popup.handle,
+  sheetHeader: popup.header,
+  sheetTitle: popup.title,
   search: {
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    height: 48,
+    height: 44,
     borderRadius: 12,
-    borderWidth: 1.5,
-    borderColor: "#E7D9C4",
-    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: colors.line,
+    backgroundColor: colors.field,
     paddingHorizontal: 12,
     marginBottom: 8,
   },
-  searchInput: { flex: 1, fontSize: 15, color: "#2F2318", fontFamily: "Inter_400Regular", paddingVertical: 0 },
+  searchInput: { flex: 1, height: "100%", fontSize: 15, color: colors.text, fontFamily: "Inter_400Regular", paddingVertical: 0 },
   list: { flexGrow: 0 },
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    paddingVertical: 14,
-    paddingHorizontal: 8,
-    borderRadius: 10,
-  },
-  rowSelected: { backgroundColor: "rgba(236, 154, 21, 0.12)" },
+  row: { ...popup.row, minHeight: 48 },
   rowFlag: { fontSize: 22 , fontFamily: "Inter_400Regular"},
-  rowName: { flex: 1, fontSize: 15, color: "#2F2318", fontFamily: "Inter_500Medium" },
-  rowDial: { fontSize: 15, color: "#95836F", fontFamily: "Inter_600SemiBold" },
-  empty: { textAlign: "center", color: "#95836F", paddingVertical: 24, fontFamily: "Inter_400Regular" },
+  rowName: { ...popup.rowText, fontSize: 15 },
+  rowDial: { fontSize: 15, color: colors.textMuted, fontFamily: "Inter_500Medium" },
+  empty: { textAlign: "center", color: colors.textMuted, paddingVertical: 24, fontFamily: "Inter_400Regular" },
 });

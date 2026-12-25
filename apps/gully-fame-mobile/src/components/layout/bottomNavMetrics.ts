@@ -1,4 +1,5 @@
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useSideNavWidth } from "./sideNav";
 
 /** Height the floating bar takes above the phone's bottom safe area: the 58 pt bar plus the gap under it. */
 export const BOTTOM_NAV_BAR_HEIGHT = 66;
@@ -9,7 +10,9 @@ export const BOTTOM_NAV_MIN_PAD = 4;
 
 /** The bar's full height from the screen's bottom edge, including the safe area. */
 export function useBottomNavHeight(): number {
-  return BOTTOM_NAV_BAR_HEIGHT + useBottomNavPad();
+  const pad = useBottomNavPad();
+  // No bar, so no space for it, when the web side menu is showing.
+  return useSideNavWidth() ? 0 : BOTTOM_NAV_BAR_HEIGHT + pad;
 }
 
 /**
@@ -23,5 +26,6 @@ export function useBottomNavPad(): number {
 
 /** Space a scrolling screen should leave at its end so nothing sits under the bar or the button. */
 export function useBottomNavSpace(): number {
-  return useBottomNavHeight() + BOTTOM_NAV_RAISE;
+  const height = useBottomNavHeight();
+  return height ? height + BOTTOM_NAV_RAISE : 0;
 }

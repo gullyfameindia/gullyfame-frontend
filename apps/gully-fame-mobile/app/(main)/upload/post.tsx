@@ -17,10 +17,14 @@ import {
   Animated,
   Switch,
   StatusBar,
+  Platform,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router, useLocalSearchParams } from "expo-router";
 import { safeBack } from "@/utils/safeBack";
+import { backToEditor, getWebCover, showSharing, useEditorOpen } from "@/utils/webPostFlow";
+import { usePostWide } from "@/components/layout/postFrame";
+import { resolveMediaUrl } from "@/utils/mediaUrl";
 import { VideoView, useVideoPlayer } from "expo-video";
 import { Image as ExpoImage } from "expo-image";
 import Svg, { Path } from "react-native-svg";
@@ -47,8 +51,12 @@ import {
 import { ApiError, getErrorMessage } from "@/api/client";
 import type { ReelSettings } from "@/api/services/videoUploadService";
 import { VISIBILITY_OPTIONS, settingsFromParam } from "@/utils/postSettings";
+import { popup } from "@/theme/popup";
 
 const { height } = Dimensions.get("window");
+
+/** Web only: the browser version of Switch has its own colour for the "on" dot. */
+const WHITE_THUMB = { activeThumbColor: "#fff" } as object;
 
 // Tagging is hidden until the backend accepts tags on publish and has a user search to pick from.
 // The modal listed two hard-coded sample users and the tags were never sent.
@@ -59,9 +67,13 @@ interface PostVideoPreviewProps {
   playerRef: React.MutableRefObject<ReturnType<typeof useVideoPlayer> | null>;
   /** Chosen background music; plays with the (muted) video and restarts when the video loops. */
   musicUrl?: string;
+  /** The editor window is open on top (web): no picture or sound from behind it. */
+  paused?: boolean;
+  /** Show the whole picture instead of filling the box. */
+  whole?: boolean;
 }
 
-function PostVideoPreview({ videoUri, playerRef, musicUrl }: PostVideoPreviewProps) {
+function PostVideoPreview({ videoUri, playerRef, musicUrl, paused, whole }: PostVideoPreviewProps) {
   const player = useVideoPlayer(videoUri, (player) => {
     player.loop = true;
     // Muted only when separate music plays over it; a baked video carries its own mixed sound.
@@ -85,11 +97,23 @@ function PostVideoPreview({ videoUri, playerRef, musicUrl }: PostVideoPreviewPro
     playerRef.current = player;
   }, [player, playerRef]);
 
+  React.useEffect(() => {
+    if (!paused) return;
+    player.pause();
+    return () => {
+      try {
+        player.play();
+      } catch {
+        // The player is already released (screen closing).
+      }
+    };
+  }, [player, paused]);
+
   return (
     <VideoView
       style={styles.video}
       player={player}
-      contentFit="cover"
+      contentFit={whole ? "contain" : "cover"}
     />
   );
 }
@@ -113,7 +137,27 @@ function useMusicPreview(url?: string) {
   return url ? audio : null;
 }
 
+/** Computer screens: who is posting, above the caption. */
+function Author() {
+  const [me, setMe] = useState<{ name: string; image: string | null } | null>(null);
+  React.useEffect(() => {
+    AsyncStorage.multiGet(["userFirstName", "userLastName", "userProfileImage"])
+      .then(([[, first], [, last], [, image]]) => setMe({ name: [first, last].filter(Boolean).join(" "), image: image || null }))
+      .catch(() => {});
+  }, []);
+  if (!me?.name) return null;
+  const image = me.image ? resolveMediaUrl(me.image) : null;
+  return (
+    <View style={styles.author}>
+      <Image source={image ? { uri: image } : require("@assets/images/default-avatar.png")} style={styles.authorImage} />
+      <Text style={styles.rowTitle} numberOfLines={1}>{me.name}</Text>
+    </View>
+  );
+}
+
 export default function PostReelScreen() {
+  const wide = usePostWide();
+  const editorOpen = useEditorOpen();
   const params = useLocalSearchParams();
   const dispatch = useAppDispatch();
   // Same state as the editor's Audio tool: the first "audio-" track in editorSlice.
@@ -348,6 +392,7 @@ export default function PostReelScreen() {
     mode,
     mediaType: (isPhoto ? "photo" : "video") as "photo" | "video",
     fileUri,
+    coverUri: getWebCover(fileUri),
     ...(draftReelId && /^https?:\/\//i.test(fileUri)
       ? { uploadedUrl: fileUri, ...(draftThumb ? { thumbnailUrl: draftThumb } : {}) }
       : {}),
@@ -447,6 +492,7 @@ export default function PostReelScreen() {
     if (started) {
       clearCameraSession();
       dispatch(resetEditor());
+      showSharing();
       router.dismissTo("/(main)/home" as any);
     }
   };
@@ -462,9 +508,37 @@ export default function PostReelScreen() {
     if (startPosting(buildJob("draft", fileUri))) {
       clearCameraSession();
       dispatch(resetEditor());
+      showSharing();
       router.dismissTo("/(main)/home" as any);
     }
   };
+
+  const postLabel = isUploading
+    ? "Posting…"
+    : checkingEntry
+      ? "Checking…"
+      : needsEntryChoice
+        ? "Choose category"
+        : competitionId
+          ? "Post entry"
+          : "Share";
+
+  const videoPreview =
+    isPhoto && clipsFromParams[0]?.uri ? (
+      <ExpoImage source={{ uri: clipsFromParams[0].uri }} style={styles.video} contentFit={wide ? "contain" : "cover"} />
+    ) : clipsFromParams.length > 0 && clipsFromParams[0]?.uri ? (
+      <PostVideoPreview
+        videoUri={clipsFromParams[0].uri}
+        playerRef={videoPlayer}
+        musicUrl={bakedAudio ? undefined : musicTrack?.url}
+        paused={editorOpen}
+        whole={wide}
+      />
+    ) : (
+      <View style={[styles.video, styles.videoEmpty]}>
+        <Ionicons name="videocam-off-outline" size={22} color="#95836F" />
+      </View>
+    );
 
   return (
     <KeyboardAvoidingScreen>
@@ -472,35 +546,41 @@ export default function PostReelScreen() {
       <StatusBar barStyle="light-content" backgroundColor="#000" />
 
       <View style={styles.header}>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" hitSlop={10} onPress={() => safeBack("/(main)/home")} style={styles.headerButton}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" hitSlop={10} onPress={() => backToEditor() || safeBack("/(main)/home")} style={styles.headerButton}>
           <BackIcon />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>New reel</Text>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="More options" onPress={openMoreOptions} style={styles.headerButton}>
-          <ThreeDotsIcon />
-        </TouchableOpacity>
+        <View style={styles.headerRight}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="More options" onPress={openMoreOptions} style={styles.headerButton}>
+            <ThreeDotsIcon />
+          </TouchableOpacity>
+          {wide ? (
+            <TouchableOpacity
+              style={[styles.headerShare, (isUploading || checkingEntry) && styles.postButtonDisabled]}
+              onPress={handlePost}
+              testID="upload-post"
+              disabled={isUploading || checkingEntry}
+              accessibilityRole="button"
+            >
+              <Text style={styles.headerShareText}>{postLabel}</Text>
+            </TouchableOpacity>
+          ) : null}
+        </View>
       </View>
 
+      <View style={[styles.body, wide && styles.bodyWide]}>
+      {wide ? <View style={styles.videoWide}>{videoPreview}</View> : null}
       <ScrollView
-        style={styles.scrollView}
+        style={[styles.scrollView, wide && styles.scrollWide]}
         contentContainerStyle={[styles.scrollContent, { paddingBottom: 96 + insets.bottom }]}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        {/* Video on the left, caption on the right */}
+        {wide ? <Author /> : null}
+        {/* Video on the left, caption on the right (on computers the video has its own side) */}
         <View style={styles.composer}>
-          <View style={styles.videoPreview}>
-            {isPhoto && clipsFromParams[0]?.uri ? (
-              <ExpoImage source={{ uri: clipsFromParams[0].uri }} style={styles.video} contentFit="cover" />
-            ) : clipsFromParams.length > 0 && clipsFromParams[0]?.uri ? (
-              <PostVideoPreview videoUri={clipsFromParams[0].uri} playerRef={videoPlayer} musicUrl={bakedAudio ? undefined : musicTrack?.url} />
-            ) : (
-              <View style={[styles.video, styles.videoEmpty]}>
-                <Ionicons name="videocam-off-outline" size={22} color="#95836F" />
-              </View>
-            )}
-          </View>
-          <View style={styles.captionBox}>
+          {wide ? null : <View style={styles.videoPreview}>{videoPreview}</View>}
+          <View style={[styles.captionBox, wide && styles.captionBoxWide]}>
             <TextInput
               style={styles.captionInput}
               placeholder="Write a caption…"
@@ -722,6 +802,7 @@ export default function PostReelScreen() {
               onValueChange={setMadeWithAi}
               trackColor={{ false: "#3D2E1F", true: "#EC9A15" }}
               thumbColor="#fff"
+              {...WHITE_THUMB}
               accessibilityLabel="Made with AI"
               testID="post-made-with-ai"
             />
@@ -733,11 +814,13 @@ export default function PostReelScreen() {
         <View style={styles.card}>
           <View style={styles.row}>
             <Text style={styles.switchLabel}>Let others share this reel</Text>
-            <Switch value={allowShare} onValueChange={setAllowShare} trackColor={{ false: "#3D2E1F", true: "#EC9A15" }} thumbColor="#fff" />
+            <Switch value={allowShare} onValueChange={setAllowShare} trackColor={{ false: "#3D2E1F", true: "#EC9A15" }} thumbColor="#fff"
+              {...WHITE_THUMB} />
           </View>
           <View style={[styles.row, !canSaveCopy && styles.rowLast]}>
             <Text style={styles.switchLabel}>Let others save this reel</Text>
-            <Switch value={allowSave} onValueChange={setAllowSave} trackColor={{ false: "#3D2E1F", true: "#EC9A15" }} thumbColor="#fff" />
+            <Switch value={allowSave} onValueChange={setAllowSave} trackColor={{ false: "#3D2E1F", true: "#EC9A15" }} thumbColor="#fff"
+              {...WHITE_THUMB} />
           </View>
           {canSaveCopy && (
             <View style={[styles.row, styles.rowLast]}>
@@ -747,36 +830,30 @@ export default function PostReelScreen() {
                 onValueChange={setSaveCopy}
                 trackColor={{ false: "#3D2E1F", true: "#EC9A15" }}
                 thumbColor="#fff"
+              {...WHITE_THUMB}
                 accessibilityLabel="Save a copy to my phone"
               />
             </View>
           )}
         </View>
       </ScrollView>
+      </View>
 
-      <View style={[styles.actionBar, { paddingBottom: Math.max(insets.bottom, 12) }]}>
+      <View style={[styles.actionBar, wide && styles.actionBarWide, { paddingBottom: Math.max(insets.bottom, 12) }]}>
         <TouchableOpacity style={styles.saveDraftButton} onPress={handleSaveDraft} testID="upload-save-draft" accessibilityRole="button">
           <Text style={styles.saveDraftText}>Save draft</Text>
         </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.postButton, (isUploading || checkingEntry) && styles.postButtonDisabled]}
-          onPress={handlePost}
-          testID="upload-post"
-          disabled={isUploading || checkingEntry}
-          accessibilityRole="button"
-        >
-          <Text style={styles.postButtonText}>
-            {isUploading
-              ? "Posting…"
-              : checkingEntry
-                ? "Checking…"
-                : needsEntryChoice
-                  ? "Choose category"
-                  : competitionId
-                    ? "Post entry"
-                    : "Share"}
-          </Text>
-        </TouchableOpacity>
+        {wide ? null : (
+          <TouchableOpacity
+            style={[styles.postButton, (isUploading || checkingEntry) && styles.postButtonDisabled]}
+            onPress={handlePost}
+            testID="upload-post"
+            disabled={isUploading || checkingEntry}
+            accessibilityRole="button"
+          >
+            <Text style={styles.postButtonText}>{postLabel}</Text>
+          </TouchableOpacity>
+        )}
       </View>
 
       <CompetitionEntrySheet
@@ -798,7 +875,7 @@ export default function PostReelScreen() {
         animationType="none"
         onRequestClose={closeMoreOptions}
       >
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" hitSlop={10} style={styles.modalOverlay} activeOpacity={1} onPress={closeMoreOptions}>
+        <TouchableOpacity accessibilityRole={Platform.OS === "web" ? undefined : "button"} accessibilityLabel="Close" hitSlop={10} style={styles.modalOverlay} activeOpacity={1} onPress={closeMoreOptions}>
           <Animated.View
             style={[styles.moreOptionsModal, { transform: [{ translateY: slideAnim }] }]}
           >
@@ -807,12 +884,12 @@ export default function PostReelScreen() {
               <View style={styles.modalHeader}>
                 <Text style={styles.modalTitle}>More options</Text>
                 <TouchableOpacity style={styles.sheetClose} accessibilityRole="button" accessibilityLabel="Close" hitSlop={10} onPress={closeMoreOptions}>
-                  <X size={18} color="#fff" />
+                  <X size={22} color="#F7F1E8" />
                 </TouchableOpacity>
               </View>
 
               <ScrollView style={styles.modalContent} showsVerticalScrollIndicator={false}>
-                <View style={styles.toggleSection}>
+                <View>
                   <View style={styles.toggleRow}>
                     <View style={styles.toggleLeft}>
                       <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" style={styles.toggleIcon}>
@@ -824,9 +901,10 @@ export default function PostReelScreen() {
                     <Switch
                       value={turnOffCommenting}
                       onValueChange={setTurnOffCommenting}
-                      trackColor={{ false: "#767577", true: "#EC9A15" }}
+                      trackColor={{ false: "#3D2E1F", true: "#EC9A15" }}
                       thumbColor="#fff"
-                      ios_backgroundColor="#767577"
+              {...WHITE_THUMB}
+                      ios_backgroundColor="#3D2E1F"
                     />
                   </View>
 
@@ -840,9 +918,10 @@ export default function PostReelScreen() {
                     <Switch
                       value={hideLikeCount}
                       onValueChange={setHideLikeCount}
-                      trackColor={{ false: "#767577", true: "#EC9A15" }}
+                      trackColor={{ false: "#3D2E1F", true: "#EC9A15" }}
                       thumbColor="#fff"
-                      ios_backgroundColor="#767577"
+              {...WHITE_THUMB}
+                      ios_backgroundColor="#3D2E1F"
                     />
                   </View>
 
@@ -856,9 +935,10 @@ export default function PostReelScreen() {
                     <Switch
                       value={hideCommentCount}
                       onValueChange={setHideCommentCount}
-                      trackColor={{ false: "#767577", true: "#EC9A15" }}
+                      trackColor={{ false: "#3D2E1F", true: "#EC9A15" }}
                       thumbColor="#fff"
-                      ios_backgroundColor="#767577"
+              {...WHITE_THUMB}
+                      ios_backgroundColor="#3D2E1F"
                     />
                   </View>
 
@@ -872,9 +952,10 @@ export default function PostReelScreen() {
                     <Switch
                       value={hideShareCount}
                       onValueChange={setHideShareCount}
-                      trackColor={{ false: "#767577", true: "#EC9A15" }}
+                      trackColor={{ false: "#3D2E1F", true: "#EC9A15" }}
                       thumbColor="#fff"
-                      ios_backgroundColor="#767577"
+              {...WHITE_THUMB}
+                      ios_backgroundColor="#3D2E1F"
                     />
                   </View>
 
@@ -888,9 +969,10 @@ export default function PostReelScreen() {
                     <Switch
                       value={hideSaveCount}
                       onValueChange={setHideSaveCount}
-                      trackColor={{ false: "#767577", true: "#EC9A15" }}
+                      trackColor={{ false: "#3D2E1F", true: "#EC9A15" }}
                       thumbColor="#fff"
-                      ios_backgroundColor="#767577"
+              {...WHITE_THUMB}
+                      ios_backgroundColor="#3D2E1F"
                     />
                   </View>
 
@@ -904,9 +986,10 @@ export default function PostReelScreen() {
                     <Switch
                       value={allowRemix}
                       onValueChange={setAllowRemix}
-                      trackColor={{ false: "#767577", true: "#EC9A15" }}
+                      trackColor={{ false: "#3D2E1F", true: "#EC9A15" }}
                       thumbColor="#fff"
-                      ios_backgroundColor="#767577"
+              {...WHITE_THUMB}
+                      ios_backgroundColor="#3D2E1F"
                     />
                   </View>
                 </View>
@@ -936,7 +1019,7 @@ export default function PostReelScreen() {
               return (
                 <TouchableOpacity
                   key={option.value}
-                  style={[styles.choiceRow, on && styles.choiceRowOn]}
+                  style={styles.choiceRow}
                   onPress={() => {
                     setChosenVisibility(option.value);
                     setShowPrivacyModal(false);
@@ -1044,6 +1127,18 @@ const styles = StyleSheet.create({
   },
   headerButton: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   headerTitle: { color: "#F7F1E8", fontSize: 17, fontFamily: "Inter_600SemiBold" },
+  headerRight: { flexDirection: "row", alignItems: "center" },
+  headerShare: { height: 34, paddingHorizontal: 18, marginLeft: 4, marginRight: 8, borderRadius: 999, alignItems: "center", justifyContent: "center", backgroundColor: "#EC9A15" },
+  headerShareText: { color: "#17100A", fontSize: 14, fontFamily: "Inter_700Bold" },
+  body: { flex: 1 },
+  // Computer screens: the video fills the left side, the details sit in a column on the right.
+  bodyWide: { flexDirection: "row", borderTopWidth: 1, borderTopColor: "#241A11" },
+  videoWide: { flex: 1, backgroundColor: "#000", borderRightWidth: 1, borderRightColor: "#241A11" },
+  scrollWide: { flexGrow: 0, flexShrink: 0, flexBasis: 380, width: 380, backgroundColor: "#17100A" },
+  actionBarWide: { left: "auto", width: 380, backgroundColor: "#17100A" },
+  captionBoxWide: { minHeight: 130 },
+  author: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 16, paddingTop: 10, paddingBottom: 12 },
+  authorImage: { width: 30, height: 30, borderRadius: 15, backgroundColor: "#241A11" },
   scrollView: { flex: 1 },
   scrollContent: { paddingTop: 8 },
 
@@ -1061,6 +1156,7 @@ const styles = StyleSheet.create({
     lineHeight: 21,
     paddingTop: 4,
     paddingHorizontal: 0,
+    outlineWidth: 0,
   },
   charCount: { color: "#5E6466", fontSize: 11, fontFamily: "Inter_400Regular", textAlign: "right", fontVariant: ["tabular-nums"] },
 
@@ -1186,18 +1282,10 @@ const styles = StyleSheet.create({
     borderColor: "rgba(236, 154, 21, 0.4)",
   },
   placeChipText: { flexShrink: 1, color: "#EC9A15", fontSize: 13, fontFamily: "Inter_600SemiBold" },
-  toggleRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: "#241A11",
-  },
+  toggleRow: { ...popup.row, justifyContent: "space-between", paddingHorizontal: 20 },
   toggleLeft: { flexDirection: "row", alignItems: "center", gap: 12, flex: 1 },
   toggleIcon: { opacity: 0.9 },
-  toggleLabel: { color: "#F7F1E8", fontSize: 15, fontFamily: "Inter_400Regular" },
+  toggleLabel: { color: "#F7F1E8", fontSize: 15, fontFamily: "Inter_500Medium" },
   taggedContainer: { flexDirection: "row", flexWrap: "wrap", paddingHorizontal: 14, paddingVertical: 10, gap: 8 },
   taggedChip: {
     flexDirection: "row",
@@ -1240,118 +1328,31 @@ const styles = StyleSheet.create({
   postButtonDisabled: { opacity: 0.5 },
 
   // Bottom sheets (privacy, more options)
-  sheet: {
-    backgroundColor: "#241A11",
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-    borderWidth: 1,
-    borderBottomWidth: 0,
-    borderColor: "rgba(255, 228, 190, 0.08)",
-    paddingHorizontal: 16,
-    paddingTop: 8,
-  },
-  sheetHandle: { alignSelf: "center", width: 36, height: 4, borderRadius: 2, backgroundColor: "#3D2E1F", marginTop: 8, marginBottom: 10 },
-  sheetTitle: { color: "#F7F1E8", fontSize: 18, fontFamily: "Inter_700Bold", marginBottom: 14 },
-  sheetClose: { width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: "#2F2318" },
-  choiceRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    padding: 14,
-    borderRadius: 12,
-    marginBottom: 8,
-    backgroundColor: "#241A11",
-    borderWidth: 1,
-    borderColor: "#2F2318",
-  },
-  choiceRowOn: { borderColor: "#EC9A15", backgroundColor: "rgba(236,154,21,0.1)" },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: "rgba(0, 0, 0, 0.7)",
-    justifyContent: "flex-end",
-  },
-  moreOptionsModal: {
-    backgroundColor: "#241A11",
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-    maxHeight: height * 0.85,
-    borderWidth: 1,
-    borderBottomWidth: 0,
-    borderColor: "rgba(255, 228, 190, 0.08)",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: -4 },
-    shadowOpacity: 0.5,
-    shadowRadius: 12,
-    elevation: 20,
-  },
-  modalHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 16,
-    paddingBottom: 8,
-  },
-  modalTitle: {
-    color: "#F7F1E8",
-    fontSize: 18,
-    fontFamily: "Inter_700Bold",
-  },
+  sheet: { ...popup.sheet, paddingHorizontal: 20 },
+  sheetHandle: popup.handle,
+  sheetTitle: { ...popup.title, marginBottom: 4 },
+  sheetClose: popup.close,
+  choiceRow: { ...popup.row, paddingVertical: 8 },
+  modalOverlay: { ...popup.backdrop, justifyContent: "flex-end" },
+  moreOptionsModal: { ...popup.sheet, maxHeight: height * 0.85, paddingBottom: 16 },
+  modalHeader: { ...popup.header, paddingHorizontal: 20, marginBottom: 0 },
+  modalTitle: popup.title,
   modalContent: {
     paddingHorizontal: 0,
   },
-  toggleSection: {
-    paddingVertical: 8,
-    paddingHorizontal: 0,
-  },
-  simpleModal: {
-    backgroundColor: "#241A11",
-    borderRadius: 20,
-    margin: 20,
-    paddingVertical: 8,
-    borderWidth: 0.5,
-    borderColor: "#3A2B1D",
-  },
-  simpleModalTitle: {
-    color: "#F7F1E8",
-    fontSize: 18,
-    fontFamily: "Inter_600SemiBold",
-    paddingHorizontal: 16,
-    paddingVertical: 16,
-    borderBottomWidth: 0.5,
-    borderBottomColor: "#3A2B1D",
-  },
-  modalOption: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 16,
-    paddingVertical: 16,
-    borderBottomWidth: 0.5,
-    borderBottomColor: "#3A2B1D",
-  },
-  modalOptionText: {
-    color: "#F7F1E8",
-    fontSize: 16, fontFamily: "Inter_400Regular",
-  },
+  simpleModal: { ...popup.card, margin: 20, paddingHorizontal: 0, paddingVertical: 16, width: undefined },
+  simpleModalTitle: { ...popup.title, paddingHorizontal: 20 },
+  modalOption: { ...popup.row, paddingHorizontal: 20 },
+  modalOptionText: popup.rowText,
   checkmark: {
     color: "#EC9A15",
     fontSize: 20,
     fontFamily: "Inter_700Bold",
   },
-  modalCancel: {
-    paddingHorizontal: 16,
-    paddingVertical: 16,
-    borderTopWidth: 0.5,
-    borderTopColor: "#3A2B1D",
-  },
-  modalCancelText: {
-    color: "#EC9A15",
-    fontSize: 16,
-    fontFamily: "Inter_600SemiBold",
-    textAlign: "center",
-  },
+  modalCancel: popup.cancel,
+  modalCancelText: popup.cancelText,
   searchInput: {
-    backgroundColor: "#000",
+    backgroundColor: "#2F2318",
     borderRadius: 12,
     padding: 12,
     color: "#F7F1E8",

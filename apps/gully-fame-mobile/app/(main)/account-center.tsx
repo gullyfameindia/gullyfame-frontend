@@ -35,6 +35,8 @@ import { dobProblem, latestDobFor } from "@/utils/age";
 import ChangeMobilePopup from "@/components/account/ChangeMobilePopup";
 import ChangeEmailPopup from "@/components/account/ChangeEmailPopup";
 import { SkeletonDetail } from "@/components/Skeleton/Skeleton";
+import { Ionicons } from "@expo/vector-icons";
+import { popup } from "@/theme/popup";
 
 
 export default function AccountCenterScreen() {
@@ -1013,7 +1015,7 @@ export default function AccountCenterScreen() {
               return (
                 <TouchableOpacity
                   key={opt.value}
-                  style={[styles.dropdownOption, selected && styles.dropdownOptionActive]}
+                  style={styles.dropdownOption}
                   onPress={() => {
                     if (openDropdown === "role") setRole(opt.value);
                     else setGender(opt.value);
@@ -1024,7 +1026,7 @@ export default function AccountCenterScreen() {
                   <Text style={[styles.dropdownOptionText, selected && styles.dropdownOptionTextActive]}>
                     {opt.label}
                   </Text>
-                  {selected && <Text style={styles.dropdownCheck}>✓</Text>}
+                  {selected && <Ionicons name="checkmark" size={20} color={C.accent} />}
                 </TouchableOpacity>
               );
             })}
@@ -1069,30 +1071,27 @@ export default function AccountCenterScreen() {
 
               {}
               <View style={styles.bottomSheetContent}>
+                <Text style={popup.title}>Change profile photo</Text>
                 <TouchableOpacity
                   style={styles.bottomSheetOption}
                   onPress={handleCameraPress}
                   activeOpacity={0.7}
                 >
-                  <Text style={styles.bottomSheetOptionText}>Take Photo</Text>
+                  <Ionicons name="camera-outline" size={22} color={C.text} />
+                  <Text style={styles.bottomSheetOptionText}>Take a photo</Text>
                 </TouchableOpacity>
-
-                <View style={styles.bottomSheetDivider} />
 
                 <TouchableOpacity
                   style={styles.bottomSheetOption}
                   onPress={handleGalleryPress}
                   activeOpacity={0.7}
                 >
-                  <Text style={styles.bottomSheetOptionText}>
-                    Choose from Library
-                  </Text>
+                  <Ionicons name="images-outline" size={22} color={C.text} />
+                  <Text style={styles.bottomSheetOptionText}>Choose from gallery</Text>
                 </TouchableOpacity>
 
-                <View style={styles.bottomSheetDivider} />
-
                 <TouchableOpacity
-                  style={[styles.bottomSheetOption, styles.bottomSheetCancel]}
+                  style={styles.bottomSheetCancel}
                   onPress={closeImagePicker}
                   activeOpacity={0.7}
                 >
@@ -1664,117 +1663,24 @@ const styles = StyleSheet.create({
   dropdownPlaceholder: {
     color: C.placeholder,
   },
-  dropdownOverlay: {
-    flex: 1,
-    backgroundColor: "rgba(0, 0, 0, 0.5)",
-    justifyContent: "center",
-    paddingHorizontal: 24,
-  },
-  dropdownSheet: {
-    backgroundColor: C.card,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: C.cardBorder,
-    padding: 10,
-  },
-  dropdownTitle: {
-    color: C.muted,
-    fontSize: 13,
-    fontFamily: "Inter_500Medium",
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-  },
-  dropdownOption: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 12,
-    paddingVertical: 14,
-    borderRadius: 10,
-  },
-  dropdownOptionActive: {
-    backgroundColor: C.accentSoft,
-  },
-  dropdownOptionText: {
-    color: C.text,
-    fontSize: 16,
-    fontFamily: "Inter_400Regular",
-  },
-  dropdownOptionTextActive: {
-    color: C.accent,
-    fontFamily: "Inter_600SemiBold",
-  },
-  dropdownCheck: {
-    color: C.accent,
-    fontSize: 16,
-    fontFamily: "Inter_700Bold",
-  },
+  dropdownOverlay: { ...popup.backdrop, justifyContent: "center", paddingHorizontal: 24 },
+  dropdownSheet: { ...popup.card, paddingHorizontal: 20, paddingVertical: 16 },
+  dropdownTitle: { ...popup.title, marginBottom: 4 },
+  dropdownOption: popup.row,
+  dropdownOptionText: popup.rowText,
+  dropdownOptionTextActive: { color: C.accent },
 
   // Photo picker sheet + processing overlay (unchanged)
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: "rgba(0, 0, 0, 0.5)",
-    justifyContent: "flex-end",
-  },
-  bottomSheet: {
-    backgroundColor: "#241A11",
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-    paddingBottom: Platform.OS === "ios" ? 34 : 20,
-    maxHeight: 300,
-  },
-  handleBar: {
-    width: 40,
-    height: 4,
-    backgroundColor: "#4A3A2A",
-    borderRadius: 2,
-    alignSelf: "center",
-    marginTop: 12,
-    marginBottom: 8,
-  },
-  bottomSheetContent: {
-    paddingHorizontal: 0,
-  },
-  bottomSheetOption: {
-    paddingVertical: 16,
-    paddingHorizontal: 20,
-    backgroundColor: "transparent",
-  },
-  bottomSheetOptionText: {
-    color: "#F7F1E8",
-    fontSize: 18,
-    textAlign: "center",
-    fontFamily: "Inter_400Regular",
-  },
-  bottomSheetDivider: {
-    height: 1,
-    backgroundColor: "#3A2B1D",
-    marginHorizontal: 20,
-  },
-  bottomSheetCancel: {
-    marginTop: 8,
-    borderTopWidth: 8,
-    borderTopColor: "#3A2B1D",
-    paddingTop: 20,
-  },
-  bottomSheetCancelText: {
-    color: "#FF3B30",
-    fontSize: 18,
-    textAlign: "center",
-    fontFamily: "Inter_600SemiBold",
-  },
-  loadingOverlay: {
-    flex: 1,
-    backgroundColor: "rgba(0, 0, 0, 0.7)",
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  loadingContainer: {
-    backgroundColor: "#241A11",
-    borderRadius: 12,
-    padding: 24,
-    alignItems: "center",
-  },
+  modalOverlay: { ...popup.backdrop, justifyContent: "flex-end" },
+  bottomSheet: { ...popup.sheet, paddingBottom: Platform.OS === "ios" ? 34 : 20 },
+  handleBar: popup.handle,
+  bottomSheetContent: { paddingHorizontal: 20 },
+  bottomSheetOption: popup.row,
+  bottomSheetOptionText: popup.rowText,
+  bottomSheetCancel: popup.cancel,
+  bottomSheetCancelText: popup.cancelText,
+  loadingOverlay: { ...popup.backdrop, justifyContent: "center", alignItems: "center" },
+  loadingContainer: { ...popup.card, width: "auto", alignItems: "center" },
   loadingText: {
     color: "#F7F1E8",
     marginTop: 12,

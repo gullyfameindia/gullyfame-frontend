@@ -1,4 +1,5 @@
 import { StyleSheet, Dimensions } from "react-native";
+import { popup } from "@/theme/popup";
 const { width, height } = Dimensions.get("window");
 export const participantSelfProfileScreenStyles = StyleSheet.create({
     container: {
@@ -422,50 +423,12 @@ export const participantSelfProfileScreenStyles = StyleSheet.create({
         width: "90%",
         maxWidth: 400,
     },
-    levelUpModalContent: {
-        backgroundColor: "#17100A",
-        borderRadius: 20,
-        padding: 24,
-        borderWidth: 2,
-        borderColor: "#EC9A15",
-    },
-    levelUpModalTitle: {
-        color: "#EC9A15",
-        fontSize: 24,
-        fontFamily: "Inter_700Bold",
-        textAlign: "center",
-        marginBottom: 24,
-    },
-    levelUpRulesContainer: {
-        marginBottom: 20,
-    },
-    levelUpRuleItem: {
-        paddingVertical: 12,
-        borderBottomWidth: 1,
-        borderBottomColor: "rgba(255, 228, 190, 0.08)",
-    },
-    levelUpRuleText: {
-        color: "#F7F1E8",
-        fontSize: 16,
-        fontFamily: "Inter_500Medium",
-    },
-    levelUpModalNote: {
-        color: "#EC9A15",
-        fontSize: 14, fontFamily: "Inter_400Regular",
-        textAlign: "center",
-        fontStyle: "italic",
-        marginBottom: 24,
-        paddingHorizontal: 10,
-    },
-    levelUpModalCloseButton: {
-        backgroundColor: "#EC9A15",
-        borderRadius: 999,
-        paddingVertical: 14,
-        alignItems: "center",
-    },
-    levelUpModalCloseButtonText: {
-        color: "#17100A",
-        fontSize: 16,
-        fontFamily: "Inter_700Bold",
-    },
+    levelUpModalContent: popup.card,
+    levelUpModalTitle: { ...popup.title, marginBottom: 8 },
+    levelUpRulesContainer: { marginBottom: 12 },
+    levelUpRuleItem: { paddingVertical: 8 },
+    levelUpRuleText: { color: "#F7F1E8", fontSize: 15, fontFamily: "Inter_500Medium" },
+    levelUpModalNote: { ...popup.subtitle, marginBottom: 20 },
+    levelUpModalCloseButton: popup.button,
+    levelUpModalCloseButtonText: popup.buttonText,
 });

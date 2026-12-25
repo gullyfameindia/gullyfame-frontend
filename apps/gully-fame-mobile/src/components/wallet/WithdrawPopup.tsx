@@ -27,6 +27,7 @@ import {
   type WithdrawalSummary,
 } from "@/api/services/withdrawalService";
 import { toastError, toastSuccess } from "@/components/ui/Toast";
+import { popup } from "@/theme/popup";
 
 // Same brown + orange palette as the rest of the app.
 const C = {
@@ -157,7 +158,7 @@ export default function WithdrawPopup({ visible, onClose, onWithdrawn }: Props) 
           <View style={styles.header}>
             <Text style={styles.title}>{step === "review" ? "Confirm withdrawal" : "Withdraw coins"}</Text>
             <TouchableOpacity onPress={onClose} hitSlop={10} accessibilityRole="button" accessibilityLabel="Close">
-              <Ionicons name="close" size={24} color={C.muted} />
+              <Ionicons name="close" size={22} color={C.text} />
             </TouchableOpacity>
           </View>
 
@@ -176,7 +177,7 @@ export default function WithdrawPopup({ visible, onClose, onWithdrawn }: Props) 
             <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
               {/* Balance */}
               <View style={styles.balanceBox}>
-                <Text style={styles.muted}>Earned coins you can withdraw</Text>
+                <Text style={[styles.muted, { textAlign: "left" }]}>Earned coins you can withdraw</Text>
                 <Text style={styles.balanceNumber}>{summary.withdrawableCoins.toLocaleString("en-IN")}</Text>
                 <Text style={styles.balanceValue}>= {coinsToRupees(summary.withdrawableCoins, summary.coinValuePaise)}</Text>
                 <Text style={styles.small}>
@@ -336,7 +337,7 @@ export default function WithdrawPopup({ visible, onClose, onWithdrawn }: Props) 
                     activeOpacity={0.8}
                     accessibilityRole="button"
                   >
-                    {sending ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryText}>Confirm withdrawal</Text>}
+                    {sending ? <ActivityIndicator color="#17100A" /> : <Text style={styles.primaryText}>Confirm withdrawal</Text>}
                   </TouchableOpacity>
                   <TouchableOpacity style={styles.secondaryButton} onPress={() => setStep("form")} disabled={sending}>
                     <Text style={styles.secondaryText}>Edit details</Text>
@@ -363,41 +364,11 @@ function Row({ label, value, last }: { label: string; value: string; last?: bool
 }
 
 const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    backgroundColor: "rgba(0, 0, 0, 0.6)",
-    justifyContent: "flex-end",
-  },
-  sheet: {
-    backgroundColor: C.card,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    borderWidth: 1,
-    borderColor: C.border,
-    paddingHorizontal: 20,
-    paddingBottom: 28,
-    paddingTop: 10,
-    maxHeight: "88%",
-  },
-  handle: {
-    width: 40,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: "#5C4A38",
-    alignSelf: "center",
-    marginBottom: 12,
-  },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginBottom: 14,
-  },
-  title: {
-    color: C.text,
-    fontSize: 20,
-    fontFamily: "Inter_700Bold",
-  },
+  overlay: { ...popup.backdrop, justifyContent: "flex-end" },
+  sheet: { ...popup.sheet, paddingHorizontal: 20, paddingBottom: 28, maxHeight: "88%" },
+  handle: popup.handle,
+  header: popup.header,
+  title: popup.title,
   center: {
     paddingVertical: 40,
     alignItems: "center",
@@ -420,42 +391,12 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontFamily: "Inter_600SemiBold",
   },
-  balanceBox: {
-    backgroundColor: C.inner,
-    borderRadius: 16,
-    padding: 16,
-    marginBottom: 14,
-  },
-  balanceNumber: {
-    color: C.text,
-    fontSize: 34,
-    fontFamily: "Inter_700Bold",
-    marginTop: 4,
-  },
-  balanceValue: {
-    color: C.accent,
-    fontSize: 16,
-    fontFamily: "Inter_600SemiBold",
-    marginTop: 2,
-  },
-  infoBox: {
-    backgroundColor: C.accentSoft,
-    borderRadius: 14,
-    padding: 14,
-    marginBottom: 14,
-  },
-  infoTitle: {
-    color: C.accent,
-    fontSize: 14,
-    fontFamily: "Inter_600SemiBold",
-    marginBottom: 4,
-  },
-  infoText: {
-    color: C.text,
-    fontSize: 14,
-    lineHeight: 20,
-    fontFamily: "Inter_400Regular",
-  },
+  balanceBox: { marginBottom: 14 },
+  balanceNumber: { color: C.text, fontSize: 28, fontFamily: "Inter_700Bold", marginTop: 2 },
+  balanceValue: { color: C.muted, fontSize: 14, fontFamily: "Inter_500Medium" },
+  infoBox: { backgroundColor: C.inner, borderRadius: 12, padding: 14, marginBottom: 14 },
+  infoTitle: { color: C.text, fontSize: 14, fontFamily: "Inter_600SemiBold", marginBottom: 2 },
+  infoText: { color: C.muted, fontSize: 14, lineHeight: 20, fontFamily: "Inter_400Regular" },
   kycButton: {
     alignSelf: "flex-start",
     marginTop: 10,
@@ -492,14 +433,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 10,
   },
-  maxChip: {
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderRadius: 12,
-    backgroundColor: C.accentSoft,
-    borderWidth: 1,
-    borderColor: C.accent,
-  },
+  maxChip: { paddingHorizontal: 6, paddingVertical: 12 },
   maxText: {
     color: C.accent,
     fontSize: 14,
@@ -535,27 +469,10 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_500Medium",
     marginTop: 12,
   },
-  primaryButton: {
-    backgroundColor: C.accent,
-    borderRadius: 999,
-    paddingVertical: 15,
-    alignItems: "center",
-    marginTop: 18,
-  },
-  primaryText: {
-    color: "#17100A",
-    fontSize: 16,
-    fontFamily: "Inter_700Bold",
-  },
-  secondaryButton: {
-    alignItems: "center",
-    paddingVertical: 14,
-  },
-  secondaryText: {
-    color: C.muted,
-    fontSize: 15,
-    fontFamily: "Inter_600SemiBold",
-  },
+  primaryButton: { ...popup.button, marginTop: 18 },
+  primaryText: popup.buttonText,
+  secondaryButton: popup.cancel,
+  secondaryText: popup.cancelText,
   disabled: {
     opacity: 0.6,
   },

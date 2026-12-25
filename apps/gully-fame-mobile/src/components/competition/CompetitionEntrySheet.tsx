@@ -24,6 +24,7 @@ import {
   type CompetitionClassification,
   type CompetitionEntrySelection,
 } from "@/utils/competitionEntry";
+import { popup } from "@/theme/popup";
 
 export interface EntryCompetition {
   id: string;
@@ -250,7 +251,7 @@ function EntrySheetBody({
                     return (
                       <TouchableOpacity
                         key={c.id}
-                        style={[styles.compRow, selected && styles.compRowActive]}
+                        style={styles.compRow}
                         onPress={() => {
                           setPicked(c);
                           setError("");
@@ -259,7 +260,7 @@ function EntrySheetBody({
                         accessibilityState={{ selected }}
                         testID={`entry-competition-${c.id}`}
                       >
-                        <Trophy size={18} color={colors.accent} strokeWidth={1.8} />
+                        <Trophy size={20} color={selected ? colors.accent : colors.text} strokeWidth={1.8} />
                         <Text style={styles.compTitle} numberOfLines={1}>
                           {c.title}
                         </Text>
@@ -311,35 +312,11 @@ function EntrySheetBody({
 }
 
 const styles = StyleSheet.create({
-  overlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.65)", justifyContent: "flex-end" },
-  sheet: {
-    maxHeight: "88%",
-    backgroundColor: colors.card,
-    borderTopLeftRadius: radius.lg,
-    borderTopRightRadius: radius.lg,
-    borderWidth: 1,
-    borderBottomWidth: 0,
-    borderColor: colors.cardBorder,
-    paddingHorizontal: space.lg,
-    paddingTop: space.md,
-    paddingBottom: 28,
-  },
-  handle: {
-    alignSelf: "center",
-    width: 40,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: colors.line,
-    marginBottom: space.lg,
-  },
-  title: { color: colors.text, fontSize: 18, fontFamily: font.bold, textAlign: "center" },
-  subtitle: {
-    color: colors.textMuted,
-    fontSize: 13,
-    fontFamily: font.regular,
-    textAlign: "center",
-    marginTop: space.xs,
-  },
+  overlay: { ...popup.backdrop, justifyContent: "flex-end" },
+  sheet: { ...popup.sheet, maxHeight: "88%", paddingHorizontal: 20, paddingBottom: space.xl },
+  handle: popup.handle,
+  title: popup.title,
+  subtitle: { ...popup.subtitle, marginTop: 2 },
   body: { marginTop: space.md, flexGrow: 0 },
   stepLabel: {
     color: colors.text,
@@ -368,19 +345,8 @@ const styles = StyleSheet.create({
   retry: { alignItems: "center", gap: space.xs, paddingVertical: space.xl },
   retryText: { color: colors.accent, fontSize: 14, fontFamily: font.semibold },
   hint: { color: colors.textMuted, fontSize: 13, fontFamily: font.regular },
-  compRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: space.md,
-    paddingVertical: space.md,
-    paddingHorizontal: space.md,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.line,
-    marginBottom: space.sm,
-  },
-  compRowActive: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
-  compTitle: { flex: 1, color: colors.text, fontSize: 14, fontFamily: font.medium },
+  compRow: popup.row,
+  compTitle: { ...popup.rowText, fontSize: 15 },
   error: {
     color: colors.danger,
     fontSize: 13,
@@ -388,17 +354,10 @@ const styles = StyleSheet.create({
     marginTop: space.md,
     textAlign: "center",
   },
-  joinButton: {
-    marginTop: space.lg,
-    height: 50,
-    borderRadius: radius.pill,
-    backgroundColor: colors.accent,
-    alignItems: "center",
-    justifyContent: "center",
-  },
+  joinButton: { ...popup.button, marginTop: space.lg },
   joinButtonDisabled: { backgroundColor: colors.field },
-  joinText: { color: colors.page, fontSize: 16, fontFamily: font.bold },
+  joinText: popup.buttonText,
   joinTextDisabled: { color: colors.textMuted },
-  cancel: { marginTop: space.sm, height: 44, alignItems: "center", justifyContent: "center" },
-  cancelText: { color: colors.textBody, fontSize: 15, fontFamily: font.semibold },
+  cancel: popup.cancel,
+  cancelText: popup.cancelText,
 });

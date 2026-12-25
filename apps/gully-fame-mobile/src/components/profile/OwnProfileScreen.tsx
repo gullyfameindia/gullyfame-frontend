@@ -44,6 +44,7 @@ import { cleanUsername, usernameRuleProblem, useUsernameCheck, USERNAME_MAX } fr
 import ProfileBurgerMenuModal from "@/components/modals/ProfileBurgerMenuModal/ProfileBurgerMenuModal";
 import UpgradeFanToParticipantModal from "@/components/modals/UpgradeFanToParticipantModal/UpgradeFanToParticipantModal";
 import ProfileView, { ProfileTab } from "@/components/profile/ProfileView";
+import ProfilePhotoPreview from "@/components/profile/ProfilePhotoPreview";
 import { OwnProfileActions } from "@/components/profile/ProfileActions";
 import { ReelsTabIcon } from "@/components/profile/profileIcons";
 import { isPhotoItem } from "@/components/profile/ProfileMediaTile";
@@ -53,6 +54,7 @@ import { createFreshness } from "@/utils/freshness";
 import { useInteractionReels } from "@/hooks/useInteractionReels";
 import { XP_AND_MISSIONS_ENABLED } from "@/config/features";
 import { Skeleton, SkeletonProfileHeader } from "@/components/Skeleton/Skeleton";
+import { popup } from "@/theme/popup";
 
 const profileTabs = [
   { name: "Home", icon: HomeIconSVG, label: "" },
@@ -137,19 +139,11 @@ const ownStyles = StyleSheet.create({
 });
 
 const editStyles = StyleSheet.create({
-  overlay: { flex: 1, backgroundColor: "rgba(0, 0, 0, 0.55)" },
-  sheet: {
-    maxHeight: "92%",
-    backgroundColor: "#241A11",
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-    borderTopWidth: 1,
-    borderColor: "rgba(255, 228, 190, 0.08)",
-    paddingTop: 8,
-  },
-  grabber: { alignSelf: "center", width: 40, height: 4, borderRadius: 2, backgroundColor: "#3D2E1F", marginBottom: 8 },
-  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 20, paddingBottom: 8 },
-  title: { color: "#F7F1E8", fontSize: 22, letterSpacing: -0.3, fontFamily: "Inter_700Bold" },
+  overlay: popup.backdrop,
+  sheet: { ...popup.sheet, maxHeight: "92%" },
+  grabber: popup.handle,
+  header: { ...popup.header, paddingHorizontal: 20, marginBottom: 8 },
+  title: popup.title,
   body: { paddingHorizontal: 20, paddingBottom: 12 },
   photoRow: { alignItems: "center", paddingVertical: 8 },
   photoWrap: { width: 84, height: 84 },
@@ -198,6 +192,7 @@ const editStyles = StyleSheet.create({
   wordsRow: { flexDirection: "row", gap: 8 },
   wordInput: {
     flex: 1,
+    minWidth: 0,
     height: 44,
     paddingHorizontal: 12,
     borderRadius: 12,
@@ -212,8 +207,8 @@ const editStyles = StyleSheet.create({
   note: { color: "#BBAA96", fontSize: 12, fontFamily: "Inter_400Regular", marginTop: 6 },
   error: { color: "#F87171", fontSize: 13, fontFamily: "Inter_500Medium", marginTop: 10 },
   footer: { paddingHorizontal: 20, paddingTop: 10 },
-  save: { height: 48, borderRadius: 12, backgroundColor: "#EC9A15", alignItems: "center", justifyContent: "center" },
-  saveText: { color: "#17100A", fontSize: 16, fontFamily: "Inter_700Bold" },
+  save: popup.button,
+  saveText: popup.buttonText,
 });
 
 const titleCase = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
@@ -555,7 +550,9 @@ export default function OwnProfileScreen({ role }: { role: "fan" | "participant"
 
       <View style={ownStyles.identity}>
         <View style={ownStyles.identityRow}>
-          <View style={[ownStyles.avatarRing, isFan && ownStyles.avatarRingFan]}>{avatarImage}</View>
+          <ProfilePhotoPreview uri={avatar?.uri} name={displayName}>
+            <View style={[ownStyles.avatarRing, isFan && ownStyles.avatarRingFan]}>{avatarImage}</View>
+          </ProfilePhotoPreview>
           {/* Posts / Followers / Following as columns: number on top, label below. */}
           <View style={ownStyles.stats}>
             <View style={ownStyles.stat}>

@@ -91,7 +91,6 @@ export default function BlockedUsersScreen() {
         title={`Unblock ${pending?.name ?? ""}?`}
         message="You will see their reels and comments again."
         confirmText="Unblock"
-        icon="people-outline"
         onConfirm={doUnblock}
         onCancel={() => setPending(null)}
       />

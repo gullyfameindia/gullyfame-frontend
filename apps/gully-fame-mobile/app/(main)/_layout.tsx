@@ -53,7 +53,6 @@ export default function MainLayout() {
     <ReportHost />
     <ConfirmPopup
       visible={showNotifPrompt}
-      icon="notifications-outline"
       title={NOTIFICATION_PROMPT.title}
       message={NOTIFICATION_PROMPT.message}
       confirmText={NOTIFICATION_PROMPT.confirmText}

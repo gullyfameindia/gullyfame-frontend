@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { parseDob, type Ymd } from "@/utils/age";
+import { popup } from "@/theme/popup";
 
 // Same brown + orange palette as the Account Center screen.
 const C = {
@@ -206,19 +207,8 @@ export default function DateOfBirthCalendar({ visible, value, onClose, onSelect,
 }
 
 const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    backgroundColor: "rgba(0, 0, 0, 0.6)",
-    justifyContent: "center",
-    paddingHorizontal: 20,
-  },
-  sheet: {
-    backgroundColor: C.card,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: C.cardBorder,
-    padding: 16,
-  },
+  overlay: { ...popup.backdrop, justifyContent: "center", paddingHorizontal: 20 },
+  sheet: { ...popup.card, padding: 16 },
   header: {
     flexDirection: "row",
     alignItems: "center",
@@ -278,10 +268,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontFamily: "Inter_400Regular",
   },
-  selectedText: {
-    color: "#F7F1E8",
-    fontFamily: "Inter_700Bold",
-  },
+  selectedText: { color: "#17100A", fontFamily: "Inter_700Bold" },
   disabledText: {
     color: C.disabled,
   },
@@ -294,14 +281,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     paddingVertical: 4,
   },
-  yearCell: {
-    width: "31%",
-    paddingVertical: 12,
-    borderRadius: 10,
-    alignItems: "center",
-    marginBottom: 8,
-    backgroundColor: C.accentSoft,
-  },
+  yearCell: { width: "31%", paddingVertical: 12, borderRadius: 999, alignItems: "center", marginBottom: 4 },
   yearText: {
     color: C.text,
     fontSize: 15,
@@ -312,33 +292,9 @@ const styles = StyleSheet.create({
     gap: 12,
     marginTop: 14,
   },
-  cancelBtn: {
-    flex: 1,
-    paddingVertical: 14,
-    borderRadius: 999,
-    alignItems: "center",
-    borderWidth: 1,
-    borderColor: "#3D2E1F",
-    backgroundColor: "#2F2318",
-  },
-  cancelText: {
-    color: C.muted,
-    fontSize: 15,
-    fontFamily: "Inter_600SemiBold",
-  },
-  okBtn: {
-    flex: 1,
-    paddingVertical: 14,
-    borderRadius: 999,
-    alignItems: "center",
-    backgroundColor: C.accent,
-  },
-  okBtnDisabled: {
-    backgroundColor: C.disabled,
-  },
-  okText: {
-    color: "#17100A",
-    fontSize: 15,
-    fontFamily: "Inter_700Bold",
-  },
+  cancelBtn: { ...popup.cancel, flex: 1, height: 48, marginTop: 0 },
+  cancelText: popup.cancelText,
+  okBtn: { ...popup.button, flex: 1 },
+  okBtnDisabled: { opacity: 0.45 },
+  okText: popup.buttonText,
 });

@@ -18,6 +18,7 @@ import { getErrorMessage } from "@/api/client";
 import { toastSuccess } from "@/components/ui/Toast";
 import { COIN_PURCHASE_ENABLED } from "@/config/features";
 import { colors, font, radius, space } from "@/theme/tokens";
+import { popup } from "@/theme/popup";
 
 // Quick amounts (the backend has no list; any whole number is accepted).
 const QUICK_AMOUNTS = [5, 10, 25, 50];
@@ -251,22 +252,14 @@ export default function SupportModal({ visible, onClose, creatorName, reelId, on
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: "rgba(0, 0, 0, 0.6)" },
-  sheet: {
-    maxHeight: "88%",
-    backgroundColor: colors.card,
-    borderTopLeftRadius: radius.lg,
-    borderTopRightRadius: radius.lg,
-    borderTopWidth: 1,
-    borderColor: colors.cardBorder,
-    paddingTop: space.sm,
-  },
-  grabber: { alignSelf: "center", width: 40, height: 4, borderRadius: 2, backgroundColor: colors.line, marginBottom: space.md },
-  header: { flexDirection: "row", alignItems: "flex-start", gap: space.md, paddingHorizontal: space.xl, paddingBottom: space.md },
-  title: { color: colors.text, fontSize: 20, fontFamily: font.titleMedium },
-  subtitle: { color: colors.textMuted, fontSize: 13, fontFamily: font.regular, marginTop: 2 },
+  backdrop: popup.backdrop,
+  sheet: { ...popup.sheet, maxHeight: "88%" },
+  grabber: popup.handle,
+  header: { flexDirection: "row", alignItems: "flex-start", gap: space.md, paddingHorizontal: 20, paddingBottom: space.md },
+  title: popup.title,
+  subtitle: { ...popup.subtitle, marginTop: 2 },
 
-  body: { paddingHorizontal: space.xl, paddingBottom: space.md },
+  body: { paddingHorizontal: 20, paddingBottom: space.md },
   balanceRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -330,20 +323,12 @@ const styles = StyleSheet.create({
   boxOn: { backgroundColor: colors.accent, borderColor: colors.accent },
   confirmText: { flex: 1, color: colors.textBody, fontSize: 13, lineHeight: 18, fontFamily: font.regular },
 
-  notice: { marginTop: space.lg, padding: 14, borderRadius: radius.md, backgroundColor: colors.accentSoft },
+  notice: { marginTop: space.lg },
   noticeTitle: { color: colors.text, fontSize: 15, fontFamily: font.semibold },
   noticeText: { color: colors.textBody, fontSize: 13, lineHeight: 19, fontFamily: font.regular, marginTop: 4 },
 
-  footer: { paddingHorizontal: space.xl, paddingTop: space.md },
-  primary: {
-    height: 48,
-    borderRadius: radius.md,
-    backgroundColor: colors.accent,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: space.sm,
-  },
+  footer: { paddingHorizontal: 20, paddingTop: space.md },
+  primary: { ...popup.button, flexDirection: "row", gap: space.sm },
   primaryDisabled: { opacity: 0.45 },
-  primaryText: { color: "#17100A", fontSize: 16, fontFamily: font.bold },
+  primaryText: popup.buttonText,
 });

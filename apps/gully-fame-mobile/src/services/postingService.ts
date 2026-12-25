@@ -61,6 +61,8 @@ export interface PostingJob {
   request: VideoUploadRequest;
   /** Photo posts only: the chosen music, mixed into the converted video. */
   music?: PhotoMusic | null;
+  /** A cover the creator chose; without one a frame of the video is used. */
+  coverUri?: string;
   // Filled in as stages complete (a retry skips every stage already done):
   videoUri?: string;
   thumbnailUrl?: string;
@@ -343,7 +345,7 @@ async function run() {
         const coverUri =
           current.mediaType === "photo"
             ? current.fileUri
-            : await getVideoCoverUri(current.videoUri ?? current.fileUri);
+            : (current.coverUri ?? (await getVideoCoverUri(current.videoUri ?? current.fileUri)));
         const cover = await prepareImageForUpload(coverUri, IMAGE_MAX_SIDE.thumbnail, "image/jpeg");
         await checkAccount();
         current.thumbnailUrl = await uploadFileToStorage(cover.uri, undefined, cover.mimeType ?? "image/jpeg");

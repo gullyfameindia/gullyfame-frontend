@@ -380,37 +380,9 @@ const styles = StyleSheet.create({
     paddingVertical: 0,
   },
   tabRow: {
-<<<<<<< HEAD
-    flexDirection: "row",
-    borderBottomWidth: 1,
-    borderBottomColor: "rgba(255, 228, 190, 0.08)",
-  },
-  tab: {
-    flex: 1,
-    alignItems: "center",
-    paddingTop: 12,
-  },
-  tabText: {
-    fontSize: 15,
-    fontFamily: "Inter_600SemiBold",
-    color: "#C9B9A6",
-    paddingBottom: 12,
-  },
-  tabTextActive: {
-    color: "#EC9A15",
-  },
-  tabIndicator: {
-    height: 3,
-    width: "100%",
-    backgroundColor: "transparent",
-  },
-  tabIndicatorActive: {
-    backgroundColor: "#EC9A15",
-=======
     paddingHorizontal: 16,
     paddingTop: 4,
     paddingBottom: 4,
->>>>>>> 63c4ea3e561070ced4ae8dfe0fa6cf9c5588236e
   },
   catList: { paddingHorizontal: 16, paddingTop: 16, gap: 10 },
   catHeading: { color: "#C9B9A6", fontSize: 13, fontFamily: "Inter_400Regular", marginBottom: 4 },

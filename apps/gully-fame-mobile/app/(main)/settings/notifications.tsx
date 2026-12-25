@@ -53,8 +53,9 @@ import { getProfile, toggleNotifications } from "@/api/services/userService";
 import { registerPushTokenWithBackend } from "@/utils/pushToken";
 import { toastError, toastSuccess } from "@/components/ui/Toast";
 import { SkeletonList } from "@/components/Skeleton/Skeleton";
-import { colors, font, radius, space } from "@/theme/tokens";
+import { colors, font, space } from "@/theme/tokens";
 import EmptyState from "@/components/ui/EmptyState";
+import { popup } from "@/theme/popup";
 
 /** Notifications loaded per page. */
 const PAGE_SIZE = 30;
@@ -79,7 +80,7 @@ const DAY = 24 * 60 * 60 * 1000;
 const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
 
 /** "now", "5m", "3h", "2d", "1w", then a short date: compact like a timestamp, not a sentence. */
-const shortTime = (iso: string): string => {
+export const shortTime = (iso: string): string => {
   const date = new Date(iso);
   const diff = Date.now() - date.getTime();
   if (Number.isNaN(diff)) return "";
@@ -107,7 +108,7 @@ const sectionFor = (iso: string, today: number): SectionName => {
 };
 
 /** What a notification opens, if anything. Same ids the push-tap handler understands. */
-const targetOf = (n: Notification): { label: string; open: () => void } | null => {
+export const targetOf = (n: Notification): { label: string; open: () => void } | null => {
   // A removed reel can't be played: open the removed-reels screen, where it can be appealed.
   const removedReelId = removedReelOf(n.type, n.data);
   if (removedReelId !== null) {
@@ -417,6 +418,7 @@ export default function NotificationsScreen() {
         <Pressable style={styles.backdrop} onPress={() => setSheetOpen(false)} />
         <View style={[styles.sheet, { paddingBottom: insets.bottom + space.lg }]}>
           <View style={styles.grabber} />
+          <Text style={styles.sheetTitle}>Notification settings</Text>
           <View style={styles.sheetRow}>
             <Text style={styles.sheetText}>Push notifications</Text>
             <Switch
@@ -529,28 +531,11 @@ const styles = StyleSheet.create({
   },
   showMoreText: { color: colors.textBody, fontSize: 14, fontFamily: font.medium },
 
-  backdrop: { flex: 1, backgroundColor: "rgba(0, 0, 0, 0.5)" },
-  sheet: {
-    backgroundColor: colors.card,
-    borderTopLeftRadius: radius.lg,
-    borderTopRightRadius: radius.lg,
-    paddingTop: space.sm,
-  },
-  grabber: {
-    alignSelf: "center",
-    width: 40,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: colors.line,
-    marginBottom: space.sm,
-  },
-  sheetRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: space.xl,
-    minHeight: 56,
-  },
-  sheetText: { color: colors.text, fontSize: 16, fontFamily: font.medium },
+  backdrop: popup.backdrop,
+  sheet: popup.sheet,
+  grabber: popup.handle,
+  sheetRow: { ...popup.row, paddingHorizontal: 20 },
+  sheetTitle: { ...popup.title, paddingHorizontal: 20, marginBottom: space.xs },
+  sheetText: popup.rowText,
   sheetTextDisabled: { color: colors.textMuted },
 });

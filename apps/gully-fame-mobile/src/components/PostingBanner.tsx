@@ -6,6 +6,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { POSTING_STAGES, clearToast } from "@/store/slices/postingSlice";
 import { cancelPosting, retryPosting } from "@/services/postingService";
+import { useSharingOpen } from "@/utils/webPostFlow";
 
 const ACCENT = "#EC9A15";
 const RED = "#D93025";
@@ -21,6 +22,7 @@ const PostingBanner: React.FC = () => {
   const dispatch = useAppDispatch();
   const posting = useAppSelector((state) => state.posting);
   const [details, setDetails] = useState(false);
+  const sharingOpen = useSharingOpen();
 
   // A toast disappears by itself.
   useEffect(() => {
@@ -31,7 +33,7 @@ const PostingBanner: React.FC = () => {
 
   const { phase, progress, stage, stages, error, toast, note } = posting;
   const stageLabel = POSTING_STAGES.find((s) => s.id === stage)?.label ?? "";
-  const show = phase !== "idle";
+  const show = phase !== "idle" && !sharingOpen;
   const isDraft = posting.mode === "draft";
   // Once publishing starts the server may already have the reel, so it can't be taken back.
   const canCancel = phase === "running" && stage !== "publishing" && stage !== "done";

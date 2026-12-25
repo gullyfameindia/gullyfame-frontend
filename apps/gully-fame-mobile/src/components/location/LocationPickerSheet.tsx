@@ -17,6 +17,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Check, Clock, LocateFixed, MapPin, Search, X } from "lucide-react-native";
 import KeyboardAvoidingScreen from "@/components/KeyboardAvoidingScreen";
 import { colors, font, radius, space } from "@/theme/tokens";
+import { popup } from "@/theme/popup";
 
 /** A place attached to a post. Coordinates are present when the place came from GPS or search. */
 export interface PickedLocation {
@@ -308,24 +309,16 @@ export default function LocationPickerSheet({
 }
 
 const styles = StyleSheet.create({
-  overlay: { flex: 1, backgroundColor: "rgba(0, 0, 0, 0.55)" },
-  sheet: {
-    maxHeight: "80%",
-    backgroundColor: colors.card,
-    borderTopLeftRadius: radius.lg,
-    borderTopRightRadius: radius.lg,
-    borderTopWidth: 1,
-    borderColor: colors.cardBorder,
-    paddingTop: space.sm,
-  },
-  grabber: { alignSelf: "center", width: 40, height: 4, borderRadius: 2, backgroundColor: colors.line, marginBottom: space.sm },
-  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: space.xl, paddingBottom: space.md },
-  title: { color: colors.text, fontSize: 20, fontFamily: font.titleMedium },
+  overlay: popup.backdrop,
+  sheet: { ...popup.sheet, maxHeight: "80%" },
+  grabber: popup.handle,
+  header: { ...popup.header, paddingHorizontal: 20 },
+  title: popup.title,
   search: {
     flexDirection: "row",
     alignItems: "center",
     gap: space.sm,
-    marginHorizontal: space.xl,
+    marginHorizontal: 20,
     marginBottom: space.sm,
     paddingHorizontal: space.md,
     height: 44,
@@ -335,32 +328,16 @@ const styles = StyleSheet.create({
     borderColor: colors.line,
   },
   searchInput: { flex: 1, height: "100%", color: colors.text, fontSize: 15, fontFamily: font.regular, paddingVertical: 0 },
-  label: {
-    color: colors.textMuted,
-    fontSize: 12,
-    fontFamily: font.semibold,
-    textTransform: "uppercase",
-    letterSpacing: 0.5,
-    paddingHorizontal: space.xl,
-    paddingTop: space.md,
-    paddingBottom: space.xs,
-  },
-  row: { flexDirection: "row", alignItems: "center", gap: space.md, paddingHorizontal: space.xl, paddingVertical: 10 },
-  rowIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: colors.accentSoft,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  rowText: { color: colors.text, fontSize: 15, fontFamily: font.semibold },
+  label: { color: colors.textBody, fontSize: 13, fontFamily: font.semibold, paddingHorizontal: 20, paddingTop: space.md, paddingBottom: space.xs },
+  row: { ...popup.row, paddingHorizontal: 20, paddingVertical: 6 },
+  rowIcon: { width: 22, alignItems: "center" },
+  rowText: { color: colors.text, fontSize: 15, fontFamily: font.medium },
   rowSub: { color: colors.textMuted, fontSize: 12, fontFamily: font.regular, marginTop: 1 },
   allowRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: space.md,
-    marginHorizontal: space.xl,
+    marginHorizontal: 20,
     marginTop: space.sm,
     padding: space.md,
     borderRadius: radius.md,
@@ -368,6 +345,6 @@ const styles = StyleSheet.create({
   },
   allowText: { flex: 1, color: colors.textBody, fontSize: 13, lineHeight: 18, fontFamily: font.regular },
   allowLink: { color: colors.accent, fontSize: 14, fontFamily: font.semibold },
-  remove: { alignItems: "center", paddingVertical: space.md, marginTop: space.xs },
+  remove: popup.cancel,
   removeText: { color: colors.danger, fontSize: 15, fontFamily: font.semibold },
 });

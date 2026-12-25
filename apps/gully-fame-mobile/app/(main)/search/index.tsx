@@ -14,7 +14,6 @@ import {
   Text,
   ScrollView,
   Keyboard,
-  useWindowDimensions,
 } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -43,6 +42,8 @@ import { Skeleton, SkeletonList, SkeletonRoot } from "@/components/Skeleton/Skel
 import { convertToFormattedPrize } from "@/utils/convertToFormattedPrize";
 import { colors } from "@/theme/tokens";
 import { joinedLabel } from "@/utils/joinedLabel";
+import { useWideColumn } from "@components/layout/wideColumn";
+import { useSideNavWidth } from "@components/layout/sideNav";
 import { useBottomNavSpace } from "@components/layout/bottomNavMetrics";
 import { GestureDetector } from "react-native-gesture-handler";
 import { useTabSwipe } from "@components/layout/tabNavigation";
@@ -276,8 +277,10 @@ export default function SearchScreen() {
 
   // Room for the bottom nav under every list.
   const bottomNavHeight = useBottomNavSpace();
-  const { width: screenWidth } = useWindowDimensions();
-  const gridTile = Math.floor((screenWidth - GRID_SIDE * 2 - GRID_GAP * 2) / 3);
+  const screenWidth = useWideColumn();
+  // Computer web has a wide column, so one more tile fits in a row.
+  const gridColumns = useSideNavWidth() ? 4 : 3;
+  const gridTile = Math.floor((screenWidth - GRID_SIDE * 2 - GRID_GAP * (gridColumns - 1)) / gridColumns);
 
   // Follow state changed from this screen, by user id (the search response is not refetched).
   const [followed, setFollowed] = useState<Record<string, boolean>>({});
@@ -758,14 +761,14 @@ export default function SearchScreen() {
           )
         ) : activeSearchType === "reels" ? (
           <FlatList
-            key="reels"
+            key={`reels-${gridColumns}`}
             style={styles.flex}
             data={searchResults.results}
             onEndReached={loadMoreResults}
             onEndReachedThreshold={0.5}
             ListFooterComponent={listFooter}
             ListEmptyComponent={noResults}
-            numColumns={3}
+            numColumns={gridColumns}
             keyExtractor={(item) => item._id}
             keyboardDismissMode="on-drag"
             columnWrapperStyle={{ gap: GRID_GAP }}

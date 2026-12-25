@@ -31,6 +31,7 @@ import {
   type RemovedReel,
 } from "@/api/services/reelAppealService";
 import EmptyState from "@/components/ui/EmptyState";
+import { popup } from "@/theme/popup";
 
 // Same brown + orange palette as the rest of the app.
 const C = {
@@ -367,23 +368,10 @@ const styles = StyleSheet.create({
   },
   appealButtonText: { color: "#17100A", fontSize: 15, fontFamily: "Inter_600SemiBold" },
   disabled: { opacity: 0.5 },
-  backdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.6)" },
-  sheet: {
-    backgroundColor: C.card,
-    borderTopLeftRadius: 22,
-    borderTopRightRadius: 22,
-    paddingHorizontal: 20,
-    paddingTop: 10,
-  },
-  sheetHandle: {
-    alignSelf: "center",
-    width: 40,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: "#3D2E1F",
-    marginBottom: 14,
-  },
-  sheetTitle: { color: C.text, fontSize: 18, fontFamily: "Inter_600SemiBold", marginBottom: 6 },
+  backdrop: popup.backdrop,
+  sheet: { ...popup.sheet, paddingHorizontal: 20 },
+  sheetHandle: popup.handle,
+  sheetTitle: { ...popup.title, marginBottom: 6 },
   sheetText: { color: C.muted, fontSize: 14, lineHeight: 20, fontFamily: "Inter_400Regular" },
   sheetReason: { color: C.faint, fontSize: 13, marginTop: 8, fontFamily: "Inter_400Regular" },
   input: {
@@ -393,7 +381,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 1,
     borderColor: C.border,
-    backgroundColor: "#241A11",
+    backgroundColor: "#2F2318",
     color: C.text,
     padding: 12,
     fontSize: 14,

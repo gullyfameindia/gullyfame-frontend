@@ -47,6 +47,7 @@ import { isToolEnabled } from "@/config/editorConfig";
 import { getLatestDraft, type PublishedReel } from "@api/services/videoUploadService";
 import { CloseIcon } from "@/icons";
 import { Skeleton, SkeletonGrid, SkeletonList } from "@/components/Skeleton/Skeleton";
+import { popup } from "@/theme/popup";
 
 /** Remembers the last quality the user picked. */
 const QUALITY_STORAGE_KEY = "camera.videoQuality";
@@ -1320,14 +1321,14 @@ export default function TikTokCameraScreen() {
                   return (
                     <TouchableOpacity
                       key={quality.id}
-                      style={[styles.qualityRow, active && styles.qualityRowOn, !supported && styles.qualityRowOff]}
+                      style={[styles.qualityRow, !supported && styles.qualityRowOff]}
                       disabled={!supported}
                       onPress={() => chooseCameraFormat({ ...selectedCameraFormat, resolution: quality.id })}
                       accessibilityRole="button"
                       accessibilityLabel={`${quality.label}${supported ? "" : ", not available on this camera"}`}
                       accessibilityState={{ selected: active, disabled: !supported }}
                     >
-                      <View style={[styles.qualityBadge, active && styles.qualityBadgeOn]}>
+                      <View style={styles.qualityBadge}>
                         <Text style={[styles.qualityBadgeText, active && styles.qualityBadgeTextOn]}>{quality.id}</Text>
                       </View>
                       <View style={{ flex: 1 }}>
@@ -1339,7 +1340,7 @@ export default function TikTokCameraScreen() {
                       <Ionicons
                         name={active ? "radio-button-on" : "radio-button-off"}
                         size={22}
-                        color={active ? "#EC9A15" : "#4A4A4A"}
+                        color={active ? "#EC9A15" : "#95836F"}
                       />
                     </TouchableOpacity>
                   );
@@ -2075,42 +2076,22 @@ const styles = StyleSheet.create({
     zIndex: 1000,
   },
   // Video quality sheet (matches the Music sheet: MusicLibraryModal).
-  sheetOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.75)", justifyContent: "flex-end" },
-  qualitySheet: {
-    backgroundColor: "#241A11",
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-    borderWidth: 1,
-    borderBottomWidth: 0,
-    borderColor: "rgba(255, 228, 190, 0.08)",
-    paddingHorizontal: 16,
-    paddingTop: 8,
-  },
-  sheetHandle: { alignSelf: "center", width: 36, height: 4, borderRadius: 2, backgroundColor: "#3D2E1F", marginBottom: 10 },
+  sheetOverlay: { ...popup.backdrop, justifyContent: "flex-end" },
+  qualitySheet: { ...popup.sheet, paddingHorizontal: 20 },
+  sheetHandle: popup.handle,
   sheetHeader: { flexDirection: "row", alignItems: "flex-start", gap: 10, marginBottom: 14 },
-  sheetTitle: { color: "#fff", fontSize: 18, fontFamily: "Inter_700Bold" },
-  sheetSubtitle: { color: "#BBAA96", fontSize: 13, fontFamily: "Inter_400Regular", marginTop: 2 },
-  sheetClose: { width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: "#2F2318" },
-  sheetLabel: { color: "#BBAA96", fontSize: 12, fontFamily: "Inter_600SemiBold", marginBottom: 8 },
+  sheetTitle: popup.title,
+  sheetSubtitle: { ...popup.subtitle, marginTop: 2 },
+  sheetClose: popup.close,
+  sheetLabel: { color: "#E3D7C8", fontSize: 13, fontFamily: "Inter_600SemiBold", marginBottom: 4 },
   sheetHint: { color: "#95836F", fontSize: 12, fontFamily: "Inter_400Regular", marginTop: 10 },
-  qualityList: { gap: 8, marginBottom: 16 },
-  qualityRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    padding: 10,
-    borderRadius: 12,
-    backgroundColor: "#222",
-    borderWidth: 1,
-    borderColor: "#2E2E2E",
-  },
-  qualityRowOn: { borderColor: "#EC9A15", backgroundColor: "rgba(236,154,21,0.1)" },
+  qualityList: { marginBottom: 16 },
+  qualityRow: { ...popup.row, paddingVertical: 6 },
   qualityRowOff: { opacity: 0.4 },
-  qualityBadge: { width: 44, height: 44, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: "#333" },
-  qualityBadgeOn: { backgroundColor: "#EC9A15" },
-  qualityBadgeText: { color: "#fff", fontSize: 13, fontFamily: "Inter_700Bold" },
-  qualityBadgeTextOn: { color: "#000" },
-  qualityName: { color: "#fff", fontSize: 15, fontFamily: "Inter_600SemiBold" },
+  qualityBadge: { width: 36 },
+  qualityBadgeText: { color: "#E3D7C8", fontSize: 13, fontFamily: "Inter_700Bold" },
+  qualityBadgeTextOn: { color: "#EC9A15" },
+  qualityName: { color: "#F7F1E8", fontSize: 15, fontFamily: "Inter_500Medium" },
   qualityMeta: { color: "#BBAA96", fontSize: 12, fontFamily: "Inter_400Regular", marginTop: 2 },
   fpsRow: { flexDirection: "row", gap: 8 },
   fpsChip: {
@@ -2179,33 +2160,10 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     color: "#EC9A15",
   },
-  fullOverlay: {
-        ...StyleSheet.absoluteFill,
-    backgroundColor: "rgba(0, 0, 0, 0.85)",
-    justifyContent: "flex-end",
-    zIndex: 1001,
-  },
-  filterGridContainer: {
-    backgroundColor: "#241A11",
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
-    maxHeight: "85%",
-    paddingTop: 16,
-  },
-  filterGridHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingHorizontal: 16,
-    paddingBottom: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: "rgba(255, 255, 255, 0.1)",
-  },
-  filterGridTitle: {
-    color: "#fff",
-    fontSize: 18,
-    fontWeight: "700",
-  },
+  fullOverlay: { ...popup.backdrop, justifyContent: "flex-end" },
+  filterGridContainer: { ...popup.sheet, maxHeight: "85%", paddingTop: 16 },
+  filterGridHeader: { ...popup.header, paddingHorizontal: 20, marginBottom: 0 },
+  filterGridTitle: popup.title,
   filterGridScroll: {
     paddingVertical: 12,
     paddingHorizontal: 8,

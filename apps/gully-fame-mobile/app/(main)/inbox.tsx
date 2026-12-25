@@ -777,11 +777,9 @@ const styles = StyleSheet.create({
   filters: { paddingHorizontal: space.lg, paddingTop: space.xs, paddingBottom: space.sm },
 
   sectionLabel: {
-    color: colors.textMuted,
-    fontSize: 12,
+    color: colors.textBody,
+    fontSize: 13,
     fontFamily: font.semibold,
-    textTransform: "uppercase",
-    letterSpacing: 0.5,
     paddingHorizontal: space.lg,
     paddingTop: space.md,
     paddingBottom: space.xs,
@@ -880,36 +878,4 @@ const styles = StyleSheet.create({
   popupItem: { flexDirection: "row", alignItems: "center", gap: 14, paddingHorizontal: space.lg, height: 50 },
   popupText: { color: colors.text, fontSize: 15, fontFamily: font.medium },
 
-<<<<<<< HEAD
-=======
-  empty: {
-    flexDirection: "row",
-    gap: space.md,
-    margin: space.lg,
-    padding: 14,
-    borderRadius: radius.md,
-    backgroundColor: colors.card,
-    borderWidth: 1,
-    borderColor: "rgba(255, 228, 190, 0.08)",
-  },
-  emptyIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: 10,
-    backgroundColor: colors.accentSoft,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  emptyText: { color: colors.textBody, fontSize: 13, lineHeight: 18, marginTop: 2, fontFamily: font.regular },
-  emptyButton: {
-    alignSelf: "flex-start",
-    marginTop: 10,
-    paddingHorizontal: 12,
-    height: 32,
-    borderRadius: 999,
-    backgroundColor: colors.accent,
-    justifyContent: "center",
-  },
-  emptyButtonText: { color: "#17100A", fontSize: 13, fontFamily: font.semibold },
->>>>>>> 63c4ea3e561070ced4ae8dfe0fa6cf9c5588236e
 });

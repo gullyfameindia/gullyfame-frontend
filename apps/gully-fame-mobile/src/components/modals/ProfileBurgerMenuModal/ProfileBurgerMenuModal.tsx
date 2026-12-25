@@ -14,6 +14,8 @@ import ComingSoonPopup from "@/components/ui/ComingSoonPopup";
 import { apiGet, getErrorMessage } from "@/api/client";
 import { Skeleton } from "@/components/Skeleton/Skeleton";
 import { performLogout } from "@utils/logout";
+import { popup } from "@/theme/popup";
+import { PROFILE_ITEMS, SETTINGS_ITEMS, type MenuItem } from "./menuItems";
 
 // Same brown + orange palette as the rest of the app.
 const C = {
@@ -45,37 +47,6 @@ interface UserStats {
   totalEarnings: number;
   totalTips: number;
 }
-
-type IconName = keyof typeof Ionicons.glyphMap;
-
-type MenuItem = {
-  id: string;
-  label: string;
-  icon: IconName;
-  path: string;
-  danger?: boolean;
-};
-
-const PROFILE_ITEMS: MenuItem[] = [
-  { id: "account-center", label: "Account Center", icon: "person-circle-outline", path: "/(main)/account-center" },
-  { id: "history", label: "History", icon: "time-outline", path: "/(main)/history" },
-  { id: "saved-posts-reels", label: "Save Posts", icon: "bookmark-outline", path: "/(main)/saved" },
-  { id: "community", label: "Community", icon: "people-outline", path: "/(main)/community" },
-  { id: "invite-your-friend", label: "Invite Your Friend", icon: "person-add-outline", path: "/(main)/invite-friend" },
-  { id: "downloads", label: "Downloads", icon: "download-outline", path: "/(main)/downloads" },
-];
-
-const SETTINGS_ITEMS: MenuItem[] = [
-  { id: "help-and-support", label: "Help & Support", icon: "help-circle-outline", path: "/(main)/settings/help-support" },
-  { id: "faqs", label: "FAQs", icon: "chatbubble-ellipses-outline", path: "/(main)/faq" },
-  { id: "privacy-policy", label: "Privacy Policy", icon: "lock-closed-outline", path: "/(main)/privacy-policy" },
-  { id: "terms-of-service", label: "Terms of Service", icon: "document-text-outline", path: "/(main)/terms-of-service" },
-  { id: "blocked-users", label: "Blocked Users", icon: "ban-outline", path: "/(main)/settings/blocked-users" },
-  { id: "removed-reels", label: "Removed Reels & Appeals", icon: "alert-circle-outline", path: "/(main)/settings/removed-reels" },
-  { id: "kyc-status", label: "KYC Status", icon: "shield-checkmark-outline", path: "/(main)/settings/kyc-status" },
-  { id: "about", label: "About", icon: "information-circle-outline", path: "/(main)/settings/about" },
-  { id: "delete-account", label: "Delete Account", icon: "trash-outline", path: "/(main)/settings/delete-account", danger: true },
-];
 
 const EMPTY_STATS: UserStats = {
   competitionCount: 0,
@@ -183,8 +154,8 @@ function ProfileBurgerMenuModal({ isVisible, onClose = () => {}, profileData }: 
       accessibilityRole="button"
       accessibilityLabel={item.label}
     >
-      <View style={[styles.itemIcon, item.danger && styles.itemIconDanger]}>
-        <Ionicons name={item.icon} size={18} color={item.danger ? C.danger : C.accent} />
+      <View style={styles.itemIcon}>
+        <Ionicons name={item.icon} size={22} color={item.danger ? C.danger : C.text} />
       </View>
       <Text style={[styles.itemText, item.danger && styles.itemTextDanger]}>{item.label}</Text>
       {extra}
@@ -201,7 +172,7 @@ function ProfileBurgerMenuModal({ isVisible, onClose = () => {}, profileData }: 
             <View style={styles.drawerTop}>
               <Text style={styles.drawerTitle}>Settings and activity</Text>
               <TouchableOpacity onPress={onClose} style={styles.closeBtn} accessibilityRole="button" accessibilityLabel="Close menu">
-                <Ionicons name="close" size={20} color={C.text} />
+                <Ionicons name="close" size={22} color={C.text} />
               </TouchableOpacity>
             </View>
             <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.drawerContent}>
@@ -282,7 +253,7 @@ function ProfileBurgerMenuModal({ isVisible, onClose = () => {}, profileData }: 
                   accessibilityLabel="Leaderboard rank"
                 >
                   <View style={styles.itemIcon}>
-                    <Ionicons name="trophy-outline" size={18} color={C.accent} />
+                    <Ionicons name="trophy-outline" size={22} color={C.text} />
                   </View>
                   <Text style={styles.itemText}>Leaderboard Rank</Text>
                   <Ionicons name="chevron-forward" size={16} color={C.faint} />
@@ -296,7 +267,7 @@ function ProfileBurgerMenuModal({ isVisible, onClose = () => {}, profileData }: 
                   accessibilityLabel="Coins earned"
                 >
                   <View style={styles.itemIcon}>
-                    <Ionicons name="cash-outline" size={18} color={C.accent} />
+                    <Ionicons name="cash-outline" size={22} color={C.text} />
                   </View>
                   <Text style={styles.itemText}>Coins Earned</Text>
                   <Text style={styles.itemHint}>{`${userStats.coinsEarned.toLocaleString("en-IN")}`}</Text>
@@ -338,7 +309,6 @@ function ProfileBurgerMenuModal({ isVisible, onClose = () => {}, profileData }: 
         visible={noCompetitionVisible}
         title="No ranking yet"
         message="Join a competition to see where you rank on its leaderboard."
-        icon="trophy-outline"
         onClose={() => setNoCompetitionVisible(false)}
       />
     </>
@@ -378,14 +348,7 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontFamily: "Inter_700Bold",
   },
-  closeBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 999,
-    backgroundColor: C.inner,
-    justifyContent: "center",
-    alignItems: "center",
-  },
+  closeBtn: popup.close,
   drawerContent: {
     paddingHorizontal: 16,
     paddingBottom: 20,
@@ -467,16 +430,7 @@ const styles = StyleSheet.create({
   },
 
   // Sections and items
-  sectionTitle: {
-    color: C.accent,
-    fontSize: 12,
-    letterSpacing: 1,
-    textTransform: "uppercase",
-    fontFamily: "Inter_600SemiBold",
-    marginTop: 18,
-    marginBottom: 8,
-    paddingHorizontal: 4,
-  },
+  sectionTitle: { color: C.muted, fontSize: 13, fontFamily: "Inter_600SemiBold", marginTop: 18, marginBottom: 8, paddingHorizontal: 4 },
   group: {
     backgroundColor: C.card,
     borderRadius: 16,
@@ -493,17 +447,7 @@ const styles = StyleSheet.create({
     borderBottomColor: C.border,
     gap: 12,
   },
-  itemIcon: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: C.accentSoft,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  itemIconDanger: {
-    backgroundColor: C.dangerSoft,
-  },
+  itemIcon: { width: 24, alignItems: "center" },
   itemText: {
     flex: 1,
     color: C.text,

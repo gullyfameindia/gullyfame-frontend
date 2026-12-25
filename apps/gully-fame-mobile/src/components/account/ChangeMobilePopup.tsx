@@ -14,6 +14,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { apiPost, getErrorMessage, getRetryAfterSeconds } from "@/api/client";
 import OtpCodeInput, { OTP_LENGTH } from "@/components/ui/OtpCodeInput";
 import { usePopupError } from "@/components/ui/AppPopup";
+import { popup } from "@/theme/popup";
 
 // Same brown + orange palette as the rest of the app.
 const C = {
@@ -126,7 +127,7 @@ export default function ChangeMobilePopup({ visible, currentMobile, onClose, onC
           <View style={styles.header}>
             <Text style={styles.title}>{step === "number" ? "Change mobile number" : "Enter the code"}</Text>
             <TouchableOpacity onPress={onClose} hitSlop={10} accessibilityRole="button" accessibilityLabel="Close">
-              <Ionicons name="close" size={24} color={C.muted} />
+              <Ionicons name="close" size={22} color={C.text} />
             </TouchableOpacity>
           </View>
 
@@ -191,7 +192,7 @@ export default function ChangeMobilePopup({ visible, currentMobile, onClose, onC
             accessibilityRole="button"
           >
             {busy ? (
-              <ActivityIndicator color="#fff" />
+              <ActivityIndicator color="#17100A" />
             ) : (
               <Text style={styles.primaryText}>{step === "number" ? "Send code" : "Verify and save"}</Text>
             )}
@@ -203,40 +204,11 @@ export default function ChangeMobilePopup({ visible, currentMobile, onClose, onC
 }
 
 const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    backgroundColor: "rgba(0, 0, 0, 0.6)",
-    justifyContent: "flex-end",
-  },
-  sheet: {
-    backgroundColor: C.card,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    borderWidth: 1,
-    borderColor: C.border,
-    paddingHorizontal: 20,
-    paddingTop: 10,
-    paddingBottom: 28,
-  },
-  handle: {
-    width: 40,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: "#5C4A38",
-    alignSelf: "center",
-    marginBottom: 12,
-  },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginBottom: 8,
-  },
-  title: {
-    color: C.text,
-    fontSize: 20,
-    fontFamily: "Inter_700Bold",
-  },
+  overlay: { ...popup.backdrop, justifyContent: "flex-end" },
+  sheet: { ...popup.sheet, paddingHorizontal: 20, paddingBottom: 28 },
+  handle: popup.handle,
+  header: { ...popup.header, marginBottom: 6 },
+  title: popup.title,
   desc: {
     color: C.muted,
     fontSize: 14,
@@ -297,18 +269,8 @@ const styles = StyleSheet.create({
     marginTop: 12,
     fontFamily: "Inter_500Medium",
   },
-  primaryButton: {
-    backgroundColor: C.accent,
-    borderRadius: 999,
-    paddingVertical: 15,
-    alignItems: "center",
-    marginTop: 18,
-  },
-  primaryText: {
-    color: "#17100A",
-    fontSize: 16,
-    fontFamily: "Inter_700Bold",
-  },
+  primaryButton: { ...popup.button, marginTop: 18 },
+  primaryText: popup.buttonText,
   disabled: {
     opacity: 0.6,
   },

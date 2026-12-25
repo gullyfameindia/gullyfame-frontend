@@ -3,6 +3,7 @@ import { Alert, Linking, Modal, Pressable, Share, StyleSheet, Text, TouchableOpa
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { getProfileShareMessage } from "@/api/services/profileExtrasService";
+import { popup } from "@/theme/popup";
 
 const SURFACE = "#2F2318";
 const ACCENT = "#EC9A15";
@@ -205,32 +206,15 @@ const styles = StyleSheet.create({
   buttonText: { alignSelf: "stretch", textAlign: "center", color: "#F7F1E8", fontSize: 14, fontFamily: "Inter_600SemiBold" },
   buttonTextPrimary: { color: "#17100A", fontFamily: "Inter_700Bold" },
 
-  backdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.5)", justifyContent: "flex-end" },
-  sheet: {
-    backgroundColor: "#241A11",
-    borderTopLeftRadius: 18,
-    borderTopRightRadius: 18,
-    paddingHorizontal: 18,
-    paddingTop: 10,
-  },
-  handle: {
-    alignSelf: "center",
-    width: 40,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: "rgba(255,255,255,0.3)",
-    marginBottom: 12,
-  },
-  sheetTitle: { color: "#F7F1E8", fontSize: 17, fontFamily: "Inter_700Bold", marginBottom: 6 },
-  option: {
-    paddingVertical: 14,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: "rgba(255, 228, 190, 0.12)",
-  },
-  optionLabel: { color: ACCENT, fontSize: 13, fontFamily: "Inter_600SemiBold", },
-  optionValue: { color: "#F7F1E8", fontSize: 15, fontFamily: "Inter_400Regular", marginTop: 2 },
+  backdrop: { ...popup.backdrop, justifyContent: "flex-end" },
+  sheet: { ...popup.sheet, paddingHorizontal: 20 },
+  handle: popup.handle,
+  sheetTitle: { ...popup.title, marginBottom: 6 },
+  option: { paddingVertical: 10 },
+  optionLabel: { color: "#BBAA96", fontSize: 13, fontFamily: "Inter_400Regular" },
+  optionValue: { color: "#F7F1E8", fontSize: 16, fontFamily: "Inter_500Medium", marginTop: 2 },
   empty: { alignItems: "center", paddingVertical: 20 },
-  emptyText: { alignSelf: "stretch", textAlign: "center", color: "rgba(255,255,255,0.7)", fontSize: 14 , fontFamily: "Inter_400Regular"},
+  emptyText: { ...popup.subtitle, alignSelf: "stretch", textAlign: "center" },
   emptyButton: { marginTop: 14, backgroundColor: ACCENT, borderRadius: 999, paddingHorizontal: 18, paddingVertical: 10 },
   emptyButtonText: { color: "#17100A", fontFamily: "Inter_700Bold", fontSize: 14 },
 });

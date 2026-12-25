@@ -7,22 +7,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import * as ImagePicker from "expo-image-picker";
 import { Ionicons } from "@expo/vector-icons";
 import { safeBack } from "@/utils/safeBack";
-import { validatePickedAsset } from "@/utils/fileValidation";
-
-/** Reads the real length (seconds) of a picked file in the browser; 0 when unknown. */
-function readDuration(uri: string): Promise<number> {
-  return new Promise((resolve) => {
-    const video = document.createElement("video");
-    const finish = (seconds: number) => {
-      video.removeAttribute("src");
-      resolve(Number.isFinite(seconds) && seconds > 0 ? seconds : 0);
-    };
-    video.preload = "metadata";
-    video.onloadedmetadata = () => finish(video.duration);
-    video.onerror = () => finish(0);
-    video.src = uri;
-  });
-}
+import { openPostWithVideo } from "@/utils/webVideoPost.web";
 
 export default function CameraWebScreen() {
   const params = useLocalSearchParams();
@@ -44,32 +29,11 @@ export default function CameraWebScreen() {
       const asset = result.assets?.[0];
       if (!asset) return;
 
-      const invalid = validatePickedAsset(asset, ["video"]);
-      if (invalid) {
-        setError(invalid);
-        return;
-      }
-
-      // The picker reports milliseconds when it knows; the browser's own reading is in seconds.
-      const duration = (await readDuration(asset.uri)) || (asset.duration ?? 0) / 1000;
-      const clip = {
-        id: `web-${Date.now()}`,
-        uri: asset.uri,
-        duration,
-        type: "video",
-        thumbnail: asset.uri,
-        speed: 1,
-      };
-
-      router.push({
-        pathname: "/(main)/upload/post",
-        params: {
-          clips: JSON.stringify([clip]),
-          mediaType: "video",
-          ...(params.competitionId ? { competitionId: String(params.competitionId) } : {}),
-          ...(params.competitionName ? { competitionName: String(params.competitionName) } : {}),
-        },
-      } as any);
+      const problem = await openPostWithVideo(asset, {
+        ...(params.competitionId ? { competitionId: String(params.competitionId) } : {}),
+        ...(params.competitionName ? { competitionName: String(params.competitionName) } : {}),
+      });
+      if (problem) setError(problem);
     } catch {
       setError("We couldn't open that file. Please try another video.");
     } finally {

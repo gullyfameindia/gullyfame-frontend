@@ -372,7 +372,6 @@ export default function KYCStatusScreen() {
 
       <ComingSoonPopup
         visible={whyVisible}
-        icon="shield-checkmark-outline"
         title="Why we ask"
         message="Identity checks help keep GullyFame safe, stop fake accounts and make sure prizes and withdrawals reach the right person."
         onClose={() => setWhyVisible(false)}

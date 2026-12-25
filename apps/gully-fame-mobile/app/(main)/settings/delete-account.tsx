@@ -142,7 +142,6 @@ export default function DeleteAccountScreen() {
       {/* Step 1 of 2 */}
       <ConfirmPopup
         visible={step === 1}
-        icon="warning-outline"
         title="Delete your account?"
         message="Your profile, reels, comments and followers will be deleted. You will be signed out on every device."
         confirmText="Continue"
@@ -153,17 +152,16 @@ export default function DeleteAccountScreen() {
       {/* Step 2 of 2 */}
       <ConfirmPopup
         visible={step === 2}
-        icon="warning-outline"
         title="This cannot be undone"
         message="Delete your GullyFame account permanently?"
         confirmText="Delete permanently"
+        danger
         onConfirm={deleteAccount}
         onCancel={() => setStep(0)}
       />
 
       <ConfirmPopup
         visible={deactivateConfirm}
-        icon="pause-circle-outline"
         title="Deactivate your account?"
         message="Your profile, reels and comments will be hidden and you'll be signed out on every device. Log in again any time to reactivate your account."
         confirmText="Deactivate"

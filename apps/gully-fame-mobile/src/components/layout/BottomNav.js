@@ -8,6 +8,7 @@ import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import UpgradeFanToParticipantModal from "@/components/modals/UpgradeFanToParticipantModal/UpgradeFanToParticipantModal";
 import { goToTab } from "./tabNavigation";
+import { useSideNavWidth } from "./sideNav";
 import { BOTTOM_NAV_BAR_HEIGHT, useBottomNavPad } from "./bottomNavMetrics";
 
 const ACCENT = "#EC9A15";
@@ -80,6 +81,7 @@ export default function BottomNav({ activeTab, setActiveTab, tabs, onOpenDrawer 
   const [userRole, setUserRole] = useState(null);
 
   const keyboardOpen = useKeyboardOpen();
+  const sideNav = useSideNavWidth() > 0;
 
 
   const loadProfileImage = useCallback(async () => {
@@ -195,7 +197,8 @@ export default function BottomNav({ activeTab, setActiveTab, tabs, onOpenDrawer 
   const upgradeModal = (
     <UpgradeFanToParticipantModal isVisible={showUpgrade} onClose={() => setShowUpgrade(false)} />
   );
-  if (keyboardOpen) return upgradeModal;
+  // On a computer the side menu takes the bar's place.
+  if (keyboardOpen || sideNav) return upgradeModal;
 
   const bottomPad = navPad;
 

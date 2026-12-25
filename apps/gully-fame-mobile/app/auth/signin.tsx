@@ -239,7 +239,6 @@ export default function SignIn() {
 
       <ConfirmPopup
         visible={noAccountFor !== null}
-        icon="person-add-outline"
         title="No account found"
         message={`We couldn't find a Gully Fame account for ${noAccountFor ?? "these details"}. Create one in a minute and start showing your talent!`}
         confirmText="Create Account"

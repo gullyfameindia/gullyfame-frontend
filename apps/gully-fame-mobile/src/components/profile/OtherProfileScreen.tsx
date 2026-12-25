@@ -8,6 +8,7 @@ import BottomNav from "@components/layout/BottomNav";
 import { UserIconSVG, HomeIconSVG, ReelIconSVG, SearchIconSVG } from "@/icons";
 import { useOtherUserProfile } from "@/components/profile/shared/profileHooks";
 import ProfileView, { ProfileTab } from "@/components/profile/ProfileView";
+import ProfilePhotoPreview from "@/components/profile/ProfilePhotoPreview";
 import { OtherProfileActions } from "@/components/profile/ProfileActions";
 import { ReelsTabIcon } from "@/components/profile/profileIcons";
 import { isPhotoItem } from "@/components/profile/ProfileMediaTile";
@@ -200,7 +201,9 @@ export default function OtherProfileScreen() {
 
       <View style={otherStyles.identity}>
         <View style={otherStyles.identityRow}>
-          <View style={[otherStyles.avatarRing, isFanProfile && otherStyles.avatarRingFan]}>{avatar}</View>
+          <ProfilePhotoPreview uri={avatarUri} name={displayName}>
+            <View style={[otherStyles.avatarRing, isFanProfile && otherStyles.avatarRingFan]}>{avatar}</View>
+          </ProfilePhotoPreview>
           <View style={otherStyles.stats}>
             <View style={otherStyles.stat}>
               <Text style={otherStyles.statNumber}>{countText(typeof profileData.reelsCount === "number" ? profileData.reelsCount : reels.loading && items.length === 0 ? null : items.length)}</Text>

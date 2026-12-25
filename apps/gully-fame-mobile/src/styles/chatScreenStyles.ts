@@ -1,5 +1,6 @@
 import { StyleSheet } from "react-native";
 import { colors, font, radius, space } from "@/theme/tokens";
+import { popup } from "@/theme/popup";
 
 /** Chat screen, in the app's dark brown theme (same tokens as Home, Inbox and the profiles). */
 export const chatScreenStyles = StyleSheet.create({
@@ -195,41 +196,12 @@ export const chatScreenStyles = StyleSheet.create({
   },
 
   /** "More" menu: a bottom sheet, like the rest of the app. */
-  menuOverlay: {
-    flex: 1,
-    backgroundColor: "rgba(0, 0, 0, 0.55)",
-  },
-  menuContainer: {
-    backgroundColor: colors.card,
-    borderTopLeftRadius: radius.lg,
-    borderTopRightRadius: radius.lg,
-    borderTopWidth: 1,
-    borderColor: colors.cardBorder,
-    paddingTop: space.sm,
-  },
-  menuGrabber: {
-    alignSelf: "center",
-    width: 40,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: colors.line,
-    marginBottom: space.sm,
-  },
-  menuItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 14,
-    paddingHorizontal: space.xl,
-    minHeight: 54,
-  },
-  menuItemText: {
-    color: colors.text,
-    fontSize: 16,
-    fontFamily: font.medium,
-  },
-  menuItemDanger: {
-    color: colors.danger,
-  },
+  menuOverlay: popup.backdrop,
+  menuContainer: popup.sheet,
+  menuGrabber: popup.handle,
+  menuItem: { ...popup.row, paddingHorizontal: 20 },
+  menuItemText: popup.rowText,
+  menuItemDanger: popup.danger,
 
   /** Forward sheet. */
   forwardScreenContainer: {

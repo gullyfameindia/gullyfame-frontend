@@ -15,6 +15,7 @@ import { colors, font, radius, space } from "@/theme/tokens";
 import { joinedLabel } from "@/utils/joinedLabel";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 import { formatCoins } from "@/utils/convertToFormattedPrize";
+import { popup } from "@/theme/popup";
 
 const { width, height } = Dimensions.get("window");
 
@@ -895,7 +896,7 @@ export default function CategoryDetailScreen() {
               return (
                 <TouchableOpacity
                   key={t.key}
-                  style={[styles.filterOption, active && styles.filterOptionActive]}
+                  style={styles.filterOption}
                   onPress={() => {
                     setFilterVisible(false);
                     if (active) return;
@@ -905,8 +906,8 @@ export default function CategoryDetailScreen() {
                   accessibilityRole="button"
                   accessibilityState={{ selected: active }}
                 >
-                  <View style={[styles.filterOptionIcon, active && styles.filterOptionIconActive]}>
-                    <MaterialCommunityIcons name={t.icon} size={22} color={active ? "#241A11" : colors.accent} />
+                  <View style={styles.filterOptionIcon}>
+                    <MaterialCommunityIcons name={t.icon} size={22} color={active ? colors.accent : colors.text} />
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={[styles.filterOptionText, active && styles.filterOptionTextActive]}>{t.name}</Text>
@@ -924,16 +925,8 @@ export default function CategoryDetailScreen() {
 }
 
 const styles = StyleSheet.create({
-  sheetGrabber: { alignSelf: "center", width: 40, height: 4, borderRadius: 2, backgroundColor: colors.line, marginBottom: space.sm },
-  filterOptionIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: colors.accentSoft,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  filterOptionIconActive: { backgroundColor: colors.accent },
+  sheetGrabber: popup.handle,
+  filterOptionIcon: { width: 24, alignItems: "center" },
   filterOptionSub: { fontSize: 13, color: colors.textMuted, fontFamily: font.regular, marginTop: 1 },
   followingBtnText: { color: colors.text },
   tabUnderline: { height: 2, alignSelf: "stretch", borderRadius: 1, backgroundColor: "transparent" },
@@ -1348,13 +1341,12 @@ const styles = StyleSheet.create({
     fontSize: 12, fontFamily: "Inter_400Regular",
     color: "#F7F1E8",
   },
-  modalOverlay: { flex: 1, backgroundColor: "rgba(0, 0, 0, 0.55)" },
-  filterPopup: { position: "absolute", left: 0, right: 0, bottom: 0, maxHeight: "75%", backgroundColor: colors.card, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, borderTopWidth: 1, borderColor: colors.cardBorder, paddingTop: space.sm, paddingBottom: space.xl },
+  modalOverlay: popup.backdrop,
+  filterPopup: { ...popup.sheet, position: "absolute", left: 0, right: 0, bottom: 0, maxHeight: "75%", paddingBottom: space.xl },
   filterHeader: {},
-  filterHeaderText: { color: colors.text, fontSize: 20, fontFamily: font.titleMedium, paddingHorizontal: space.xl, paddingTop: space.sm, paddingBottom: space.md },
-  filterOption: { flexDirection: "row", alignItems: "center", gap: space.md, paddingHorizontal: space.xl, paddingVertical: 10 },
-  filterOptionActive: { backgroundColor: "rgba(236, 154, 21, 0.08)" },
-  filterOptionText: { fontSize: 16, color: colors.text, fontFamily: font.semibold },
+  filterHeaderText: { ...popup.title, paddingHorizontal: 20, paddingBottom: space.sm },
+  filterOption: { ...popup.row, paddingHorizontal: 20, paddingVertical: 8 },
+  filterOptionText: { fontSize: 16, color: colors.text, fontFamily: font.medium },
   filterOptionTextActive: { color: colors.accent },
   filterContainer: { paddingTop: space.md, paddingHorizontal: space.lg },
   filterRow: { flexDirection: "row", alignItems: "center", gap: space.sm },

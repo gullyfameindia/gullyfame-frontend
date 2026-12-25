@@ -811,8 +811,8 @@ export default function ChatDetailScreen() {
                 : "Remove it for you, or for everyone in this chat."
         }
         confirmText="Delete for me"
+        danger
         cancelText="Cancel"
-        icon="trash-outline"
         onConfirm={() => confirm?.kind === "deleteMessages" && runDelete(confirm.ids, "for_me")}
         onCancel={() => setConfirm(null)}
         extraAction={
@@ -830,7 +830,7 @@ export default function ChatDetailScreen() {
         title="Delete this chat?"
         message={`Every message with ${chatUserName} is removed for you. They keep their copy.`}
         confirmText={deletingChat ? "Deleting…" : "Delete chat"}
-        icon="trash-outline"
+        danger
         onConfirm={handleDeleteChat}
         onCancel={() => setConfirm(null)}
       />
@@ -840,7 +840,7 @@ export default function ChatDetailScreen() {
         title={`Block ${chatUserName}?`}
         message="You won't see their reels, comments or chat. You can unblock them in Settings & Help › Blocked Users."
         confirmText="Block"
-        icon="ban-outline"
+        danger
         onConfirm={handleBlock}
         onCancel={() => setConfirm(null)}
       />

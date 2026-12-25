@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Alert, Modal, StyleSheet, Text, TouchableOpacity, View, type AlertButton, type AlertOptions } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
-import { colors, radius } from "@/theme/tokens";
+import { colors } from "@/theme/tokens";
+import { popup } from "@/theme/popup";
 
 /**
  * One popup for every error, warning and alert in the app, in the dark + orange theme.
@@ -42,24 +42,6 @@ const DEFAULT_TITLE: Record<PopupType, string> = {
   error: "Oops!",
   warning: "Heads up",
   info: "Note",
-};
-
-const ICON: Record<PopupType, keyof typeof Ionicons.glyphMap> = {
-  error: "alert-circle-outline",
-  warning: "warning-outline",
-  info: "information-circle-outline",
-};
-
-const ICON_COLOR: Record<PopupType, string> = {
-  error: colors.danger,
-  warning: colors.accent,
-  info: colors.accent,
-};
-
-const ICON_BG: Record<PopupType, string> = {
-  error: colors.dangerSoft,
-  warning: colors.accentSoft,
-  info: colors.accentSoft,
 };
 
 // ---- Queue: one popup on screen at a time, the rest wait their turn. ----
@@ -176,9 +158,6 @@ export default function AppPopupHost() {
     <Modal key={current.id} transparent visible animationType="fade" onRequestClose={onBack} statusBarTranslucent>
       <View style={styles.overlay}>
         <View style={styles.card} accessibilityRole="alert" accessibilityLiveRegion="assertive">
-          <View style={[styles.iconCircle, { backgroundColor: ICON_BG[type] }]}>
-            <Ionicons name={ICON[type]} size={30} color={ICON_COLOR[type]} />
-          </View>
           <Text style={styles.title}>{current.title || DEFAULT_TITLE[type]}</Text>
           {current.message ? <Text style={styles.message}>{current.message}</Text> : null}
 
@@ -196,7 +175,7 @@ export default function AppPopupHost() {
               <Text
                 style={[
                   i === 0 ? styles.primaryText : styles.outlineText,
-                  i > 0 && b.style === "destructive" && styles.destructiveText,
+                  b.style === "destructive" && (i === 0 ? styles.destructivePrimaryText : styles.destructiveText),
                 ]}
               >
                 {b.text}
@@ -220,58 +199,17 @@ export default function AppPopupHost() {
 }
 
 const styles = StyleSheet.create({
-  overlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.65)", justifyContent: "center", paddingHorizontal: 24 },
-  card: {
-    backgroundColor: colors.card,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.cardBorder,
-    padding: 24,
-    alignItems: "center",
-  },
-  iconCircle: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    justifyContent: "center",
-    alignItems: "center",
-    marginBottom: 14,
-  },
-  title: {
-    color: colors.text,
-    fontSize: 20,
-    fontFamily: "Inter_700Bold",
-    marginBottom: 8,
-    textAlign: "center",
-  },
-  message: {
-    color: colors.textBody,
-    fontSize: 14,
-    lineHeight: 20,
-    textAlign: "center",
-    fontFamily: "Inter_400Regular",
-    marginBottom: 20,
-  },
-  primaryButton: {
-    width: "100%",
-    backgroundColor: colors.accent,
-    paddingVertical: 14,
-    borderRadius: 999,
-    alignItems: "center",
-  },
+  overlay: { ...popup.backdrop, justifyContent: "center", paddingHorizontal: 24 },
+  card: popup.card,
+  title: popup.title,
+  message: popup.message,
+  primaryButton: popup.button,
   destructiveButton: { backgroundColor: colors.dangerSolid },
-  primaryText: { color: "#17100A", fontSize: 15, fontFamily: "Inter_700Bold" },
-  outlineButton: {
-    width: "100%",
-    paddingVertical: 13,
-    marginTop: 8,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: colors.line,
-    alignItems: "center",
-  },
-  outlineText: { color: colors.text, fontSize: 15, fontFamily: "Inter_600SemiBold" },
-  destructiveText: { color: colors.danger },
-  cancelButton: { width: "100%", alignItems: "center", paddingVertical: 14, marginTop: 6 },
-  cancelText: { color: colors.textBody, fontSize: 15, fontFamily: "Inter_600SemiBold" },
+  primaryText: popup.buttonText,
+  destructivePrimaryText: { color: colors.text },
+  outlineButton: popup.outlineButton,
+  outlineText: popup.outlineText,
+  destructiveText: popup.danger,
+  cancelButton: popup.cancel,
+  cancelText: popup.cancelText,
 });

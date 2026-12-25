@@ -22,6 +22,8 @@ import {
 } from "@/api/services/reportService";
 import { getErrorMessage } from "@/api/client";
 import { usePopupError } from "@/components/ui/AppPopup";
+import { popup } from "@/theme/popup";
+import { colors } from "@/theme/tokens";
 
 interface ReportReelModalProps {
   visible: boolean;
@@ -33,8 +35,6 @@ interface ReportReelModalProps {
   /** Called after the server accepted the report. */
   onReported?: (reelId: string, alreadyReported: boolean) => void;
 }
-
-const THEME = "#EC9A15";
 
 /** Bottom sheet: pick a reason, optionally add details, send. */
 const NOUN: Record<ReportTargetKind, string> = { reel: "reel", user: "account", comment: "comment", chat: "conversation" };
@@ -79,7 +79,7 @@ export default function ReportReelModal({ visible, reelId, kind = "reel", onClos
           <View style={styles.header}>
             <Text style={styles.title}>Report {NOUN[kind]}</Text>
             <TouchableOpacity onPress={onClose} accessibilityLabel="Close" hitSlop={10}>
-              <Ionicons name="close" size={24} color="#fff" />
+              <Ionicons name="close" size={22} color={colors.text} />
             </TouchableOpacity>
           </View>
           <Text style={styles.subtitle}>
@@ -92,13 +92,13 @@ export default function ReportReelModal({ visible, reelId, kind = "reel", onClos
               return (
                 <TouchableOpacity
                   key={r.key}
-                  style={[styles.reasonRow, selected && styles.reasonRowSelected]}
+                  style={styles.reasonRow}
                   onPress={() => setReason(r.key)}
                   accessibilityRole="radio"
                   accessibilityState={{ selected }}
                 >
                   <Text style={styles.reasonText}>{r.label}</Text>
-                  <Ionicons name={selected ? "radio-button-on" : "radio-button-off"} size={20} color={selected ? THEME : "#95836F"} />
+                  <Ionicons name={selected ? "radio-button-on" : "radio-button-off"} size={20} color={selected ? colors.accent : colors.placeholder} />
                 </TouchableOpacity>
               );
             })}
@@ -131,53 +131,30 @@ export default function ReportReelModal({ visible, reelId, kind = "reel", onClos
 
 const styles = StyleSheet.create({
   flex: { flex: 1, justifyContent: "flex-end" },
-  backdrop: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, backgroundColor: "rgba(0,0,0,0.55)" },
-  sheet: {
-    backgroundColor: "#241A11",
-    borderTopLeftRadius: 22,
-    borderTopRightRadius: 22,
-    paddingHorizontal: 18,
-    paddingTop: 8,
-    maxHeight: "85%",
-  },
-  handle: { alignSelf: "center", width: 40, height: 4, borderRadius: 2, backgroundColor: "#55402D", marginBottom: 10 },
-  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  title: { color: "#F7F1E8", fontSize: 18, fontFamily: "Inter_700Bold", },
-  subtitle: { color: "#C9B9A6", fontSize: 13, fontFamily: "Inter_400Regular", marginTop: 6, marginBottom: 10, lineHeight: 18 },
+  backdrop: { ...popup.backdrop, position: "absolute", top: 0, right: 0, bottom: 0, left: 0 },
+  sheet: { ...popup.sheet, paddingHorizontal: 20, maxHeight: "85%" },
+  handle: popup.handle,
+  header: { ...popup.header, marginBottom: 4 },
+  title: popup.title,
+  subtitle: { ...popup.subtitle, marginBottom: 8 },
   list: { flexGrow: 0 },
-  reasonRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingVertical: 13,
-    paddingHorizontal: 12,
-    borderRadius: 12,
-    marginBottom: 6,
-    backgroundColor: "rgba(255,255,255,0.05)",
-  },
-  reasonRowSelected: { backgroundColor: "rgba(236,154,21,0.15)" },
-  reasonText: { color: "#F7F1E8", fontSize: 15, fontFamily: "Inter_400Regular", flex: 1, marginRight: 10 },
+  reasonRow: { ...popup.row, minHeight: 48 },
+  reasonText: { ...popup.rowText, fontSize: 15 },
   details: {
     minHeight: 80,
-    color: "#F7F1E8",
-    fontSize: 14, fontFamily: "Inter_400Regular",
+    color: colors.text,
+    fontSize: 14,
+    fontFamily: "Inter_400Regular",
+    backgroundColor: colors.field,
     borderWidth: 1,
-    borderColor: "#55402D",
+    borderColor: colors.line,
     borderRadius: 12,
     padding: 12,
     marginTop: 6,
     marginBottom: 4,
     textAlignVertical: "top",
   },
-  error: { color: "#FF6B5E", fontSize: 13, fontFamily: "Inter_400Regular", marginTop: 8 },
-  submit: {
-    marginTop: 12,
-    height: 48,
-    borderRadius: 999,
-    backgroundColor: THEME,
-    alignItems: "center",
-    justifyContent: "center",
-  },
+  submit: { ...popup.button, marginTop: 12 },
   submitDisabled: { opacity: 0.5 },
-  submitText: { color: "#17100A", fontSize: 16, fontFamily: "Inter_700Bold", },
+  submitText: popup.buttonText,
 });

@@ -1,15 +1,6 @@
 import { Modal, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
-
-// Same brown + orange palette as the rest of the app.
-const C = {
-  card: "#241A11",
-  border: "#2F2318",
-  accent: "#EC9A15",
-  accentSoft: "rgba(236, 154, 21, 0.15)",
-  text: "#F7F1E8",
-  muted: "#E3D7C8",
-};
+import { popup } from "@/theme/popup";
+import { colors } from "@/theme/tokens";
 
 type Props = {
   visible: boolean;
@@ -19,7 +10,8 @@ type Props = {
   cancelText?: string;
   onConfirm: () => void;
   onCancel: () => void;
-  icon?: keyof typeof Ionicons.glyphMap;
+  /** Red confirm button, for deleting and blocking. */
+  danger?: boolean;
   /** Optional second choice between confirm and cancel, e.g. "Delete for everyone". */
   extraAction?: { text: string; onPress: () => void };
 };
@@ -33,21 +25,18 @@ export default function ConfirmPopup({
   cancelText = "Cancel",
   onConfirm,
   onCancel,
-  icon = "help-circle-outline",
+  danger = false,
   extraAction,
 }: Props) {
   return (
     <Modal transparent visible={visible} animationType="fade" onRequestClose={onCancel}>
       <View style={styles.overlay}>
         <View style={styles.card}>
-          <View style={styles.iconCircle}>
-            <Ionicons name={icon} size={28} color={C.accent} />
-          </View>
           <Text style={styles.title}>{title}</Text>
           <Text style={styles.message}>{message}</Text>
 
-          <TouchableOpacity style={styles.primaryButton} onPress={onConfirm} activeOpacity={0.8} accessibilityRole="button">
-            <Text style={styles.primaryText}>{confirmText}</Text>
+          <TouchableOpacity style={[styles.primaryButton, danger && styles.dangerButton]} onPress={onConfirm} activeOpacity={0.8} accessibilityRole="button">
+            <Text style={[styles.primaryText, danger && styles.dangerText]}>{confirmText}</Text>
           </TouchableOpacity>
           {extraAction ? (
             <TouchableOpacity style={styles.outlineButton} onPress={extraAction.onPress} activeOpacity={0.8} accessibilityRole="button">
@@ -64,79 +53,16 @@ export default function ConfirmPopup({
 }
 
 const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    backgroundColor: "rgba(0, 0, 0, 0.6)",
-    justifyContent: "center",
-    paddingHorizontal: 24,
-  },
-  card: {
-    backgroundColor: C.card,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: C.border,
-    padding: 24,
-    alignItems: "center",
-  },
-  iconCircle: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    backgroundColor: C.accentSoft,
-    justifyContent: "center",
-    alignItems: "center",
-    marginBottom: 14,
-  },
-  title: {
-    color: C.text,
-    fontSize: 20,
-    fontFamily: "Inter_700Bold",
-    marginBottom: 8,
-    textAlign: "center",
-  },
-  message: {
-    color: C.muted,
-    fontSize: 14,
-    lineHeight: 20,
-    textAlign: "center",
-    fontFamily: "Inter_400Regular",
-    marginBottom: 20,
-  },
-  primaryButton: {
-    width: "100%",
-    backgroundColor: C.accent,
-    paddingVertical: 14,
-    borderRadius: 999,
-    alignItems: "center",
-  },
-  primaryText: {
-    color: "#17100A",
-    fontSize: 15,
-    fontFamily: "Inter_700Bold",
-  },
-  outlineButton: {
-    width: "100%",
-    paddingVertical: 13,
-    marginTop: 8,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: C.border,
-    alignItems: "center",
-  },
-  outlineText: {
-    color: C.text,
-    fontSize: 15,
-    fontFamily: "Inter_600SemiBold",
-  },
-  secondaryButton: {
-    width: "100%",
-    alignItems: "center",
-    paddingVertical: 14,
-    marginTop: 6,
-  },
-  secondaryText: {
-    color: C.muted,
-    fontSize: 15,
-    fontFamily: "Inter_600SemiBold",
-  },
+  overlay: { ...popup.backdrop, justifyContent: "center", paddingHorizontal: 24 },
+  card: popup.card,
+  title: popup.title,
+  message: popup.message,
+  primaryButton: popup.button,
+  primaryText: popup.buttonText,
+  dangerButton: { backgroundColor: colors.dangerSolid },
+  dangerText: { color: colors.text },
+  outlineButton: popup.outlineButton,
+  outlineText: popup.outlineText,
+  secondaryButton: popup.cancel,
+  secondaryText: popup.cancelText,
 });

@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useCallback, useMemo, type ComponentProps } from "react";
+import React, { useState, useRef, useEffect, useCallback, useMemo } from "react";
 import * as FileSystem from "expo-file-system/legacy";
 import * as MediaLibrary from "expo-media-library/legacy";
 import { Asset } from "expo-asset";
@@ -40,7 +40,7 @@ import SupportModal from "@/components/modals/SupportModal/SupportModal";
 import { TIPPING_ENABLED, XP_AND_MISSIONS_ENABLED } from "@/config/features";
 import { useFeature } from "@/hooks/useRemoteConfig";
 import ReportReelModal from "@/components/modals/ReportReelModal/ReportReelModal";
-import { scale, getFontSize, wp, spacing } from "@utils/responsive";
+import { scale, getFontSize, spacing } from "@utils/responsive";
 import { toggleFollow } from "@api/services/userService";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import * as Clipboard from "expo-clipboard";
@@ -70,29 +70,10 @@ import {
   SearchIconSVG,
   UserIconSVG,
   StarIcon,
-  BlockIcon,
-  FlagIcon,
-  HeartIcon,
 } from "@/icons";
 import { showPermissionSettingsAlert } from "@/utils/permissionSettings";
 import { openCompetition } from "@/utils/openCompetition";
-import {
-  Bookmark,
-  HandHeart,
-  Download,
-  EllipsisVertical,
-  Heart,
-  Lock,
-  MapPin,
-  MessageCircle,
-  Music2,
-  Pause,
-  Play,
-  Send,
-  Sparkles,
-  Star,
-  Trophy,
-} from "lucide-react-native";
+import { Bookmark, HandHeart, Download, EllipsisVertical, Heart, Lock, MapPin, MessageCircle, Music2, Pause, Play, Send, Sparkles, Star, Trophy, ChevronUp, ChevronDown, Ban, EyeOff, Flag, Trash2, X } from "lucide-react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { saveDownload } from "@/services/downloadsStore";
 import { saveToGallery } from "@/utils/saveToGallery";
@@ -101,10 +82,13 @@ import { LinearGradient } from "expo-linear-gradient";
 import { convertToFormattedString } from "@/utils/convertToFormattedString";
 import { reelRules } from "@/utils/postSettings";
 import { Skeleton, SkeletonList, SkeletonReel } from "@/components/Skeleton/Skeleton";
+import { useReelFrame } from "@components/layout/reelFrame";
 import { useBottomNavHeight } from "@components/layout/bottomNavMetrics";
 import { GestureDetector } from "react-native-gesture-handler";
 import { useTabSwipe } from "@components/layout/tabNavigation";
 import EmptyState from "@/components/ui/EmptyState";
+import { popup } from "@/theme/popup";
+import { colors } from "@/theme/tokens";
 
 /** Count under a side button: "1.2K" style, and nothing at all for zero. */
 const countLabel = (n?: number) => (n && n > 0 ? String(convertToFormattedString(n)) : "");
@@ -252,10 +236,9 @@ function ReelVideoPlayer({ reel, isVisible, videoRefs }: ReelVideoPlayerProps) {
 }
 
 
-type VoteBlockedPopup = { icon: NonNullable<ComponentProps<typeof InfoPopup>["icon"]>; title: string; message: string };
+type VoteBlockedPopup = { title: string; message: string };
 
 const OWN_REEL_VOTE_POPUP: VoteBlockedPopup = {
-  icon: "star-outline",
   title: "You can't vote for your own reel",
   message: "Votes have to come from other people. Share your reel so friends and fans can vote for it.",
 };
@@ -340,6 +323,8 @@ export default function GullyReelScreen() {
 
   // Caption and actions sit just above the bottom bar (its height includes the safe area).
   const BOTTOM_NAV_HEIGHT = useBottomNavHeight();
+  // Computer web: a tall video with the buttons beside it. Null on phones.
+  const frame = useReelFrame(height);
 
   const memoizedReels = useMemo(() => reels, [reels]);
 
@@ -894,7 +879,7 @@ export default function GullyReelScreen() {
         if (/own (reel|entry|post|video)|vote for yourself|yourself/i.test(message)) {
           setVoteBlocked(OWN_REEL_VOTE_POPUP);
         } else if (/new account|account.*(days|old|new)|days.*vote/i.test(message)) {
-          setVoteBlocked({ icon: "time-outline", title: "Voting unlocks soon", message });
+          setVoteBlocked({ title: "Voting unlocks soon", message });
         } else {
           toastError(message);
         }
@@ -1276,7 +1261,7 @@ export default function GullyReelScreen() {
       const shouldLoadVideo =
         isFocused && currentVisibleIndex !== null && Math.abs(currentVisibleIndex - index) <= 1;
       return (
-        <View style={styles.reelContainer}>
+        <View style={[styles.reelContainer, frame && { width: frame.column }]}>
           <TouchableOpacity accessibilityLabel={isEntry(reel) ? "Reel video. Tap to play or pause, double tap to vote" : "Reel video. Tap to play or pause, double tap to like"}
             activeOpacity={1}
             onPress={() => {
@@ -1291,7 +1276,7 @@ export default function GullyReelScreen() {
                 lastTap.current = { time: now, id: reel.id };
               }
             }}
-            style={styles.videoTouchable}
+            style={[styles.videoTouchable, frame && { width: frame.video, marginLeft: frame.caption, borderRadius: 12, overflow: "hidden" }]}
           >
             {shouldLoadVideo ? (
               <ReelVideoPlayer 
@@ -1332,11 +1317,11 @@ export default function GullyReelScreen() {
             <LinearGradient
               colors={["rgba(15,10,6,0)", "rgba(15,10,6,0.35)", "rgba(15,10,6,0.75)"]}
               locations={[0, 0.45, 1]}
-              style={styles.bottomShade}
+              style={[styles.bottomShade, frame && (frame.caption ? { display: "none" } : { right: frame.buttons })]}
               pointerEvents="none"
             />
             <TouchableOpacity accessibilityRole="button" accessibilityLabel="More options"
-              style={styles.threeDotsButton}
+              style={[styles.threeDotsButton, frame && { right: frame.buttons + spacing.lg }]}
               onPress={() => {
                 setCurrentReelForMenu(reel.id);
                 threeDotsSlideAnim.setValue(height);
@@ -1352,7 +1337,7 @@ export default function GullyReelScreen() {
               <EllipsisVertical color="#fff" size={24} />
             </TouchableOpacity>
 
-            <View style={styles.rightActionContainer}>
+            <View style={[styles.rightActionContainer, frame && { right: 0, width: frame.buttons, bottom: 24 }]}>
               {/* Competition entries get Vote (and Support, never on your own reel) instead of Like. */}
               {isEntry(reel) ? (
                 <>
@@ -1527,10 +1512,10 @@ export default function GullyReelScreen() {
             )}
 
             <View
-              style={[styles.bottomContent, { bottom: BOTTOM_NAV_HEIGHT + scale(16) }]}
+              style={[styles.bottomContent, { bottom: BOTTOM_NAV_HEIGHT + scale(16) }, frame && (frame.caption ? { left: 0, right: undefined, width: frame.caption } : { right: frame.buttons + spacing.lg })]}
               pointerEvents="box-none"
             >
-              <View style={styles.bottomInfoContainer}>
+              <View style={[styles.bottomInfoContainer, !!frame?.caption && { width: frame.caption - 24 }]}>
                 <View style={styles.profileRow}>
                   <TouchableOpacity
                     style={styles.profileImageContainer}
@@ -1680,6 +1665,8 @@ export default function GullyReelScreen() {
       myName,
       followingStates,
       BOTTOM_NAV_HEIGHT,
+      frame?.video,
+      frame?.caption,
       expandedCaptions,
       handleFollowUser,
       handleUnfollowUser,
@@ -1693,12 +1680,62 @@ export default function GullyReelScreen() {
     ]
   );
 
+  /** Slides the options menu away, then runs the chosen action. */
+  const closeThreeDots = (then?: () => void) =>
+    Animated.timing(threeDotsSlideAnim, { toValue: height, duration: 300, useNativeDriver: true }).start(() => {
+      setShowThreeDotsMenu(false);
+      then?.();
+    });
+
+  const confirmBlock = (target: any) =>
+    Alert.alert(
+      `Block ${target.username || "this user"}?`,
+      "You won't see their reels or comments. You can unblock them from Settings & Help > Blocked Users.",
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Block",
+          style: "destructive",
+          onPress: async () => {
+            try {
+              await blockUser(target.userId, target.username);
+            } catch (error) {
+              toastError(getErrorMessage(error));
+              return;
+            }
+            setReels((prev) => prev.filter((r) => r.userId !== target.userId));
+            toastSuccess("User blocked");
+          },
+        },
+      ]
+    );
+
+  const preferencesNotReady = () => showToast("Feed preferences aren't available yet.", "info");
+  const menuOptions: { label: string; icon: typeof Heart; danger?: boolean; onPress: () => void }[] = [
+    { label: "Interested", icon: Heart, onPress: preferencesNotReady },
+    { label: "Not interested", icon: EyeOff, onPress: preferencesNotReady },
+    menuReelIsMine
+      ? { label: "Delete", icon: Trash2, danger: true, onPress: () => confirmDeleteReel(menuReel) }
+      : {
+          label: "Report",
+          icon: Flag,
+          danger: true,
+          // POST /reels/:id/report with a reason picked in the sheet.
+          onPress: () => {
+            if (menuReel?._backendId) setReportReelId(String(menuReel._backendId));
+          },
+        },
+  ];
+  if (!menuReelIsMine && menuReel?.userId) {
+    menuOptions.push({ label: "Block user", icon: Ban, danger: true, onPress: () => confirmBlock(menuReel) });
+  }
+
   return (
     <GestureDetector gesture={tabSwipe}>
     <SafeAreaView style={styles.container} edges={[]}>
       <StatusBar barStyle="light-content" backgroundColor="#000" translucent />
 
-      <View style={styles.backButtonContainer}>
+      <View style={[styles.backButtonContainer, !!frame?.caption && { left: frame.caption + spacing.lg }]}>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" hitSlop={10} style={styles.backButton} onPress={handleBackPress}>
           <Svg width={24} height={24} viewBox="0 0 24 24" fill="none">
             <Path
@@ -1770,6 +1807,27 @@ export default function GullyReelScreen() {
         }}
       />
 
+      {/* Computer web: up and down arrows at the right edge of the window. */}
+      {frame ? (
+        <View style={webArrows.box} pointerEvents="box-none">
+          {[-1, 1].map((step) => (
+            <TouchableOpacity
+              key={step}
+              style={webArrows.button}
+              accessibilityRole="button"
+              accessibilityLabel={step < 0 ? "Previous reel" : "Next reel"}
+              testID={step < 0 ? "reel-previous" : "reel-next"}
+              onPress={() => {
+                const next = Math.max(0, Math.min(memoizedReels.length - 1, (currentVisibleIndex ?? 0) + step));
+                flatListRef.current?.scrollToOffset({ offset: next * height, animated: true });
+              }}
+            >
+              {step < 0 ? <ChevronUp size={26} color="#fff" /> : <ChevronDown size={26} color="#fff" />}
+            </TouchableOpacity>
+          ))}
+        </View>
+      ) : null}
+
       <Modal
         visible={commentModalVisible}
         transparent={true}
@@ -1807,7 +1865,7 @@ export default function GullyReelScreen() {
               <View style={styles.handleBar} />
 
               <View style={styles.commentHeader}>
-                <Text style={styles.commandPanelTitle}>COMMENTS</Text>
+                <Text style={popup.title}>Comments</Text>
                 <TouchableOpacity
                   onPress={() => {
                     Animated.timing(slideAnim, {
@@ -1816,8 +1874,11 @@ export default function GullyReelScreen() {
                       useNativeDriver: true,
                     }).start(() => setCommentModalVisible(false));
                   }}
+                  hitSlop={10}
+                  accessibilityRole="button"
+                  accessibilityLabel="Close"
                 >
-                  <Text style={styles.closeButton}>✕</Text>
+                  <X size={22} color={colors.text} />
                 </TouchableOpacity>
               </View>
 
@@ -1835,13 +1896,7 @@ export default function GullyReelScreen() {
                     {isLoadingComments ? (
                       <SkeletonList rows={6} avatarSize={36} />
                     ) : comments.length === 0 ? (
-<<<<<<< HEAD
                       <EmptyState fill compact icon="chatbubble-outline" title="No comments yet" text="Be the first to say something." />
-=======
-                      <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-                        <Text style={{ color: "#BBAA96", fontSize: 14 }}>No comments yet</Text>
-                      </View>
->>>>>>> 63c4ea3e561070ced4ae8dfe0fa6cf9c5588236e
                     ) : (
                       <>
                       {comments.map((comment) => {
@@ -2040,7 +2095,7 @@ export default function GullyReelScreen() {
                         onPress={handlePostComment}
                         disabled={!commentText.trim()}
                       >
-                        <Text style={styles.sendCommentText}>Send</Text>
+                        <Text style={[styles.sendCommentText, !commentText.trim() && { opacity: 0.4 }]}>Send</Text>
                       </TouchableOpacity>
                     </View>
                   </View>
@@ -2092,7 +2147,7 @@ export default function GullyReelScreen() {
               <View style={styles.handleBar} />
 
               <View style={styles.shareHeader}>
-                <Text style={styles.shareHeaderTitle}>Share</Text>
+                <Text style={popup.title}>Share</Text>
                 <TouchableOpacity
                   onPress={() => {
                     Animated.timing(slideAnim, {
@@ -2104,8 +2159,11 @@ export default function GullyReelScreen() {
                       setShowMoreShareOptions(false);
                     });
                   }}
+                  hitSlop={10}
+                  accessibilityRole="button"
+                  accessibilityLabel="Close"
                 >
-                  <Text style={styles.closeButton}>✕</Text>
+                  <X size={22} color={colors.text} />
                 </TouchableOpacity>
               </View>
 
@@ -2141,7 +2199,7 @@ export default function GullyReelScreen() {
                     <Text
                       style={[
                         styles.friendName,
-                        { paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
+                        { paddingVertical: spacing.xs },
                       ]}
                     >
                       No followers yet
@@ -2159,11 +2217,11 @@ export default function GullyReelScreen() {
                   style={styles.shareOptionsList}
                 >
                   <TouchableOpacity style={styles.shareOption} onPress={() => handleShare("copy")}>
-                    <View style={[styles.shareOptionIconCircle, { backgroundColor: "#FFFFFF26" }]}>
-                      <MaterialCommunityIcons name="link-variant" size={scale(26)} color="#fff" />
+                    <View style={styles.shareOptionIconCircle}>
+                      <MaterialCommunityIcons name="link-variant" size={scale(24)} color="#fff" />
                     </View>
                     <Text style={styles.shareOptionName} numberOfLines={1}>
-                      Copy Link
+                      Copy link
                     </Text>
                   </TouchableOpacity>
                   <TouchableOpacity
@@ -2171,14 +2229,9 @@ export default function GullyReelScreen() {
                     onPress={() => handleShare("whatsapp")}
                   >
                     <View
-                      style={[
-                        styles.shareOptionIconCircle,
-                        {
-                          backgroundColor: "#25D36620",
-                        },
-                      ]}
+                      style={styles.shareOptionIconCircle}
                     >
-                      <MaterialCommunityIcons name="whatsapp" size={scale(26)} color="#25D366" />
+                      <MaterialCommunityIcons name="whatsapp" size={scale(24)} color="#25D366" />
                     </View>
                     <Text style={styles.shareOptionName} numberOfLines={1}>
                       WhatsApp
@@ -2189,14 +2242,9 @@ export default function GullyReelScreen() {
                     onPress={() => handleShare("whatsappstatus")}
                   >
                     <View
-                      style={[
-                        styles.shareOptionIconCircle,
-                        {
-                          backgroundColor: "#25D36620",
-                        },
-                      ]}
+                      style={styles.shareOptionIconCircle}
                     >
-                      <MaterialCommunityIcons name="progress-clock" size={scale(26)} color="#25D366" />
+                      <MaterialCommunityIcons name="progress-clock" size={scale(24)} color="#25D366" />
                     </View>
                     <Text style={styles.shareOptionName} numberOfLines={1}>
                       Status
@@ -2207,14 +2255,9 @@ export default function GullyReelScreen() {
                     onPress={() => handleShare("instagram")}
                   >
                     <View
-                      style={[
-                        styles.shareOptionIconCircle,
-                        {
-                          backgroundColor: "#E4405F20",
-                        },
-                      ]}
+                      style={styles.shareOptionIconCircle}
                     >
-                      <MaterialCommunityIcons name="instagram" size={scale(26)} color="#E4405F" />
+                      <MaterialCommunityIcons name="instagram" size={scale(24)} color="#E4405F" />
                     </View>
                     <Text style={styles.shareOptionName} numberOfLines={1}>
                       Instagram
@@ -2228,14 +2271,9 @@ export default function GullyReelScreen() {
                         onPress={() => handleShare("snapchat")}
                       >
                         <View
-                          style={[
-                            styles.shareOptionIconCircle,
-                            {
-                              backgroundColor: "#FFEC0620",
-                            },
-                          ]}
+                          style={styles.shareOptionIconCircle}
                         >
-                          <MaterialCommunityIcons name="snapchat" size={scale(26)} color="#FFFC00" />
+                          <MaterialCommunityIcons name="snapchat" size={scale(24)} color="#FFFC00" />
                         </View>
                         <Text style={styles.shareOptionName} numberOfLines={1}>
                           Snapchat
@@ -2247,14 +2285,9 @@ export default function GullyReelScreen() {
                         onPress={() => handleShare("download")}
                       >
                         <View
-                          style={[
-                            styles.shareOptionIconCircle,
-                            {
-                              backgroundColor: "#FFFFFF26",
-                            },
-                          ]}
+                          style={styles.shareOptionIconCircle}
                         >
-                          <MaterialCommunityIcons name="download" size={scale(26)} color="#fff" />
+                          <MaterialCommunityIcons name="download" size={scale(24)} color="#fff" />
                         </View>
                         <Text style={styles.shareOptionName} numberOfLines={1}>
                           Download
@@ -2266,14 +2299,9 @@ export default function GullyReelScreen() {
                         onPress={() => handleShare("facebook")}
                       >
                         <View
-                          style={[
-                            styles.shareOptionIconCircle,
-                            {
-                              backgroundColor: "#485a9620",
-                            },
-                          ]}
+                          style={styles.shareOptionIconCircle}
                         >
-                          <MaterialCommunityIcons name="facebook" size={scale(26)} color="#4267B2" />
+                          <MaterialCommunityIcons name="facebook" size={scale(24)} color="#4267B2" />
                         </View>
                         <Text style={styles.shareOptionName} numberOfLines={1}>
                           Facebook
@@ -2284,14 +2312,9 @@ export default function GullyReelScreen() {
                         onPress={() => handleShare("twitter")}
                       >
                         <View
-                          style={[
-                            styles.shareOptionIconCircle,
-                            {
-                              backgroundColor: "#1DA1F220",
-                            },
-                          ]}
+                          style={styles.shareOptionIconCircle}
                         >
-                          <MaterialCommunityIcons name="twitter" size={scale(26)} color="#1DA1F2" />
+                          <MaterialCommunityIcons name="twitter" size={scale(24)} color="#1DA1F2" />
                         </View>
                         <Text style={styles.shareOptionName} numberOfLines={1}>
                           Twitter
@@ -2314,14 +2337,9 @@ export default function GullyReelScreen() {
                       }}
                     >
                       <View
-                        style={[
-                          styles.shareOptionIconCircle,
-                          {
-                            backgroundColor: "#FFFFFF26",
-                          },
-                        ]}
+                        style={styles.shareOptionIconCircle}
                       >
-                        <MaterialCommunityIcons name="dots-horizontal" size={scale(28)} color="#fff" />
+                        <MaterialCommunityIcons name="dots-horizontal" size={scale(24)} color="#fff" />
                       </View>
                       <Text style={styles.shareOptionName} numberOfLines={1}>
                         More
@@ -2335,185 +2353,26 @@ export default function GullyReelScreen() {
         </TouchableOpacity>
       </Modal>
 
-      <Modal
-        visible={showThreeDotsMenu}
-        transparent={true}
-        animationType="none"
-        onRequestClose={() => {
-          Animated.timing(threeDotsSlideAnim, {
-            toValue: height,
-            duration: 300,
-            useNativeDriver: true,
-          }).start(() => setShowThreeDotsMenu(false));
-        }}
-      >
-        <TouchableOpacity
-          style={styles.modalOverlay}
-          activeOpacity={1}
-          onPress={() => {
-            Animated.timing(threeDotsSlideAnim, {
-              toValue: height,
-              duration: 300,
-              useNativeDriver: true,
-            }).start(() => setShowThreeDotsMenu(false));
-          }}
-        >
+      <Modal visible={showThreeDotsMenu} transparent={true} animationType="none" onRequestClose={() => closeThreeDots()}>
+        <TouchableOpacity style={styles.modalOverlay} activeOpacity={1} onPress={() => closeThreeDots()}>
           <Animated.View
-            style={[styles.commandPanelModal, { transform: [{ translateY: threeDotsSlideAnim }] }]}
+            style={[styles.optionsSheet, { transform: [{ translateY: threeDotsSlideAnim }] }]}
           >
             <TouchableOpacity activeOpacity={1} onPress={(e) => e.stopPropagation()}>
               <View style={styles.handleBar} />
-
-              <Text style={styles.commandPanelTitle}>OPTIONS</Text>
-
-              <View style={styles.commandGrid}>
-
+              {menuOptions.map((option) => (
                 <TouchableOpacity
-                  style={styles.commandItem}
-                  onPress={() => {
-                    Animated.timing(threeDotsSlideAnim, {
-                      toValue: height,
-                      duration: 300,
-                      useNativeDriver: true,
-                    }).start(() => {
-                      setShowThreeDotsMenu(false);
-                      showToast("Feed preferences aren't available yet.", "info");
-                    });
-                  }}
+                  key={option.label}
+                  style={styles.optionRow}
+                  onPress={() => closeThreeDots(option.onPress)}
+                  accessibilityRole="button"
                 >
-                  <View style={styles.commandIconBox}>
-                    <HeartIcon color="#EC9A15" size={22} />
-                  </View>
-                  <Text style={styles.commandItemText}>Interested</Text>
+                  <option.icon size={22} color={option.danger ? colors.danger : colors.text} strokeWidth={1.8} />
+                  <Text style={[styles.optionText, option.danger && popup.danger]}>{option.label}</Text>
                 </TouchableOpacity>
-
-                <TouchableOpacity
-                  style={styles.commandItem}
-                  onPress={() => {
-                    Animated.timing(threeDotsSlideAnim, {
-                      toValue: height,
-                      duration: 300,
-                      useNativeDriver: true,
-                    }).start(() => {
-                      setShowThreeDotsMenu(false);
-                      showToast("Feed preferences aren't available yet.", "info");
-                    });
-                  }}
-                >
-                  <View style={styles.commandIconBox}>
-                    <BlockIcon color="#fff" size={22} />
-                  </View>
-                  <Text style={styles.commandItemText}>Not Interested</Text>
-                </TouchableOpacity>
-
-                {menuReelIsMine ? (
-                <TouchableOpacity
-                  style={[styles.commandItem, styles.commandItemDanger]}
-                  onPress={() => {
-                    Animated.timing(threeDotsSlideAnim, {
-                      toValue: height,
-                      duration: 300,
-                      useNativeDriver: true,
-                    }).start(() => {
-                      setShowThreeDotsMenu(false);
-                      confirmDeleteReel(menuReel);
-                    });
-                  }}
-                >
-                  <View
-                    style={[
-                      styles.commandIconBox,
-                      {
-                        backgroundColor: "rgba(255, 59, 48, 0.15)",
-                      },
-                    ]}
-                  >
-                    <MaterialCommunityIcons name="trash-can-outline" size={22} color="#FF3B30" />
-                  </View>
-                  <Text style={[styles.commandItemText, styles.commandTextDanger]}>Delete</Text>
-                </TouchableOpacity>
-                ) : (
-                <TouchableOpacity
-                  style={[styles.commandItem, styles.commandItemDanger]}
-                  onPress={() => {
-                    Animated.timing(threeDotsSlideAnim, {
-                      toValue: height,
-                      duration: 300,
-                      useNativeDriver: true,
-                    }).start(() => {
-                      setShowThreeDotsMenu(false);
-                      // POST /reels/:id/report with a reason picked in the sheet.
-                      if (menuReel?._backendId) setReportReelId(String(menuReel._backendId));
-                    });
-                  }}
-                >
-                  <View
-                    style={[
-                      styles.commandIconBox,
-                      {
-                        backgroundColor: "rgba(255, 59, 48, 0.15)",
-                      },
-                    ]}
-                  >
-                    <FlagIcon size={22} />
-                  </View>
-                  <Text style={[styles.commandItemText, styles.commandTextDanger]}>Report</Text>
-                </TouchableOpacity>
-                )}
-                {!menuReelIsMine && !!menuReel?.userId && (
-                  <TouchableOpacity
-                    style={[styles.commandItem, styles.commandItemDanger]}
-                    onPress={() => {
-                      Animated.timing(threeDotsSlideAnim, {
-                        toValue: height,
-                        duration: 300,
-                        useNativeDriver: true,
-                      }).start(() => {
-                        setShowThreeDotsMenu(false);
-                        const target = menuReel;
-                        Alert.alert(
-                          `Block ${target.username || "this user"}?`,
-                          "You won't see their reels or comments. You can unblock them from Settings & Help > Blocked Users.",
-                          [
-                            { text: "Cancel", style: "cancel" },
-                            {
-                              text: "Block",
-                              style: "destructive",
-                              onPress: async () => {
-                                try {
-                                  await blockUser(target.userId, target.username);
-                                } catch (error) {
-                                  toastError(getErrorMessage(error));
-                                  return;
-                                }
-                                setReels((prev) => prev.filter((r) => r.userId !== target.userId));
-                                toastSuccess("User blocked");
-                              },
-                            },
-                          ]
-                        );
-                      });
-                    }}
-                  >
-                    <View style={[styles.commandIconBox, { backgroundColor: "rgba(255, 59, 48, 0.15)" }]}>
-                      <MaterialCommunityIcons name="block-helper" size={20} color="#FF3B30" />
-                    </View>
-                    <Text style={[styles.commandItemText, styles.commandTextDanger]}>Block user</Text>
-                  </TouchableOpacity>
-                )}
-              </View>
-
-              <TouchableOpacity
-                style={styles.commandCancelButton}
-                onPress={() => {
-                  Animated.timing(threeDotsSlideAnim, {
-                    toValue: height,
-                    duration: 300,
-                    useNativeDriver: true,
-                  }).start(() => setShowThreeDotsMenu(false));
-                }}
-              >
-                <Text style={styles.commandCancelText}>Cancel</Text>
+              ))}
+              <TouchableOpacity style={popup.cancel} onPress={() => closeThreeDots()} accessibilityRole="button">
+                <Text style={popup.cancelText}>Cancel</Text>
               </TouchableOpacity>
             </TouchableOpacity>
           </Animated.View>
@@ -2525,33 +2384,35 @@ export default function GullyReelScreen() {
         animationType="fade"
         onRequestClose={() => !isDownloading && setDownloadModalVisible(false)}
       >
-        <View style={[styles.modalOverlay, { justifyContent: "center", alignItems: "center" }]}>
+        <View style={[styles.modalOverlay, { justifyContent: "center", paddingHorizontal: 24 }]}>
           <View style={styles.downloadCard}>
-            <Text style={styles.downloadTitle}>Save to Gallery?</Text>
+            <Text style={styles.downloadTitle}>Save to gallery?</Text>
             <Text style={styles.downloadSubtitle}>This will download the reel to your device.</Text>
 
             {isDownloading ? (
               <View style={styles.downloadingState}>
                 <ActivityIndicator size="large" color="#EC9A15" />
-                <Text style={styles.processingText}>Applying Watermark...</Text>
+                <Text style={styles.processingText}>Applying watermark…</Text>
               </View>
             ) : (
-              <View style={styles.downloadButtonRow}>
+              <>
                 <TouchableOpacity
-                  style={styles.downloadCancelBtn}
-                  onPress={() => setDownloadModalVisible(false)}
-                >
-                  <Text style={styles.downloadCancelText}>Cancel</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={styles.downloadConfirmBtn}
+                  style={popup.button}
                   onPress={() =>
                     selectedReelForDownload && executeDownloadWithWatermark(selectedReelForDownload)
                   }
+                  accessibilityRole="button"
                 >
-                  <Text style={styles.downloadConfirmText}>Download</Text>
+                  <Text style={popup.buttonText}>Download</Text>
                 </TouchableOpacity>
-              </View>
+                <TouchableOpacity
+                  style={popup.cancel}
+                  onPress={() => setDownloadModalVisible(false)}
+                  accessibilityRole="button"
+                >
+                  <Text style={popup.cancelText}>Cancel</Text>
+                </TouchableOpacity>
+              </>
             )}
           </View>
         </View>
@@ -2568,7 +2429,6 @@ export default function GullyReelScreen() {
 
       <InfoPopup
         visible={!!voteBlocked}
-        icon={voteBlocked?.icon}
         title={voteBlocked?.title || ""}
         message={voteBlocked?.message || ""}
         onClose={() => setVoteBlocked(null)}
@@ -2746,36 +2606,9 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(255, 228, 190, 0.15)", 
   },
 
-  gamifiedModal: {
-    backgroundColor: "#2A1B0D", 
-    borderTopLeftRadius: scale(24),
-    borderTopRightRadius: scale(24),
-    height: height * 0.7,
-    borderTopWidth: 1,
-    borderColor: "rgba(255, 228, 190, 0.08)", 
-    shadowColor: "#EC9A15",
-    shadowOffset: { width: 0, height: -5 },
-    shadowOpacity: 0.15,
-    shadowRadius: 15,
-    elevation: 10,
-    paddingTop: scale(10), 
-  },
-  handleBar: {
-    width: scale(40),
-    height: scale(4),
-    backgroundColor: "rgba(255, 255, 255, 0.2)",
-    borderRadius: scale(2),
-    alignSelf: "center",
-    marginBottom: scale(8), 
-  },
-  commentHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.md,
-    
-  },
+  gamifiedModal: { ...popup.sheet, height: height * 0.7 },
+  handleBar: popup.handle,
+  commentHeader: { ...popup.header, paddingHorizontal: 20, marginBottom: 8 },
 
   usernameRow: {
     flexDirection: "row",
@@ -2797,23 +2630,8 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_700Bold",
     textTransform: "uppercase",
   },
-  gamifiedInputWrapper: {
-    paddingHorizontal: spacing.lg,
-    paddingTop: scale(8),
-    paddingBottom: Platform.OS === "ios" ? scale(32) : scale(20),
-    backgroundColor: "#2A1B0D", 
-  },
-  gamifiedInputContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "rgba(0, 0, 0, 0.4)", 
-    borderRadius: scale(24),
-    paddingHorizontal: scale(6),
-    paddingVertical: scale(6),
-    borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.1)",
-    minHeight: scale(56),
-  },
+  gamifiedInputWrapper: { paddingHorizontal: 20, paddingTop: 10, paddingBottom: Platform.OS === "ios" ? 32 : 16, borderTopWidth: 1, borderTopColor: colors.line },
+  gamifiedInputContainer: { flexDirection: "row", alignItems: "center", gap: 10 },
   gamifiedInput: {
     flex: 1,
     color: "#fff",
@@ -3180,90 +2998,12 @@ const styles = StyleSheet.create({
     borderWidth: scale(1.5),
     borderColor: "rgba(247, 241, 232, 0.9)",
   },
-  commandPanelModal: {
-    backgroundColor: "#2A1B0D", 
-    borderTopLeftRadius: scale(24),
-    borderTopRightRadius: scale(24),
-    paddingHorizontal: spacing.lg,
-    paddingBottom: Platform.OS === "ios" ? scale(40) : scale(24),
-    borderTopWidth: 1,
-    borderColor: "rgba(255, 228, 190, 0.08)", 
-    shadowColor: "#EC9A15",
-    shadowOffset: { width: 0, height: -5 },
-    shadowOpacity: 0.15,
-    shadowRadius: 15,
-    elevation: 10,
-  },
-  commandPanelTitle: {
-    color: "#9CA3AF",
-    fontSize: getFontSize(12),
-    fontFamily: "Inter_700Bold",
-    letterSpacing: 1.5,
-    marginBottom: scale(16),
-    marginLeft: scale(4),
-  },
-  commandGrid: {
-    gap: scale(10),
-  },
-  commandItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "rgba(255, 255, 255, 0.05)", 
-    borderRadius: scale(16),
-    padding: scale(12),
-    borderWidth: 1,
-    borderColor: "rgba(255, 228, 190, 0.08)",
-  },
-  commandItemDanger: {
-    backgroundColor: "rgba(255, 59, 48, 0.05)",
-    borderColor: "rgba(255, 59, 48, 0.2)",
-  },
-  commandIconBox: {
-    width: scale(40),
-    height: scale(40),
-    borderRadius: scale(12),
-    backgroundColor: "rgba(236, 154, 21, 0.15)", 
-    alignItems: "center",
-    justifyContent: "center",
-    marginRight: scale(14),
-  },
-  commandItemText: {
-    color: "#fff",
-    fontSize: getFontSize(16),
-    fontFamily: "Inter_600SemiBold",
-  },
-  commandTextDanger: {
-    color: "#FF3B30",
-  },
-  commandCancelButton: {
-    marginTop: scale(20),
-    paddingVertical: scale(16),
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "rgba(255, 255, 255, 0.1)",
-    borderRadius: scale(25),
-  },
-  downloadCard: {
-    width: wp(80),
-    backgroundColor: "#1E1111",
-    borderRadius: scale(16),
-    padding: scale(20),
-    alignItems: "center",
-    borderWidth: 1,
-    borderColor: "rgba(255, 228, 190, 0.08)",
-  },
-  downloadTitle: {
-    color: "#fff",
-    fontSize: getFontSize(18),
-    fontFamily: "Inter_700Bold",
-    marginBottom: scale(8),
-  },
-  downloadSubtitle: {
-    color: "#E3D7C8",
-    fontSize: getFontSize(13), fontFamily: "Inter_400Regular",
-    textAlign: "center",
-    marginBottom: scale(20),
-  },
+  optionsSheet: { ...popup.sheet, paddingHorizontal: 20, paddingBottom: Platform.OS === "ios" ? 34 : 16 },
+  optionRow: popup.row,
+  optionText: popup.rowText,
+  downloadCard: popup.card,
+  downloadTitle: popup.title,
+  downloadSubtitle: popup.message,
   downloadingState: {
     alignItems: "center",
     marginVertical: scale(10),
@@ -3273,40 +3013,6 @@ const styles = StyleSheet.create({
     marginTop: scale(12),
     fontSize: getFontSize(14),
     fontFamily: "Inter_600SemiBold",
-  },
-  downloadButtonRow: {
-    flexDirection: "row",
-    gap: scale(12),
-    width: "100%",
-  },
-  downloadCancelBtn: {
-    flex: 1,
-    paddingVertical: scale(12),
-    borderRadius: scale(8),
-    backgroundColor: "rgba(255, 255, 255, 0.1)",
-    alignItems: "center",
-  },
-  downloadConfirmBtn: {
-    flex: 1,
-    paddingVertical: scale(12),
-    borderRadius: scale(8),
-    backgroundColor: "#EC9A15",
-    alignItems: "center",
-  },
-  downloadCancelText: {
-    color: "#fff",
-    fontFamily: "Inter_600SemiBold",
-    fontSize: getFontSize(14),
-  },
-  downloadConfirmText: {
-    color: "#fff",
-    fontFamily: "Inter_700Bold",
-    fontSize: getFontSize(14),
-  },
-  commandCancelText: {
-    color: "#fff",
-    fontSize: getFontSize(16),
-    fontFamily: "Inter_700Bold",
   },
   followButton: {
     position: "absolute",
@@ -3368,11 +3074,7 @@ const styles = StyleSheet.create({
     textShadowRadius: scale(3),
   },
   
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: "rgba(0, 0, 0, 0.7)",
-    justifyContent: "flex-end",
-  },
+  modalOverlay: { ...popup.backdrop, justifyContent: "flex-end" },
   commentModal: {
     backgroundColor: "#17100A",
     borderTopLeftRadius: scale(20),
@@ -3380,33 +3082,14 @@ const styles = StyleSheet.create({
     height: height * 0.7,
     paddingBottom: Platform.OS === "ios" ? scale(32) : scale(20),
   },
-  shareModal: {
-    backgroundColor: "#17100A",
-    borderTopLeftRadius: scale(20),
-    borderTopRightRadius: scale(20),
-    maxHeight: height * 0.6,
-    paddingBottom: Platform.OS === "ios" ? scale(32) : scale(20),
-  },
+  shareModal: { ...popup.sheet, maxHeight: height * 0.6, paddingBottom: Platform.OS === "ios" ? 32 : 16 },
 
   commentHeaderTitle: {
     color: "#fff",
     fontSize: getFontSize(18),
     fontFamily: "Inter_700Bold",
   },
-  closeButton: {
-    color: "#fff",
-    fontSize: getFontSize(24),
-    fontFamily: "Inter_400Regular",
-    minWidth: scale(44),
-    minHeight: scale(44),
-    textAlign: "center",
-    textAlignVertical: "center",
-  },
-  commentsList: {
-    flex: 1,
-    paddingHorizontal: spacing.lg,
-    maxHeight: height * 0.5,
-  },
+  commentsList: { flex: 1, paddingHorizontal: 20 },
   commentItem: {
     flexDirection: "row",
     paddingVertical: scale(12),
@@ -3487,20 +3170,8 @@ const styles = StyleSheet.create({
     maxHeight: scale(100),
     minHeight: scale(40),
   },
-  sendCommentButton: {
-    marginLeft: scale(8),
-    paddingHorizontal: scale(12),
-    paddingVertical: scale(8),
-    backgroundColor: "#EC9A15",
-    borderRadius: scale(16),
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  sendCommentText: {
-    color: "#000",
-    fontSize: getFontSize(12),
-    fontFamily: "Inter_600SemiBold",
-  },
+  sendCommentButton: { minHeight: 40, justifyContent: "center" },
+  sendCommentText: { color: colors.accent, fontSize: 15, fontFamily: "Inter_600SemiBold" },
   postButton: {
     paddingHorizontal: spacing.lg,
     minWidth: scale(44),
@@ -3519,33 +3190,9 @@ const styles = StyleSheet.create({
   postButtonTextDisabled: {
     color: "#BBAA96",
   },
-  shareHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.lg,
-    borderBottomWidth: scale(1),
-    borderBottomColor: "#3A2B1D",
-    minHeight: scale(50),
-  },
-  shareHeaderTitle: {
-    color: "#fff",
-    fontSize: getFontSize(18),
-    fontFamily: "Inter_700Bold",
-  },
-  friendsSection: {
-    paddingVertical: spacing.lg,
-    borderBottomWidth: scale(1),
-    borderBottomColor: "#2F2318",
-  },
-  sectionTitle: {
-    color: "#fff",
-    fontSize: getFontSize(14),
-    fontFamily: "Inter_600SemiBold",
-    paddingHorizontal: spacing.lg,
-    marginBottom: scale(12),
-  },
+  shareHeader: { ...popup.header, paddingHorizontal: 20 },
+  friendsSection: { paddingBottom: 16 },
+  sectionTitle: { color: colors.textBody, fontSize: 13, fontFamily: "Inter_600SemiBold", paddingHorizontal: 20, marginBottom: 12 },
   friendsList: {
     paddingHorizontal: spacing.lg,
   },
@@ -3554,20 +3201,9 @@ const styles = StyleSheet.create({
     marginRight: spacing.lg,
     width: scale(70),
   },
-  friendAvatar: {
-    width: scale(60),
-    height: scale(60),
-    borderRadius: scale(30),
-    marginBottom: spacing.sm,
-  },
-  friendName: {
-    color: "#fff",
-    fontSize: getFontSize(12), fontFamily: "Inter_600SemiBold",
-    textAlign: "center",
-  },
-  shareOptionsSection: {
-    paddingVertical: spacing.lg,
-  },
+  friendAvatar: { width: scale(52), height: scale(52), borderRadius: scale(26), marginBottom: 8 },
+  friendName: { color: colors.textBody, fontSize: getFontSize(12), fontFamily: "Inter_500Medium", textAlign: "center" },
+  shareOptionsSection: { paddingBottom: 8 },
   shareOptionsList: {
     paddingHorizontal: spacing.lg,
   },
@@ -3576,23 +3212,12 @@ const styles = StyleSheet.create({
     marginRight: scale(20),
     width: scale(70),
   },
-  shareOptionIconCircle: {
-    width: scale(60),
-    height: scale(60),
-    borderRadius: scale(30),
-    justifyContent: "center",
-    alignItems: "center",
-    marginBottom: spacing.sm,
-  },
+  shareOptionIconCircle: { width: scale(52), height: scale(52), borderRadius: scale(26), backgroundColor: colors.field, justifyContent: "center", alignItems: "center", marginBottom: 8 },
   shareOptionIconText: {
     fontSize: getFontSize(28), fontFamily: "Inter_400Regular",
     color: "#fff",
   },
-  shareOptionName: {
-    color: "#fff",
-    fontSize: getFontSize(12), fontFamily: "Inter_600SemiBold",
-    textAlign: "center",
-  },
+  shareOptionName: { color: colors.textBody, fontSize: getFontSize(12), fontFamily: "Inter_500Medium", textAlign: "center" },
   shareIconImage: {
     width: scale(24),
     height: scale(24),
@@ -3662,6 +3287,12 @@ const styles = StyleSheet.create({
   },
 });
 
+const webArrows = StyleSheet.create({
+  // "fixed" is a web value: the arrows sit at the window's edge, outside the column.
+  box: { position: "fixed" as "absolute", right: 24, top: "42%", gap: 14, zIndex: 15 },
+  button: { width: 52, height: 52, borderRadius: 26, backgroundColor: "#241A11", alignItems: "center", justifyContent: "center" },
+});
+
 const feedStateStyles = StyleSheet.create({
   center: {
     position: "absolute",
@@ -3674,23 +3305,4 @@ const feedStateStyles = StyleSheet.create({
     paddingHorizontal: 32,
     zIndex: 1,
   },
-<<<<<<< HEAD
-=======
-  title: {
-    color: "#E3D7C8",
-    fontSize: 15, fontFamily: "Inter_700Bold",
-    textAlign: "center",
-  },
-  retry: {
-    marginTop: 16,
-    paddingHorizontal: 24,
-    paddingVertical: 10,
-    borderRadius: 20,
-    backgroundColor: "#EC9A15",
-  },
-  retryText: {
-    color: "#fff",
-    fontWeight: "600",
-  },
->>>>>>> 63c4ea3e561070ced4ae8dfe0fa6cf9c5588236e
 });

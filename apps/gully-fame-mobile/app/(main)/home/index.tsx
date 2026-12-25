@@ -47,6 +47,7 @@ import { useBrandLogo } from "@/contexts/BrandingContext";
 import { joinedLabel } from "@/utils/joinedLabel";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 import { getMyCompetitions } from "@/api/services/competitionService";
+import { useSideNavWidth } from "@components/layout/sideNav";
 import { useBottomNavSpace } from "@components/layout/bottomNavMetrics";
 import { GestureDetector, ScrollView as GHScrollView } from "react-native-gesture-handler";
 import { goToTab, useTabSwipe } from "@components/layout/tabNavigation";
@@ -318,6 +319,8 @@ export default function GullyFameHome() {
   const insets = useSafeAreaInsets();
   const { width: windowWidth } = useWindowDimensions();
   const bottomNavSpace = useBottomNavSpace();
+  // Computer web: the side menu already has the logo, notifications and messages.
+  const sideNav = useSideNavWidth() > 0;
 
   const [feedTab, setFeedTab] = useState<FeedTab>("trending");
   const [feedLoading, setFeedLoading] = useState(false);
@@ -935,51 +938,53 @@ export default function GullyFameHome() {
     <View style={s.container}>
       <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
 
-      <View style={[s.header, { paddingTop: insets.top, height: insets.top + HEADER_HEIGHT }]} pointerEvents="box-none">
-        <Animated.View style={[StyleSheet.absoluteFill, { opacity: headerFade }]} pointerEvents="none">
-          <LinearGradient
-            colors={[colors.page, colors.page, "rgba(60, 38, 16, 0)"]}
-            locations={[0, 0.85, 1]}
-            style={[StyleSheet.absoluteFill, { bottom: -12 }]}
-          />
-        </Animated.View>
-        <Image source={brandLogo} style={s.logo} resizeMode="contain" accessibilityLabel="Gully Fame" />
-        <View style={s.headerIcons}>
-          <TouchableOpacity
-            style={s.headerIcon}
-            onPress={() => checkAuthAndNavigate("/(main)/settings/notifications")}
-            testID="home-sticky-notifications"
-            accessibilityRole="button"
-            accessibilityLabel={unreadCount > 0 ? "Notifications, unread" : "Notifications"}
-            hitSlop={4}
-          >
-            <Bell size={22} color="#F7F1E8" strokeWidth={1.8} />
-            {unreadCount > 0 && <View style={s.unreadDot} />}
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={s.headerIcon}
-            onPress={() => checkAuthAndNavigate("/(main)/inbox")}
-            testID="home-sticky-inbox"
-            accessibilityRole="button"
-            accessibilityLabel={unreadChats > 0 ? `Messages, ${unreadChats} unread` : "Messages"}
-            hitSlop={4}
-          >
-            <MessageSquareText size={22} color="#F7F1E8" strokeWidth={1.8} />
-            {unreadChats > 0 && (
-              <View style={s.countBadge} testID="home-inbox-unread">
-                <Text style={s.countBadgeText}>{unreadChats > 9 ? "9+" : unreadChats}</Text>
-              </View>
-            )}
-          </TouchableOpacity>
+      {sideNav ? null : (
+        <View style={[s.header, { paddingTop: insets.top, height: insets.top + HEADER_HEIGHT }]} pointerEvents="box-none">
+          <Animated.View style={[StyleSheet.absoluteFill, { opacity: headerFade }]} pointerEvents="none">
+            <LinearGradient
+              colors={[colors.page, colors.page, "rgba(60, 38, 16, 0)"]}
+              locations={[0, 0.85, 1]}
+              style={[StyleSheet.absoluteFill, { bottom: -12 }]}
+            />
+          </Animated.View>
+          <Image source={brandLogo} style={s.logo} resizeMode="contain" accessibilityLabel="Gully Fame" />
+          <View style={s.headerIcons}>
+            <TouchableOpacity
+              style={s.headerIcon}
+              onPress={() => checkAuthAndNavigate("/(main)/settings/notifications")}
+              testID="home-sticky-notifications"
+              accessibilityRole="button"
+              accessibilityLabel={unreadCount > 0 ? "Notifications, unread" : "Notifications"}
+              hitSlop={4}
+            >
+              <Bell size={22} color="#F7F1E8" strokeWidth={1.8} />
+              {unreadCount > 0 && <View style={s.unreadDot} />}
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={s.headerIcon}
+              onPress={() => checkAuthAndNavigate("/(main)/inbox")}
+              testID="home-sticky-inbox"
+              accessibilityRole="button"
+              accessibilityLabel={unreadChats > 0 ? `Messages, ${unreadChats} unread` : "Messages"}
+              hitSlop={4}
+            >
+              <MessageSquareText size={22} color="#F7F1E8" strokeWidth={1.8} />
+              {unreadChats > 0 && (
+                <View style={s.countBadge} testID="home-inbox-unread">
+                  <Text style={s.countBadgeText}>{unreadChats > 9 ? "9+" : unreadChats}</Text>
+                </View>
+              )}
+            </TouchableOpacity>
+          </View>
         </View>
-      </View>
+      )}
 
       <Animated.FlatList
         data={homeSections}
         keyExtractor={(item) => item.id}
         renderItem={renderSection}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingTop: insets.top + HEADER_HEIGHT + 4, paddingBottom: bottomNavSpace }}
+        contentContainerStyle={{ paddingTop: sideNav ? 16 : insets.top + HEADER_HEIGHT + 4, paddingBottom: bottomNavSpace }}
         scrollEventThrottle={16}
         onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], {
           useNativeDriver: true,
