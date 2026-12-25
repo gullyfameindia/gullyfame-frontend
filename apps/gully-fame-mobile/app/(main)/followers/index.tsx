@@ -22,6 +22,7 @@ import { openUserProfile } from "@/utils/openProfile";
 import { safeIdParam } from "@/utils/routeParams";
 import { SkeletonList } from "@/components/Skeleton/Skeleton";
 import { usePopupError } from "@/components/ui/AppPopup";
+import EmptyState from "@/components/ui/EmptyState";
 
 type TabKey = FollowListKind;
 const TABS: TabKey[] = ["followers", "following"];
@@ -132,13 +133,14 @@ function FollowList({
 
   if (error && !loaded) {
     return (
-      <View style={styles.emptyContainer}>
-        <Ionicons name="cloud-offline-outline" size={48} color="#EC9A15" />
-        <Text style={styles.emptyTitle}>{error}</Text>
-        <TouchableOpacity onPress={loadFirstPage} style={styles.retryButton} testID={`followers-${kind}-retry`}>
-          <Text style={styles.retryText}>Retry</Text>
-        </TouchableOpacity>
-      </View>
+      <EmptyState
+        icon="cloud-offline-outline"
+        title="Couldn't load this list"
+        text={error}
+        actionLabel="Try again"
+        onAction={loadFirstPage}
+        actionTestID={`followers-${kind}-retry`}
+      />
     );
   }
 
@@ -166,17 +168,19 @@ function FollowList({
         </>
       }
       ListEmptyComponent={
-        <View style={styles.emptyContainer}>
-          <Ionicons name="people-outline" size={56} color="#EC9A15" />
-          <Text style={styles.emptyTitle}>
-            {search.trim() ? `No one matches "${search.trim()}"` : kind === "followers" ? "No followers yet" : "Not following anyone yet"}
-          </Text>
-          <Text style={styles.emptySubtitle}>
-            {kind === "followers"
-              ? "When people follow this account, they will show up here."
-              : "Follow creators from their profile or reels and they will show up here."}
-          </Text>
-        </View>
+        search.trim() ? (
+          <EmptyState icon="search-outline" title="No one found" text={`No one matches "${search.trim()}". Try another name.`} />
+        ) : kind === "followers" ? (
+          <EmptyState icon="people-outline" title="No followers yet" text="When people follow this account, they will show up here." />
+        ) : (
+          <EmptyState
+            icon="person-add-outline"
+            title="Not following anyone yet"
+            text="Follow creators from their profile or reels and they will show up here."
+            actionLabel="Find people"
+            onAction={() => router.push("/(main)/search" as any)}
+          />
+        )
       }
       ListFooterComponent={loadingMore ? <SkeletonList rows={2} style={{ paddingHorizontal: 16 }} /> : null}
       renderItem={({ item }) => (
@@ -272,8 +276,10 @@ const FollowersScreen: React.FC = () => {
     <View style={[styles.container, { paddingTop: insets.top }]}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => safeBack("/(main)/home")} style={styles.backButton} accessibilityLabel="Back" testID="followers-back">
-          <Ionicons name="chevron-back" size={28} color="#fff" />
+          <Ionicons name="chevron-back" size={28} color="#F7F1E8" />
         </TouchableOpacity>
+        <Text style={styles.headerTitle}>{activeIndex === 0 ? "Followers" : "Following"}</Text>
+        <View style={styles.backButton} />
       </View>
 
       <View style={styles.tabRow}>
@@ -353,6 +359,7 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: "row",
     alignItems: "center",
+    justifyContent: "space-between",
     paddingHorizontal: 12,
     paddingVertical: 8,
   },
@@ -362,6 +369,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
+  headerTitle: { color: "#F7F1E8", fontSize: 20, fontFamily: "Inter_700Bold" },
   searchBox: {
     flexDirection: "row",
     alignItems: "center",
@@ -370,9 +378,11 @@ const styles = StyleSheet.create({
     marginTop: 12,
     marginBottom: 4,
     paddingHorizontal: 12,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: "rgba(255, 228, 190, 0.08)",
+    height: 46,
+    borderRadius: 16,
+    backgroundColor: "#241A11",
+    borderWidth: 1,
+    borderColor: "#2F2318",
   },
   searchInput: {
     flex: 1,
@@ -397,7 +407,7 @@ const styles = StyleSheet.create({
     paddingBottom: 12,
   },
   tabTextActive: {
-    color: "#F7F1E8",
+    color: "#EC9A15",
   },
   tabIndicator: {
     height: 3,
@@ -431,42 +441,26 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
-  listContent: { paddingBottom: 32 },
+  listContent: { paddingTop: 12, paddingBottom: 32 },
   listEmptyContent: { flexGrow: 1 },
   countText: { color: "#C9B9A6", fontSize: 13, fontFamily: "Inter_400Regular", paddingHorizontal: 16, paddingTop: 14, paddingBottom: 6 },
   userRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
+    marginHorizontal: 16,
+    marginBottom: 10,
+    padding: 12,
+    borderRadius: 16,
+    backgroundColor: "#241A11",
+    borderWidth: 1,
+    borderColor: "#2F2318",
   },
   avatar: { width: 46, height: 46, borderRadius: 23, backgroundColor: "#55402D" },
   avatarFallback: { alignItems: "center", justifyContent: "center" },
   avatarLetter: { color: "#EC9A15", fontSize: 18, fontFamily: "Inter_700Bold", },
   userName: { color: "#F7F1E8", fontSize: 15, fontFamily: "Inter_600SemiBold", },
   userHandle: { color: "#C9B9A6", fontSize: 13, fontFamily: "Inter_400Regular", marginTop: 2 },
-  retryButton: { marginTop: 8, paddingHorizontal: 22, paddingVertical: 10, borderRadius: 999, borderWidth: 1, borderColor: "#EC9A15" },
-  retryText: { color: "#EC9A15", fontSize: 15, fontFamily: "Inter_600SemiBold", },
-  emptyContainer: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    paddingHorizontal: 32,
-    gap: 12,
-  },
-  emptyTitle: {
-    fontSize: 16,
-    fontFamily: "Inter_700Bold",
-    color: "#F7F1E8",
-    textAlign: "center",
-  },
-  emptySubtitle: {
-    fontSize: 14, fontFamily: "Inter_400Regular",
-    color: "#C9B9A6",
-    textAlign: "center",
-    lineHeight: 20,
-  },
 });
 
 export default FollowersScreen;

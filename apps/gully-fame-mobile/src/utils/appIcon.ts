@@ -1,4 +1,5 @@
 import { Platform } from "react-native";
+import { requireOptionalNativeModule } from "expo";
 import Constants from "expo-constants";
 
 /**
@@ -31,6 +32,9 @@ export function builtInAlternateIcons(): string[] {
 export async function applyAppIcon(name: string): Promise<void> {
   if (Platform.OS === "web") return;
   try {
+    // Check first: importing the package without its native module (an older build) is reported as a
+    // fatal error by Metro's module loader, which the catch below never sees.
+    if (!requireOptionalNativeModule("ExpoAlternateAppIcons")) return;
     const icons = await import("expo-alternate-app-icons");
     if (!icons.supportsAlternateIcons) return;
     const wanted = !name || name === "default" ? null : toPascalCase(name);
@@ -40,6 +44,6 @@ export async function applyAppIcon(name: string): Promise<void> {
     if (wanted === null && (!currentIcon || currentIcon === "default")) return;
     await icons.setAlternateAppIcon(wanted);
   } catch {
-    // Native module missing (an older build) or the system refused: keep the current icon.
+    // The system refused: keep the current icon.
   }
 }

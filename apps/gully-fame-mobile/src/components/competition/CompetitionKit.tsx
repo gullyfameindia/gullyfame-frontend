@@ -19,6 +19,8 @@ import { openOwnProfile } from "@/utils/openProfile";
 import { resolveMediaUrl } from "@/utils/mediaUrl";
 import { SkeletonDetail } from "@/components/Skeleton/Skeleton";
 import { colors, radius } from "@/theme/tokens";
+import { formatCoins } from "@/utils/convertToFormattedPrize";
+import EmptyState from "@/components/ui/EmptyState";
 
 /**
  * Shared pieces for the competition screens (live, upcoming, results and the see-all lists),
@@ -54,9 +56,7 @@ export const compact = (n?: number) => {
     return String(v);
 };
 
-export const rupees = (n?: number) => `₹${(n || 0).toLocaleString("en-IN")}`;
 export const votesLabel = (n = 0) => `${compact(n)} ${n === 1 ? "vote" : "votes"}`;
-export const entryLabel = (fee?: number) => (fee ? rupees(fee) : "Free");
 
 /** "3 days", "5 hrs", "12 mins", or "" once the date has passed. */
 export const timeUntil = (date?: string | null) => {
@@ -141,12 +141,7 @@ export function LoadState({ loading, error, onRetry }: { loading: boolean; error
             {loading ? (
                 <SkeletonDetail style={{ alignSelf: "stretch" }} />
             ) : (
-                <>
-                    <Text style={kit.emptyText}>{error || "Competition not found."}</Text>
-                    <Pressable onPress={onRetry} style={kit.retry} accessibilityRole="button">
-                        <Text style={kit.retryText}>Try again</Text>
-                    </Pressable>
-                </>
+                <EmptyState icon="alert-circle-outline" title="Couldn't open this" text={error || "Competition not found."} actionLabel="Try again" onAction={onRetry} />
             )}
         </View>
     );
@@ -193,7 +188,7 @@ export function Stats({ items }: { items: { value: string; label: string; accent
                 <View key={it.label} style={kit.statWrap}>
                     {i > 0 && <View style={kit.statDivider} />}
                     <View style={kit.stat}>
-                        <Text style={[kit.statValue, it.accent && { color: colors.accent }]} numberOfLines={1}>
+                        <Text style={[kit.statValue, it.accent && { color: colors.accent }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
                             {it.value}
                         </Text>
                         <Text style={kit.statLabel}>{it.label}</Text>
@@ -287,7 +282,7 @@ export function RankRow({ row, last }: { row: RankEntry; last?: boolean }) {
                 </Text>
                 <Text style={kit.rowMeta}>{votesLabel(row.votes)}</Text>
             </View>
-            {!!row.prize && <Text style={kit.rowPrize}>{rupees(row.prize)}</Text>}
+            {!!row.prize && <Text style={kit.rowPrize}>{formatCoins(row.prize)}</Text>}
         </Pressable>
     );
 }
@@ -302,10 +297,10 @@ export function RankList({ rows }: { rows: RankEntry[] }) {
     );
 }
 
-export function EmptyCard({ text }: { text: string }) {
+export function EmptyCard({ title, text }: { title: string; text: string }) {
     return (
-        <View style={[kit.card, kit.emptyCard]}>
-            <Text style={kit.emptyText}>{text}</Text>
+        <View style={kit.card}>
+            <EmptyState compact icon="trophy-outline" title={title} text={text} />
         </View>
     );
 }

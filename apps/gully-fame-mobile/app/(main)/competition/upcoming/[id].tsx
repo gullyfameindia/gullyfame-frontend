@@ -29,12 +29,11 @@ import {
     TitleBlock,
     compact,
     dateRange,
-    entryLabel,
-    rupees,
     shareCompetition,
 } from "@/components/competition/CompetitionKit";
 import { colors, radius } from "@/theme/tokens";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
+import { formatCoins } from "@/utils/convertToFormattedPrize";
 
 /**
  * An upcoming competition (GET /competitions/:id, UPCOMING shape): countdown to the start,
@@ -176,8 +175,8 @@ export default function UpcomingCompetitionScreen() {
 
                 <Stats
                     items={[
-                        { value: rupees(data.prizePool), label: "Prize pool", accent: true },
-                        { value: entryLabel(data.entryFee), label: "Entry fee" },
+                        { value: formatCoins(data.prizePool), label: "Prize pool", accent: true },
+                        { value: "Free", label: "Entry fee" },
                         {
                             value: compact(data.totalParticipantsJoined),
                             label: registeredLabel(data.totalParticipantsJoined, data.is_current_user_joined),

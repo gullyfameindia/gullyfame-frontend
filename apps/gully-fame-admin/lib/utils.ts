@@ -12,6 +12,11 @@ export function formatCurrency(amount: number): string {
   }).format(amount);
 }
 
+// Prizes are paid into the winner's wallet as coins, one for one.
+export function formatCoins(amount: number): string {
+  return `${new Intl.NumberFormat('en-IN').format(amount)} ${amount === 1 ? 'coin' : 'coins'}`;
+}
+
 export function formatNumber(num: number | null | undefined): string {
   if (num === null || num === undefined || isNaN(num)) {
     return '0';

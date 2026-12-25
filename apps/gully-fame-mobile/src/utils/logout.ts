@@ -6,6 +6,7 @@ import { store, resetStore } from "@/store";
 import { SESSION_CACHE_KEYS } from "./userSession";
 import { clearOwnProfileSnapshot } from "./ownProfileCache";
 import { resetBlockedUsersCache } from "./moderation";
+import { CAPTION_CONSENT_KEY } from "./captionConsent";
 import { clearAllLocalReels } from "./localReels";
 import { cancelPosting } from "@/services/postingService";
 
@@ -42,7 +43,7 @@ export const performLogout = async ({ skipServer = false }: { skipServer?: boole
     socketChatService.disconnect();
     await removeAuthToken();
     clearOwnProfileSnapshot();
-    await AsyncStorage.multiRemove([...SESSION_CACHE_KEYS, "termsAccepted"]);
+    await AsyncStorage.multiRemove([...SESSION_CACHE_KEYS, "termsAccepted", CAPTION_CONSENT_KEY]);
     // Posts just published on this phone, per account (shown on the poster's own profile).
     await clearAllLocalReels();
     // After the stored list is gone, so a listener cannot reload the previous account's blocks.

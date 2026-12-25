@@ -30,14 +30,13 @@ import {
     TitleBlock,
     compact,
     dateRange,
-    entryLabel,
-    rupees,
     shareCompetition,
     timeUntil,
     type RankEntry,
 } from "@/components/competition/CompetitionKit";
 import { colors } from "@/theme/tokens";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
+import { formatCoins } from "@/utils/convertToFormattedPrize";
 
 /**
  * A live competition (GET /competitions/:id, LIVE shape, plus the first leaderboard page):
@@ -174,8 +173,8 @@ export default function LiveCompetitionScreen() {
 
                 <Stats
                     items={[
-                        { value: rupees(data.prizePool), label: "Prize pool", accent: true },
-                        { value: entryLabel((data as any).entryFee), label: "Entry fee" },
+                        { value: formatCoins(data.prizePool), label: "Prize pool", accent: true },
+                        { value: "Free", label: "Entry fee" },
                         { value: compact(data.totalEntries), label: data.totalEntries === 1 ? "Entry" : "Entries" },
                     ]}
                 />
@@ -185,7 +184,7 @@ export default function LiveCompetitionScreen() {
                     hint={board.length ? "Show all" : undefined}
                     onHint={() => router.push(`/(main)/leaderboard/${competitionId}` as any)}
                 >
-                    {board.length ? <RankList rows={board} /> : <EmptyCard text="No entries yet. Votes show up here as they come in." />}
+                    {board.length ? <RankList rows={board} /> : <EmptyCard title="No entries yet" text="Votes show up here as they come in." />}
                 </Section>
 
                 <AboutRules description={data.description} rules={data.rules} />

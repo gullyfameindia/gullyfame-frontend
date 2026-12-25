@@ -31,7 +31,6 @@ import {
   EllipsisVertical,
   Flag,
   ListChecks,
-  MessageCircle,
   SendHorizontal,
   Trash2,
   X,
@@ -63,6 +62,7 @@ import UserAvatar from "@/components/UserAvatar";
 import PresenceDot from "@/components/PresenceDot";
 import { presenceLabel, usePresence } from "@api/services/presenceStore";
 import { colors } from "@/theme/tokens";
+import EmptyState from "@/components/ui/EmptyState";
 
 const getDimensions = () => Dimensions.get("window");
 const SCREEN_WIDTH = Dimensions.get("window").width;
@@ -587,17 +587,7 @@ export default function ChatDetailScreen() {
           >
             {rows.length === 0 ? (
               <View style={styles.emptyContainer}>
-                <View style={styles.emptyCard}>
-                  <View style={styles.emptyIcon}>
-                    <MessageCircle size={22} color={colors.accent} strokeWidth={1.8} />
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.emptyTitle}>No messages yet</Text>
-                    <Text style={styles.emptyText}>
-                      Say hello to {chatUserName} — your messages appear here.
-                    </Text>
-                  </View>
-                </View>
+                <EmptyState icon="chatbubble-ellipses-outline" title="No messages yet" text={`Say hello to ${chatUserName}. Your messages appear here.`} />
               </View>
             ) : (
               rows.map(({ msg, dayLabel: label, showAvatar, isFirstInGroup, isLastInGroup }) => (
@@ -746,15 +736,7 @@ export default function ChatDetailScreen() {
             data={forwardTargets}
             keyExtractor={(item) => item.id}
             ListEmptyComponent={
-              <View style={[styles.emptyCard, { margin: 16 }]}>
-                <View style={styles.emptyIcon}>
-                  <MessageCircle size={22} color={colors.accent} strokeWidth={1.8} />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.emptyTitle}>No other chats</Text>
-                  <Text style={styles.emptyText}>Start a conversation first, then you can forward to it.</Text>
-                </View>
-              </View>
+              <EmptyState compact icon="chatbubbles-outline" title="No other chats" text="Start a conversation first, then you can forward to it." />
             }
             renderItem={({ item }) => {
               const picked = selectedForwardChats.includes(item.id);

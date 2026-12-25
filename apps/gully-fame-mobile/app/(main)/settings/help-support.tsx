@@ -18,6 +18,7 @@ import { useFaqState, useSupportContactState } from "@/hooks/useCmsContent";
 import { FAQS } from "@/content/legal/faq";
 import type { LegalSection } from "@/content/legal/types";
 import { SkeletonArticle } from "@/components/Skeleton/Skeleton";
+import EmptyState from "@/components/ui/EmptyState";
 
 // Support contacts used when the admin panel has none set.
 const DEFAULT_SUPPORT_EMAIL = "admin@gullyfame.com";
@@ -36,10 +37,10 @@ const C = {
   faint: "#BBAA96",
 };
 
-// Help & support questions from the FAQ document (FAQs - GullyFame India V.03.09.2026):
-// 3 registration, 5 AI content and reporting/appeals, 9 moderation, 10 personal data,
-// 11 account security, 12 reporting content, 13 grievance redressal, 14 legal disputes.
-const HELP_FAQ_NUMBERS = ["3", "5", "9", "10", "11", "12", "13", "14"];
+// Help & support questions from the built-in FAQs (src/content/legal/faq.ts):
+// 3 registration, 5 AI content and appeals, 8 GFI coins, 9 withdrawals, 12 moderation, 13 personal data,
+// 14 deleting the account, 15 account security, 16 reporting, 17 grievance redressal, 18 legal disputes.
+const HELP_FAQ_NUMBERS = ["3", "5", "8", "9", "12", "13", "14", "15", "16", "17", "18"];
 const HELP_FAQS: LegalSection[] = FAQS.filter((f) => HELP_FAQ_NUMBERS.includes(f.number));
 // How many admin FAQs to show before "View all" (when nothing is searched).
 const HELP_FAQ_PREVIEW = 8;
@@ -185,9 +186,7 @@ export default function HelpSupportScreen() {
         </View>
 
         {visibleFaqs.length === 0 ? (
-          <View style={styles.noResults}>
-            <Text style={styles.noResultsText}>No questions match "{query.trim()}". Try another word or email us.</Text>
-          </View>
+          <EmptyState compact icon="search-outline" title="No matching questions" text={`Nothing matches "${query.trim()}". Try another word or email us.`} />
         ) : (
           visibleFaqs.map((faq, index) => {
             const open = openIndex === index;
@@ -419,21 +418,6 @@ const styles = StyleSheet.create({
     fontSize: 13,
     lineHeight: 20,
     marginTop: 8,
-    fontFamily: "Inter_400Regular",
-  },
-  noResults: {
-    backgroundColor: C.card,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: C.border,
-    padding: 16,
-    marginBottom: 10,
-  },
-  noResultsText: {
-    color: C.muted,
-    fontSize: 13,
-    lineHeight: 19,
-    textAlign: "center",
     fontFamily: "Inter_400Regular",
   },
 

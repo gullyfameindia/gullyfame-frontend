@@ -21,8 +21,11 @@ import {
   coinsToRupees,
   getWithdrawalSummary,
   listWithdrawals,
+  payoutFor,
+  requestTaxText,
   requestWithdrawal,
   STATUS_LABEL,
+  taxRuleText,
   validateWithdrawal,
   type Withdrawal,
   type WithdrawalMethod,
@@ -31,6 +34,7 @@ import {
 } from "@/api/services/withdrawalService";
 import { SkeletonDetail } from "@/components/Skeleton/Skeleton";
 import { useFeature } from "@/hooks/useRemoteConfig";
+import EmptyState from "@/components/ui/EmptyState";
 
 const STATUS_COLOR: Record<string, string> = {
   PENDING: "#EC9A15",
@@ -78,6 +82,7 @@ export default function WithdrawScreen() {
   );
 
   const coinCount = parseInt(coins.replace(/\D/g, ""), 10) || 0;
+  const payout = payoutFor(coinCount, summary ?? { coinValuePaise: 0 });
 
   const submit = () => {
     if (!summary) return;
@@ -95,9 +100,10 @@ export default function WithdrawScreen() {
       return;
     }
     const to = method === "UPI" ? body.upiId : `account ending ${(body.accountNumber || "").slice(-4)}`;
+    const { value, tax, pay } = payout;
     Alert.alert(
       "Confirm withdrawal",
-      `Withdraw ${coinCount.toLocaleString("en-IN")} coins (${coinsToRupees(coinCount, summary.coinValuePaise)}) to ${to} in the name of ${body.accountHolderName}?\n\nThe name must match your KYC document. You'll be paid within ${summary.payoutTime}.`,
+      `Withdraw ${coinCount.toLocaleString("en-IN")} coins (${value}) to ${to} in the name of ${body.accountHolderName}?${tax ? `\n\nYou get ${pay} after ${tax} tax (TDS).` : ""}\n\nThe name must match your KYC document. You'll be paid within ${summary.payoutTime}.`,
       [
         { text: "Cancel", style: "cancel" },
         {
@@ -185,14 +191,16 @@ export default function WithdrawScreen() {
               {coinsToRupees(summary.monthlyMaxCoins, summary.coinValuePaise)} a month · Paid within {summary.payoutTime}
             </Text>
             <Text style={styles.small}>Only earned coins (tips received, prizes, referral rewards) can be withdrawn.</Text>
+            {!!taxRuleText(summary) && <Text style={styles.small}>{taxRuleText(summary)}</Text>}
           </View>
 
           {summary.openRequest && (
             <View style={styles.card}>
               <Text style={styles.sectionTitle}>In progress</Text>
               <Text style={styles.rowTitle}>
-                {summary.openRequest.amount} · {summary.openRequest.coins.toLocaleString("en-IN")} coins
+                {summary.openRequest.pay ?? summary.openRequest.amount} · {summary.openRequest.coins.toLocaleString("en-IN")} coins
               </Text>
+              {!!requestTaxText(summary.openRequest) && <Text style={styles.small}>{requestTaxText(summary.openRequest)}</Text>}
               <Text style={[styles.status, { color: STATUS_COLOR[summary.openRequest.status] }]}>
                 {STATUS_LABEL[summary.openRequest.status]}
               </Text>
@@ -235,7 +243,12 @@ export default function WithdrawScreen() {
                   <Text style={styles.maxText}>Max</Text>
                 </TouchableOpacity>
               </View>
-              {coinCount > 0 && <Text style={styles.amount}>You get {coinsToRupees(coinCount, summary.coinValuePaise)}</Text>}
+              {coinCount > 0 && <Text style={styles.amount}>You get {payout.pay}</Text>}
+              {coinCount > 0 && !!payout.tax && (
+                <Text style={styles.small}>
+                  {payout.value} − {payout.tax} tax (TDS)
+                </Text>
+              )}
 
               <Text style={styles.label}>Pay to</Text>
               <View style={styles.row}>
@@ -314,14 +327,15 @@ export default function WithdrawScreen() {
 
           <Text style={[styles.sectionTitle, { marginTop: 8 }]}>History</Text>
           {history.length === 0 ? (
-            <Text style={styles.muted}>No withdrawals yet.</Text>
+            <EmptyState compact icon="cash-outline" title="No withdrawals yet" text="Your withdrawal requests will show up here." />
           ) : (
             history.map((w) => (
               <View key={w.id} style={styles.historyRow}>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.rowTitle}>
-                    {w.amount} · {w.coins.toLocaleString("en-IN")} coins
+                    {w.pay ?? w.amount} · {w.coins.toLocaleString("en-IN")} coins
                   </Text>
+                  {!!requestTaxText(w) && <Text style={styles.small}>{requestTaxText(w)}</Text>}
                   <Text style={styles.small}>
                     {new Date(w.createdAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })} · {w.payTo}
                   </Text>

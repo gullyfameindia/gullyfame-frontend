@@ -54,6 +54,7 @@ import { registerPushTokenWithBackend } from "@/utils/pushToken";
 import { toastError, toastSuccess } from "@/components/ui/Toast";
 import { SkeletonList } from "@/components/Skeleton/Skeleton";
 import { colors, font, radius, space } from "@/theme/tokens";
+import EmptyState from "@/components/ui/EmptyState";
 
 /** Notifications loaded per page. */
 const PAGE_SIZE = 30;
@@ -339,30 +340,11 @@ export default function NotificationsScreen() {
     body = <SkeletonList rows={8} style={{ paddingTop: space.sm, paddingHorizontal: space.lg }} />;
   } else if (loadError) {
     body = (
-      <View style={styles.emptyCard}>
-        <View style={styles.avatar}>
-          <Bell size={22} color={colors.accent} strokeWidth={1.8} />
-        </View>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.rowTitle}>Couldn&apos;t load notifications</Text>
-          <Text style={styles.caughtUpSub}>{loadError}</Text>
-          <TouchableOpacity onPress={load} style={styles.emptyButton}>
-            <Text style={styles.actionButtonText}>Try again</Text>
-          </TouchableOpacity>
-        </View>
-      </View>
+      <EmptyState icon="cloud-offline-outline" title="Couldn't load notifications" text={loadError} actionLabel="Try again" onAction={load} />
     );
   } else if (notifications.length === 0) {
     body = (
-      <View style={styles.emptyCard}>
-        <View style={styles.avatar}>
-          <Bell size={22} color={colors.accent} strokeWidth={1.8} />
-        </View>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.rowTitle}>No notifications yet</Text>
-          <Text style={styles.caughtUpSub}>Votes on your reels, competition news and rewards will show up here.</Text>
-        </View>
-      </View>
+      <EmptyState icon="notifications-outline" title="No notifications yet" text="Votes on your reels, competition news and rewards will show up here." />
     );
   } else {
     body = sections.map((section) => (
@@ -537,25 +519,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
 
-  emptyCard: {
-    flexDirection: "row",
-    gap: space.md,
-    margin: space.lg,
-    padding: 14,
-    borderRadius: radius.md,
-    backgroundColor: colors.card,
-    borderWidth: 1,
-    borderColor: "rgba(255, 228, 190, 0.08)",
-  },
-  emptyButton: {
-    alignSelf: "flex-start",
-    marginTop: 10,
-    paddingHorizontal: 12,
-    height: 32,
-    borderRadius: 999,
-    backgroundColor: colors.accent,
-    justifyContent: "center",
-  },
 
   showMore: {
     flexDirection: "row",

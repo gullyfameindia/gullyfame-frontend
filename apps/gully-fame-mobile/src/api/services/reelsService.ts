@@ -1,5 +1,7 @@
 import { apiGet, apiPost, toResult } from "../client";
+import type { ReelSettings } from "./videoUploadService";
 import { resolveMediaUrl } from "@/utils/mediaUrl";
+import { fullSettings } from "@/utils/postSettings";
 
 /**
  * Reels feed and interactions.
@@ -28,6 +30,12 @@ export interface FeedReel {
   competition?: { _id: string; title: string; status: string } | null;
   /** Call-to-action link set in the editor's Link tool (POST reels/publish ctaLink). */
   ctaLink?: { label?: string; url?: string } | null;
+  /** The creator's "Made with AI" label. Missing on older servers. */
+  made_with_ai?: boolean;
+  /** Name of the place the creator added. Missing on older servers, like `settings`. */
+  location?: string;
+  /** Who can see the reel and what others may do with it. A hidden count is already 0 in `stats`. */
+  settings?: Partial<ReelSettings>;
   stats: {
     votes: number;
     comments: number;
@@ -87,6 +95,11 @@ export interface UiReel {
   saves: number;
   tips: number;
   isLiked: boolean;
+  madeWithAi: boolean;
+  /** Place the creator added; "" when none. */
+  place: string;
+  /** The creator's choices; reelRules() turns them into what the person watching gets. */
+  settings: ReelSettings;
   /** Set when the reel is a competition entry: it gets a Vote button instead of Like. */
   competition: { id: string; title: string; status: string } | null;
   /** Button under the video that opens this link; null when the post has none. */
@@ -125,6 +138,9 @@ export function toUiReel(reel: FeedReel, index = 0): UiReel {
       reel.ctaLink?.url && /^https?:\/\//i.test(reel.ctaLink.url)
         ? { label: (reel.ctaLink.label || "Visit link").slice(0, 30), url: reel.ctaLink.url }
         : null,
+    madeWithAi: !!reel.made_with_ai,
+    place: reel.location || "",
+    settings: fullSettings(reel.settings),
     isSaved: !!reel.user_interactions?.is_saved,
     hasVoted: !!reel.user_interactions?.has_voted,
     hasTipped: !!reel.user_interactions?.has_tipped,

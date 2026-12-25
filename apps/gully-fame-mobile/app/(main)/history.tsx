@@ -19,6 +19,7 @@ import { COIN_PURCHASE_ENABLED } from "@/config/features";
 import WithdrawPopup from "@/components/wallet/WithdrawPopup";
 import { openAddCoins } from "@/utils/coinPurchase";
 import { Skeleton, SkeletonList, SkeletonRoot } from "@/components/Skeleton/Skeleton";
+import EmptyState from "@/components/ui/EmptyState";
 
 type Transaction = DisplayTransaction;
 
@@ -250,12 +251,12 @@ export default function HistoryScreen() {
           )}
           ListEmptyComponent={
             <View style={styles.emptyState}>
-              <Ionicons name="receipt-outline" size={44} color={C.faint} />
-              <Text style={styles.emptyStateText}>
-                {filter === "all"
-                  ? "No transactions yet"
-                  : `No ${filter === "earned" ? "earned" : "spent"} transactions`}
-              </Text>
+              <EmptyState
+                compact
+                icon="receipt-outline"
+                title={filter === "all" ? "No transactions yet" : filter === "earned" ? "Nothing earned yet" : "Nothing spent yet"}
+                text="Coins you earn and spend will show up here."
+              />
             </View>
           }
           ListFooterComponent={
@@ -555,17 +556,11 @@ const styles = StyleSheet.create({
   emptyState: {
     alignItems: "center",
     justifyContent: "center",
-    paddingVertical: 36,
+    paddingVertical: 12,
     backgroundColor: C.card,
     borderLeftWidth: 1,
     borderRightWidth: 1,
     borderColor: C.border,
-  },
-  emptyStateText: {
-    color: C.faint,
-    fontSize: 15,
-    marginTop: 12,
-    fontFamily: "Inter_400Regular",
   },
   historyBottom: {
     backgroundColor: C.card,

@@ -193,7 +193,7 @@ export default function EditCompetitionPage() {
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Prize Money (₹) *</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Prize (coins) *</label>
                 <input
                   type="number"
                   value={formData.prizeAmount}
@@ -202,6 +202,7 @@ export default function EditCompetitionPage() {
                   placeholder="100000"
                   required
                 />
+                <p className="mt-1 text-xs text-gray-500">Paid into the winners&apos; wallets as coins, not rupees.</p>
               </div>
               <CompetitionCategoryFields
                 category={formData.category}

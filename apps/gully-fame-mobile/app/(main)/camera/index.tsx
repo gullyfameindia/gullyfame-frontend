@@ -158,7 +158,6 @@ export default function TikTokCameraScreen() {
   useEffect(() => {
     if (params.reset) setRecordedClips([]);
   }, [params.reset]);
-  const entryFee = params.entryFee ? String(params.entryFee) : null;
 
 
 
@@ -274,6 +273,9 @@ export default function TikTokCameraScreen() {
         caption: latestDraft.caption || "",
         draftReelId: latestDraft._id,
         draftThumb: latestDraft.thumbnail_url || "",
+        madeWithAi: latestDraft.madeWithAi ? "true" : "",
+        settings: JSON.stringify(latestDraft.settings ?? {}),
+        place: latestDraft.location?.name || "",
         ...(latestDraft.competition ? { competitionId: String(latestDraft.competition) } : {}),
       },
     } as any);
@@ -908,7 +910,6 @@ export default function TikTokCameraScreen() {
         ...(music && { music }),
         ...(competitionId && { competitionId }),
         ...(competitionName && { competitionName }),
-        ...(entryFee && { entryFee }),
       },
     });
   };

@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import DashboardLayout from '@/components/DashboardLayout';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Save, Upload, Image as ImageIcon, Calendar, DollarSign, Trophy, FileText, Building2, X } from 'lucide-react';
+import { ArrowLeft, Save, Upload, Image as ImageIcon, Calendar, Coins, Trophy, FileText, Building2, X } from 'lucide-react';
 import { getUserRole } from '@/lib/auth';
 import { getStoredAdmin } from '@/lib/authApi';
 import { createCompetition } from '@/lib/competitionApi';
@@ -20,7 +20,6 @@ export default function CreateCompetitionPage() {
     startDate: '',
     endDate: '',
     prizeAmount: '0',
-    entryFee: '0',
     category: '',
     winnerSlots: 3,
     bannerImage: null as File | null,
@@ -122,7 +121,6 @@ export default function CreateCompetitionPage() {
         startDate: formData.startDate,
         endDate: formData.endDate,
         prizePool: Number(formData.prizeAmount),
-        entryFee: Number(formData.entryFee),
         category: formData.category,
         winnerSlots: formData.winnerSlots,
       };
@@ -300,10 +298,10 @@ export default function CreateCompetitionPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs md:text-sm font-semibold text-gray-700 mb-1.5">
-                    Prize Money (₹) <span className="text-red-500">*</span>
+                    Prize (coins) <span className="text-red-500">*</span>
                   </label>
                   <div className="relative">
-                    <DollarSign className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                    <Coins className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
                     <input
                       type="number"
                       value={formData.prizeAmount}
@@ -314,23 +312,7 @@ export default function CreateCompetitionPage() {
                       required
                     />
                   </div>
-                </div>
-                <div>
-                  <label className="block text-xs md:text-sm font-semibold text-gray-700 mb-1.5">
-                    Entry Fee (₹) <span className="text-red-500">*</span>
-                  </label>
-                  <div className="relative">
-                    <DollarSign className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
-                    <input
-                      type="number"
-                      value={formData.entryFee}
-                      onChange={(e) => setFormData({ ...formData, entryFee: e.target.value })}
-                      className="w-full rounded-lg border border-gray-300 px-3 py-2 pl-9 text-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20 transition-all"
-                      placeholder="100"
-                      min="0"
-                      required
-                    />
-                  </div>
+                  <p className="mt-1 text-xs text-gray-500">Paid into the winners&apos; wallets as coins, not rupees.</p>
                 </div>
               </div>
             </div>

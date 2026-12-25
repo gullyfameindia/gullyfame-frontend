@@ -60,6 +60,7 @@ const PROFILE_ITEMS: MenuItem[] = [
   { id: "account-center", label: "Account Center", icon: "person-circle-outline", path: "/(main)/account-center" },
   { id: "history", label: "History", icon: "time-outline", path: "/(main)/history" },
   { id: "saved-posts-reels", label: "Save Posts", icon: "bookmark-outline", path: "/(main)/saved" },
+  { id: "community", label: "Community", icon: "people-outline", path: "/(main)/community" },
   { id: "invite-your-friend", label: "Invite Your Friend", icon: "person-add-outline", path: "/(main)/invite-friend" },
   { id: "downloads", label: "Downloads", icon: "download-outline", path: "/(main)/downloads" },
 ];

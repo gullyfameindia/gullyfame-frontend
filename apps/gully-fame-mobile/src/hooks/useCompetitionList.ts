@@ -16,7 +16,6 @@ export interface CompetitionCard {
   entries: number;
   startDate: string;
   endDate: string;
-  entryFee: number;
   winnerName: string;
   totalViews: number;
 }
@@ -27,7 +26,7 @@ const MAX_DETAILS = 20;
  * Competitions for one status.
  * LIVE comes from GET /feed/matrix (has end date and entry count).
  * UPCOMING / ENDED come from GET /search?type=competitions, then each card is
- * filled in from GET /competitions/:id (dates, entry fee, winner).
+ * filled in from GET /competitions/:id (dates, winner).
  */
 export function useCompetitionList(status: Exclude<CompetitionStatus, "CANCELLED">) {
   const [items, setItems] = useState<CompetitionCard[]>([]);
@@ -56,7 +55,6 @@ export function useCompetitionList(status: Exclude<CompetitionStatus, "CANCELLED
               entries: c.totalEntries,
               startDate: "",
               endDate: c.endDate,
-              entryFee: 0,
               winnerName: "",
               totalViews: 0,
             });
@@ -91,7 +89,6 @@ export function useCompetitionList(status: Exclude<CompetitionStatus, "CANCELLED
             entries: d?.totalParticipants ?? 0,
             startDate: d?.startDate || "",
             endDate: d?.endDate || "",
-            entryFee: d?.entryFee || 0,
             winnerName: d?.results?.[0]?.name || "",
             totalViews: d?.totalViews || 0,
           };

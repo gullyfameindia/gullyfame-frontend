@@ -28,15 +28,18 @@ export interface VideoUploadRequest {
   ctaLink?: { label: string; url: string };
   /** Set when posting from a saved draft: the server promotes (or updates) that draft. */
   draftReelId?: string;
-  /** Place tagged on the post. */
-  location?: { name: string; latitude?: number; longitude?: number };
-  /** Share-screen settings. Sent ahead of backend support (BACKEND_CHANGES.md, part G "Post settings"). */
+  /** "Made with AI" switch on the post screen; the reel shows a label to everyone. */
+  madeWithAi?: boolean;
+  /** Place tagged on the post. Only its name is sent, never the position. */
+  location?: { name: string };
+  /** The choices on the post screen. The server saves them and applies them everywhere. */
   settings?: ReelSettings;
 }
 
 export interface ReelSettings {
   visibility: "everyone" | "followers" | "private";
-  allowComments: boolean;
+  /** Not `allowComments`: older versions sent that as false with every post by mistake, so the server ignores it. */
+  commentsOff: boolean;
   allowShare: boolean;
   allowSave: boolean;
   allowRemix: boolean;
@@ -53,6 +56,10 @@ export interface PublishedReel {
   caption: string;
   status: "draft" | "published";
   competition: string | null;
+  madeWithAi?: boolean;
+  /** Missing on drafts saved before the server kept them. */
+  settings?: Partial<ReelSettings>;
+  location?: { name?: string };
   createdAt: string;
 }
 
@@ -115,11 +122,10 @@ const reelBody = (videoUrl: string, request: VideoUploadRequest) => ({
   ...(request.competitionId && request.category ? { category: request.category } : {}),
   music: request.music?.trackId ? { id: request.music.trackId, name: request.music.title } : { id: "", name: "" },
   ...(request.ctaLink?.url ? { ctaLink: request.ctaLink } : {}),
+  ...(request.madeWithAi === undefined ? {} : { madeWithAi: request.madeWithAi }),
   ...(request.draftReelId ? { reelId: request.draftReelId } : {}),
-  // NOTE: the backend does not store this yet (Reel has no location field and /reels/publish
-  // ignores unknown fields), so it is sent ahead of that change and is harmless until then.
-  ...(request.location?.name ? { location: request.location } : {}),
-  // Same as location: ignored until the server stores it.
+  // Left out when there is no place: the server then removes the one an earlier draft had.
+  ...(request.location?.name ? { location: { name: request.location.name } } : {}),
   ...(request.settings ? { settings: request.settings } : {}),
 });
 

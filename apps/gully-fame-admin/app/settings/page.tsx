@@ -31,7 +31,8 @@ function sameValue(a: SettingValue, b: SettingValue) {
 function display(value: SettingValue) {
   if (value === null || value === '') return 'empty';
   if (typeof value === 'boolean') return value ? 'On' : 'Off';
-  return String(value);
+  const text = String(value);
+  return text.length > 80 ? `${text.slice(0, 80)}…` : text;
 }
 
 export default function SettingsPage() {
@@ -169,6 +170,7 @@ export default function SettingsPage() {
                           )}
                         </label>
                         {f.help && <p className="mt-0.5 text-sm text-gray-500">{f.help}</p>}
+                        {f.status && <p className="mt-1 text-sm text-gray-800">{f.status}</p>}
                         {errors[f.key] && <p className="mt-1 text-sm text-red-700">{errors[f.key]}</p>}
                       </div>
                       <div className="flex items-center gap-2">
@@ -185,11 +187,11 @@ export default function SettingsPage() {
                               className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${value === true ? 'left-[22px]' : 'left-0.5'}`}
                             />
                           </button>
-                        ) : f.type === 'string' && LONG_TEXT.test(f.key) ? (
+                        ) : f.type === 'text' || (f.type === 'string' && LONG_TEXT.test(f.key)) ? (
                           <textarea
                             id={id}
-                            rows={2}
-                            maxLength={300}
+                            rows={f.type === 'text' ? 5 : 2}
+                            maxLength={f.type === 'text' ? f.max : 300}
                             value={value === null ? '' : String(value)}
                             onChange={(e) => set(f.key, e.target.value)}
                             className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
@@ -259,7 +261,7 @@ export default function SettingsPage() {
       </div>
 
       {changedKeys.length > 0 && (
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-gray-200 bg-white/95 px-4 py-3 backdrop-blur md:left-[260px]">
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-app-strong bg-app-raised/95 px-4 py-3 backdrop-blur md:left-[260px]">
           <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3">
             <p className="text-sm text-gray-700">
               {changedKeys.length} unsaved {changedKeys.length === 1 ? 'change' : 'changes'}

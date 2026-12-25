@@ -96,7 +96,7 @@ const PostingBanner: React.FC = () => {
                     {isDraft ? "Draft not saved" : "Not posted yet"}
                   </Text>
                   {!!error && (
-                    <Text style={styles.reason} numberOfLines={2}>
+                    <Text style={styles.reason} numberOfLines={5}>
                       {error}
                     </Text>
                   )}

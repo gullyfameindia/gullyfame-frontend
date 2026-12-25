@@ -78,8 +78,14 @@ export type WithdrawalStatus = 'PENDING' | 'APPROVED' | 'PAID' | 'REJECTED' | 'C
 export interface WithdrawalRow {
   id: string;
   coins: number;
+  /** Full value of the coins. What to send is `pay` (see payAmount), which is less when tax applies. */
   amountPaise: number;
   amount: string;
+  /** Tax (TDS) taken off. Missing on a server that does not know about it yet. */
+  tdsPercent?: number;
+  tdsPaise?: number;
+  tds?: string;
+  pay?: string;
   method: 'UPI' | 'BANK';
   upiId: string;
   accountNumber: string;
@@ -96,8 +102,25 @@ export interface WithdrawalRow {
   paidAt: string | null;
 }
 
+/** The money to send to the user: the value of the coins minus tax. */
+export const payAmount = (w: Pick<WithdrawalRow, 'amount' | 'pay'>) => w.pay ?? w.amount;
+
+/** How the amount was worked out, e.g. "₹255 − ₹26 TDS (10%)". Empty when there is no tax. */
+export const taxNote = (w: Pick<WithdrawalRow, 'amount' | 'tds' | 'tdsPaise' | 'tdsPercent'>) =>
+  w.tdsPaise ? `${w.amount} − ${w.tds} TDS (${w.tdsPercent}%)` : '';
+
+export interface WithdrawalSummary {
+  pending: number;
+  approved: number;
+  /** Both are money sent to users, after tax. */
+  toPay: string;
+  paidTotal: string;
+  /** Tax held back from paid withdrawals, to be paid to the government. */
+  tdsTotal?: string;
+}
+
 export const listWithdrawals = (query: { page?: number; limit?: number; status?: string }) =>
-  apiRequest<Paged<WithdrawalRow, { pending: number; approved: number; toPay: string; paidTotal: string }>>(
+  apiRequest<Paged<WithdrawalRow, WithdrawalSummary>>(
     'GET',
     'admin/withdrawals',
     { query }

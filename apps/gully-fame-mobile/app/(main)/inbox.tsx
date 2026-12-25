@@ -29,7 +29,6 @@ import {
   CircleUserRound,
   Ellipsis,
   Flag,
-  MessageCircle,
   Pin,
   PinOff,
   Search,
@@ -64,6 +63,7 @@ import UserAvatar from "@/components/UserAvatar";
 import { DEFAULT_ROLE, getProfileRoute } from "@/components/profile/shared/profileTypes";
 import { colors, font, radius, space } from "@/theme/tokens";
 import { usePopupError } from "@/components/ui/AppPopup";
+import EmptyState from "@/components/ui/EmptyState";
 
 
 interface ChatItem {
@@ -570,24 +570,13 @@ export default function InboxScreen() {
           ListFooterComponent={listFooter}
           ListEmptyComponent={
             showMessageHits ? null : (
-              <View style={styles.empty}>
-                <View style={styles.emptyIcon}>
-                  <MessageCircle size={22} color={colors.accent} strokeWidth={1.8} />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.name}>{loadError ? "Couldn't load chats" : "Nothing here"}</Text>
-                  <Text style={styles.emptyText}>{emptyText}</Text>
-                  {loadError ? (
-                    <TouchableOpacity onPress={loadChats} style={styles.emptyButton}>
-                      <Text style={styles.emptyButtonText}>Try again</Text>
-                    </TouchableOpacity>
-                  ) : filter === "All" && !q ? (
-                    <TouchableOpacity onPress={() => setComposeOpen(true)} style={styles.emptyButton}>
-                      <Text style={styles.emptyButtonText}>New message</Text>
-                    </TouchableOpacity>
-                  ) : null}
-                </View>
-              </View>
+              <EmptyState
+                icon={loadError ? "cloud-offline-outline" : q ? "search-outline" : filter === "Archived" ? "archive-outline" : "chatbubble-ellipses-outline"}
+                title={loadError ? "Couldn't load chats" : q ? "No chats found" : filter === "Archived" ? "No archived chats" : filter === "Unread" ? "No unread chats" : "No chats yet"}
+                text={emptyText}
+                actionLabel={loadError ? "Try again" : filter === "All" && !q ? "New message" : undefined}
+                onAction={loadError ? loadChats : () => setComposeOpen(true)}
+              />
             )
           }
           keyboardShouldPersistTaps="handled"
@@ -737,7 +726,7 @@ function NewMessageSheet({ visible, onClose }: { visible: boolean; onClose: () =
           ) : error ? (
             <Text style={styles.noHits}>{error}</Text>
           ) : people.length === 0 ? (
-            <Text style={styles.noHits}>No one found.</Text>
+            <EmptyState compact icon="people-outline" title="No one found" text="Try another name or username." />
           ) : (
             people.map((u) => {
               const name = [u.first_name, u.last_name].filter(Boolean).join(" ").trim() || u.username;
@@ -893,33 +882,4 @@ const styles = StyleSheet.create({
   popupItem: { flexDirection: "row", alignItems: "center", gap: 14, paddingHorizontal: space.lg, height: 50 },
   popupText: { color: colors.text, fontSize: 15, fontFamily: font.medium },
 
-  empty: {
-    flexDirection: "row",
-    gap: space.md,
-    margin: space.lg,
-    padding: 14,
-    borderRadius: radius.md,
-    backgroundColor: colors.card,
-    borderWidth: 1,
-    borderColor: "rgba(255, 228, 190, 0.08)",
-  },
-  emptyIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: 10,
-    backgroundColor: colors.accentSoft,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  emptyText: { color: colors.textBody, fontSize: 13, lineHeight: 18, marginTop: 2, fontFamily: font.regular },
-  emptyButton: {
-    alignSelf: "flex-start",
-    marginTop: 10,
-    paddingHorizontal: 12,
-    height: 32,
-    borderRadius: 999,
-    backgroundColor: colors.accent,
-    justifyContent: "center",
-  },
-  emptyButtonText: { color: "#241A11", fontSize: 13, fontFamily: font.semibold },
 });

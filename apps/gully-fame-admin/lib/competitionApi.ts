@@ -15,7 +15,6 @@ export interface Competition {
   endDate: string;
   prizeAmount: number;
   prizePool?: number;
-  entryFee?: number;
   category?: string;
   categoryId?: string;
   winnerSlots?: number;
@@ -94,7 +93,6 @@ export interface CreateCompetitionRequest {
   startDate: string;
   endDate: string;
   prizePool: number;
-  entryFee?: number;
   category?: string;
   categoryId?: string;
   winnerSlots?: number;

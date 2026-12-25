@@ -27,11 +27,11 @@ import {
     dateRange,
     kit,
     openProfile,
-    rupees,
     shareCompetition,
     votesLabel,
 } from "@/components/competition/CompetitionKit";
 import { colors, radius } from "@/theme/tokens";
+import { formatCoins } from "@/utils/convertToFormattedPrize";
 
 /**
  * Results of an ended competition (GET /competitions/:id, ENDED shape):
@@ -101,7 +101,7 @@ export default function PastCompetitionScreen() {
 
                 <Stats
                     items={[
-                        { value: rupees(data.prizePool), label: "Prize pool", accent: true },
+                        { value: formatCoins(data.prizePool), label: "Prize pool", accent: true },
                         { value: compact(data.totalParticipants), label: "Participants" },
                         { value: compact(data.totalViews), label: "Views" },
                     ]}
@@ -127,7 +127,7 @@ export default function PastCompetitionScreen() {
                             </Text>
                             <Text style={kit.rowMeta}>
                                 {votesLabel(winner.votes)}
-                                {winner.prizeMoneyWon ? ` · won ${rupees(winner.prizeMoneyWon)}` : ""}
+                                {winner.prizeMoneyWon ? ` · won ${formatCoins(winner.prizeMoneyWon)}` : ""}
                             </Text>
                         </View>
                         <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
@@ -147,7 +147,7 @@ export default function PastCompetitionScreen() {
                             }))}
                         />
                     ) : (
-                        <EmptyCard text="Results haven't been published yet." />
+                        <EmptyCard title="No results yet" text="The final ranking hasn't been published yet." />
                     )}
                 </Section>
 
@@ -177,7 +177,7 @@ export default function PastCompetitionScreen() {
                                         <Text style={kit.rowMeta} numberOfLines={1}>
                                             {c.winnerName ? `Won by ${c.winnerName}` : "Winner not announced"}
                                         </Text>
-                                        <Text style={styles.morePrize}>{rupees(c.prizePool)}</Text>
+                                        <Text style={styles.morePrize}>{formatCoins(c.prizePool)}</Text>
                                     </View>
                                 </Pressable>
                             ))}

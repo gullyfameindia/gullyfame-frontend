@@ -19,6 +19,7 @@ import { useVideoPlayer, VideoView } from "expo-video";
 import { DownloadItem, listDownloads, removeDownload } from "@/services/downloadsStore";
 import { SkeletonList } from "@/components/Skeleton/Skeleton";
 import { toastError } from "@/components/ui/Toast";
+import EmptyState from "@/components/ui/EmptyState";
 
 // Same brown + orange palette as the rest of the app.
 const C = {
@@ -160,13 +161,7 @@ export default function DownloadsScreen() {
           </View>
 
           {downloads.length === 0 ? (
-            <View style={styles.emptyState}>
-              <View style={styles.emptyIcon}>
-                <Ionicons name="download-outline" size={28} color={C.accent} />
-              </View>
-              <Text style={styles.emptyTitle}>No downloads yet</Text>
-              <Text style={styles.emptyText}>Tap the download button on a reel to save it here for offline viewing.</Text>
-            </View>
+            <EmptyState icon="download-outline" title="No downloads yet" text="Tap the download button on a reel to save it here for offline viewing." />
           ) : (
             <FlatList
               data={downloads}
@@ -389,33 +384,6 @@ const styles = StyleSheet.create({
   },
 
   // Empty state
-  emptyState: {
-    alignItems: "center",
-    paddingVertical: 50,
-    paddingHorizontal: 24,
-  },
-  emptyIcon: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    backgroundColor: C.accentSoft,
-    justifyContent: "center",
-    alignItems: "center",
-    marginBottom: 14,
-  },
-  emptyTitle: {
-    color: C.text,
-    fontSize: 18,
-    fontFamily: "Inter_700Bold",
-    marginBottom: 6,
-  },
-  emptyText: {
-    color: C.muted,
-    fontSize: 14,
-    lineHeight: 20,
-    textAlign: "center",
-    fontFamily: "Inter_400Regular",
-  },
 
   // Player
   playerContainer: {

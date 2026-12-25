@@ -46,6 +46,7 @@ import { joinedLabel } from "@/utils/joinedLabel";
 import { useBottomNavSpace } from "@components/layout/bottomNavMetrics";
 import { GestureDetector } from "react-native-gesture-handler";
 import { useTabSwipe } from "@components/layout/tabNavigation";
+import EmptyState from "@/components/ui/EmptyState";
 
 const ACCENT = colors.accent;
 const GRID_SIDE = 16;
@@ -497,11 +498,7 @@ export default function SearchScreen() {
   );
 
   const emptyText = (title: string, body: string) => (
-    <View style={styles.emptyBox}>
-      <Ionicons name="search" size={28} color={colors.textMuted} />
-      <Text style={styles.emptyTitle}>{title}</Text>
-      <Text style={styles.emptyBody}>{body}</Text>
-    </View>
+    <EmptyState icon={searchError ? "cloud-offline-outline" : "search-outline"} title={title} text={body} />
   );
 
   const listFooter = loadingMore ? <SkeletonList rows={2} style={{ paddingHorizontal: 16 }} /> : null;
@@ -913,7 +910,4 @@ const styles = StyleSheet.create({
     textShadowRadius: 3,
   },
 
-  emptyBox: { alignItems: "center", paddingHorizontal: 32, paddingTop: 64, gap: 6 },
-  emptyTitle: { color: colors.text, fontSize: 16, fontFamily: "Inter_600SemiBold", textAlign: "center", marginTop: 6 },
-  emptyBody: { color: colors.textMuted, fontSize: 13, lineHeight: 18, fontFamily: "Inter_400Regular", textAlign: "center" },
 });

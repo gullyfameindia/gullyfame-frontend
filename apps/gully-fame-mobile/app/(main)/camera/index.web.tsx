@@ -68,7 +68,6 @@ export default function CameraWebScreen() {
           mediaType: "video",
           ...(params.competitionId ? { competitionId: String(params.competitionId) } : {}),
           ...(params.competitionName ? { competitionName: String(params.competitionName) } : {}),
-          ...(params.entryFee ? { entryFee: String(params.entryFee) } : {}),
         },
       } as any);
     } catch {

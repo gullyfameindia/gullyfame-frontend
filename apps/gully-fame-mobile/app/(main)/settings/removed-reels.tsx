@@ -30,6 +30,7 @@ import {
   type RemovalState,
   type RemovedReel,
 } from "@/api/services/reelAppealService";
+import EmptyState from "@/components/ui/EmptyState";
 
 // Same brown + orange palette as the rest of the app.
 const C = {
@@ -240,10 +241,7 @@ export default function RemovedReelsScreen() {
         </View>
       ) : loadError ? (
         <View style={styles.center}>
-          <Text style={styles.emptyText}>{loadError}</Text>
-          <TouchableOpacity style={styles.retryButton} onPress={() => load()} accessibilityRole="button">
-            <Text style={styles.retryText}>Try again</Text>
-          </TouchableOpacity>
+          <EmptyState icon="cloud-offline-outline" title="Couldn't load removed reels" text={loadError} actionLabel="Try again" onAction={() => load()} />
         </View>
       ) : (
         <FlatList
@@ -254,13 +252,7 @@ export default function RemovedReelsScreen() {
           showsVerticalScrollIndicator={false}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor={C.accent} />}
           ListEmptyComponent={
-            <View style={styles.empty}>
-              <View style={styles.emptyIcon}>
-                <Ionicons name="checkmark-done-outline" size={28} color={C.accent} />
-              </View>
-              <Text style={styles.emptyTitle}>No removed reels</Text>
-              <Text style={styles.emptyText}>If our team ever removes one of your reels, it will appear here.</Text>
-            </View>
+            <EmptyState icon="checkmark-done-outline" title="No removed reels" text="If our team ever removes one of your reels, it will appear here." />
           }
         />
       )}
@@ -375,26 +367,6 @@ const styles = StyleSheet.create({
   },
   appealButtonText: { color: "#1A1206", fontSize: 15, fontFamily: "Inter_600SemiBold" },
   disabled: { opacity: 0.5 },
-  empty: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 32, paddingBottom: 80 },
-  emptyIcon: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    backgroundColor: C.accentSoft,
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 14,
-  },
-  emptyTitle: { color: C.text, fontSize: 17, fontFamily: "Inter_600SemiBold", marginBottom: 6 },
-  emptyText: { color: C.muted, fontSize: 14, lineHeight: 20, textAlign: "center", fontFamily: "Inter_400Regular" },
-  retryButton: {
-    marginTop: 14,
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    borderRadius: 999,
-    backgroundColor: C.accentSoft,
-  },
-  retryText: { color: C.accent, fontFamily: "Inter_600SemiBold" },
   backdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.6)" },
   sheet: {
     backgroundColor: C.card,

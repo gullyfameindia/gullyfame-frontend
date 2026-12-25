@@ -21,7 +21,7 @@ import { joinCompetition } from "@/api/services/competitionService";
 import { ApiError, apiGet, isDeviceOnline } from "@/api/client";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import NetInfo from "@react-native-community/netinfo";
-import { AppState } from "react-native";
+import { Alert, AppState } from "react-native";
 import { fitUploadSize, UPLOAD_MAX_BYTES } from "@modules/video-editor/camera-module/utils/fitUploadSize";
 import { saveLocalReel } from "@/utils/localReels";
 import { convertPhotoToVideo, type PhotoMusic } from "@modules/video-editor/camera-module/utils/photoToVideo";
@@ -46,6 +46,7 @@ import { convertPhotoToVideo, type PhotoMusic } from "@modules/video-editor/came
  * - If it still can't finish, it stops with the reason and resumes by itself when the phone
  *   is back online or the app is reopened.
  * Only real refusals stop it for good (competition closed, entry limit, file type...).
+ * A caption with a blocked word is one of them; the video is then saved as a draft.
  *
  * A post belongs to the account that started it. Before every server step the signed-in account
  * is checked; after a logout or a switch to another account the post stops for good, so it can
@@ -375,12 +376,29 @@ async function run() {
             }
           });
         }
-        current.reel = await persist(
-          "Publishing",
-          async () => (await publishReel(videoUrl, current.request)) ?? {},
-          // A publish whose answer was lost may have worked: never post the same video twice.
-          () => findPublished(videoUrl)
-        );
+        try {
+          current.reel = await persist(
+            "Publishing",
+            async () => (await publishReel(videoUrl, current.request)) ?? {},
+            // A publish whose answer was lost may have worked: never post the same video twice.
+            () => findPublished(videoUrl)
+          );
+        } catch (error) {
+          if (!(error instanceof ApiError) || error.key !== "caption_not_allowed") throw error;
+          // The text can't be edited from the banner, so the video waits as a draft instead of being lost.
+          await persist(
+            "Saving",
+            () => saveDraft(videoUrl, current.request, current.request.draftReelId),
+            () => findDraft(videoUrl)
+          );
+          job = null;
+          dispatch(postingCleared());
+          Alert.alert(
+            "Change your text",
+            "Your caption, place or link has a word that isn't allowed on GullyFame, so your video was saved as a draft. To post it, open the camera, tap Continue your draft and change it."
+          );
+          return;
+        }
       }
     }
 

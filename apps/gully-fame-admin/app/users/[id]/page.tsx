@@ -5,7 +5,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import DashboardLayout from '@/components/DashboardLayout';
 import { useParams, useRouter } from 'next/navigation';
 import { ArrowLeft, Mail, Phone, Calendar, Wallet, Gift, Users, UserPlus, Ban, Key, Shield, Tag, Power, Loader2 } from 'lucide-react';
-import { formatCurrency, formatDate } from '@/lib/utils';
+import { formatCoins, formatCurrency, formatDate } from '@/lib/utils';
 import { getUserRole } from '@/lib/auth';
 import PasswordVisibilityButton from '@/components/PasswordVisibilityButton';
 import { getUserById, updateUserStatus, resetUserPassword, getUserEarnings, type UserDetail } from '@/lib/userApi';
@@ -272,7 +272,7 @@ export default function UserDetailPage() {
                 <span className="text-sm font-medium">Total Earnings</span>
               </div>
               <p className="text-2xl font-bold text-gray-900">
-                {formatCurrency(user.totalEarnings || 0)}
+                {formatCoins(user.totalEarnings || 0)}
               </p>
             </div>
             <div className="rounded-lg border border-gray-200 p-4">
@@ -319,7 +319,7 @@ export default function UserDetailPage() {
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{earning.type || 'N/A'}</td>
                         <td className="px-6 py-4 text-sm text-gray-900">{earning.description || 'N/A'}</td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                          {formatCurrency(earning.amount || 0)}
+                          {formatCoins(earning.amount || 0)}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                           {earning.createdAt ? formatDate(earning.createdAt) : 'N/A'}

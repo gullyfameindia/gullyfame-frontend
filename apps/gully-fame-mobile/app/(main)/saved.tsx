@@ -17,6 +17,7 @@ import { useInteractionReels } from "@/hooks/useInteractionReels";
 import { reelsService } from "@/api/services/reelsService";
 import { showToast, toastError } from "@/components/ui/Toast";
 import { SkeletonGrid, SkeletonList, SkeletonRoot } from "@/components/Skeleton/Skeleton";
+import EmptyState from "@/components/ui/EmptyState";
 
 // Same brown + orange palette as the rest of the app.
 const C = {
@@ -129,18 +130,9 @@ export default function SavedScreen() {
           removeClippedSubviews
           ListEmptyComponent={
             saved.error ? (
-              <TouchableOpacity onPress={saved.retry} style={styles.emptyState}>
-                <Text style={styles.emptyDesc}>{saved.error}</Text>
-                <Text style={[styles.emptyDesc, { color: C.accent, marginTop: 8 }]}>Tap to retry</Text>
-              </TouchableOpacity>
+              <EmptyState icon="cloud-offline-outline" title="Couldn't load your saved items" text={saved.error} actionLabel="Try again" onAction={saved.retry} />
             ) : (
-              <View style={styles.emptyState}>
-                <View style={styles.emptyIcon}>
-                  <Ionicons name="bookmark-outline" size={28} color={C.accent} />
-                </View>
-                <Text style={styles.emptyTitle}>No saved items yet</Text>
-                <Text style={styles.emptyDesc}>Tap the bookmark on a reel to save it here.</Text>
-              </View>
+              <EmptyState icon="bookmark-outline" title="No saved items yet" text="Tap the bookmark on a reel to save it here." />
             )
           }
           ListFooterComponent={
@@ -302,33 +294,6 @@ const styles = StyleSheet.create({
   },
 
   // Empty + footer
-  emptyState: {
-    alignItems: "center",
-    paddingVertical: 60,
-    paddingHorizontal: 20,
-  },
-  emptyIcon: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    backgroundColor: C.accentSoft,
-    justifyContent: "center",
-    alignItems: "center",
-    marginBottom: 14,
-  },
-  emptyTitle: {
-    color: C.text,
-    fontSize: 18,
-    fontFamily: "Inter_700Bold",
-    marginBottom: 6,
-  },
-  emptyDesc: {
-    color: C.muted,
-    fontSize: 14,
-    lineHeight: 20,
-    textAlign: "center",
-    fontFamily: "Inter_400Regular",
-  },
   footer: {
     alignItems: "center",
     paddingTop: 14,

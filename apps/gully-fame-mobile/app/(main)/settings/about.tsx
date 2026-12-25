@@ -29,7 +29,7 @@ const FEATURES: { text: string; icon: keyof typeof Ionicons.glyphMap }[] = [
   { text: "Comment on reels and reply to other users", icon: "chatbubble-outline" },
   { text: "Join live competitions and follow the leaderboard", icon: "trophy-outline" },
   { text: "Follow creators and chat with other users", icon: "people-outline" },
-  { text: "Recharge your wallet with coins and tip creators", icon: "wallet-outline" },
+  { text: "Earn coins and tip creators in competitions", icon: "wallet-outline" },
   { text: "Complete KYC verification from your profile", icon: "shield-checkmark-outline" },
 ];
 

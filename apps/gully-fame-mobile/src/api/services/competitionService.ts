@@ -48,7 +48,6 @@ export interface LiveCompetitionDetails extends BaseDetails {
 
 export interface UpcomingCompetitionDetails extends BaseDetails {
   status: "UPCOMING";
-  entryFee: number;
   totalParticipantsJoined: number;
   is_current_user_joined: boolean;
   participantsPreview: { id: string; name: string; profilePictureUrl: string; isCurrentUser: boolean }[];
@@ -85,7 +84,6 @@ export interface MyCompetition {
   image: string;
   status: CompetitionStatus;
   prizePool: number;
-  entryFee: number;
   startDate: string;
   endDate: string;
   participation: "joined" | "submitted";

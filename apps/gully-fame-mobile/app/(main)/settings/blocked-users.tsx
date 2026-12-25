@@ -7,6 +7,7 @@ import { unblockUser, useBlockedUsers, type BlockedUser } from "@/utils/moderati
 import { toastError, toastSuccess } from "@/components/ui/Toast";
 import ConfirmPopup from "@/components/ui/ConfirmPopup";
 import { getErrorMessage } from "@/api/client";
+import EmptyState from "@/components/ui/EmptyState";
 
 // Same brown + orange palette as the rest of the app.
 const C = {
@@ -62,13 +63,7 @@ export default function BlockedUsersScreen() {
         contentContainerStyle={styles.listContent}
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={
-          <View style={styles.empty}>
-            <View style={styles.emptyIcon}>
-              <Ionicons name="ban-outline" size={28} color={C.accent} />
-            </View>
-            <Text style={styles.emptyTitle}>No blocked users</Text>
-            <Text style={styles.emptyText}>People you block from a reel or a chat will appear here.</Text>
-          </View>
+          <EmptyState icon="ban-outline" title="No blocked users" text="People you block from a reel or a chat will appear here." />
         }
         renderItem={({ item }) => (
           <View style={styles.row}>
@@ -196,32 +191,5 @@ const styles = StyleSheet.create({
     color: C.accent,
     fontSize: 13,
     fontFamily: "Inter_600SemiBold",
-  },
-  empty: {
-    alignItems: "center",
-    paddingTop: 60,
-    paddingHorizontal: 24,
-  },
-  emptyIcon: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    backgroundColor: C.accentSoft,
-    justifyContent: "center",
-    alignItems: "center",
-    marginBottom: 14,
-  },
-  emptyTitle: {
-    color: C.text,
-    fontSize: 18,
-    fontFamily: "Inter_700Bold",
-    marginBottom: 6,
-  },
-  emptyText: {
-    color: C.muted,
-    fontSize: 14,
-    lineHeight: 20,
-    textAlign: "center",
-    fontFamily: "Inter_400Regular",
   },
 });

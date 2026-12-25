@@ -6,7 +6,6 @@ import {
   Share,
   StyleSheet,
   Text,
-  TouchableOpacity,
   View,
   useWindowDimensions,
 } from "react-native";
@@ -20,6 +19,7 @@ import { Skeleton, SkeletonGrid, SkeletonRoot } from "@/components/Skeleton/Skel
 import { colors } from "@/theme/tokens";
 import { useBottomNavSpace } from "@components/layout/bottomNavMetrics";
 import SegmentedTabs from "@/components/ui/SegmentedTabs";
+import EmptyState from "@/components/ui/EmptyState";
 
 const BG = colors.page;
 // The posts section (tab bar + video grid) is the dark brand brown (colors.pageDeep), so it reads
@@ -238,10 +238,7 @@ export default function ProfileView({
     }
     if (unavailable) {
       return (
-        <View style={styles.state}>
-          <Text style={styles.stateTitle}>This account isn't available</Text>
-          <Text style={styles.stateText}>It may have been removed or made private.</Text>
-        </View>
+        <EmptyState icon="person-outline" title="This account isn't available" text="It may have been removed or made private." />
       );
     }
     if (!source) return null;
@@ -256,31 +253,23 @@ export default function ProfileView({
     }
     if (source.error && source.items.length === 0) {
       return (
-        <View style={styles.state}>
-          <Text style={styles.stateTitle}>Couldn't load this tab</Text>
-          <Text style={styles.stateText}>
-            {source.isOffline ? "You're offline. Connect and try again." : "Something went wrong. Please try again."}
-          </Text>
-          <TouchableOpacity style={styles.stateButton} onPress={source.retry} accessibilityRole="button">
-            <Text style={styles.stateButtonText}>Retry</Text>
-          </TouchableOpacity>
-        </View>
+        <EmptyState
+          icon="cloud-offline-outline"
+          title="Couldn't load this tab"
+          text={source.isOffline ? "You're offline. Connect and try again." : "Something went wrong. Please try again."}
+          actionLabel="Try again"
+          onAction={source.retry}
+        />
       );
     }
     return (
-      <View style={styles.state}>
-        <Text style={styles.stateTitle}>{tab.emptyTitle}</Text>
-        {tab.emptyText ? <Text style={styles.stateText}>{tab.emptyText}</Text> : null}
-        {tab.ownContent && canCreatePost ? (
-          <TouchableOpacity
-            style={styles.stateButton}
-            onPress={() => router.push("/(main)/camera" as any)}
-            accessibilityRole="button"
-          >
-            <Text style={styles.stateButtonText}>Create your first post</Text>
-          </TouchableOpacity>
-        ) : null}
-      </View>
+      <EmptyState
+        icon={tab.locked ? "bookmark-outline" : "videocam-outline"}
+        title={tab.emptyTitle}
+        text={tab.emptyText}
+        actionLabel={tab.ownContent && canCreatePost ? "Create your first post" : undefined}
+        onAction={() => router.push("/(main)/camera" as any)}
+      />
     );
   };
 
@@ -394,9 +383,4 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(236,154,21,0.18)",
   },
   offlineText: { color: "#FFD9A0", fontSize: 13 , fontFamily: "Inter_400Regular"},
-  state: { alignItems: "center", paddingHorizontal: 32, paddingVertical: 48 },
-  stateTitle: { alignSelf: "stretch", color: "#fff", fontSize: 17, fontFamily: "Inter_700Bold", textAlign: "center" },
-  stateText: { alignSelf: "stretch", color: TEXT_MUTED, fontSize: 14, fontFamily: "Inter_400Regular", textAlign: "center", marginTop: 6, lineHeight: 20 },
-  stateButton: { marginTop: 16, backgroundColor: ACCENT, borderRadius: 12, paddingHorizontal: 18, paddingVertical: 10 },
-  stateButtonText: { color: "#1A1208", fontFamily: "Inter_700Bold", fontSize: 14 },
 });

@@ -27,10 +27,12 @@ jest.mock("@/api/client", () => ({
 
 const mockUpload = jest.fn();
 const mockPublish = jest.fn();
+const mockSaveDraft = jest.fn();
+const mockAlert = jest.fn();
 jest.mock("@/api/services/videoUploadService", () => ({
   uploadFileToStorage: (...a: unknown[]) => mockUpload(...a),
   publishReel: (...a: unknown[]) => mockPublish(...a),
-  saveDraft: jest.fn(),
+  saveDraft: (...a: unknown[]) => mockSaveDraft(...a),
   cancelActiveUpload: jest.fn(),
 }));
 jest.mock("@/utils/imageForUpload", () => ({
@@ -47,7 +49,10 @@ jest.mock("@modules/video-editor/camera-module/utils/fitUploadSize", () => ({
 }));
 jest.mock("@react-native-async-storage/async-storage", () => ({ getItem: jest.fn().mockResolvedValue("me") }));
 jest.mock("@react-native-community/netinfo", () => ({ addEventListener: () => () => undefined }));
-jest.mock("react-native", () => ({ AppState: { addEventListener: () => ({ remove: () => undefined }) } }));
+jest.mock("react-native", () => ({
+  Alert: { alert: (...a: unknown[]) => mockAlert(...a) },
+  AppState: { addEventListener: () => ({ remove: () => undefined }) },
+}));
 
 jest.mock("@/store", () => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -58,7 +63,7 @@ jest.mock("@/store", () => {
 });
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const { startPosting } = require("@/services/postingService") as typeof import("@/services/postingService");
+const { startPosting, retryPosting } = require("@/services/postingService") as typeof import("@/services/postingService");
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { store } = require("@/store") as { store: any };
 
@@ -77,6 +82,8 @@ beforeEach(() => {
   jest.useFakeTimers();
   mockUpload.mockReset();
   mockPublish.mockReset();
+  mockSaveDraft.mockReset();
+  mockAlert.mockReset();
   mockApiGet.mockReset();
 });
 afterEach(async () => {
@@ -117,6 +124,34 @@ it("stops with the server's reason when the post is refused", async () => {
   expect(mockPublish).toHaveBeenCalledTimes(1);
   expect(store.getState().posting.phase).toBe("failed");
   expect(store.getState().posting.error).toMatch(/not accepting entries/);
+});
+
+it("keeps the video as a draft when the caption has a blocked word", async () => {
+  mockUpload.mockResolvedValue(VIDEO);
+  mockPublish.mockRejectedValue(new MockApiError("Your caption has a word that isn't allowed.", { status: 400, key: "caption_not_allowed" }));
+  mockSaveDraft.mockResolvedValue({ _id: "d1" });
+  post();
+  await settle(2000);
+  expect(mockPublish).toHaveBeenCalledTimes(1);
+  expect(mockSaveDraft).toHaveBeenCalledWith(VIDEO, expect.objectContaining({ title: "t" }), undefined);
+  expect(mockAlert.mock.calls[0][1]).toMatch(/saved as a draft/);
+  // The banner is gone and a new post can start.
+  expect(store.getState().posting.phase).toBe("idle");
+  expect(post()).toBe(true);
+});
+
+it("shows why when a refused caption's draft can't be saved either, and Retry still works", async () => {
+  mockUpload.mockResolvedValue(VIDEO);
+  mockPublish.mockRejectedValue(new MockApiError("Your caption has a word that isn't allowed.", { status: 400, key: "caption_not_allowed" }));
+  mockSaveDraft.mockRejectedValueOnce(new MockApiError("This competition is closed.", { status: 400, key: "closed" })).mockResolvedValue({ _id: "d1" });
+  post();
+  await settle(2000);
+  expect(store.getState().posting.phase).toBe("failed");
+  expect(mockAlert).not.toHaveBeenCalled();
+  expect(retryPosting()).toBe(true);
+  await settle(2000);
+  expect(mockUpload).toHaveBeenCalledTimes(1);
+  expect(mockAlert).toHaveBeenCalledTimes(1);
 });
 
 it("reports a broken upload link at once instead of retrying it as a connection problem", async () => {

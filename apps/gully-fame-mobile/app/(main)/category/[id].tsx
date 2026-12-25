@@ -14,6 +14,7 @@ import { Award, CalendarDays, Check, ChevronDown, ChevronLeft, Clock, Film, Plus
 import { colors, font, radius, space } from "@/theme/tokens";
 import { joinedLabel } from "@/utils/joinedLabel";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
+import { formatCoins } from "@/utils/convertToFormattedPrize";
 
 const { width, height } = Dimensions.get("window");
 
@@ -53,7 +54,7 @@ const toCard = (c: CompetitionListItem): CategoryComp => ({
   id: String(c._id),
   title: c.title,
   image: c.imageUrl ? { uri: c.imageUrl } : PLACEHOLDER_IMAGE,
-  prize: `₹${Number(c.prize || 0).toLocaleString("en-IN")}`,
+  prize: formatCoins(c.prize),
   participants: c.participants || 0,
   startDate: formatDay(c.startDate),
   endDate: c.endDate ? `Ends ${formatDay(c.endDate)}` : "",

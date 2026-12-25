@@ -6,6 +6,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useFaqState } from "@/hooks/useCmsContent";
 import type { LegalSection } from "@/content/legal/types";
 import { SkeletonArticle } from "@/components/Skeleton/Skeleton";
+import EmptyState from "@/components/ui/EmptyState";
 
 // Same brown + orange palette as the rest of the app.
 const C = {
@@ -76,9 +77,7 @@ export default function FaqScreen() {
         </View>
 
         {visible.length === 0 ? (
-          <View style={styles.noResults}>
-            <Text style={styles.noResultsText}>No FAQs match "{query.trim()}". Try another word.</Text>
-          </View>
+          <EmptyState compact icon="search-outline" title="No matching FAQs" text={`Nothing matches "${query.trim()}". Try another word.`} />
         ) : (
           visible.map((faq) => {
             const open = openNumber === faq.number;
@@ -256,20 +255,6 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_400Regular",
   },
 
-  noResults: {
-    backgroundColor: C.card,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: C.border,
-    padding: 16,
-  },
-  noResultsText: {
-    color: C.muted,
-    fontSize: 13,
-    lineHeight: 19,
-    textAlign: "center",
-    fontFamily: "Inter_400Regular",
-  },
   footerNote: {
     color: C.faint,
     fontSize: 12,

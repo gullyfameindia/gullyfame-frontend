@@ -68,6 +68,26 @@ describe("requests", () => {
   });
 });
 
+describe("tax (TDS)", () => {
+  const rule = { coinValuePaise: 10, tdsPercent: 10, tdsAboveRupees: 200 };
+
+  it("shows what is taken off, in whole rupees like the server", () => {
+    // 2,550 coins = ₹255; 10% is ₹25.50, rounded to ₹26.
+    expect(w.payoutFor(2550, rule)).toEqual({ value: "₹255", tax: "₹26", pay: "₹229" });
+    expect(w.taxRuleText(rule)).toBe("10% tax (TDS) is taken off withdrawals above ₹200.");
+    expect(w.taxRuleText({ tdsPercent: 5, tdsAboveRupees: 0 })).toBe("5% tax (TDS) is taken off every withdrawal.");
+    expect(w.requestTaxText({ amount: "₹255", tds: "₹26", tdsPaise: 2600 } as any)).toBe("₹255 − ₹26 tax (TDS)");
+  });
+
+  it("takes nothing up to the limit, when tax is off, or on a server without tax", () => {
+    expect(w.payoutFor(2000, rule)).toEqual({ value: "₹200", tax: "", pay: "₹200" });
+    expect(w.payoutFor(5000, { ...rule, tdsPercent: 0 }).pay).toBe("₹500");
+    expect(w.payoutFor(5000, { coinValuePaise: 10 })).toEqual({ value: "₹500", tax: "", pay: "₹500" });
+    expect(w.taxRuleText({})).toBe("");
+    expect(w.requestTaxText({ amount: "₹200" } as any)).toBe("");
+  });
+});
+
 describe("wallet history rows", () => {
   const base = { _id: "t1", amount: 2000, balanceAfter: 3000, note: "", createdAt: "2026-11-20T10:00:00.000Z" };
   it("shows withdrawals as a debit and returns as a credit", () => {

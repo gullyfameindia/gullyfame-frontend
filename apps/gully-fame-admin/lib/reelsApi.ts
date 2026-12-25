@@ -1,5 +1,6 @@
 import { apiRequest } from './http';
 import type { ApiResponse } from './apiTypes';
+import { parsePostLink, type PostLink } from './postLink';
 
 /** Admin Reels browser: GET /admin/reels (list), GET /admin/reels/:id (one), DELETE /admin/reels/:id (remove). */
 
@@ -22,6 +23,9 @@ export interface AdminReel {
   videoUrl: string;
   thumbnailUrl: string;
   caption: string;
+  ctaLink: PostLink | null;
+  /** The creator's own "Made with AI" label. */
+  madeWithAi: boolean;
   status: ReelStatus | string;
   isDeleted: boolean;
   deleteReason: string;
@@ -63,6 +67,8 @@ function normalizeReel(r: any): AdminReel {
     videoUrl: r?.videoUrl || '',
     thumbnailUrl: r?.thumbnailUrl || '',
     caption: r?.caption || '',
+    ctaLink: parsePostLink(r?.ctaLink),
+    madeWithAi: Boolean(r?.madeWithAi),
     status: r?.status || (r?.isDeleted ? 'removed' : 'published'),
     isDeleted: Boolean(r?.isDeleted),
     deleteReason: r?.deleteReason || '',

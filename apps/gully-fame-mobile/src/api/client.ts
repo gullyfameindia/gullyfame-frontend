@@ -123,6 +123,7 @@ const BACKEND_KEY_BY_TEXT: Record<string, string> = {
   "This video is too large. Please post a shorter or smaller video.": "media_too_large",
   "That file is too large.": "media_too_large",
   "The link must start with http:// or https://": "invalid_cta_link",
+  "Your caption, place or link has a word that isn't allowed on GullyFame. Please change it and post again.": "caption_not_allowed",
   "Reel published successfully": "reel_published",
   "video_url is required": "video_url_required",
   "Draft reel not found": "reel_draft_not_found",
@@ -282,6 +283,7 @@ const ERROR_MESSAGES: Record<string, string> = {
   media_too_large: "This video is too big to upload.",
   media_url_not_allowed: "The upload didn't finish. Please try again.",
   invalid_cta_link: "The link on your post isn't a valid web address.",
+  caption_not_allowed: "Your caption, place or link has a word that isn't allowed on GullyFame. Please change it and post again.",
   storage_upload_failed: "The upload was interrupted. Check your connection.",
 };
 

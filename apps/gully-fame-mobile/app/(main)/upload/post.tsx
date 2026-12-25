@@ -1,6 +1,6 @@
 import React, { useState, useRef } from "react";
 import LocationPickerSheet, { currentPlaceIfAllowed, type PickedLocation } from "@/components/location/LocationPickerSheet";
-import { ChevronRight, Eye, Hash, Link2, LocateFixed, MapPin, Music2, Trophy, X } from "lucide-react-native";
+import { ChevronRight, Eye, Hash, Link2, LocateFixed, MapPin, Music2, Sparkles, Trophy, X } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import KeyboardAvoidingScreen from "@/components/KeyboardAvoidingScreen";
@@ -46,6 +46,7 @@ import {
 } from "@/utils/competitionEntry";
 import { ApiError, getErrorMessage } from "@/api/client";
 import type { ReelSettings } from "@/api/services/videoUploadService";
+import { VISIBILITY_OPTIONS, settingsFromParam } from "@/utils/postSettings";
 
 const { height } = Dimensions.get("window");
 
@@ -179,7 +180,7 @@ export default function PostReelScreen() {
     setShowMusicModal(false);
   };
   const [taggedPeople, setTaggedPeople] = useState<any[]>([]);
-  const [location, setLocation] = useState<PickedLocation | null>(null);
+  const [location, setLocation] = useState<PickedLocation | null>(params.place ? { name: String(params.place) } : null);
   // Suggested place (only if location access is already allowed); the user taps it to add.
   const [suggestedPlace, setSuggestedPlace] = useState<PickedLocation | null>(null);
   React.useEffect(() => {
@@ -189,9 +190,13 @@ export default function PostReelScreen() {
       alive = false;
     };
   }, []);
-  const [privacy, setPrivacy] = useState("Everyone");
-  const [allowShare, setAllowShare] = useState(true);
-  const [allowSave, setAllowSave] = useState(true);
+  // The creator's own label: everyone who watches the reel sees "Made with AI".
+  const [madeWithAi, setMadeWithAi] = useState(params.madeWithAi === "true");
+  // Who can see the reel and what others may do with it; a reopened draft starts with its saved choices.
+  const [startChoices] = useState(() => settingsFromParam(params.settings));
+  const [chosenVisibility, setChosenVisibility] = useState(startChoices.visibility);
+  const [allowShare, setAllowShare] = useState(startChoices.allowShare);
+  const [allowSave, setAllowSave] = useState(startChoices.allowSave);
   // From the old editor's export step: also keep the finished video on the phone.
   const [saveCopy, setSaveCopy] = useState(false);
   const [showMoreOptions, setShowMoreOptions] = useState(false);
@@ -215,6 +220,9 @@ export default function PostReelScreen() {
   // Fans never send a competitionId, even if a competition link opened this screen.
   const competitionId = isParticipant ? routeCompetitionId || pickedCompetition?.id || null : null;
   const competitionTitle = routeCompetitionId ? routeCompetitionName : pickedCompetition?.title || "";
+  // Everyone votes on competition entries, so an entry is always public. The choice made before
+  // comes back if the competition is taken off again.
+  const visibility = competitionId ? "everyone" : chosenVisibility;
 
   // A competition entry needs the Category chosen when joining (mandatory).
   // They are saved per competition, so an entry started from a competition page already has them.
@@ -266,14 +274,12 @@ export default function PostReelScreen() {
     }
   })();
 
-  const [turnOffCommenting, setTurnOffCommenting] = useState(
-    params.allowComments === "false" ? false : true
-  );
-  const [hideLikeCount, setHideLikeCount] = useState(false);
-  const [hideCommentCount, setHideCommentCount] = useState(false);
-  const [hideShareCount, setHideShareCount] = useState(false);
-  const [hideSaveCount, setHideSaveCount] = useState(false);
-  const [allowRemix, setAllowRemix] = useState(true);
+  const [turnOffCommenting, setTurnOffCommenting] = useState(startChoices.commentsOff);
+  const [hideLikeCount, setHideLikeCount] = useState(startChoices.hideLikeCount);
+  const [hideCommentCount, setHideCommentCount] = useState(startChoices.hideCommentCount);
+  const [hideShareCount, setHideShareCount] = useState(startChoices.hideShareCount);
+  const [hideSaveCount, setHideSaveCount] = useState(startChoices.hideSaveCount);
+  const [allowRemix, setAllowRemix] = useState(startChoices.allowRemix);
   // True while any post is uploading, so a second tap can't post twice.
   const isUploading = useAppSelector((state) => state.posting.phase === "running");
 
@@ -366,12 +372,12 @@ export default function PostReelScreen() {
         ? { category: findEntryCategory(entry.category)?.name }
         : {}),
       ...(ctaLink?.url ? { ctaLink: { label: ctaLink.label, url: ctaLink.url } } : {}),
-      // Sent with the post; the server stores it once it has a location field (see note in videoUploadService).
+      madeWithAi,
       ...(location ? { location } : {}),
       ...(draftReelId ? { draftReelId } : {}),
       settings: {
-        visibility: privacy === "Followers only" ? "followers" : privacy.startsWith("Private") ? "private" : "everyone",
-        allowComments: !turnOffCommenting,
+        visibility,
+        commentsOff: turnOffCommenting,
         allowShare,
         allowSave,
         allowRemix,
@@ -678,12 +684,48 @@ export default function PostReelScreen() {
             </TouchableOpacity>
           ) : null}
 
-          <TouchableOpacity style={[styles.row, styles.rowLast]} onPress={() => setShowPrivacyModal(true)} accessibilityRole="button">
+          <TouchableOpacity
+            style={[styles.row, styles.rowLast]}
+            onPress={() => setShowPrivacyModal(true)}
+            disabled={!!competitionId}
+            accessibilityRole="button"
+            testID="post-visibility"
+          >
             <Eye size={20} color="#fff" strokeWidth={1.8} />
-            <Text style={styles.rowLabel}>Who can see</Text>
-            <Text style={[styles.rowValue, styles.rowValueAccent]} numberOfLines={1}>{privacy}</Text>
-            <ChevronRight size={18} color="#5E6466" />
+            {competitionId ? (
+              <View style={styles.rowText}>
+                <Text style={styles.rowTitle}>Who can see</Text>
+                <Text style={styles.entryMeta}>Competition entries are shown to everyone</Text>
+              </View>
+            ) : (
+              <Text style={styles.rowLabel}>Who can see</Text>
+            )}
+            <Text style={competitionId ? styles.rowValueFixed : [styles.rowValue, styles.rowValueAccent]} numberOfLines={1}>
+              {VISIBILITY_OPTIONS.find((option) => option.value === visibility)?.label}
+            </Text>
+            {competitionId ? null : <ChevronRight size={18} color="#5E6466" />}
           </TouchableOpacity>
+        </View>
+
+        {/* AI label */}
+        <View style={styles.card}>
+          <View style={[styles.row, styles.rowLast]}>
+            <Sparkles size={20} color={madeWithAi ? "#EC9A15" : "#fff"} strokeWidth={1.8} />
+            <View style={styles.rowText}>
+              <Text style={styles.rowTitle}>Made with AI</Text>
+              <Text style={styles.entryMeta}>
+                Turn this on if AI made or changed the video, voice or music. People will see a label.
+              </Text>
+            </View>
+            <Switch
+              value={madeWithAi}
+              onValueChange={setMadeWithAi}
+              trackColor={{ false: "#3D2E1F", true: "#EC9A15" }}
+              thumbColor="#fff"
+              accessibilityLabel="Made with AI"
+              testID="post-made-with-ai"
+            />
+          </View>
         </View>
 
         {/* Switches */}
@@ -889,25 +931,21 @@ export default function PostReelScreen() {
           <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) }]} onStartShouldSetResponder={() => true}>
             <View style={styles.sheetHandle} />
             <Text style={styles.sheetTitle}>Who can see your reel?</Text>
-            {[
-              { value: "Everyone", note: "Anyone on GullyFame" },
-              { value: "Followers only", note: "Only people who follow you" },
-              { value: "Private (only me)", note: "Only you, on your profile" },
-            ].map((option) => {
-              const on = privacy === option.value;
+            {VISIBILITY_OPTIONS.map((option) => {
+              const on = visibility === option.value;
               return (
                 <TouchableOpacity
                   key={option.value}
                   style={[styles.choiceRow, on && styles.choiceRowOn]}
                   onPress={() => {
-                    setPrivacy(option.value);
+                    setChosenVisibility(option.value);
                     setShowPrivacyModal(false);
                   }}
                   accessibilityRole="button"
                   accessibilityState={{ selected: on }}
                 >
                   <View style={styles.rowText}>
-                    <Text style={styles.rowTitle}>{option.value}</Text>
+                    <Text style={styles.rowTitle}>{option.label}</Text>
                     <Text style={styles.entryMeta}>{option.note}</Text>
                   </View>
                   <Ionicons name={on ? "radio-button-on" : "radio-button-off"} size={22} color={on ? "#EC9A15" : "#4A3A2A"} />
@@ -1093,6 +1131,7 @@ const styles = StyleSheet.create({
   rowLabel: { color: "#F7F1E8", fontSize: 15, fontFamily: "Inter_500Medium" },
   rowValue: { flex: 1, color: "#BBAA96", fontSize: 14, fontFamily: "Inter_400Regular", textAlign: "right" },
   rowValueAccent: { color: "#EC9A15", fontFamily: "Inter_500Medium" },
+  rowValueFixed: { color: "#EC9A15", fontSize: 14, fontFamily: "Inter_500Medium" },
   rowText: { flex: 1 },
   rowTitle: { color: "#F7F1E8", fontSize: 15, fontFamily: "Inter_500Medium" },
   switchLabel: { flex: 1, color: "#F7F1E8", fontSize: 15, fontFamily: "Inter_400Regular" },

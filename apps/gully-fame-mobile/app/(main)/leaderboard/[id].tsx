@@ -8,7 +8,6 @@ import { getErrorMessage } from "@/api/client";
 import { toastError } from "@/components/ui/Toast";
 import {
     DetailHeader,
-    EmptyCard,
     LoadState,
     RankRow,
     Screen,
@@ -16,6 +15,7 @@ import {
     type RankEntry,
 } from "@/components/competition/CompetitionKit";
 import { colors, radius } from "@/theme/tokens";
+import EmptyState from "@/components/ui/EmptyState";
 
 /** Full ranking of one competition: GET /competitions/:id/leaderboard?page&limit, 20 per page. */
 
@@ -110,7 +110,7 @@ export default function LeaderboardScreen() {
                 keyExtractor={(r) => `${r.rank}-${r.id}`}
                 contentContainerStyle={{ paddingTop: 4, paddingBottom: insets.bottom + 24 }}
                 ListHeaderComponent={<Text style={styles.caption}>Ranked by votes. Updates as people vote.</Text>}
-                ListEmptyComponent={<EmptyCard text="No rankings yet. Entries show up here once people start voting." />}
+                ListEmptyComponent={<EmptyState icon="trophy-outline" title="No rankings yet" text="Entries show up here once people start voting." />}
                 renderItem={({ item, index }) => (
                     <View
                         style={[

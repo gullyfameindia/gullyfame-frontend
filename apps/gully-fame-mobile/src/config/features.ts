@@ -64,7 +64,7 @@ export const ONBOARDING_FACE_SCAN_STEP_ENABLED = false;
 export const KYC_BEFORE_COMPETITION_ENABLED = false;
 
 // Step counter shown at the top of the onboarding screens (follows the two switches above).
-// Steps: verify identity, personal details, [category], profile photo, [face scan].
+// Steps: welcome (verify-id.tsx), personal details, [category], profile photo, [face scan].
 export const ONBOARDING_TOTAL_STEPS =
   3 + (ONBOARDING_CATEGORY_STEP_ENABLED ? 1 : 0) + (ONBOARDING_FACE_SCAN_STEP_ENABLED ? 1 : 0);
 export const ONBOARDING_AVATAR_STEP = ONBOARDING_CATEGORY_STEP_ENABLED ? 4 : 3;

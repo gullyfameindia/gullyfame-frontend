@@ -22,6 +22,7 @@ import { getWalletSummary, toDisplayTransaction } from "@/api/services/walletSer
 import { getErrorMessage } from "@/api/client";
 import WithdrawPopup from "@/components/wallet/WithdrawPopup";
 import { Skeleton, SkeletonGrid, SkeletonRoot } from "@/components/Skeleton/Skeleton";
+import EmptyState from "@/components/ui/EmptyState";
 
 // Same brown + orange palette as the rest of the app.
 const C = {
@@ -211,10 +212,7 @@ export default function CoinsScreen() {
                 </View>
               ))
             ) : (
-              <View style={styles.emptyState}>
-                <Ionicons name="receipt-outline" size={40} color={C.faint} />
-                <Text style={styles.emptyText}>No transactions yet</Text>
-              </View>
+              <EmptyState compact icon="receipt-outline" title="No transactions yet" text="Coins you earn and spend will show up here." />
             )}
           </View>
 
@@ -411,16 +409,6 @@ const styles = StyleSheet.create({
   rowAmount: {
     fontSize: 15,
     fontFamily: "Inter_700Bold",
-  },
-  emptyState: {
-    alignItems: "center",
-    paddingVertical: 30,
-  },
-  emptyText: {
-    color: C.faint,
-    fontSize: 15,
-    marginTop: 10,
-    fontFamily: "Inter_400Regular",
   },
   footerNote: {
     color: C.faint,

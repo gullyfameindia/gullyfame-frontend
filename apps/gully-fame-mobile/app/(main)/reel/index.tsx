@@ -82,11 +82,14 @@ import {
   Download,
   EllipsisVertical,
   Heart,
+  Lock,
+  MapPin,
   MessageCircle,
   Music2,
   Pause,
   Play,
   Send,
+  Sparkles,
   Star,
   Trophy,
 } from "lucide-react-native";
@@ -96,10 +99,12 @@ import { saveToGallery } from "@/utils/saveToGallery";
 import UserAvatar from "@/components/UserAvatar";
 import { LinearGradient } from "expo-linear-gradient";
 import { convertToFormattedString } from "@/utils/convertToFormattedString";
+import { reelRules } from "@/utils/postSettings";
 import { Skeleton, SkeletonList, SkeletonReel } from "@/components/Skeleton/Skeleton";
 import { useBottomNavHeight } from "@components/layout/bottomNavMetrics";
 import { GestureDetector } from "react-native-gesture-handler";
 import { useTabSwipe } from "@components/layout/tabNavigation";
+import EmptyState from "@/components/ui/EmptyState";
 
 /** Count under a side button: "1.2K" style, and nothing at all for zero. */
 const countLabel = (n?: number) => (n && n > 0 ? String(convertToFormattedString(n)) : "");
@@ -1256,8 +1261,15 @@ export default function GullyReelScreen() {
     { name: "MyFame", icon: UserIconSVG, label: "MyFame" },
   ];
 
+  // The reel whose share sheet is open.
+  const shareReel = reels.find((r) => r.id === currentReelId);
+  const canDownloadShareReel =
+    !!shareReel && reelRules(shareReel.settings, !!myUserId && shareReel.userId === myUserId).canSave;
+
   const renderReel = useCallback(
     ({ item: reel, index }: { item: any; index: number }) => {
+      // The creator's choices: which buttons and counts this viewer gets.
+      const rules = reelRules(reel.settings, !!myUserId && reel.userId === myUserId);
       const isVisible = currentVisibleIndex === index;
       const anim = starAnimations.current.get(reel.id);
       const showAnimation = showStarAnimation === reel.id && isVisible && anim;
@@ -1422,10 +1434,11 @@ export default function GullyReelScreen() {
                     color={reel.isLiked ? "#FF3040" : "#fff"}
                     fill={reel.isLiked ? "#FF3040" : "transparent"}
                   />
-                  {countLabel(reel.likes) ? <Text style={styles.actionIconCount}>{countLabel(reel.likes)}</Text> : null}
+                  {rules.showLikes && countLabel(reel.likes) ? <Text style={styles.actionIconCount}>{countLabel(reel.likes)}</Text> : null}
                 </TouchableOpacity>
               )}
 
+              {rules.canComment ? (
               <TouchableOpacity
                 style={styles.rightActionButton}
                 accessibilityRole="button"
@@ -1445,12 +1458,16 @@ export default function GullyReelScreen() {
                 }}
               >
                 <MessageCircle color="#fff" size={30} strokeWidth={1.8} />
-                {countLabel(reel.comments) ? <Text style={styles.actionIconCount}>{countLabel(reel.comments)}</Text> : null}
+                {rules.showComments && countLabel(reel.comments) ? <Text style={styles.actionIconCount}>{countLabel(reel.comments)}</Text> : null}
               </TouchableOpacity>
+              ) : null}
 
+              {rules.canShare ? (
               <TouchableOpacity
                 style={styles.rightActionButton}
                 onPress={() => {
+                  // The share sheet follows this reel's choices, so it must know which reel it is for.
+                  setCurrentReelId(reel.id);
                   slideAnim.setValue(height);
                   setShareModalVisible(true);
                   Animated.timing(slideAnim, {
@@ -1461,9 +1478,12 @@ export default function GullyReelScreen() {
                 }}
               >
                 <Send color="#fff" size={28} strokeWidth={1.8} />
-                {countLabel(reel.shares) ? <Text style={styles.actionIconCount}>{countLabel(reel.shares)}</Text> : null}
+                {rules.showShares && countLabel(reel.shares) ? <Text style={styles.actionIconCount}>{countLabel(reel.shares)}</Text> : null}
               </TouchableOpacity>
+              ) : null}
 
+              {rules.canSave ? (
+              <>
               <TouchableOpacity accessibilityRole="button" accessibilityLabel="Download"
                 style={styles.rightActionButton}
                 onPress={() => {
@@ -1486,8 +1506,10 @@ export default function GullyReelScreen() {
                   color={reel.isSaved ? THEME_COLOR : "#fff"}
                   fill={reel.isSaved ? THEME_COLOR : "transparent"}
                 />
-                {countLabel(reel.saves) ? <Text style={styles.actionIconCount}>{countLabel(reel.saves)}</Text> : null}
+                {rules.showSaves && countLabel(reel.saves) ? <Text style={styles.actionIconCount}>{countLabel(reel.saves)}</Text> : null}
               </TouchableOpacity>
+              </>
+              ) : null}
             </View>
 
             {showPlayPauseIcon && showPlayPauseIcon.reelId === reel.id && (
@@ -1565,6 +1587,29 @@ export default function GullyReelScreen() {
                       {reel.competition.title || "Competition entry"}
                     </Text>
                   </TouchableOpacity>
+                ) : null}
+
+                {rules.audience || reel.place || reel.madeWithAi ? (
+                  <View style={[styles.tagRow, !!reel.competition && { marginTop: 0 }]}>
+                    {rules.audience ? (
+                      <View style={[styles.competitionTag, styles.tagInRow]} accessible accessibilityLabel={`Who can see this reel: ${rules.audience}`}>
+                        <Lock size={13} color="#fff" strokeWidth={2.2} />
+                        <Text style={styles.competitionTagText}>{rules.audience}</Text>
+                      </View>
+                    ) : null}
+                    {reel.place ? (
+                      <View style={[styles.competitionTag, styles.tagInRow]} accessible accessibilityLabel={`Place: ${reel.place}`}>
+                        <MapPin size={13} color="#fff" strokeWidth={2.2} />
+                        <Text style={styles.competitionTagText} numberOfLines={1}>{reel.place}</Text>
+                      </View>
+                    ) : null}
+                    {reel.madeWithAi ? (
+                      <View style={[styles.competitionTag, styles.tagInRow]} accessible accessibilityLabel="Made with AI">
+                        <Sparkles size={13} color="#fff" strokeWidth={2.2} />
+                        <Text style={styles.competitionTagText}>Made with AI</Text>
+                      </View>
+                    ) : null}
+                  </View>
                 ) : null}
 
                 {reel.ctaLink?.url ? (
@@ -1671,12 +1716,13 @@ export default function GullyReelScreen() {
         <SkeletonReel style={StyleSheet.absoluteFill} />
       ) : reels.length === 0 ? (
         <View style={feedStateStyles.center}>
-          <Text style={feedStateStyles.title}>
-            {reelsError || (params.competitionId ? "No entries in this competition yet" : "No reels yet")}
-          </Text>
-          <TouchableOpacity onPress={() => loadFeed("initial")} style={feedStateStyles.retry}>
-            <Text style={feedStateStyles.retryText}>{reelsError ? "Retry" : "Refresh"}</Text>
-          </TouchableOpacity>
+          <EmptyState
+            icon={reelsError ? "cloud-offline-outline" : "film-outline"}
+            title={reelsError ? "Couldn't load reels" : params.competitionId ? "No entries yet" : "No reels yet"}
+            text={reelsError || (params.competitionId ? "Entries in this competition will show up here." : "New reels will show up here.")}
+            actionLabel={reelsError ? "Try again" : "Refresh"}
+            onAction={() => loadFeed("initial")}
+          />
         </View>
       ) : null}
       <FlatList
@@ -1789,9 +1835,7 @@ export default function GullyReelScreen() {
                     {isLoadingComments ? (
                       <SkeletonList rows={6} avatarSize={36} />
                     ) : comments.length === 0 ? (
-                      <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-                        <Text style={{ color: "#999", fontSize: 14 }}>No comments yet</Text>
-                      </View>
+                      <EmptyState fill compact icon="chatbubble-outline" title="No comments yet" text="Be the first to say something." />
                     ) : (
                       <>
                       {comments.map((comment) => {
@@ -2191,6 +2235,7 @@ export default function GullyReelScreen() {
                           Snapchat
                         </Text>
                       </TouchableOpacity>
+                      {canDownloadShareReel ? (
                       <TouchableOpacity
                         style={styles.shareOption}
                         onPress={() => handleShare("download")}
@@ -2209,6 +2254,7 @@ export default function GullyReelScreen() {
                           Download
                         </Text>
                       </TouchableOpacity>
+                      ) : null}
                       <TouchableOpacity
                         style={styles.shareOption}
                         onPress={() => handleShare("facebook")}
@@ -3584,6 +3630,8 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   competitionTagText: { color: "#F7F1E8", fontSize: 12, fontFamily: "Inter_600SemiBold", flexShrink: 1 },
+  tagRow: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 10, marginBottom: 8 },
+  tagInRow: { marginTop: 0, marginBottom: 0, maxWidth: "100%" },
   ctaButton: {
     alignSelf: "flex-start",
     flexDirection: "row",
@@ -3619,21 +3667,5 @@ const feedStateStyles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 32,
     zIndex: 1,
-  },
-  title: {
-    color: "#ccc",
-    fontSize: 15, fontFamily: "Inter_700Bold",
-    textAlign: "center",
-  },
-  retry: {
-    marginTop: 16,
-    paddingHorizontal: 24,
-    paddingVertical: 10,
-    borderRadius: 20,
-    backgroundColor: "#EC9A15",
-  },
-  retryText: {
-    color: "#fff",
-    fontWeight: "600",
   },
 });

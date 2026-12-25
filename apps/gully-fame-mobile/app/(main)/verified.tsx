@@ -171,10 +171,12 @@ export default function VerifiedScreen() {
                 <CheckIcon color="#EC9A15" />
                 <Text style={styles.statusText}>Profile Image</Text>
               </View>
-              <View style={styles.statusItem}>
-                <CheckIcon color="#EC9A15" />
-                <Text style={styles.statusText}>Face Recognition</Text>
-              </View>
+              {ONBOARDING_FACE_SCAN_STEP_ENABLED && (
+                <View style={styles.statusItem}>
+                  <CheckIcon color="#EC9A15" />
+                  <Text style={styles.statusText}>Face Recognition</Text>
+                </View>
+              )}
             </View>
           </View>
         ) : (

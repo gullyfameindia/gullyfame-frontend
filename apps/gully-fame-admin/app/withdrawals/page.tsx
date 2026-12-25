@@ -7,9 +7,18 @@ import DashboardLayout from '@/components/DashboardLayout';
 import Pagination from '@/components/Pagination';
 import { notify, confirmDialog } from '@/components/Feedback';
 import { formatDate } from '@/lib/utils';
-import { listWithdrawals, reviewWithdrawal, type WithdrawalRow, type WithdrawalStatus } from '@/lib/financeApi';
+import {
+  listWithdrawals,
+  payAmount,
+  reviewWithdrawal,
+  taxNote,
+  type WithdrawalRow,
+  type WithdrawalStatus,
+  type WithdrawalSummary,
+} from '@/lib/financeApi';
 
 const PAGE_SIZE = 20;
+const NO_SUMMARY: WithdrawalSummary = { pending: 0, approved: 0, toPay: '₹0', paidTotal: '₹0' };
 const STATUS_STYLE: Record<WithdrawalStatus, string> = {
   PENDING: 'bg-yellow-100 text-yellow-800',
   APPROVED: 'bg-blue-100 text-blue-800',
@@ -37,7 +46,7 @@ function copy(text: string) {
  */
 export default function WithdrawalsPage() {
   const [rows, setRows] = useState<WithdrawalRow[]>([]);
-  const [summary, setSummary] = useState({ pending: 0, approved: 0, toPay: '₹0', paidTotal: '₹0' });
+  const [summary, setSummary] = useState(NO_SUMMARY);
   const [status, setStatus] = useState('open');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -57,7 +66,7 @@ export default function WithdrawalsPage() {
     if (id !== latest.current) return;
     if (res.success && res.data) {
       setRows(res.data.items || []);
-      setSummary(res.data.summary || { pending: 0, approved: 0, toPay: '₹0', paidTotal: '₹0' });
+      setSummary(res.data.summary || NO_SUMMARY);
       setTotalPages(Math.max(1, res.data.pagination?.totalPages || 1));
       setTotal(res.data.pagination?.total || 0);
     } else {
@@ -73,14 +82,15 @@ export default function WithdrawalsPage() {
 
   const act = async (w: WithdrawalRow, action: 'approve' | 'mark_paid' | 'reject') => {
     const who = w.user?.username ? `@${w.user.username}` : w.accountHolderName;
+    const money = taxNote(w) ? `${payAmount(w)} (${taxNote(w)})` : payAmount(w);
     let body: Parameters<typeof reviewWithdrawal>[1];
     if (action === 'approve') {
-      if (!(await confirmDialog(`Approve ${w.amount} for ${who}? Check the KYC document name matches "${w.accountHolderName}".`, { confirmLabel: 'Approve' }))) return;
+      if (!(await confirmDialog(`Approve ${money} for ${who}? Check the KYC document name matches "${w.accountHolderName}".`, { confirmLabel: 'Approve' }))) return;
       body = { action };
     } else if (action === 'mark_paid') {
       const paymentRef = (refs[w.id] || '').trim();
       if (paymentRef.length < 3) return notify.error('Enter the UTR / UPI reference first');
-      if (!(await confirmDialog(`Mark ${w.amount} to ${who} as paid with reference ${paymentRef}? The user is notified.`, { confirmLabel: 'Mark paid' }))) return;
+      if (!(await confirmDialog(`Mark ${money} to ${who} as paid with reference ${paymentRef}? The user is notified.`, { confirmLabel: 'Mark paid' }))) return;
       body = { action, paymentRef };
     } else {
       const reason = (reasons[w.id] || '').trim();
@@ -106,7 +116,8 @@ export default function WithdrawalsPage() {
           <div>
             <h1 className="text-2xl font-bold text-gray-900">Withdrawals</h1>
             <p className="text-sm text-gray-600">
-              Pay by bank transfer or UPI within 24-48 hours, then mark as paid with the reference. 1 coin = ₹0.10.
+              Pay by bank transfer or UPI within 24-48 hours, then mark as paid with the reference. The amount shown in
+              bold is what to send.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -136,12 +147,14 @@ export default function WithdrawalsPage() {
           </div>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-[repeat(auto-fit,minmax(10rem,1fr))]">
           {[
             ['Requested', String(summary.pending)],
             ['Approved', String(summary.approved)],
             ['To pay', summary.toPay],
             ['Paid so far', summary.paidTotal],
+            // Only once tax (TDS) has been held back at least once.
+            ...(summary.tdsTotal && summary.tdsTotal !== '₹0' ? [['Tax held back (TDS)', summary.tdsTotal]] : []),
           ].map(([label, value]) => (
             <div key={label} className="rounded-xl border border-gray-200 bg-white p-5">
               <p className="text-sm text-gray-500">{label}</p>
@@ -169,7 +182,8 @@ export default function WithdrawalsPage() {
               return (
                 <div key={w.id} className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-lg font-bold text-gray-900">{w.amount}</span>
+                    <span className="text-lg font-bold text-gray-900">{payAmount(w)}</span>
+                    {taxNote(w) && <span className="text-sm text-gray-500">{taxNote(w)}</span>}
                     <span className="text-sm text-gray-500">{w.coins.toLocaleString('en-IN')} coins</span>
                     <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_STYLE[w.status]}`}>{w.status.toLowerCase()}</span>
                     <span className="ml-auto text-xs text-gray-500">Requested {formatDate(w.createdAt)}</span>

@@ -22,7 +22,7 @@ const benefitsForUpgrading: benefits[] = [
     { text: "Get votes and Support on your entries", icon: VideoEditorIcon },
     { text: "Grow your fanbase", icon: FansIcon },
     {
-        text: "Participate in Competitions to earn cash prizes",
+        text: "Take part in competitions and win coins",
         icon: TrophyIcon,
     },
 ];

@@ -16,6 +16,7 @@
       "icon": "./assets/images/brand/app-icon.png",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
+        "NSLocationDefaultAccuracyReduced": true,
         "NSMotionUsageDescription": "Gully Fame uses device motion to keep the camera steady and oriented while you record videos."
       },
       "privacyManifests": {
@@ -74,7 +75,7 @@
             ]
           },
           {
-            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypePreciseLocation",
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeCoarseLocation",
             "NSPrivacyCollectedDataTypeLinked": true,
             "NSPrivacyCollectedDataTypeTracking": false,
             "NSPrivacyCollectedDataTypePurposes": [
@@ -202,7 +203,7 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Allow Gully Fame to use your location to show contests and creators near you.",
+          "locationWhenInUsePermission": "Allow Gully Fame to use your location to suggest a place, such as your area or city, that you can add to your post.",
           "locationAlwaysAndWhenInUsePermission": false,
           "locationAlwaysPermission": false
         }

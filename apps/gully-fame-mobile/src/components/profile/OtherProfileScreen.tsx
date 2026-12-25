@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Alert, Image, Share, StatusBar, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ChevronLeft, Share2, Star } from "lucide-react-native";
+import { ChevronLeft, Flag, Share2, Star } from "lucide-react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { safeBack } from "@/utils/safeBack";
 import BottomNav from "@components/layout/BottomNav";
@@ -19,6 +19,7 @@ import { useFeature } from "@/hooks/useRemoteConfig";
 import { useUserReels } from "@/hooks/useUserReels";
 import { useProfileExtras } from "@/hooks/useProfileExtras";
 import { userService } from "@/api/services/userService";
+import { reportContent } from "@/utils/moderation";
 import { followUpdateEmitter } from "@/utils/followEmitter";
 import { SkeletonProfileHeader } from "@/components/Skeleton/Skeleton";
 
@@ -184,6 +185,17 @@ export default function OtherProfileScreen() {
         >
           <Share2 color="#fff" size={22} strokeWidth={1.8} />
         </TouchableOpacity>
+        {userId && !unavailable ? (
+          <TouchableOpacity
+            onPress={() => reportContent("user", userId)}
+            style={otherStyles.topIcon}
+            accessibilityRole="button"
+            accessibilityLabel="Report this account"
+            testID="other-profile-report"
+          >
+            <Flag color="#fff" size={21} strokeWidth={1.8} />
+          </TouchableOpacity>
+        ) : null}
       </View>
 
       <View style={otherStyles.identity}>

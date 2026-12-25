@@ -7,6 +7,7 @@ import {
   Calendar,
   Clapperboard,
   Coins,
+  ExternalLink,
   Heart,
   Loader2,
   MessageCircle,
@@ -24,10 +25,12 @@ import {
 } from 'lucide-react';
 import DashboardLayout from '@/components/DashboardLayout';
 import Pagination from '@/components/Pagination';
+import PostLinkBox from '@/components/PostLinkBox';
 import { notify, confirmDialog } from '@/components/Feedback';
 import { getUserRole } from '@/lib/auth';
 import { formatDate, formatNumber } from '@/lib/utils';
 import { useBusyActions, useDebouncedValue } from '@/lib/hooks';
+import { linkHost } from '@/lib/postLink';
 import {
   getAdminReels,
   removeAdminReel,
@@ -133,6 +136,12 @@ function ReelCard({ reel, onOpen }: { reel: AdminReel; onOpen: () => void }) {
           <span className="truncate text-xs font-medium text-gray-800">{creatorName(reel)}</span>
         </div>
         <p className="line-clamp-2 min-h-[2.5em] text-xs text-gray-600">{reel.caption || <span className="italic text-gray-400">No caption</span>}</p>
+        {reel.ctaLink && (
+          <p className="flex items-center gap-1 text-[11px] text-blue-400" title={`Link button: ${reel.ctaLink.url}`}>
+            <ExternalLink className="h-3 w-3 flex-shrink-0" />
+            <span className="truncate">{linkHost(reel.ctaLink.url)}</span>
+          </p>
+        )}
         {removed && reel.deleteReason && (
           <p className="line-clamp-2 text-[11px] text-red-400">Reason: {reel.deleteReason}</p>
         )}
@@ -173,8 +182,8 @@ function ReelModal({
   const handleRemove = async () => {
     const why = reason.trim();
     const ok = await confirmDialog(
-      why ? `Remove this reel? Reason: "${why}". The creator will no longer see it in the app.` : 'Remove this reel? The creator will no longer see it in the app.',
-      { title: 'Remove reel', confirmLabel: 'Remove reel', danger: true }
+      `The reel disappears from the app, and the creator can appeal. ${why ? `The creator gets this reason: "${why}"` : 'The creator is told that it was removed, without a reason.'}`,
+      { title: 'Remove this reel?', confirmLabel: 'Remove reel', danger: true }
     );
     if (!ok) return;
     await run('remove', async () => {
@@ -249,6 +258,7 @@ function ReelModal({
                   {reel.competitionTitle}
                 </span>
               )}
+              {reel.madeWithAi && <span className="badge bg-blue-100 text-blue-400">Made with AI</span>}
               {reel.music.name && (
                 <span className="badge bg-purple-100 text-purple-400">
                   <Music2 className="h-3 w-3" />
@@ -272,6 +282,8 @@ function ReelModal({
               </p>
             </div>
 
+            <PostLinkBox link={reel.ctaLink} />
+
             <div className="grid grid-cols-3 gap-2">
               {stats.map(({ label, value, icon: Icon }) => (
                 <div key={label} className="rounded-lg border border-app-border bg-white/[0.02] p-2.5">
@@ -294,7 +306,7 @@ function ReelModal({
             {!removed && (
               <div className="space-y-2 border-t border-app-border pt-4">
                 <label htmlFor="remove-reason" className="label">
-                  Reason for removal (optional, shown in the record)
+                  Reason for removal (optional, the creator gets this text)
                 </label>
                 <textarea
                   id="remove-reason"

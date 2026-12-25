@@ -90,7 +90,7 @@ export default function DeleteAccountScreen() {
           <Ionicons name="warning-outline" size={30} color={C.danger} />
         </View>
         <Text style={styles.question}>Are you sure you want to delete your account?</Text>
-        <Text style={styles.subtext}>This action is permanent and cannot be undone. Everything linked to your account will be erased.</Text>
+        <Text style={styles.subtext}>This action is permanent and cannot be undone. Your profile and reels will be erased.</Text>
 
         {/* Consequences */}
         <View style={styles.card}>
@@ -105,8 +105,9 @@ export default function DeleteAccountScreen() {
             </View>
           ))}
           <Text style={styles.note}>
-            Deletion may not remove information we must keep by law or for security, fraud prevention or financial
-            records, as described in our Privacy Policy.
+            By law we keep your registration details (such as your name, mobile number and email) locked for 180 days,
+            then erase them. We also keep payment records and what we need for security and fraud prevention, as
+            described in our Privacy Policy.
           </Text>
         </View>
 
@@ -143,7 +144,7 @@ export default function DeleteAccountScreen() {
         visible={step === 1}
         icon="warning-outline"
         title="Delete your account?"
-        message="Your profile, reels, comments, followers and personal details will be deleted. You will be signed out on every device."
+        message="Your profile, reels, comments and followers will be deleted. You will be signed out on every device."
         confirmText="Continue"
         onConfirm={() => setStep(2)}
         onCancel={() => setStep(0)}

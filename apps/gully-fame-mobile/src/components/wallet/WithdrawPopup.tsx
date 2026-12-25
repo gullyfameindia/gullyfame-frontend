@@ -17,8 +17,10 @@ import { getErrorMessage } from "@/api/client";
 import {
   coinsToRupees,
   getWithdrawalSummary,
+  payoutFor,
   requestWithdrawal,
   STATUS_LABEL,
+  taxRuleText,
   validateWithdrawal,
   type WithdrawalMethod,
   type WithdrawalRequest,
@@ -140,6 +142,7 @@ export default function WithdrawPopup({ visible, onClose, onWithdrawn }: Props) 
   const payTo =
     method === "UPI" ? upiId.trim().toLowerCase() : `account ending ${accountNumber.replace(/\s/g, "").slice(-4)}`;
   const blocked = summary ? blockerText(summary) : null;
+  const payout = payoutFor(coinCount, summary ?? { coinValuePaise: 0 });
 
   return (
     <Modal transparent visible={visible} animationType="slide" onRequestClose={onClose}>
@@ -179,6 +182,7 @@ export default function WithdrawPopup({ visible, onClose, onWithdrawn }: Props) 
                 <Text style={styles.small}>
                   Minimum {summary.minCoins.toLocaleString("en-IN")} coins · Paid within {summary.payoutTime}
                 </Text>
+                {!!taxRuleText(summary) && <Text style={styles.small}>{taxRuleText(summary)}</Text>}
               </View>
 
               {summary.openRequest && (
@@ -231,7 +235,10 @@ export default function WithdrawPopup({ visible, onClose, onWithdrawn }: Props) 
                     </TouchableOpacity>
                   </View>
                   {coinCount > 0 && (
-                    <Text style={styles.small}>= {coinsToRupees(coinCount, summary.coinValuePaise)}</Text>
+                    <Text style={styles.small}>
+                      = {payout.value}
+                      {payout.tax ? ` · You receive ${payout.pay} after ${payout.tax} tax (TDS)` : ""}
+                    </Text>
                   )}
 
                   <Text style={styles.label}>Pay to</Text>
@@ -312,7 +319,9 @@ export default function WithdrawPopup({ visible, onClose, onWithdrawn }: Props) 
                 <>
                   <View style={styles.infoBox}>
                     <Row label="Coins" value={coinCount.toLocaleString("en-IN")} />
-                    <Row label="You receive" value={coinsToRupees(coinCount, summary.coinValuePaise)} />
+                    {!!payout.tax && <Row label="Value" value={payout.value} />}
+                    {!!payout.tax && <Row label="Tax (TDS)" value={`− ${payout.tax}`} />}
+                    <Row label="You receive" value={payout.pay} />
                     <Row label="Pay to" value={payTo} />
                     <Row label="Name" value={holder.trim()} last />
                   </View>

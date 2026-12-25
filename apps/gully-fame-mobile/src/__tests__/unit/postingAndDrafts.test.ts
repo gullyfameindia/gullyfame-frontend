@@ -57,6 +57,37 @@ describe("publishReel", () => {
     });
   });
 
+  it("sends the Made with AI switch, on or off", async () => {
+    await upload.publishReel("https://cdn/v.mp4", { ...base, madeWithAi: true });
+    await upload.saveDraft("https://cdn/v.mp4", { ...base, madeWithAi: false });
+    expect(mockApiPost.mock.calls[0][1]).toMatchObject({ madeWithAi: true });
+    expect(mockApiPost.mock.calls[1][1]).toMatchObject({ madeWithAi: false });
+  });
+
+  it("sends the choices of the post screen, and only the name of the place", async () => {
+    const settings = {
+      visibility: "private" as const,
+      commentsOff: true,
+      allowShare: false,
+      allowSave: false,
+      allowRemix: false,
+      hideLikeCount: true,
+      hideCommentCount: true,
+      hideShareCount: true,
+      hideSaveCount: true,
+    };
+    const location = { name: "Bandra, Mumbai", latitude: 19.05, longitude: 72.84 };
+    await upload.publishReel("https://cdn/v.mp4", { ...base, settings, location });
+    await upload.saveDraft("https://cdn/v.mp4", { ...base, settings, location }, "d1");
+    for (const [, body] of mockApiPost.mock.calls) {
+      expect(body.settings).toEqual(settings);
+      expect(body.location).toEqual({ name: "Bandra, Mumbai" });
+    }
+    // No place: nothing is sent, so the server takes an earlier one off.
+    await upload.publishReel("https://cdn/v.mp4", { ...base, settings });
+    expect(mockApiPost.mock.calls[2][1]).not.toHaveProperty("location");
+  });
+
   it("promotes a saved draft by sending its reelId", async () => {
     await upload.publishReel("https://cdn/v.mp4", { ...base, description: "x", draftReelId: "d9" });
     expect(mockApiPost.mock.calls[0][1]).toMatchObject({ reelId: "d9", music: { id: "", name: "" } });

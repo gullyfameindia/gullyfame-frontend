@@ -12,23 +12,23 @@ import {
     Screen,
     StatusTag,
     compact,
-    entryLabel,
     kit,
-    rupees,
     shortDate,
     timeUntil,
     type Tone,
 } from "./CompetitionKit";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
+import { formatCoins } from "@/utils/convertToFormattedPrize";
+import EmptyState from "@/components/ui/EmptyState";
 
 /** "See all" list for one status: a vertical list of competition cards, pull to refresh. */
 
 type ListStatus = "LIVE" | "UPCOMING" | "ENDED";
 
-const CONFIG: Record<ListStatus, { title: string; tone: Tone; route: string; action: string; empty: string }> = {
-    LIVE: { title: "Live now", tone: "live", route: "live", action: "Vote", empty: "No competitions are live right now." },
-    UPCOMING: { title: "Coming up", tone: "upcoming", route: "upcoming", action: "Register", empty: "Nothing scheduled yet. Check back soon." },
-    ENDED: { title: "Results", tone: "ended", route: "past", action: "Results", empty: "No finished competitions yet." },
+const CONFIG: Record<ListStatus, { title: string; tone: Tone; route: string; action: string; empty: string; emptyText: string }> = {
+    LIVE: { title: "Live now", tone: "live", route: "live", action: "Vote", empty: "Nothing is live right now", emptyText: "New competitions start often. Check back soon." },
+    UPCOMING: { title: "Coming up", tone: "upcoming", route: "upcoming", action: "Register", empty: "Nothing scheduled yet", emptyText: "Upcoming competitions will show up here. Check back soon." },
+    ENDED: { title: "Results", tone: "ended", route: "past", action: "Results", empty: "No results yet", emptyText: "Finished competitions and their winners will show up here." },
 };
 
 const registeredText = (n: number) => (n > 0 ? `${compact(n)} registered` : "Be the first to register");
@@ -39,7 +39,7 @@ function metaFor(status: ListStatus, c: CompetitionCard) {
         return [left ? `${left} left` : "", `${compact(c.entries)} ${c.entries === 1 ? "entry" : "entries"}`].filter(Boolean).join(" · ");
     }
     if (status === "UPCOMING") {
-        return [c.startDate ? `Starts ${shortDate(c.startDate)}` : "", registeredText(c.participants), entryLabel(c.entryFee)]
+        return [c.startDate ? `Starts ${shortDate(c.startDate)}` : "", registeredText(c.participants), "Free entry"]
             .filter(Boolean)
             .join(" · ");
     }
@@ -71,14 +71,11 @@ export default function CompetitionListScreen({ status }: { status: ListStatus }
                     contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + 24 }]}
                     refreshControl={<RefreshControl refreshing={loading} onRefresh={reload} tintColor={colors.accent} colors={[colors.accent]} />}
                     ListEmptyComponent={
-                        <View style={styles.empty}>
-                            <Text style={kit.emptyText}>{error || cfg.empty}</Text>
-                            {!!error && (
-                                <Pressable onPress={reload} style={kit.retry} accessibilityRole="button">
-                                    <Text style={kit.retryText}>Try again</Text>
-                                </Pressable>
-                            )}
-                        </View>
+                        error ? (
+                            <EmptyState icon="cloud-offline-outline" title="Couldn't load competitions" text={error} actionLabel="Try again" onAction={reload} />
+                        ) : (
+                            <EmptyState icon={status === "ENDED" ? "trophy-outline" : "calendar-outline"} title={cfg.empty} text={cfg.emptyText} />
+                        )
                     }
                     renderItem={({ item: c }) => (
                         <Pressable
@@ -98,7 +95,7 @@ export default function CompetitionListScreen({ status }: { status: ListStatus }
                                     <StatusTag tone={cfg.tone} />
                                 </View>
                                 <View style={styles.prize}>
-                                    <Text style={styles.prizeText}>{rupees(c.prize)} prize</Text>
+                                    <Text style={styles.prizeText}>Prize {formatCoins(c.prize)}</Text>
                                 </View>
                             </View>
                             <View style={styles.body}>
@@ -125,7 +122,6 @@ export default function CompetitionListScreen({ status }: { status: ListStatus }
 const styles = StyleSheet.create({
     pad: { paddingHorizontal: 16, paddingTop: 8 },
     list: { paddingHorizontal: 16, paddingTop: 4, gap: 16, flexGrow: 1 },
-    empty: { flex: 1, alignItems: "center", justifyContent: "center", paddingVertical: 80 },
     card: { borderRadius: radius.md, backgroundColor: colors.card, overflow: "hidden" },
     imageWrap: { aspectRatio: 16 / 9, backgroundColor: colors.field },
     tag: { position: "absolute", left: 12, top: 12 },

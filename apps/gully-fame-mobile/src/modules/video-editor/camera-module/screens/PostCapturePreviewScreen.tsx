@@ -41,6 +41,7 @@ import type { FrameSize } from "../utils/bakeOverlays";
 import { bakeEdits, type BakeEditsInput } from "../utils/bakeEdits";
 import { FALLBACK_MAX_HEIGHT, exportMaxHeight } from "../utils/videoQuality";
 import { PHOTO_DEFAULT_DURATION, readVideoDuration } from "../utils/clipImport";
+import EmptyState from "@/components/ui/EmptyState";
 
 
 /**
@@ -54,7 +55,6 @@ const PostCapturePreviewScreen: React.FC = () => {
     mediaType?: string;
     competitionId?: string;
     competitionName?: string;
-    entryFee?: string;
     /** JSON of the music picked on the camera: { trackId, title, artist, url, duration, startOffset }. */
     music?: string;
   }>();
@@ -211,9 +211,8 @@ const PostCapturePreviewScreen: React.FC = () => {
     () => ({
       ...(params.competitionId && { competitionId: params.competitionId }),
       ...(params.competitionName && { competitionName: params.competitionName }),
-      ...(params.entryFee && { entryFee: params.entryFee }),
     }),
-    [params.competitionId, params.competitionName, params.entryFee]
+    [params.competitionId, params.competitionName]
   );
 
   const handleBack = useCallback(() => {
@@ -366,10 +365,7 @@ const PostCapturePreviewScreen: React.FC = () => {
   if (clips.length === 0) {
     return (
       <View style={[styles.container, styles.center, { paddingTop: insets.top }]}>
-        <Text style={styles.emptyText}>Nothing to preview. Record a video first.</Text>
-        <TouchableOpacity style={styles.emptyBtn} onPress={() => safeBack("/(main)/home")}>
-          <Text style={styles.emptyBtnText}>Back to camera</Text>
-        </TouchableOpacity>
+        <EmptyState icon="videocam-outline" title="Nothing to preview" text="Record a video first." actionLabel="Back to camera" onAction={() => safeBack("/(main)/home")} />
       </View>
     );
   }
@@ -577,9 +573,6 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(0,0,0,0.45)",
   },
   musicChipText: { color: "#fff", fontSize: 13, fontFamily: "Inter_600SemiBold" },
-  emptyText: { color: "#fff", fontSize: 16, textAlign: "center" },
-  emptyBtn: { marginTop: 20, paddingHorizontal: 20, paddingVertical: 12, borderRadius: 12, backgroundColor: "#EC9A15" },
-  emptyBtnText: { color: "#fff", fontWeight: "700" },
   hidden: { opacity: 0 },
   processing: {
     ...StyleSheet.absoluteFill,

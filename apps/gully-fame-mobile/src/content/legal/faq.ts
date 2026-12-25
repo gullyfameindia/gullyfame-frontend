@@ -1,7 +1,7 @@
 import type { LegalSection } from "./types";
 
-// Source: FAQs - GullyFame India V.03.09.2026.docx.pdf. Text copied word for word from the PDF; only whitespace and bullet glyphs are normalised.
-// Generated once from the PDF. Edit the PDF, then regenerate; do not hand-edit wording.
+// Same words as https://gullyfame.com/faqs (version of 24 December 2026).
+// When the website text changes, copy it here again. FAQs published in the admin panel are shown instead of these.
 
 export const FAQS_TITLE: string[] = [
   "GullyFame India – Frequently Asked Questions (FAQs)",
@@ -12,31 +12,32 @@ export const FAQS: LegalSection[] = [
     number: "1",
     heading: "What is “GullyFame India” and how does it work?",
     body: [
-      { t: "p", x: "“GullyFame India” is a mobile‑based platform that enables users to upload, view, share, and interact with user‑generated content (including short videos, images, text‑posts, and comments). The App is governed by the Information Technology (Intermediary Guidelines and Digital Media Ethics Code) Rules, 2021 and other applicable Indian laws. Use of the App constitutes full acceptance of these Terms of Use, our Privacy Policy and our Community Guidelines." },
+      { t: "p", x: "“GullyFame India” is a mobile platform where users upload, watch, share and vote on short videos and take part in talent competitions. Creators post an entry, other users vote, and the leaderboard shows the results. Your use of the App is governed by our Terms of Service and Community Guidelines, and our Privacy Policy explains how we handle your personal data." },
     ],
   },
   {
     number: "2",
     heading: "Who can use this App?",
     body: [
-      { t: "p", x: "The App is intended for Indian residents who are at least 18 years of age or possess full legal capacity under law. The Company reserves the right to request proof of age at any time and shall not be liable for misrepresentation of age or identity." },
+      { t: "p", x: "The App is for people in India who are at least 18 years old. We may ask for proof of age, and we close accounts that belong to anyone under 18." },
     ],
   },
   {
     number: "3",
     heading: "What is required to register on GullyFame India?",
     body: [
-      { t: "p", x: "To register, you must provide a valid mobile number or email address, create a secure password, and complete any required verification steps (such as OTP‑based authentication). You warrant that all information provided is true, accurate, current, and complete. Fictitious, automated, or fraudulent registrations will result in immediate suspension or permanent deactivation of the account." },
+      { t: "p", x: "You need a valid mobile number or email address and a password, and you must complete OTP verification. The information you give must be true, accurate, current and complete. Fake, automated or fraudulent accounts may be suspended or permanently closed." },
     ],
   },
   {
     number: "4",
     heading: "What are my legal responsibilities as a user?",
     body: [
-      { t: "p", x: "As a user, you agree to use the App solely for lawful purposes and in full compliance with Indian criminal, cyber, data protection, and intellectual property laws. You explicitly agree not to:" },
-      { t: "b", x: "Post, upload, or transmit any content that is defamatory, obscene, hateful, pornographic, violent, or illegal." },
-      { t: "b", x: "Impersonate any person or entity or misrepresent your affiliation with any individual or organization." },
-      { t: "b", x: "Use the App to propagate terrorism, child sexual abuse material (CSAM), self-harm, dangerous activities, or any other unlawful activity under the Bharatiya Nyaya Sanhita, 2023 (BNS), the Information Technology Act, 2000, and other applicable Indian statutes. Any violation will lead to immediate content removal, account suspension, and reporting to law enforcement authorities." },
+      { t: "p", x: "You must use the App lawfully and follow Indian criminal, cyber, data protection and intellectual property laws. You must not:" },
+      { t: "b", x: "Post content that is defamatory, obscene, hateful, pornographic, violent or illegal." },
+      { t: "b", x: "Impersonate any person or organisation, or misrepresent your connection with them." },
+      { t: "b", x: "Use the App to promote terrorism, child sexual abuse material (CSAM), self-harm, dangerous activities, gambling or any other activity that is unlawful under the Bharatiya Nyaya Sanhita, 2023 (BNS), the Information Technology Act, 2000 or any other Indian law." },
+      { t: "p", x: "We may remove the content, suspend the account and report the matter to the authorities. The full list is in section 8 of the Terms of Service." },
     ],
   },
   {
@@ -44,103 +45,143 @@ export const FAQS: LegalSection[] = [
     heading: "What are the rules regarding AI-Generated Content, Deepfakes, and Synthetic Media?",
     body: [
       { t: "p", x: "GullyFame India values authenticity and transparency:" },
-      { t: "b", x: "What is synthetic/AI-generated media and do I have to label it? Any content generated or modified using AI must be declared upon upload. Provide visual instructions on how users can apply the in-app AI tag or label before posting." },
-      { t: "b", x: "Disclosure & Labelling: Any content created, modified, or enhanced using Artificial Intelligence (AI), deepfake technology, synthetic voice generation, or manipulated media must be clearly labelled and disclosed prior to publishing." },
-      { t: "b", x: "Can I upload parodies, memes, or satirical deepfakes? Manipulating someone’s face or voice without consent to deceive, defame, or commit fraud is strictly illegal under Indian law." },
-      { t: "b", x: "Prohibited Synthetic Content: Users are strictly prohibited from uploading AI-generated media designed to deceive, impersonate real individuals without consent, defame, spread misinformation, or create non-consensual explicit images." },
-      { t: "b", x: "Enforcement: Unlabelled or harmful synthetic content will be removed immediately upon detection or reporting, and offending accounts may face permanent termination." },
-      { t: "b", x: "How fast will infringing or defamatory deepfake content be removed? Non-consensual explicit content, severe identity theft, or government removal orders are reviewed immediately and can be taken down within a strict 3-hour window." },
-      { t: "b", x: "How do I report an AI impersonation or deepfake of myself? There is a simple step-by-step reporting guide for using the in-app report button under “Impersonation / AI Deepfake”) which provides the Grievance Officer’s direct contact info." },
-      { t: "b", x: "What happens if I receive a false takedown? There is an appeal process to escalate disputes to the Grievance Appellate Committee (GAC)." },
+      { t: "b", x: "Do I have to label AI-generated content? Yes. If content is created, modified or enhanced using AI, deepfake technology, a synthetic voice or similar tools so that it looks or sounds real, turn on “Made with AI” on the post screen before you publish it. Everyone who watches the video then sees the label." },
+      { t: "b", x: "Can I upload parodies, memes or satirical deepfakes? Only if they are clearly labelled, lawful and do not deceive or harm anyone. You must not use a real person’s face or voice without their consent." },
+      { t: "b", x: "What is never allowed? AI-generated or manipulated content that deceives people, impersonates a real person without consent, defames anyone, spreads misinformation or shows anyone in sexual or intimate images." },
+      { t: "b", x: "What happens if I break these rules? We may label, restrict or remove the content, and suspend or permanently close the account. Some of these acts are also offences under Indian law." },
+      { t: "b", x: "How fast is harmful deepfake content removed? If content shows you nude, in a sexual act, or impersonates you, and you or someone on your behalf complains, we act within 2 hours. We act on court orders and valid government directions within 3 hours." },
+      { t: "b", x: "How do I report an AI impersonation or deepfake of myself? Use the in-app “Report” button on the video, choose the closest reason, and write in the details that it is an AI impersonation or deepfake of you. For the fastest action, also email the Grievance Officer at admin@gullyfame.com." },
+      { t: "b", x: "What if my video was removed by mistake? You can appeal once in the app from the Removed Reels screen before the date shown there. You can also complain to the Grievance Officer and then appeal to the Grievance Appellate Committee (GAC)." },
     ],
   },
   {
     number: "6",
     heading: "Are fake engagement, bot activities, or voting manipulation allowed?",
     body: [
-      { t: "p", x: "No. GullyFame India strictly prohibits any form of artificial or manipulated engagement. Users, creators, and participants in platform competitions or leaderboards are prohibited from:" },
-      { t: "b", x: "Using bots, automated software, or third-party services to generate fake likes, views, shares, or comments." },
-      { t: "b", x: "Creating multiple accounts to manipulate voting, contests, rankings, or rewards mechanisms." },
-      { t: "b", x: "Participating in coordinated engagement schemes or vote-tampering. Any attempt to manipulate rankings or competition outcomes will result in immediate disqualification, forfeiture of rewards, and account termination." },
+      { t: "p", x: "No. You must not:" },
+      { t: "b", x: "Use bots, automated software or third-party services to create fake votes, likes, views, shares or comments." },
+      { t: "b", x: "Create several accounts to influence voting, competitions, rankings, referrals or rewards." },
+      { t: "b", x: "Buy, sell or trade votes, or take part in organised vote manipulation." },
+      { t: "p", x: "This can lead to disqualification, loss of the prize or reward, and account closure. You can dispute a decision through the Grievance Officer." },
     ],
   },
   {
     number: "7",
-    heading: "Can the App be used for commercial, sponsored, or promotional activities?",
+    heading: "Does it cost anything to join a competition, and who runs it?",
     body: [
-      { t: "p", x: "Commercial activity is permitted strictly within platform guidelines:" },
-      { t: "b", x: "Sponsored Content & Disclosures: Creators and users posting sponsored posts, paid partnerships, affiliate links, or promotional material must clearly label such content and adhere to Indian consumer protection regulations and Advertising Standards Council of India (ASCI) guidelines." },
-      { t: "b", x: "Prohibited Commercial Conduct: Unauthorized commercial solicitation, spam, phishing malware distribution, fake reviews, misleading claims or advertising prohibited goods/services is strictly banned." },
-      { t: "b", x: "The Company reserves the right to block accounts or remove promotional content that violates these rules." },
+      { t: "p", x: "Joining is free. You do not need to buy anything, deposit money or pay a fee to enter, vote or win. Competitions are contests of talent run by GullyFame India. They are not betting, gambling, a lottery or an online money game. The competition page shows the dates, prize and any special rules." },
+      { t: "p", x: "Apple and Google are not sponsors of any competition or prize and are not involved in them in any way." },
     ],
   },
   {
     number: "8",
-    heading: "What are my Intellectual Property (IP) rights over the content I post?",
+    heading: "What are GFI coins, and can I buy them?",
     body: [
-      { t: "b", x: "Creator Ownership: You retain full ownership and copyright of original content you create and upload to GullyFame India." },
-      { t: "b", x: "Platform License: By uploading content, you grant GullyFame India a non-exclusive, worldwide, royalty-free, limited license to host, store, display, reproduce, modify, adapt, publish, and distribute your content solely for the technical operation, improvement, and promotion of the App and its services." },
-      { t: "b", x: "Commercial Third-Party Licensing: GullyFame India will have you grant GullyFame a worldwide, non-exclusive, royalty-free, transferable and sublicensable licence, for the maximum period permitted by law, to host, store, reproduce, process, adapt, edit, translate, format, publicly perform, publicly display, distribute, communicate, promote and otherwise use Your Content as reasonably necessary to operate, secure, improve, market and develop the Platform and its services without your separate, explicit written consent." },
-      { t: "b", x: "Warranties: You warrant that you own or possess all necessary rights, licenses, and permissions for all content (including background music, imagery, and personal likenesses) uploaded." },
+      { t: "p", x: "GFI coins are used only inside the App. You earn them from competition prizes, tips and referral rewards, and you can use them to tip creators or withdraw them as money. They are not legal tender, a cryptocurrency or a bank deposit." },
+      { t: "p", x: "Coins cannot be bought at present. Tips are optional, do not buy votes or any other benefit, and normally cannot be taken back once sent." },
     ],
   },
   {
     number: "9",
-    heading: "How is user-generated content regulated and moderated?",
+    heading: "How do I withdraw my coins as money?",
     body: [
-      { t: "p", x: "GullyFame India operates as an intermediary under Indian Law. While we do not actively monitor every piece of content in real-time, we maintain robust automated and human moderation systems guided by our comprehensive Community Guidelines. We reserve the right to restrict, disable access to, or permanently remove any content that violates platform policies or statutory laws, and to report illegal acts to relevant authorities." },
+      { t: "b", x: "Open the Withdraw screen from your wallet. It shows how many earned coins you can withdraw, their value in rupees, and the current minimum and monthly limits." },
+      { t: "b", x: "Complete identity verification (KYC). The payout name must match your KYC document." },
+      { t: "b", x: "Give your UPI ID or bank account details and confirm. You can have one open request at a time." },
+      { t: "b", x: "Our team reviews the request and usually pays within 24 to 48 hours. If you cancel a pending request, or we reject it, your coins are returned to your wallet." },
+      { t: "b", x: "Tax (TDS) is taken off where the law requires it. The App shows the amount before you confirm." },
+      { t: "p", x: "If something goes wrong with a withdrawal, email admin@gullyfame.com with your username and the date of the request." },
     ],
   },
   {
     number: "10",
-    heading: "How is my personal data processed under the Digital Personal Data Protection Act, 2023 (DPDP)?",
+    heading: "Can the App be used for commercial, sponsored, or promotional activities?",
     body: [
-      { t: "p", x: "GullyFame India processes personal data in strict compliance with the Digital Personal Data Protection Act, 2023 (and any rules framed thereunder)." },
-      { t: "b", x: "Data Collected: Device information, IP Addresses, location data, usage analytics, and user identifiers." },
-      { t: "b", x: "Purposes: Platform service delivery, account verification, analytics, security and statutory compliance." },
-      { t: "b", x: "User Rights: Users retain the right to access, update, correct, or request the deletion of their personal data and to withdraw consent at any time through App Settings, subject to operational and regulatory requirements. Detailed information is provided in our Privacy Policy/DPDP Notice." },
+      { t: "p", x: "Only within these limits:" },
+      { t: "b", x: "Sponsored content: If you are paid or receive any benefit for a post, label it clearly, for example as “Ad”, “Sponsored” or “Paid partnership”, and follow Indian consumer protection law and the Advertising Standards Council of India (ASCI) Code." },
+      { t: "b", x: "Not allowed: Unauthorised selling, spam, phishing, malware, fake reviews, misleading claims, and advertising of prohibited goods or services, including betting and online money games." },
+      { t: "p", x: "We may remove promotional content or block accounts that break these rules." },
     ],
   },
   {
     number: "11",
-    heading: "How is my privacy and account security protected?",
+    heading: "What are my Intellectual Property (IP) rights over the content I post?",
     body: [
-      { t: "p", x: "The Company employs commercially reasonable technical and organisational measures to safeguard user data against unauthorised access, disclosure, alteration, or destruction. In addition, GullyFame maintains an internal Security Incident & Breach Response Framework to handle data incidents and satisfy regulatory notification mandates. Users are responsible for keeping login credentials confidential. Any suspected security breach or unauthorised account access should be reported immediately to the support team." },
+      { t: "b", x: "You own your content. You keep the ownership and copyright of the original content that you create and upload." },
+      { t: "b", x: "You give us a licence. You allow GullyFame to host, show, adapt, distribute and promote your content, free of charge and worldwide, to operate, improve and market the Platform. This normally ends when you delete the content or your account. The full licence and its exceptions are in section 5 of the Terms of Service." },
+      { t: "b", x: "You need permission for everything in it. You must have the rights to all music, images and other material in your content, and the consent of the people in it." },
     ],
   },
   {
     number: "12",
-    heading: "How can I report abusive, unlawful, or offensive content or IP Infringement on the App?",
+    heading: "How is user-generated content regulated and moderated?",
     body: [
-      { t: "p", x: "Users can report objectionable content, harassment, copyright infringement, or privacy violations directly in-app using the “Report” button located on every piece of content or profile. Reports are promptly routed to our moderation team and Grievance Officer for review. The Company may take actions including content removal, account suspension, or escalation to law enforcement as deemed appropriate." },
+      { t: "p", x: "GullyFame India is an intermediary under Indian law. The App refuses captions, comments and names that contain blocked words, and we may check videos automatically. Our team does not look at every item before it is posted. It reviews content that is reported to us or that we find ourselves, using our Community Guidelines and the law. We may label, restrict or remove content that breaks the rules and report illegal acts to the authorities." },
     ],
   },
   {
     number: "13",
-    heading: "What is the Grievance‑Redressal Mechanism and response timeline?",
+    heading: "How is my personal data processed under the Digital Personal Data Protection Act, 2023 (DPDP)?",
     body: [
-      { t: "p", x: "In compliance with the IT Act and the Intermediary Guidelines, 2021, the Company has appointed a Grievance Officer whose contact details are available on the App and the website. Users may lodge complaints regarding content, privacy, or any other grievance, and the Grievance Officer shall acknowledge the complaint within 24 hours and seek to resolve it within 72 hours." },
+      { t: "p", x: "We process personal data in accordance with applicable Indian law, including the DPDP Act and its rules as they come into force." },
+      { t: "b", x: "Data collected: Account and profile details, your videos, comments and messages, activity in the App, device and crash information, approximate location if you allow it, and KYC and payout details if you verify your identity or withdraw coins." },
+      { t: "b", x: "Purposes: Running the App and competitions, verifying accounts, paying withdrawals, safety, fixing errors and meeting legal duties." },
+      { t: "b", x: "Sharing: Only with other users as part of the App, service providers who work for us, and authorities where the law requires or permits it. We do not sell personal data. If you use the automatic caption tool, that video is sent to OpenAI to create the captions, but only after you allow it. If we check a video automatically, a few pictures from it are sent to Amazon Web Services." },
+      { t: "b", x: "Your rights: You can access, correct or delete your personal data, withdraw consent, nominate another person and make a complaint. Use the App settings or email admin@gullyfame.com. Details are in our Privacy Policy." },
     ],
   },
   {
     number: "14",
-    heading: "How are Legal Disputes Resolved?",
+    heading: "How can I delete my account and data?",
     body: [
-      { t: "p", x: "These FAQs and any disputes arising out of the use of the App are governed by the laws of India. Courts at New Delhi shall have exclusive jurisdiction, subject to mandatory statutory consumer remedies or provisions of Indian law that cannot be contractually excluded." },
+      { t: "p", x: "In the App, tap your profile picture and go to Settings & Help > Delete Account. If you cannot use the App, follow the steps at gullyfame.com/delete-account. Deletion cannot be undone, and coins left in your wallet are lost, so withdraw any coins that you can first. The law requires us to keep your registration details for 180 days, and some records, such as tax and withdrawal records, for longer. Our Privacy Policy explains what is deleted and what is kept." },
     ],
   },
   {
     number: "15",
-    heading: "Are there any disclaimers or limitations of liability?",
+    heading: "How is my privacy and account security protected?",
     body: [
-      { t: "p", x: "The App and its services are provided on an “as-is” and “as-available” basis. The Company disclaims all express or implied warranties to the fullest extent permitted by Indian law. Nothing in these Terms or FAQs purports to limit or exclude liabilities or consumer rights that cannot be legally excluded under statutory Indian laws." },
+      { t: "p", x: "We use reasonable technical and organisational measures to protect your data against unauthorised access, disclosure, alteration or destruction. If a personal data breach occurs, we will notify affected users and the authorities as the law requires. Keep your password private and never share an OTP. If you suspect that someone has used your account, tell us immediately at admin@gullyfame.com." },
     ],
   },
   {
     number: "16",
+    heading: "How can I report abusive, unlawful, or offensive content or IP Infringement on the App?",
+    body: [
+      { t: "p", x: "Use the in-app “Report” button on videos, comments, chats and profiles. You can also block a user. To report a copyright problem, email the Grievance Officer at admin@gullyfame.com. We may remove the content, suspend the account or inform the authorities." },
+    ],
+  },
+  {
+    number: "17",
+    heading: "What is the Grievance-Redressal Mechanism and response timeline?",
+    body: [
+      { t: "p", x: "Our Grievance Officer is Dhruv Kathuria (admin@gullyfame.com, +91 98212 34605). You can complain about content, privacy, your account, a competition, coins or a withdrawal." },
+      { t: "b", x: "We acknowledge every complaint within 24 hours." },
+      { t: "b", x: "We aim to resolve it within 72 hours, and in any case within 7 days." },
+      { t: "b", x: "Complaints asking us to remove prohibited content are resolved within 36 hours, where the IT Rules require it." },
+      { t: "b", x: "The faster limits for intimate or impersonating content are given in question 5." },
+      { t: "p", x: "If you are not satisfied with the decision, you can appeal to the Grievance Appellate Committee at gac.gov.in within 30 days of receiving it." },
+    ],
+  },
+  {
+    number: "18",
+    heading: "How are Legal Disputes Resolved?",
+    body: [
+      { t: "p", x: "The laws of India apply. We first try to settle a dispute by discussion. Otherwise, the courts at New Delhi have exclusive jurisdiction. This does not stop you from going to a consumer commission or any other authority that the law allows you to approach." },
+    ],
+  },
+  {
+    number: "19",
+    heading: "Are there any disclaimers or limitations of liability?",
+    body: [
+      { t: "p", x: "The App is provided on an “as is” and “as available” basis to the extent permitted by Indian law. Nothing in the Terms or these FAQs removes a consumer right or a liability that cannot lawfully be excluded. Details are in sections 19 and 20 of the Terms of Service." },
+    ],
+  },
+  {
+    number: "20",
     heading: "Can the Company modify these FAQs or the App’s rules?",
     body: [
-      { t: "p", x: "Yes. The Company reserves the right to amend these FAQs, the Terms of Use, and the Privacy Policy at any time, by providing notice through the App or via registered email/mobile notification. Continued use of the App after such notice shall be deemed acceptance of the modified terms. Users are encouraged to review the FAQs and associated policies periodically." },
+      { t: "p", x: "Yes. We may update these FAQs, the Terms of Service, the Community Guidelines and the Privacy Policy. We will tell you about important changes in the App, by email or by notification before they take effect, and we will ask for your consent again where the law requires it. If these FAQs and the Terms of Service or Privacy Policy differ, the Terms of Service or Privacy Policy apply." },
     ],
   },
 ];

@@ -55,7 +55,7 @@ export async function currentPlaceIfAllowed(): Promise<PickedLocation | null> {
     if (perm.status !== "granted" || !(await Location.hasServicesEnabledAsync())) return null;
     const pos =
       (await Location.getLastKnownPositionAsync({ maxAge: 5 * 60 * 1000 })) ||
-      (await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }));
+      (await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low }));
     return await placeFor(pos.coords.latitude, pos.coords.longitude);
   } catch {
     return null;
@@ -123,7 +123,7 @@ export default function LocationPickerSheet({
       // A recent fix is instant; otherwise ask for a fresh, city-level accurate one.
       const pos =
         (await Location.getLastKnownPositionAsync({ maxAge: 5 * 60 * 1000 })) ||
-        (await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }));
+        (await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low }));
       const place = await placeFor(pos.coords.latitude, pos.coords.longitude);
       setCurrent(place);
       setGps(place ? "idle" : "failed");

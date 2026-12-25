@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import DashboardLayout from '@/components/DashboardLayout';
 import Pagination from '@/components/Pagination';
+import PostLinkBox from '@/components/PostLinkBox';
 import { notify, confirmDialog } from '@/components/Feedback';
 import { getUserRole } from '@/lib/auth';
 import { formatDate, formatNumber } from '@/lib/utils';
@@ -38,7 +39,7 @@ const TABS: Array<{ value: AppealStatusFilter; label: string; hint: string }> = 
   { value: 'pending', label: 'Pending review', hint: 'Creators appealed and are waiting for a decision (oldest first)' },
   { value: 'awaiting', label: 'Not appealed yet', hint: 'Removed reels still inside the appeal window' },
   { value: 'restored', label: 'Restored', hint: 'Reels put back after an appeal or a review' },
-  { value: 'upheld', label: 'Upheld', hint: 'Appeals refused; the reel stays removed and its files are deleted' },
+  { value: 'upheld', label: 'Upheld', hint: 'Appeals refused; the reel stays hidden for the 180 days the law requires, then it is deleted' },
   { value: 'all', label: 'All', hint: 'Every admin removal and its outcome' },
 ];
 
@@ -93,7 +94,7 @@ function AppealModal({ appeal, onClose, onDecided }: { appeal: ReelAppeal; onClo
     const ok = await confirmDialog(
       action === 'restore'
         ? 'Restore this reel? It goes back on the creator’s profile and in feeds exactly as it was, and the creator is notified.'
-        : 'Keep this reel removed? Its video and data are deleted for good and the creator is notified. This cannot be undone.',
+        : 'Keep this reel removed? The decision is final and the creator is notified. The reel stays hidden for the 180 days the law requires, then it is deleted.',
       action === 'restore'
         ? { title: 'Restore reel', confirmLabel: 'Restore reel' }
         : { title: 'Uphold removal', confirmLabel: 'Keep removed', danger: true }
@@ -165,6 +166,8 @@ function AppealModal({ appeal, onClose, onDecided }: { appeal: ReelAppeal; onClo
               </p>
             </div>
 
+            <PostLinkBox link={appeal.ctaLink} />
+
             <div className="rounded-lg border border-red-200 bg-red-100 p-3">
               <p className="mb-1 text-xs font-semibold text-red-400">Removal reason</p>
               <p className="whitespace-pre-wrap break-words text-sm text-red-400">{appeal.reason || 'No reason recorded'}</p>
@@ -177,9 +180,17 @@ function AppealModal({ appeal, onClose, onDecided }: { appeal: ReelAppeal; onClo
               </div>
             ) : appeal.state === 'removed' ? (
               <p className="text-xs text-gray-500">
-                The creator hasn&apos;t appealed yet. If nobody appeals, the video is deleted on {when(appeal.purgeAfter)}.
+                The creator hasn&apos;t appealed yet and can do so until {when(appeal.purgeAfter)}. After that the removal is final.
               </p>
             ) : null}
+
+            {appeal.filesDeletedOn && (
+              <p className="text-xs text-gray-500">
+                The law requires us to keep removed videos for 180 days. This one is hidden from everyone except admins and
+                is deleted on {when(appeal.filesDeletedOn)}
+                {appeal.state === 'removed' ? ', unless it is restored' : ''}.
+              </p>
+            )}
 
             {appeal.decidedAt && (
               <div className="rounded-lg border border-app-border bg-white/[0.02] p-3">

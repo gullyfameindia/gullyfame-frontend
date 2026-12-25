@@ -78,17 +78,17 @@ export default function OnboardingVerifyId() {
         </View>
 
         <View style={styles.titleBlock}>
-            <Text style={styles.headerTitle}>Verify your identity</Text>
+            <Text style={styles.headerTitle}>Set up your profile</Text>
         </View>
 
         <View style={styles.welcomeCard}>
           <Text style={styles.welcomeTitle}>Hey {friendlyName}</Text>
-          <Text style={styles.welcomeSubtitle}>Before we open the stage, we'll do a lightning-fast face check to keep things fair.</Text>
+          <Text style={styles.welcomeSubtitle}>A few quick details and you're ready for the stage.</Text>
         </View>
 
         <View style={styles.instructionsCard}>
-          <Text style={styles.instructionsTitle}>How to breeze through it</Text>
-          {["Stand in good lighting — avoid harsh shadows.", "Hold the phone at eye level and look straight ahead.", "Follow the slow head-turn prompts shown on screen."].map((step, index) => (
+          <Text style={styles.instructionsTitle}>What comes next</Text>
+          {["Add your date of birth and gender.", "Add a photo and a short bio, so people recognise you."].map((step, index) => (
             <View key={step} style={styles.stepRow}>
               <View style={styles.stepBadge}>
                 <Text style={styles.stepBadgeText}>{index + 1}</Text>
@@ -99,19 +99,19 @@ export default function OnboardingVerifyId() {
         </View>
 
         <View style={styles.highlightCard}>
-          <Text style={styles.highlightTitle}>Why it matters</Text>
+          <Text style={styles.highlightTitle}>Do I need to verify my ID?</Text>
           <Text style={styles.highlightText}>
-            Verified performers get priority slots, brand collaborations, and extra trust from fans. Your scan is encrypted and never shared.
+            Not now. You need it to withdraw coins: a photo of your ID and a selfie, checked by our team. You can do it any time from your profile menu, under KYC Status.
           </Text>
         </View>
 
         <TouchableOpacity style={styles.primaryButton} activeOpacity={0.9} onPress={handleBegin}>
-          <Text style={styles.primaryButtonText}>Begin verification</Text>
+          <Text style={styles.primaryButtonText}>Continue</Text>
         </TouchableOpacity>
 
         {!fromVerified && (
           <TouchableOpacity style={styles.secondaryButton} activeOpacity={0.75} onPress={() => router.push("/(main)") }>
-            <Text style={styles.secondaryButtonText}>Skip for now (limited access)</Text>
+            <Text style={styles.secondaryButtonText}>Skip for now</Text>
           </TouchableOpacity>
         )}
       </ScrollView>

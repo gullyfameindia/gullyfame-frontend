@@ -11,6 +11,7 @@ import {
 } from '@/api/services/musicLibraryService';
 import { SkeletonList } from "@/components/Skeleton/Skeleton";
 import { showError } from "@/components/ui/AppPopup";
+import EmptyState from "@/components/ui/EmptyState";
 
 interface MusicLibraryModalProps {
   visible: boolean;
@@ -243,9 +244,7 @@ export const MusicLibraryModal: React.FC<MusicLibraryModalProps> = ({
             />
           ) : (
             <View style={styles.centerContainer}>
-              <Ionicons name="musical-notes-outline" size={48} color="#4A3A2A" style={{ marginBottom: 12 }} />
-              <Text style={styles.noTracksTitle}>No tracks found</Text>
-              <Text style={styles.noTracksSub}>Try searching or select another tab</Text>
+              <EmptyState icon="musical-notes-outline" title="No tracks found" text="Try another word or select another tab." />
             </View>
           )}
 

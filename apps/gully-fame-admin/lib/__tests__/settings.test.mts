@@ -20,6 +20,14 @@ describe('parseSettings', () => {
     assert.deepEqual(data.history, []);
   });
 
+  test('says what a setting did last, when the server tells', () => {
+    const field = { key: 'deleteUnusedFiles', type: 'bool', label: 'X', value: true };
+    const statusOf = (status?: unknown) => parseSettings({ groups: [{ id: 's', fields: [{ ...field, status }] }] }).groups[0].fields[0].status;
+    assert.equal(statusOf('Last clean-up on 1 Jan 2027.'), 'Last clean-up on 1 Jan 2027.');
+    assert.equal(statusOf(''), undefined);
+    assert.equal(statusOf(), undefined);
+  });
+
   test('a missing answer gives an empty page, not a crash', () => {
     assert.deepEqual(parseSettings(undefined), { groups: [], updatedAt: undefined, history: [] });
   });
@@ -43,6 +51,11 @@ describe('validateSetting', () => {
     assert.notEqual(validateSetting(version, 'v1'), null);
     assert.equal(validateSetting(url, 'https://play.google.com/x'), null);
     assert.notEqual(validateSetting(url, 'http://x.com'), null);
+  });
+  test('long text may be as long as its own limit', () => {
+    const text = { ...int, key: 'blockedWords', type: 'text', max: 2000, value: '', default: '' } as const;
+    assert.equal(validateSetting(text, 'x'.repeat(2000)), null);
+    assert.match(validateSetting(text, 'x'.repeat(2001)) ?? '', /under 2000/);
   });
 });
 

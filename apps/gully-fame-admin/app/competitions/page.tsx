@@ -5,7 +5,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import DashboardLayout from '@/components/DashboardLayout';
 import { Plus, Edit, Eye, Trash2, RefreshCw } from 'lucide-react';
-import { formatCurrency } from '@/lib/utils';
+import { formatCoins } from '@/lib/utils';
 import { getUserRole } from '@/lib/auth';
 import { getCompetitions, deleteCompetition, type Competition } from '@/lib/competitionApi';
 import { getStoredAdmin } from '@/lib/authApi';
@@ -223,7 +223,7 @@ export default function CompetitionsPage() {
                     </span>
                   </td>
                   <td className="px-4 py-3 whitespace-nowrap text-xs text-gray-900">
-                    {formatCurrency(comp.prizeAmount || comp.prizePool || 0)}
+                    {formatCoins(comp.prizeAmount || comp.prizePool || 0)}
                   </td>
                   <td className="px-4 py-3 whitespace-nowrap text-xs text-gray-900">
                     {(Array.isArray(comp.participants) ? comp.participants.length : comp.participants) || comp.registered || 0}

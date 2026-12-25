@@ -210,7 +210,7 @@ function LiveCard({
         </View>
         {prize ? (
           <View style={[s.badge, s.badgeRight]}>
-            <Text style={s.badgeText}>{prize} prize</Text>
+            <Text style={s.badgeText}>Prize {prize}</Text>
           </View>
         ) : null}
       </View>

@@ -1,12 +1,224 @@
 'use client';
 
-import { notify } from '@/components/Feedback';
+import { notify, confirmDialog } from '@/components/Feedback';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import DashboardLayout from '@/components/DashboardLayout';
-import { AlertCircle, CheckCircle, XCircle, Eye, RefreshCw, Loader2, Filter, Search, FileText, User, MessageSquare } from 'lucide-react';
+import PostLinkBox from '@/components/PostLinkBox';
+import { AlertCircle, Calendar, Check, Eye, RefreshCw, Loader2, Search, FileText, Trash2, User, X } from 'lucide-react';
 import { getUserRole } from '@/lib/auth';
-import { getReports, updateReportStatus, type Report, type ReportsListParams } from '@/lib/reportsApi';
+import {
+  decideReport,
+  getReports,
+  outcomeOf,
+  REASON_LABEL,
+  type Report,
+  type ReportDecision,
+  type ReportsListParams,
+} from '@/lib/reportsApi';
 import { formatDate } from '@/lib/utils';
+import { useBusyActions } from '@/lib/hooks';
+
+// The server's words for a report, and what they mean for the video.
+const STATUS_BADGE: Record<string, { label: string; className: string }> = {
+  PENDING: { label: 'Waiting', className: 'bg-yellow-100 text-yellow-800' },
+  RESOLVED: { label: 'Video removed', className: 'bg-red-100 text-red-800' },
+  REJECTED: { label: 'Video kept', className: 'bg-green-100 text-green-800' },
+};
+
+function StatusBadge({ status }: { status: string }) {
+  const s = STATUS_BADGE[status] ?? STATUS_BADGE.PENDING;
+  return <span className={`px-2 py-1 rounded-full text-xs font-semibold ${s.className}`}>{s.label}</span>;
+}
+
+const reasonOf = (report: Report) => REASON_LABEL[report.reason || ''] || report.reason || '-';
+
+/** The reported video and the decision about it. */
+function ReportModal({ report, onClose, onDecided }: { report: Report; onClose: () => void; onDecided: () => void }) {
+  const [note, setNote] = useState('');
+  const [unplayable, setUnplayable] = useState(false);
+  const { run, isBusy, anyBusy } = useBusyActions();
+  const { video, reportedUser: creator, reportedBy: reporter } = report;
+  const waiting = report.status === 'PENDING';
+  const deleted = !video || video.isDeleted;
+
+  // The window stays open while the question is asked and the decision is saved.
+  const close = useCallback(() => {
+    if (!anyBusy) onClose();
+  }, [anyBusy, onClose]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') close();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [close]);
+
+  const decide = (decision: ReportDecision) =>
+    run(decision, async () => {
+      const why = note.trim();
+      if (decision === 'remove' && !deleted) {
+        const told = why ? `The creator gets this reason: "${why}"` : `The creator only reads that it was reported (${reasonOf(report)}).`;
+        const ok = await confirmDialog(`The video disappears from the app, and the creator can appeal. ${told}`, {
+          title: 'Remove this video?',
+          confirmLabel: 'Remove the video',
+          danger: true,
+        });
+        if (!ok) return;
+      }
+      const result = await decideReport(report.id, decision, why);
+      if (!result.success) {
+        notify.error(result.message || 'Could not save the decision');
+        return;
+      }
+      if (decision === 'keep') notify.success(report.openReports > 1 ? 'Video kept. All waiting reports on it are closed.' : 'Video kept. The report is closed.');
+      else if (result.data?.reelRemoved) notify.success('Video removed. The creator has been told.');
+      else notify.success('The video was deleted already. The report is closed.');
+      onDecided();
+    });
+
+  return (
+    <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm" onClick={close}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Report"
+        className="card flex max-h-[92vh] w-full max-w-4xl animate-scale-in flex-col overflow-hidden md:flex-row"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="relative flex items-center justify-center bg-black md:w-[42%]">
+          {video?.videoUrl ? (
+            <video
+              controls
+              playsInline
+              preload="metadata"
+              poster={video.thumbnailUrl || undefined}
+              src={video.videoUrl}
+              onError={() => setUnplayable(true)}
+              className="max-h-[45vh] w-full bg-black object-contain md:max-h-[92vh]"
+            />
+          ) : (
+            <p className="p-6 text-center text-sm text-gray-500">The video is deleted</p>
+          )}
+          {unplayable && (
+            <p className="absolute inset-x-0 top-0 bg-black/80 p-3 text-center text-sm text-gray-800">
+              This video can&apos;t be played here. It may be deleted.{' '}
+              <a href={video?.videoUrl} target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:underline">
+                Open the file
+              </a>
+            </p>
+          )}
+        </div>
+        <div className="flex min-h-0 flex-1 flex-col">
+          <div className="card-header">
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold text-gray-900">Video by {creator?.name || 'a deleted account'}</p>
+              {creator?.username && <p className="truncate text-xs text-gray-500">@{creator.username}</p>}
+            </div>
+            <button type="button" aria-label="Close" onClick={close} className="btn btn-ghost btn-sm">
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+
+          <div className="flex-1 space-y-5 overflow-y-auto p-5">
+            <div className="flex flex-wrap items-center gap-2">
+              <StatusBadge status={report.status} />
+              <span className="flex items-center gap-1 text-xs text-gray-500">
+                <Calendar className="h-3.5 w-3.5" />
+                Reported {report.createdAt ? formatDate(report.createdAt) : '-'}
+              </span>
+            </div>
+
+            <div className="rounded-lg border border-yellow-200 bg-yellow-100 p-3">
+              <p className="text-xs font-semibold text-yellow-400">Reported for: {reasonOf(report)}</p>
+              {report.description && (
+                <p className="mt-1 whitespace-pre-wrap break-words text-sm text-gray-800">{report.description}</p>
+              )}
+              <p className="mt-1 text-xs text-gray-500">
+                By {reporter?.name || 'a deleted account'}
+                {reporter?.username ? ` (@${reporter.username})` : ''}
+              </p>
+            </div>
+
+            <div>
+              <p className="label">Caption</p>
+              <p className="whitespace-pre-wrap break-words text-sm text-gray-800">
+                {video?.caption || <span className="italic text-gray-400">No caption</span>}
+              </p>
+            </div>
+
+            <PostLinkBox link={video?.ctaLink} />
+
+            {creator?.id && (
+              <Link href={`/users/${creator.id}`} className="btn btn-secondary w-full">
+                <User className="h-4 w-4" />
+                View creator profile
+              </Link>
+            )}
+
+            {!waiting && (
+              <div className="rounded-lg border border-app-border bg-white/[0.02] p-3">
+                <p className="mb-1 text-xs font-semibold text-gray-600">
+                  Decision{report.reviewedAt ? ` · ${formatDate(report.reviewedAt)}` : ''}
+                </p>
+                <p className="whitespace-pre-wrap break-words text-sm text-gray-800">{outcomeOf(report)}</p>
+              </div>
+            )}
+
+            {waiting && deleted && (
+              <div className="space-y-3 border-t border-app-border pt-4">
+                <p className="text-sm text-gray-800">The video is deleted already, so there is nothing to decide.</p>
+                <button type="button" onClick={() => decide('remove')} disabled={anyBusy} className="btn btn-primary w-full">
+                  {anyBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
+                  Close the report
+                </button>
+              </div>
+            )}
+
+            {waiting && !deleted && (
+              <div className="space-y-3 border-t border-app-border pt-4">
+                <div>
+                  <label htmlFor="report-note" className="label">
+                    Note (optional)
+                  </label>
+                  <textarea
+                    id="report-note"
+                    value={note}
+                    onChange={(e) => setNote(e.target.value)}
+                    rows={3}
+                    maxLength={500}
+                    placeholder="e.g. Selling followers is not allowed"
+                    className="input resize-none"
+                    disabled={anyBusy}
+                  />
+                  <p className="mt-1 text-xs text-gray-500">
+                    If you remove the video, the creator gets this text as the reason. If you keep it, only admins see it.
+                  </p>
+                </div>
+                <div className="flex flex-col gap-2 sm:flex-row">
+                  <button type="button" onClick={() => decide('keep')} disabled={anyBusy} className="btn btn-secondary flex-1">
+                    {isBusy('keep') ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
+                    Keep the video
+                  </button>
+                  <button type="button" onClick={() => decide('remove')} disabled={anyBusy} className="btn btn-danger flex-1">
+                    {isBusy('remove') ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
+                    Remove the video
+                  </button>
+                </div>
+                {report.openReports > 1 && (
+                  <p className="text-xs text-gray-500">
+                    {report.openReports} reports on this video are waiting. Your decision closes all of them.
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function ReportsPage() {
   const [userRole, setUserRole] = useState<'admin' | 'sponsor'>('admin');
@@ -20,20 +232,11 @@ export default function ReportsPage() {
   
   
   const [statusFilter, setStatusFilter] = useState<'all' | 'PENDING' | 'RESOLVED' | 'REJECTED'>('all');
-  const [typeFilter, setTypeFilter] = useState<'all' | 'USER' | 'CONTENT' | 'COMPETITION'>('all');
   const [searchTerm, setSearchTerm] = useState('');
-  
-  
-  const [selectedReport, setSelectedReport] = useState<Report | null>(null);
-  const [showStatusModal, setShowStatusModal] = useState(false);
-  const [newStatus, setNewStatus] = useState<'RESOLVED' | 'REJECTED'>('RESOLVED');
-  const [resolutionNotes, setResolutionNotes] = useState('');
-  const [updatingStatus, setUpdatingStatus] = useState(false);
+  const [selected, setSelected] = useState<Report | null>(null);
 
   // Only the newest request may update state (filter/page changes can overlap).
   const latestRequest = useRef(0);
-  // Synchronous lock for the resolve/reject submit (state alone can't stop a same-tick double click).
-  const submittingRef = useRef(false);
 
   useEffect(() => {
     const role = getUserRole();
@@ -55,10 +258,6 @@ export default function ReportsPage() {
         params.status = statusFilter;
       }
 
-      if (typeFilter !== 'all') {
-        params.type = typeFilter;
-      }
-
       const result = await getReports(params);
       if (requestId !== latestRequest.current) return;
 
@@ -78,67 +277,17 @@ export default function ReportsPage() {
     } finally {
       if (requestId === latestRequest.current) setLoading(false);
     }
-  }, [page, limit, statusFilter, typeFilter]);
+  }, [page, limit, statusFilter]);
 
   useEffect(() => {
     fetchReports();
   }, [fetchReports]);
 
-  const handleUpdateStatus = async () => {
-    if (!selectedReport || submittingRef.current) return;
-    submittingRef.current = true;
-
-    try {
-      setUpdatingStatus(true);
-      const result = await updateReportStatus(selectedReport.id || selectedReport._id || '', {
-        status: newStatus,
-        resolutionNotes: resolutionNotes.trim() || undefined,
-      });
-
-      if (result.success) {
-        setShowStatusModal(false);
-        setSelectedReport(null);
-        setResolutionNotes('');
-        fetchReports(); 
-      } else {
-        notify.error(result.message || 'Failed to update report status');
-      }
-    } catch (err: any) {
-      console.error('Error updating report status:', err);
-      notify.error('Error updating report status: ' + err.message);
-    } finally {
-      submittingRef.current = false;
-      setUpdatingStatus(false);
-    }
-  };
-
-  const getStatusBadge = (status: string) => {
-    const statusLower = status.toLowerCase();
-    if (statusLower === 'resolved') {
-      return <span className="px-2 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800">Resolved</span>;
-    } else if (statusLower === 'rejected') {
-      return <span className="px-2 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-800">Rejected</span>;
-    } else {
-      return <span className="px-2 py-1 rounded-full text-xs font-semibold bg-yellow-100 text-yellow-800">Pending</span>;
-    }
-  };
-
-  const getTypeBadge = (type: string) => {
-    if (type === 'USER') {
-      return <span className="px-2 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 flex items-center space-x-1"><User className="h-3 w-3" /><span>User</span></span>;
-    } else if (type === 'CONTENT') {
-      return <span className="px-2 py-1 rounded-full text-xs font-semibold bg-purple-100 text-purple-800 flex items-center space-x-1"><FileText className="h-3 w-3" /><span>Content</span></span>;
-    } else if (type === 'COMPETITION') {
-      return <span className="px-2 py-1 rounded-full text-xs font-semibold bg-orange-100 text-orange-800 flex items-center space-x-1"><MessageSquare className="h-3 w-3" /><span>Competition</span></span>;
-    }
-    return <span className="px-2 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-800">{type}</span>;
-  };
-
   const filteredReports = reports.filter(report => {
     if (!searchTerm) return true;
     const searchLower = searchTerm.toLowerCase();
     return (
-      report.reason?.toLowerCase().includes(searchLower) ||
+      reasonOf(report).toLowerCase().includes(searchLower) ||
       report.description?.toLowerCase().includes(searchLower) ||
       report.reportedBy?.name?.toLowerCase().includes(searchLower) ||
       report.reportedBy?.email?.toLowerCase().includes(searchLower)
@@ -161,7 +310,7 @@ export default function ReportsPage() {
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-bold text-gray-900">Reports Management</h1>
-            <p className="mt-2 text-sm text-gray-500">Manage user reports, content reports, and competition reports</p>
+            <p className="mt-2 text-sm text-gray-500">Videos that people reported in the app</p>
           </div>
           <button
             onClick={fetchReports}
@@ -175,7 +324,7 @@ export default function ReportsPage() {
 
         {}
         <div className="rounded-lg bg-white shadow-sm border border-gray-200 p-4">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
               <label className="block text-xs font-semibold text-gray-700 mb-1.5">Search</label>
               <div className="relative">
@@ -200,32 +349,15 @@ export default function ReportsPage() {
                 className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20"
               >
                 <option value="all">All Status</option>
-                <option value="PENDING">Pending</option>
-                <option value="RESOLVED">Resolved</option>
-                <option value="REJECTED">Rejected</option>
-              </select>
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-gray-700 mb-1.5">Type</label>
-              <select
-                value={typeFilter}
-                onChange={(e) => {
-                  setTypeFilter(e.target.value as any);
-                  setPage(1);
-                }}
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20"
-              >
-                <option value="all">All Types</option>
-                <option value="USER">User</option>
-                <option value="CONTENT">Content</option>
-                <option value="COMPETITION">Competition</option>
+                <option value="PENDING">Waiting</option>
+                <option value="RESOLVED">Video removed</option>
+                <option value="REJECTED">Video kept</option>
               </select>
             </div>
             <div className="flex items-end">
               <button
                 onClick={() => {
                   setStatusFilter('all');
-                  setTypeFilter('all');
                   setSearchTerm('');
                   setPage(1);
                 }}
@@ -264,30 +396,27 @@ export default function ReportsPage() {
               <div className="overflow-x-auto">
                 <table className="min-w-full divide-y divide-gray-200">
                   <thead className="bg-gray-50">
-                    <tr>
-                      <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-600">Type</th>
+                    <tr className="bg-inherit">
                       <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-600">Reason</th>
                       <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-600">Description</th>
                       <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-600">Status</th>
                       <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-600">Reported By</th>
                       <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-600">Date</th>
-                      <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-600">Actions</th>
+                      {/* Stays in view when the table is wider than the screen. */}
+                      <th className="sticky right-0 bg-inherit px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-600">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="bg-white divide-y divide-gray-200">
                     {filteredReports.map((report) => (
                       <tr key={report.id || report._id} className="hover:bg-gray-50 transition-colors">
-                        <td className="px-4 py-3 whitespace-nowrap">
-                          {getTypeBadge(report.type)}
-                        </td>
                         <td className="px-4 py-3 text-sm text-gray-900 max-w-xs truncate">
-                          {report.reason || '-'}
+                          {reasonOf(report)}
                         </td>
                         <td className="px-4 py-3 text-sm text-gray-600 max-w-md truncate">
                           {report.description || '-'}
                         </td>
                         <td className="px-4 py-3 whitespace-nowrap">
-                          {getStatusBadge(report.status)}
+                          <StatusBadge status={report.status} />
                         </td>
                         <td className="px-4 py-3 text-sm text-gray-600">
                           {report.reportedBy?.name || report.reportedBy?.email || 'Unknown'}
@@ -295,33 +424,14 @@ export default function ReportsPage() {
                         <td className="px-4 py-3 text-sm text-gray-500 whitespace-nowrap">
                           {report.createdAt ? formatDate(report.createdAt) : '-'}
                         </td>
-                        <td className="px-4 py-3 whitespace-nowrap">
-                          {report.status === 'PENDING' && (
-                            <button
-                              onClick={() => {
-                                setSelectedReport(report);
-                                setNewStatus('RESOLVED');
-                                setResolutionNotes('');
-                                setShowStatusModal(true);
-                              }}
-                              className="text-primary-600 hover:text-primary-900 text-sm font-medium flex items-center space-x-1 transition-colors"
-                            >
-                              <Eye className="h-4 w-4" />
-                              <span>Update</span>
-                            </button>
-                          )}
-                          {report.status !== 'PENDING' && report.resolutionNotes && (
-                            <button
-                              onClick={() => {
-                                setSelectedReport(report);
-                                setShowStatusModal(true);
-                              }}
-                              className="text-gray-600 hover:text-gray-900 text-sm font-medium flex items-center space-x-1 transition-colors"
-                            >
-                              <Eye className="h-4 w-4" />
-                              <span>View</span>
-                            </button>
-                          )}
+                        <td className="sticky right-0 bg-app-surface px-4 py-3 whitespace-nowrap">
+                          <button
+                            onClick={() => setSelected(report)}
+                            className="text-primary-600 hover:text-primary-900 text-sm font-medium flex items-center space-x-1 transition-colors"
+                          >
+                            <Eye className="h-4 w-4" />
+                            <span>{report.status === 'PENDING' ? 'Review' : 'View'}</span>
+                          </button>
                         </td>
                       </tr>
                     ))}
@@ -356,115 +466,18 @@ export default function ReportsPage() {
             </>
           )}
         </div>
-
-        {}
-        {showStatusModal && selectedReport && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-4">
-            <div className="w-full max-w-2xl rounded-xl bg-white shadow-2xl">
-              <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200">
-                <h2 className="text-xl font-bold text-gray-900">
-                  {selectedReport.status === 'PENDING' ? 'Update Report Status' : 'Report Details'}
-                </h2>
-                <button
-                  aria-label="Close status dialog"
-                  onClick={() => {
-                    setShowStatusModal(false);
-                    setSelectedReport(null);
-                    setResolutionNotes('');
-                  }}
-                  className="text-gray-400 hover:text-gray-600 transition-colors"
-                >
-                  <XCircle className="h-6 w-6" />
-                </button>
-              </div>
-
-              <div className="p-6 space-y-6">
-                {}
-                <div className="space-y-4">
-                  <div>
-                    <p className="text-xs text-gray-500">Type</p>
-                    <p className="text-sm font-medium text-gray-900 mt-1">{getTypeBadge(selectedReport.type)}</p>
-                  </div>
-                  <div>
-                    <p className="text-xs text-gray-500">Reason</p>
-                    <p className="text-sm font-medium text-gray-900 mt-1">{selectedReport.reason || '-'}</p>
-                  </div>
-                  <div>
-                    <p className="text-xs text-gray-500">Description</p>
-                    <p className="text-sm text-gray-900 mt-1">{selectedReport.description || '-'}</p>
-                  </div>
-                  <div>
-                    <p className="text-xs text-gray-500">Current Status</p>
-                    <p className="text-sm font-medium text-gray-900 mt-1">{getStatusBadge(selectedReport.status)}</p>
-                  </div>
-                  {selectedReport.resolutionNotes && (
-                    <div>
-                      <p className="text-xs text-gray-500">Resolution Notes</p>
-                      <p className="text-sm text-gray-900 mt-1">{selectedReport.resolutionNotes}</p>
-                    </div>
-                  )}
-                </div>
-
-                {}
-                {selectedReport.status === 'PENDING' && (
-                  <div className="space-y-4 border-t pt-4">
-                    <div>
-                      <label className="block text-xs font-semibold text-gray-700 mb-1.5">New Status</label>
-                      <select
-                        value={newStatus}
-                        onChange={(e) => setNewStatus(e.target.value as 'RESOLVED' | 'REJECTED')}
-                        className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20"
-                      >
-                        <option value="RESOLVED">Resolved</option>
-                        <option value="REJECTED">Rejected</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label className="block text-xs font-semibold text-gray-700 mb-1.5">Resolution Notes</label>
-                      <textarea
-                        value={resolutionNotes}
-                        onChange={(e) => setResolutionNotes(e.target.value)}
-                        rows={4}
-                        placeholder="Add notes about how this report was resolved..."
-                        className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20 resize-none"
-                      />
-                    </div>
-                    <div className="flex space-x-3">
-                      <button
-                        onClick={handleUpdateStatus}
-                        disabled={updatingStatus}
-                        className="flex-1 px-4 py-2 rounded-lg bg-primary-600 text-white font-medium hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center space-x-2"
-                      >
-                        {updatingStatus ? (
-                          <>
-                            <Loader2 className="h-4 w-4 animate-spin" />
-                            <span>Updating...</span>
-                          </>
-                        ) : (
-                          <>
-                            <CheckCircle className="h-4 w-4" />
-                            <span>Update Status</span>
-                          </>
-                        )}
-                      </button>
-                      <button
-                        onClick={() => {
-                          setShowStatusModal(false);
-                          setSelectedReport(null);
-                          setResolutionNotes('');
-                        }}
-                        className="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 font-medium hover:bg-gray-50"
-                      >
-                        Cancel
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        )}
       </div>
+
+      {selected && (
+        <ReportModal
+          report={selected}
+          onClose={() => setSelected(null)}
+          onDecided={() => {
+            setSelected(null);
+            fetchReports();
+          }}
+        />
+      )}
     </DashboardLayout>
   );
 }

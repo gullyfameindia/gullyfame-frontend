@@ -2,6 +2,7 @@ import { useState } from "react";
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, Alert, ActivityIndicator } from "react-native";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { autoCaption } from "@/api/services/captionsService";
+import { askCaptionConsent } from "@/utils/captionConsent";
 import PanelSheet, { panel } from "./PanelSheet";
 import { EDITOR_ACCENT } from "./editorTheme";
 import { useEditorConfig } from "@/hooks/useEditorConfig";
@@ -91,6 +92,8 @@ export default function CaptionsToolPanel({
       return;
     }
     setMessage(null);
+    // The video goes to OpenAI for this, so nothing is sent until the person allows it.
+    if (!(await askCaptionConsent())) return;
     setGenerating(true);
     try {
       const result = await autoCaption("", videoUri);

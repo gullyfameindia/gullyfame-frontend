@@ -4,8 +4,8 @@ import { notify, confirmDialog } from '@/components/Feedback';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import DashboardLayout from '@/components/DashboardLayout';
-import { ArrowLeft, Edit, Calendar, Trophy, Users, DollarSign, FileText, RefreshCw, Check, X, Loader2 } from 'lucide-react';
-import { formatCurrency } from '@/lib/utils';
+import { ArrowLeft, Edit, Calendar, Trophy, Users, Coins, FileText, RefreshCw, Check, X, Loader2 } from 'lucide-react';
+import { formatCoins } from '@/lib/utils';
 import { getUserRole } from '@/lib/auth';
 import { getCompetitionById, approveCompetition, rejectCompetition, declareWinners, type Competition } from '@/lib/competitionApi';
 
@@ -256,21 +256,12 @@ export default function CompetitionDetailPage() {
               <h2 className="text-lg font-bold text-gray-900 mb-4">Competition Details</h2>
               <div className="space-y-4">
                 <div className="flex items-center space-x-3">
-                  <DollarSign className="h-5 w-5 text-green-600" />
+                  <Coins className="h-5 w-5 text-green-600" />
                   <div>
                     <p className="text-sm text-gray-600">Prize Amount</p>
-                    <p className="font-bold text-gray-900">{formatCurrency(competition.prizeAmount || competition.prizePool || 0)}</p>
+                    <p className="font-bold text-gray-900">{formatCoins(competition.prizeAmount || competition.prizePool || 0)}</p>
                   </div>
                 </div>
-                {competition.entryFee && (
-                  <div className="flex items-center space-x-3">
-                    <DollarSign className="h-5 w-5 text-blue-600" />
-                    <div>
-                      <p className="text-sm text-gray-600">Entry Fee</p>
-                      <p className="font-medium text-gray-900">{formatCurrency(competition.entryFee)}</p>
-                    </div>
-                  </div>
-                )}
                 <div className="flex items-center space-x-3">
                   <Calendar className="h-5 w-5 text-blue-600" />
                   <div>
@@ -393,7 +384,7 @@ export default function CompetitionDetailPage() {
                           </p>
                           {winner.prize && (
                             <p className="text-xs text-gray-500">
-                              Prize: {formatCurrency(winner.prize)}
+                              Prize: {formatCoins(winner.prize)}
                             </p>
                           )}
                         </div>

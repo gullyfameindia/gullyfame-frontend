@@ -24,8 +24,12 @@ export interface Withdrawal {
   id: string;
   coins: number;
   amountPaise: number;
-  /** Formatted, e.g. "₹200". */
+  /** Value of the coins, formatted, e.g. "₹200". What is sent is `pay`, which is less when tax applies. */
   amount: string;
+  /** Tax (TDS) taken off, and the money sent. Missing on a server that does not know about tax yet. */
+  tdsPaise?: number;
+  tds?: string;
+  pay?: string;
   method: WithdrawalMethod;
   /** UPI ID, or a masked account number with the IFSC. */
   payTo: string;
@@ -46,6 +50,9 @@ export interface WithdrawalSummary {
   usedThisMonthCoins: number;
   coinValuePaise: number;
   payoutTime: string;
+  /** Tax (TDS) set in the admin panel: percent, and the amount in rupees up to which none is taken. */
+  tdsPercent?: number;
+  tdsAboveRupees?: number;
   minAccountDays: number;
   kycStatus: "NONE" | "PENDING" | "APPROVED" | "REJECTED";
   openRequest: Withdrawal | null;
@@ -75,9 +82,31 @@ export const requestWithdrawal = (body: WithdrawalRequest) =>
 export const cancelWithdrawal = (id: string) =>
   apiPost<{ withdrawal: Withdrawal }>(`user/withdrawals/${encodeURIComponent(id)}/cancel`, {});
 
+const rupees = (paise: number) => `₹${(paise / 100).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
+
 /** Coins -> "₹1,234.50" using the server's coin value. */
-export const coinsToRupees = (coins: number, coinValuePaise: number) =>
-  `₹${((coins * coinValuePaise) / 100).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
+export const coinsToRupees = (coins: number, coinValuePaise: number) => rupees(coins * coinValuePaise);
+
+type TaxRule = Pick<WithdrawalSummary, "coinValuePaise" | "tdsPercent" | "tdsAboveRupees">;
+
+/** What the person gets for these coins, after tax (TDS). Same sum as the server; `tax` is empty when none is taken. */
+export function payoutFor(coins: number, s: TaxRule): { value: string; tax: string; pay: string } {
+  const valuePaise = coins * s.coinValuePaise;
+  const percent = s.tdsPercent || 0;
+  const taxPaise =
+    !percent || valuePaise <= (s.tdsAboveRupees || 0) * 100 ? 0 : Math.round((valuePaise * percent) / 10000) * 100;
+  return { value: rupees(valuePaise), tax: taxPaise ? rupees(taxPaise) : "", pay: rupees(valuePaise - taxPaise) };
+}
+
+/** The tax rule in words, e.g. "10% tax (TDS) is taken off withdrawals above ₹500." Empty when there is no tax. */
+export function taxRuleText(s: Pick<WithdrawalSummary, "tdsPercent" | "tdsAboveRupees">): string {
+  if (!s.tdsPercent) return "";
+  const from = s.tdsAboveRupees ? `withdrawals above ${rupees(s.tdsAboveRupees * 100)}` : "every withdrawal";
+  return `${s.tdsPercent}% tax (TDS) is taken off ${from}.`;
+}
+
+/** How a request's money was worked out, e.g. "₹255 − ₹26 tax (TDS)". Empty when no tax was taken. */
+export const requestTaxText = (w: Withdrawal) => (w.tdsPaise ? `${w.amount} − ${w.tds} tax (TDS)` : "");
 
 export const STATUS_LABEL: Record<WithdrawalStatus, string> = {
   PENDING: "Requested",

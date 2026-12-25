@@ -6,6 +6,7 @@ import DashboardLayout from '@/components/DashboardLayout';
 import Pagination from '@/components/Pagination';
 import { notify, confirmDialog } from '@/components/Feedback';
 import { formatDate } from '@/lib/utils';
+import { REASON_LABEL } from '@/lib/reportsApi';
 import {
   listUserReports,
   reviewUserReport,
@@ -21,17 +22,6 @@ const STATUS_STYLE: Record<UserReportStatus, string> = {
   open: 'bg-yellow-100 text-yellow-800',
   dismissed: 'bg-gray-100 text-gray-700',
   actioned: 'bg-green-100 text-green-800',
-};
-const REASON_LABEL: Record<string, string> = {
-  spam: 'Spam',
-  nudity: 'Nudity',
-  violence: 'Violence',
-  hate: 'Hate',
-  harassment: 'Harassment',
-  self_harm: 'Self-harm',
-  copyright: 'Copyright',
-  misinformation: 'False info',
-  other: 'Other',
 };
 
 /** Reports about accounts, comments and chats (reel reports are on the Reports page). */

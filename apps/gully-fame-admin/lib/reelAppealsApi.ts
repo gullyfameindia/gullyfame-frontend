@@ -1,5 +1,6 @@
 import { apiRequest } from './http';
 import type { ApiResponse } from './apiTypes';
+import { parsePostLink, type PostLink } from './postLink';
 
 /**
  * Reel removal appeals. Removing a reel (DELETE /admin/reels/:id) hides it and lets the creator
@@ -7,7 +8,9 @@ import type { ApiResponse } from './apiTypes';
  *   GET   /admin/reel-appeals?status=pending|awaiting|restored|upheld|all&page&limit
  *   PATCH /admin/reel-appeals/:reelId { action: "restore" | "uphold", note? }
  *         restore: puts the reel back (also allowed before any appeal, to undo a mistake)
- *         uphold:  only after an appeal; deletes the reel's files for good
+ *         uphold:  only after an appeal; the removal is final
+ * The files of a removed reel are kept for 180 days (the law), out of public view, then deleted.
+ * videoUrl and thumbnailUrl of a removed reel are links that work for a few minutes.
  */
 
 /** removed: hidden, creator may still appeal. appealed: waiting for a decision. */
@@ -27,6 +30,7 @@ export interface ReelAppealAuthor {
 export interface ReelAppeal {
   reelId: string;
   caption: string;
+  ctaLink: PostLink | null;
   videoUrl: string;
   thumbnailUrl: string;
   authorId: string;
@@ -40,8 +44,10 @@ export interface ReelAppeal {
   appealedAt: string | null;
   decidedAt: string | null;
   decisionNote: string;
-  /** While "removed": when the files are deleted if nobody appeals. */
+  /** While "removed": the last day the creator can appeal. */
   purgeAfter: string | null;
+  /** When the hidden files are deleted; null while an appeal is open and once they are gone. */
+  filesDeletedOn: string | null;
 }
 
 export interface ReelAppealsResponse {
@@ -56,6 +62,7 @@ function normalize(r: any): ReelAppeal {
   return {
     reelId: String(r?.reelId || r?._id || ''),
     caption: r?.caption || '',
+    ctaLink: parsePostLink(r?.ctaLink),
     videoUrl: r?.videoUrl || '',
     thumbnailUrl: r?.thumbnailUrl || '',
     authorId: String(r?.authorId || r?.author?._id || ''),
@@ -70,6 +77,7 @@ function normalize(r: any): ReelAppeal {
     decidedAt: r?.decidedAt || null,
     decisionNote: r?.decisionNote || '',
     purgeAfter: r?.purgeAfter || null,
+    filesDeletedOn: r?.filesDeletedOn || null,
   };
 }
 
